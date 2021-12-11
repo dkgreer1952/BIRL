@@ -1,0 +1,24 @@
+﻿Reference: https://docs.microsoft.com/en-us/aspnet/core/security/authentication/scaffold-identity?view=aspnetcore-3.1&tabs=visual-studio
+
+To scaffold Identity:
+
+FIRST:  Remove Sql Server Packages, and replace with Oracle
+
+Install-Package Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore
+Add-Migration CreateIdentitySchema
+Update-Database
+
+To scaffold the application tables & views:
+
+Scaffold-DbContext -context BIRLContext -connection "User Id=birl;Password=books220;Data Source=pdbdev2;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables AUTHORS,BOOKS,LISTS,GENRES,BOOKSAUTHORSLINK,BOOKSGENRELINK,BOOKSLISTSLINK,BIRLCONFIG,FILTERS,BIRL_AUTHORS_NUMBOOKS,BIRL_AUTHORS_WITHOUT_BOOKS,BIRL_BOOKS,BIRL_BOOKS_LISTS_REPORT,BIRL_DUPLICATE_ISBN_REPORT,BIRL_DUPLICATE_TITLES,BIRL_LISTS,BIRL_TITLESANDAUTHORS  -Force
+
+Optional Packages:
+
+Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore
+
+	ASP.NET Core middleware for Entity Framework Core error pages. Use this middleware to detect and diagnose errors with 
+	Entity Framework Core migrations.
+
+Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation
+
+	Runtime compilation support for Razor views and Razor Pages in ASP.NET Core MVC.
