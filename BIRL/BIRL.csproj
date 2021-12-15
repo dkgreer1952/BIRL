@@ -20,7 +20,7 @@
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <UserSecretsId>60f8c143-5a52-4707-adcc-459b833837c4</UserSecretsId>
     <Company>KG Consulting</Company>
-    <PackageReleaseNotes>Upgraded .NET Core from 3.1 to 5.0</PackageReleaseNotes>
+    <PackageReleaseNotes>Upgraded .NET Core from 5.0 to 6.0</PackageReleaseNotes>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
