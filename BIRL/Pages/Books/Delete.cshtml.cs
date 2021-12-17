@@ -1,8 +1,5 @@
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Authorization;
-using BIRL.Authorization;
 
 namespace BIRL.Pages.Books;
 

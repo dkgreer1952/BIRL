@@ -5,14 +5,9 @@ using System.Data.Common;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using BIRL.Authorization;
-using BIRL.Models;
 using BIRL.Pages.Reports;
 using BIRL_Lib;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace BIRL.Pages.Books;

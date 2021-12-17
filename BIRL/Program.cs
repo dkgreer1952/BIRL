@@ -1,5 +1,5 @@
 global using System;
-using BIRL.Authorization;
+global using BIRL.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

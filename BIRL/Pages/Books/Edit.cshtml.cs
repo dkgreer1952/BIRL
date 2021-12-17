@@ -1,11 +1,6 @@
 using System.Linq;
 using System.Threading.Tasks;
-using BIRL.Authorization;
-using BIRL.Models;
 using BIRL_Lib;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Oracle.ManagedDataAccess.Client;
 

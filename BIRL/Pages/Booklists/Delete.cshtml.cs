@@ -1,8 +1,4 @@
 using System.Threading.Tasks;
-using BIRL.Authorization;
-using BIRL.Models;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 
 namespace BIRL.Pages.Booklists;

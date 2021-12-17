@@ -1,7 +1,4 @@
 using System.Threading.Tasks;
-using BIRL.Authorization;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 
 namespace BIRL.Pages.Authors;

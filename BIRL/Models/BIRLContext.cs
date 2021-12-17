@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-
-namespace BIRL.Models;
+﻿namespace BIRL.Models;
 
 public partial class BIRLContext : DbContext
 {

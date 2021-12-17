@@ -5,16 +5,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
-using BIRL.Models;
 using BIRL.Pages.Books;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using System.Collections;
 using System.Data.Common;
 using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Authorization;
 
 
 namespace BIRL.Pages.Reports;
