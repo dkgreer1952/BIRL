@@ -7,36 +7,35 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
-namespace BIRL.Pages.Genres
+namespace BIRL.Pages.Genres;
+
+public class IndexModel : BasePageModel
 {
-    public class IndexModel : BasePageModel
+    public int NumGenres;
+    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
-        public int NumGenres;
-        public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
+    }
+
+    public IList<Models.Genres> genres;
+    public async Task<IActionResult> OnGetAsync()
+    {
+        IQueryable<Models.Genres> qryGenres = from g in _context.Genres
+                                              orderby g.Genre, g.Ownerid
+                                              select g;
+
+        if (!DataOwner.Equals("All"))
         {
+            qryGenres = qryGenres.Where(g => g.Ownerid.Equals(DataOwner));
+        }
+        else
+        {
+            qryGenres = qryGenres.Where(g => !g.Ownerid.Equals("TEMPLATE"));
         }
 
-        public IList<Models.Genres> genres;
-        public async Task<IActionResult> OnGetAsync()
-        {
-            IQueryable<Models.Genres> qryGenres = from g in _context.Genres
-                                                  orderby g.Genre, g.Ownerid 
-                                                  select g;
+        genres = await qryGenres.AsNoTracking().ToListAsync();
 
-            if (!DataOwner.Equals("All"))
-            {
-                qryGenres = qryGenres.Where(g => g.Ownerid.Equals(DataOwner));
-            }
-            else
-            {
-                qryGenres = qryGenres.Where(g => !g.Ownerid.Equals("TEMPLATE"));
-            }
+        NumGenres = genres.Count;
 
-            genres = await qryGenres.AsNoTracking().ToListAsync();
-
-            NumGenres = genres.Count;
-
-            return Page();
-        }
+        return Page();
     }
 }

@@ -8,91 +8,91 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Oracle.ManagedDataAccess.Client;
 
-namespace BIRL.Pages.Authors
+namespace BIRL.Pages.Authors;
+
+public class EditModel : BasePageModel
 {
-    public class EditModel : BasePageModel
+    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
-        public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
+    }
+
+    [BindProperty(SupportsGet = true)]
+    public Models.Authors Author { get; set; }
+    public async Task<IActionResult> OnGetAsync(int AuthorId, string OwnerId)
+    {
+        Author = await _context.Authors.FindAsync(AuthorId, OwnerId);
+
+        if (Author == null)
         {
+            ReportError($"Author with id: {AuthorId} was not found!");
+            return Page();
         }
 
-        [BindProperty(SupportsGet = true)]
-        public Models.Authors Author { get; set; }
-        public async Task<IActionResult> OnGetAsync(int AuthorId, string OwnerId)
+        var isAuthorized = await AuthorizationService.AuthorizeAsync(
+                                        User, Author,
+                                        BIRLOperations.Update);
+        if (!isAuthorized.Succeeded)
         {
-            Author = await _context.Authors.FindAsync(AuthorId, OwnerId);
+            return Forbid();
+        }
 
-            if (Author == null)
+        return Page();
+    }
+    public async Task<IActionResult> OnPostAsync()
+    {
+        if (!ModelState.IsValid)
+        {
+            return Page();
+        }
+
+        try
+        {
+            _context.Attach(Author).State = EntityState.Modified;
+
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            if (!AuthorExists(Author.Authorid, Author.Ownerid))
             {
-                ReportError($"Author with id: {AuthorId} was not found!");
+                ReportError($"Author with id: {Author.Authorid} was deleted by another process.", ex.Message);
                 return Page();
             }
-
-            var isAuthorized = await AuthorizationService.AuthorizeAsync(
-                                            User, Author,
-                                            BIRLOperations.Update);
-            if (!isAuthorized.Succeeded)
+            else
             {
-                return Forbid();
+                throw;
+            }
+        }
+        catch (DbUpdateException ex)
+        {
+            if (ex.GetBaseException() is OracleException exInner)
+            {
+                if (exInner.Number == 1)
+                {
+                    ReportError("This author name already exists.", exInner.Message);
+                }
+                else if (exInner.Number == 1407)
+                {
+                    ReportError("Name must not be empty.", exInner.Message);
+                }
+                else
+                {
+                    ReportError(ex.Message, exInner.Message);
+                }
             }
 
             return Page();
         }
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
 
-            try
-            {
-                _context.Attach(Author).State = EntityState.Modified;
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Author Updated" });
 
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException ex)
-            {
-                if (!AuthorExists(Author.Authorid, Author.Ownerid))
-                {
-                    ReportError($"Author with id: {Author.Authorid} was deleted by another process.", ex.Message);
-                    return Page();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            catch (DbUpdateException ex)
-            {
-                if (ex.GetBaseException() is OracleException exInner)
-                {
-                    if (exInner.Number == 1)
-                    {
-                        ReportError("This author name already exists.", exInner.Message);
-                    }
-                    else if (exInner.Number == 1407)
-                    {
-                        ReportError("Name must not be empty.", exInner.Message);
-                    }
-                    else
-                    {
-                        ReportError(ex.Message, exInner.Message);
-                    }
-                }
-
-                return Page();
-            }
-
-            return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Author Updated" });
-
-        }
-
-        private bool AuthorExists(int AuthorId, string OwnerId)
-        {
-            return _context.Authors.Any(a => a.Authorid.Equals(AuthorId) && a.Ownerid.Equals(OwnerId));
-        }
     }
 
+    private bool AuthorExists(int AuthorId, string OwnerId)
+    {
+        return _context.Authors.Any(a => a.Authorid.Equals(AuthorId) && a.Ownerid.Equals(OwnerId));
+    }
 }
+
+
 

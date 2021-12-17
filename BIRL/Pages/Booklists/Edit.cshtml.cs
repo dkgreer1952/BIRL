@@ -8,93 +8,93 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Oracle.ManagedDataAccess.Client;
 
-namespace BIRL.Pages.Booklists
+namespace BIRL.Pages.Booklists;
+
+public class EditModel : BasePageModel
 {
-    public class EditModel : BasePageModel
+    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
-        public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
+    }
+
+    [BindProperty(SupportsGet = true)]
+    public Models.Lists booklist { get; set; }
+    public async Task<IActionResult> OnGetAsync(string Name, string OwnerId)
+    {
+        booklist = await _context.Lists.FindAsync(Name, OwnerId);
+
+        if (booklist == null)
         {
-        }
-
-        [BindProperty(SupportsGet = true)]
-        public Models.Lists booklist { get; set; }
-        public async Task<IActionResult> OnGetAsync(string Name, string OwnerId)
-        {
-            booklist = await _context.Lists.FindAsync(Name, OwnerId);
-
-            if (booklist == null)
-            {
-                ReportError($"Booklist {Name} not found.");
-                return Page();
-            }
-
-            var isAuthorized = await AuthorizationService.AuthorizeAsync(
-                                            User, booklist,
-                                            BIRLOperations.Update);
-            if (!isAuthorized.Succeeded)
-            {
-                return Forbid();
-            }
-
+            ReportError($"Booklist {Name} not found.");
             return Page();
         }
-        public async Task<IActionResult> OnPostAsync()
+
+        var isAuthorized = await AuthorizationService.AuthorizeAsync(
+                                        User, booklist,
+                                        BIRLOperations.Update);
+        if (!isAuthorized.Succeeded)
         {
-            if (!ModelState.IsValid)
+            return Forbid();
+        }
+
+        return Page();
+    }
+    public async Task<IActionResult> OnPostAsync()
+    {
+        if (!ModelState.IsValid)
+        {
+            return Page();
+        }
+
+        try
+        {
+            _context.Attach(booklist).State = EntityState.Modified;
+
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            if (!BooklistExists(booklist.Name))
             {
+                ReportError($"Booklist: {booklist.Name} was deleted by another process.", ex.Message);
                 return Page();
             }
-
-            try
+            else
             {
-                _context.Attach(booklist).State = EntityState.Modified;
-
-                await _context.SaveChangesAsync();
+                throw;
             }
-            catch (DbUpdateConcurrencyException ex)
+        }
+        catch (DbUpdateException ex)
+        {
+            if (ex.GetBaseException() is OracleException exInner)
             {
-                if (!BooklistExists(booklist.Name))
+                if (exInner.Number == 1)
                 {
-                    ReportError($"Booklist: {booklist.Name} was deleted by another process.", ex.Message);
-                    return Page();
+                    ReportError("This booklist name already exists.", exInner.Message);
+                }
+                else if (exInner.Number == 1407)
+                {
+                    ReportError("Name must not be empty.", exInner.Message);
                 }
                 else
                 {
-                    throw;
+                    ReportError(ex.Message, exInner.Message);
                 }
+
             }
-            catch (DbUpdateException ex)
-            {
-                if (ex.GetBaseException() is OracleException exInner)
-                {
-                    if (exInner.Number == 1)
-                    {
-                        ReportError("This booklist name already exists.", exInner.Message);
-                    }
-                    else if (exInner.Number == 1407)
-                    {
-                        ReportError("Name must not be empty.", exInner.Message);
-                    }
-                    else
-                    {
-                        ReportError(ex.Message, exInner.Message);
-                    }
+            ReportError(ex.Message, ex.StackTrace);
 
-                }
-                ReportError(ex.Message, ex.StackTrace);
-
-                return Page();
-            }
-
-            return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Booklist Updated" });
-
+            return Page();
         }
 
-        private bool BooklistExists(string name)
-        {
-            return _context.Lists.Any(l => l.Name.Equals(name) && l.Ownerid.Equals(booklist.Ownerid));
-        }
-
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Booklist Updated" });
 
     }
+
+    private bool BooklistExists(string name)
+    {
+        return _context.Lists.Any(l => l.Name.Equals(name) && l.Ownerid.Equals(booklist.Ownerid));
+    }
+
+
 }
+

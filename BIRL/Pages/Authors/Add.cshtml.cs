@@ -6,57 +6,56 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Oracle.ManagedDataAccess.Client;
 
-namespace BIRL.Pages.Authors
+namespace BIRL.Pages.Authors;
+public class AddModel : BasePageModel
 {
-    public class AddModel : BasePageModel
+    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
-        public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) :base(context, configuration, authorizationService)
+    }
+
+    [BindProperty(SupportsGet = true)]
+    public Models.Authors Author { get; set; }
+    public void OnGet()
+    {
+    }
+    public async Task<IActionResult> OnPostAsync()
+    {
+        Author.Ownerid = ConfigOwner;
+
+        if (!ModelState.IsValid)
         {
+            return Page();
         }
 
-        [BindProperty(SupportsGet = true)]
-        public Models.Authors Author { get; set; }
-        public void OnGet()
+        try
         {
+            _context.Authors.Add(Author);
+
+            await _context.SaveChangesAsync();
         }
-        public async Task<IActionResult> OnPostAsync()
+        catch (DbUpdateException ex)
         {
-            Author.Ownerid = ConfigOwner;
-
-            if (!ModelState.IsValid)
+            if (ex.GetBaseException() is OracleException exInner)
             {
-                return Page();
-            }
-
-            try
-            {
-                _context.Authors.Add(Author);
-
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateException ex)
-            {
-                if (ex.GetBaseException() is OracleException exInner)
+                if (exInner.Number == 1)
                 {
-                    if (exInner.Number == 1)
-                    {
-                        ReportError("This author name already exists.", exInner.Message);
-                    }
-                    else if (exInner.Number == 1400)
-                    {
-                        ReportError("Name must not be empty.", exInner.Message);
-                    }
-                    else
-                    {
-                        ReportError(ex.Message, exInner.Message);
-                    }
+                    ReportError("This author name already exists.", exInner.Message);
                 }
-
-                return Page();
+                else if (exInner.Number == 1400)
+                {
+                    ReportError("Name must not be empty.", exInner.Message);
+                }
+                else
+                {
+                    ReportError(ex.Message, exInner.Message);
+                }
             }
 
-            return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Author Added" });
-
+            return Page();
         }
+
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Author Added" });
+
     }
 }
+
