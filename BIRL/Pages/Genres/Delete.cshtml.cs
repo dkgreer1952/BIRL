@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
 
 namespace BIRL.Pages.Genres;
 

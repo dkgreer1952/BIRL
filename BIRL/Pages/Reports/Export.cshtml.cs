@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
@@ -10,7 +9,6 @@ using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using System.Collections;
 using System.Data.Common;
-using Microsoft.Extensions.Configuration;
 
 
 namespace BIRL.Pages.Reports;

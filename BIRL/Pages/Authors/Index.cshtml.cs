@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Data;
-using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
 
 namespace BIRL.Pages.Authors;
 

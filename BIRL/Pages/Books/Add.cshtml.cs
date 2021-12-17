@@ -1,7 +1,5 @@
-using System.Linq;
 using System.Threading.Tasks;
 using BIRL_Lib;
-using Microsoft.Extensions.Configuration;
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Books;
