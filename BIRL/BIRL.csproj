@@ -28,23 +28,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="wwwroot\Exports\**" />
-    <Compile Remove="wwwroot\lib\bootstrap\**" />
-    <Compile Remove="wwwroot\lib\fonts\**" />
-    <Content Remove="wwwroot\Exports\**" />
-    <Content Remove="wwwroot\lib\bootstrap\**" />
-    <Content Remove="wwwroot\lib\fonts\**" />
-    <EmbeddedResource Remove="wwwroot\Exports\**" />
-    <EmbeddedResource Remove="wwwroot\lib\bootstrap\**" />
-    <EmbeddedResource Remove="wwwroot\lib\fonts\**" />
-    <None Remove="wwwroot\Exports\**" />
-    <None Remove="wwwroot\lib\bootstrap\**" />
-    <None Remove="wwwroot\lib\fonts\**" />
-    <TypeScriptCompile Remove="wwwroot\Exports\**" />
-    <TypeScriptCompile Remove="wwwroot\lib\fonts\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Folder Include="Areas\Identity\Pages\Admin\" />
     <Folder Include="wwwroot\images\" />
     <Folder Include="wwwroot\Public\" />
