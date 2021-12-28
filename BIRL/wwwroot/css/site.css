@@ -436,19 +436,19 @@ input[type="search"].searchTerm {
 }
 
 .tooltip.bs-tooltip-top .tooltip-arrow::before {
-    border-top-color: var(--thumb-hover-lumen);
+    border-top-color: var(--thumb-hover-spacelab);
 }
 
 .tooltip.bs-tooltip-bottom .tooltip-arrow::before {
-    border-bottom-color: var(--thumb-hover-lumen);
+    border-bottom-color: var(--thumb-hover-spacelab);
 }
 
 .tooltip.bs-tooltip-start .tooltip-arrow::before {
-    border-left-color: var(--thumb-hover-lumen);
+    border-left-color: var(--thumb-hover-spacelab);
 }
 
 .tooltip.bs-tooltip-end .tooltip-arrow::before {
-    border-right-color: var(--thumb-hover-lumen);
+    border-right-color: var(--thumb-hover-spacelab);
 }
 
 .banner {
