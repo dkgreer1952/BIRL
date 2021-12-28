@@ -171,7 +171,7 @@
         </form>
     </div>
     <div style="width: 100%; clear: both; text-align: center;">
-        <span class="badge badge-info rounded-pill mt-1" Style="float:right; font-size: medium;">@Model.NumBooks Books</span>
+        <span class="badge badge-info rounded-pill mt-1 bg-secondary" Style="float:right; font-size: medium;">@Model.NumBooks Books</span>
         @{
             if (!string.IsNullOrEmpty(Model.FilterDescription))
             {
@@ -244,7 +244,7 @@
 </div>
 <div class="scroll-area">
     <partial name="_BasePagePartial" />
-    <table class="text-dark center book_headers table table-sm birl_background">
+    <table class="table table-sm text-dark center book_headers birl_background">
         <tbody>
             @{ bool IsOdd = true;
                 if (Model.books != null)
@@ -289,7 +289,7 @@
 
                                     if (Model.chkDescriptions && !string.IsNullOrEmpty(book.Description))
                                     {
-                                        <a href="#!" onclick="GoodReads(`@book.Title`, `@lastName`);" title="@book.Description" data-toggle="tooltip" data-placement="right" data-html="true">@book.Title</a>
+                                        <a href="#!" onclick="GoodReads(`@book.Title`, `@lastName`);" title="@book.Description" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true">@book.Title</a>
                                     }
                                     else
                                     {
@@ -367,11 +367,11 @@
         var bcDataOwnerChanged = new BroadcastChannel('DataOwnerChanged');
 
         $(document).ready(function () {
-            $('[data-toggle="tooltip"]').tooltip();
+            $('[data-bs-toggle="tooltip"]').tooltip();
         });
 
         $(function () {
-            $('[data-toggle="popover"]').popover()
+            $('[data-bs-toggle="popover"]').popover()
         });
 
         bcBooksRefresh.onmessage = function Refresh(msg) {
