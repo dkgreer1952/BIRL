@@ -168,11 +168,11 @@
         </form>
     </div>
     <div style="width: 100%; clear: both; text-align: center;">
-        <span class="badge badge-info rounded-pill mt-1 bg-secondary" Style="float:right; font-size: medium;">@Model.NumBooks Books</span>
+        <span class="badge badge-info rounded-pill mt-1 bg-info" Style="float:right; font-size: medium;">@Model.NumBooks Books</span>
         @{
             if (!string.IsNullOrEmpty(Model.FilterDescription))
             {
-                <span class="badge badge-info rounded-pill mt-1" Style="font-size: medium;">@Model.FilterDescription</span>
+                <span class="badge badge-info rounded-pill mt-1 bg-info" Style="font-size: medium;">@Model.FilterDescription</span>
             }
             else
             {
