@@ -19,7 +19,17 @@ public class AddUserModel : PageModel
     [Display(Name = "Email")]
     public string Email { get; set; }
 
+    /*
+    \s*?                             #Eat leading whitespace
+    \(*? ([0 - 9]{3})\)*?            #Area code, parentheses optional
+    ([-. ])*?([0 - 9]{3})([-. ])*?   #Prefix, -, ., or space optional
+    ([0 - 9]{4})                     #suffix
+    \s *?                            #Eat trailing whitespace
+    (? !.)                           #Fail if too long";
+    */
+
     [Phone]
+    [RegularExpression(@"^\s*?\(*?([0-9]{3})\)*?([-. ])*?([0-9]{3})([-. ])*?([0-9]{4})\s*?(?!.)")]
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Phone number")]
     public string Phone { get; set; }
