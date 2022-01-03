@@ -24,7 +24,8 @@
             <tr>
                 <td class="leftstyle">Genre Name:</td>
                 <td>
-                    <input autofocus tabindex="1" oninput="setDirty();" asp-for="@Model.genre.Genre" maxlength="25" style="width:220px;" class="form-control rounded" />
+                    <input asp-for="@Model.genre.Genre" autofocus="autofocus" tabindex="1" oninput="setDirty();" maxlength="25" style="width:220px;" class="form-control rounded" />
+                    <span asp-validation-for="genre.Genre" class="text-danger"></span>
                 </td>
             </tr>
             <tr>
@@ -47,4 +48,5 @@
             window.close();
         };
     </script>
+    <partial name="_ValidationScriptsPartial" />
 }

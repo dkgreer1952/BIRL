@@ -28,8 +28,9 @@
             <tr>
                 <td class="left-style">Name:</td>
                 <td>
-                    <input autofocus tabindex="1" oninput="setDirty();" asp-for="Author.Author" maxlength="255" style="width:300px; display:inline;" class="form-control rounded" />
+                    <input asp-for="Author.Author" autofocus="autofocus" tabindex="1" oninput="setDirty();" maxlength="255" style="width:300px; display:inline;" class="form-control rounded" />
                     <a href="#" onclick="WikiName('Author_Author');" rel="noreferrer nofollow noopener external" title="Look up author on Wikipedia"><i class="fab fa-wikipedia-w fa-lg"></i></a>
+                    <br /><span asp-validation-for="Author.Author" class="text-danger"></span>
                 </td>
             </tr>
             <tr>
@@ -64,4 +65,5 @@
 
 @section Scripts {
     <partial name="_AddEditAuthorPartial" />
+    <partial name="_ValidationScriptsPartial" />
 }

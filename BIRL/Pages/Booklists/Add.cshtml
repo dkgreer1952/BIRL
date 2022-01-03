@@ -29,7 +29,8 @@
             <tr>
                 <td class="leftstyle">List Name:</td>
                 <td>
-                    <input autofocus tabindex="1" oninput="setDirty();" asp-for="booklist.Name" maxlength="10" style="width:100px;" class="form-control rounded" />
+                    <input asp-for="booklist.Name" autofocus="autofocus" tabindex="1" oninput="setDirty();"  maxlength="10" style="width:100px;" class="form-control rounded" />
+                    <span asp-validation-for="booklist.Name" class="text-danger"></span>
                 </td>
             </tr>
             <tr>
@@ -63,4 +64,5 @@
             window.close();
         };
     </script>
+    <partial name="_ValidationScriptsPartial" />
 }
