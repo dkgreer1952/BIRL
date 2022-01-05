@@ -13,6 +13,8 @@ public partial class Lists
     [Required]
     public string Name { get; set; }
     public string Description { get; set; }
+
+    [Display(Name ="URL")]
     public string Listurl { get; set; }
     public string Ownerid { get; set; }
     public DateTime Moddate { get; set; }

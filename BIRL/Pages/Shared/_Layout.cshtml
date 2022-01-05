@@ -76,16 +76,10 @@
     <div class="container-fluid">
         @*https://ml-software.ch/posts/creating-a-busy-indicator-for-an-asp-net-core-mvc-application*@
         <partial name="_Busy" />
-        <main role="main" class="pb-3">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container-fluid">
-            &copy; @DateTime.Now.Year - by Keith Greer<br />Built on .NET Core v6.0
-        </div>
-    </footer>
 
     <environment include="Development">
         <script src="~/lib/jquery/dist/jquery.js"></script>
