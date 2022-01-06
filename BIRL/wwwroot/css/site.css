@@ -130,7 +130,7 @@ button.accept-policy {
 }
 
 .birl_background {
-    background: var(--birl-bg-pulse);
+    background: var(--birl-bg-spacelab);
 }
 
 /* Add a bottom border to each adjacent table within the bordered div, except the last table */
@@ -397,27 +397,27 @@ input[type="search"].searchTerm {
 
 /* Tooltip color customizations */
 .tooltip > .tooltip-inner {
-    background-color: var(--thumb-pulse);
+    background-color: var(--thumb-spacelab);
     color: white;
-    border: 1px solid var(--thumb-hover-pulse);
+    border: 1px solid var(--thumb-hover-spacelab);
     padding: 5px;
     white-space: pre-line;
 }
 
 .tooltip.bs-tooltip-top .tooltip-arrow::before {
-    border-top-color: var(--thumb-hover-pulse);
+    border-top-color: var(--thumb-hover-spacelab);
 }
 
 .tooltip.bs-tooltip-bottom .tooltip-arrow::before {
-    border-bottom-color: var(--thumb-hover-pulse);
+    border-bottom-color: var(--thumb-hover-spacelab);
 }
 
 .tooltip.bs-tooltip-start .tooltip-arrow::before {
-    border-left-color: var(--thumb-hover-pulse);
+    border-left-color: var(--thumb-hover-spacelab);
 }
 
 .tooltip.bs-tooltip-end .tooltip-arrow::before {
-    border-right-color: var(--thumb-hover-pulse);
+    border-right-color: var(--thumb-hover-spacelab);
 }
 
 .banner {
@@ -655,18 +655,18 @@ input[type=number] {
 ::-webkit-scrollbar-track {
     box-shadow: inset 0 0 5px grey;
     border-radius: 10px;
-    background: var(--birl-bg-pulse);
+    background: var(--birl-bg-spacelab);
 }
 
 /* Handle */
 /* Colors from bootstrap btn-secondary background-color*/
 ::-webkit-scrollbar-thumb {
-    background: var(--thumb-pulse);
+    background: var(--thumb-spacelab);
     border-radius: 10px;
 }
 
     /* Handle on hover */
     ::-webkit-scrollbar-thumb:hover {
-        background-color: var(--thumb-hover-pulse);
+        background-color: var(--thumb-hover-spacelab);
     }
 /* End custom scroll bar styles*/
