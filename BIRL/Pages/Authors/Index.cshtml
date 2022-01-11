@@ -24,6 +24,10 @@
                 width: 50px;
             }
 
+            .author_headers td:nth-child(1) {
+               text-decoration:underline;
+            }
+
             .author_headers td:nth-child(2), .author_headers th:nth-child(2) {
                 width: 350px;
             }
@@ -60,7 +64,7 @@
                 <span class="badge badge-info rounded-pill bg-info" style="font-size:medium;">@Model.NumAuthors Authors</span>
             </td>
             <td>
-                <form method="post" id="formSearch" class="form-inline float-end">
+                <form method="post" id="formSearch" class="float-end">
                     <div>
                         <div class="search">
                             <input asp-for="Search" placeholder="Author Search" type="search" class="form-control form-control-sm searchTerm" style="width: 200px; display: inline;" />
