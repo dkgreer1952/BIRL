@@ -392,7 +392,7 @@ tablespace USERS
     maxextents unlimited
   );
 alter table FILTERS
-  add constraint PK_FILTERS primary key (DESCRIPTION, OWNERID)
+  add constraint PK_FILTERS primary key (FILTERID, OWNERID)
   using index 
   tablespace USERS
   pctfree 10
