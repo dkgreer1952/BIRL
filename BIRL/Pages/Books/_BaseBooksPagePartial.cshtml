@@ -201,24 +201,24 @@
                             </td>
                         </tr>
                     </table>
-                    @{
-                        string newauthorsdisplay = Model.NewAuthors == null ? "display:none;" : "display:table;";
-                    }
-                    <table id="tblNewAuthors" cellpadding="5" class="book-info center" Style="@newauthorsdisplay">
-                        <caption>Add Author(s):</caption>
-                        @{
-                            if (Model.NewAuthors != null)
-                            {
-                                foreach (var newauthor in Model.NewAuthors)
+                    @if (Model.NewAuthors != null)
+                    {
+                        <table id="tblNewAuthors" cellpadding="5" class="book-info center">
+                            <caption>Add Author(s):</caption>
+                            @{
+                                if (Model.NewAuthors != null)
                                 {
-                                    <tr>
-                                        <td style="width:250px;">@newauthor</td>
-                                        <td><a onclick="AddAuthor('@newauthor');" title="Add this author to database & assign" href="#"><i class="fas fa-user-plus"></i></a></td>
-                                    </tr>
+                                    foreach (var newauthor in Model.NewAuthors)
+                                    {
+                                        <tr>
+                                            <td style="width:250px;">@newauthor</td>
+                                            <td><a onclick="AddAuthor('@newauthor');" title="Add this author to database & assign" href="#"><i class="fas fa-user-plus"></i></a></td>
+                                        </tr>
+                                    }
                                 }
                             }
-                        }
-                    </table>
+                        </table>
+                    }
                     <table cellpadding="5" class="book-info center">
                         <tr>
                             <th>Assigned Book Lists</th>
