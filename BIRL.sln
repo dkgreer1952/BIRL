@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31919.166
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BIRL", "BIRL\BIRL.csproj", "{2B1DFD83-0672-4998-835F-36EE0EFFB9F9}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BIRL_Lib", "..\BIRL_Lib\BIRL_Lib\BIRL_Lib.csproj", "{50FBD0B7-65F8-49C0-BEEE-3991CA5AF0CC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{2B1DFD83-0672-4998-835F-36EE0EFFB9F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2B1DFD83-0672-4998-835F-36EE0EFFB9F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2B1DFD83-0672-4998-835F-36EE0EFFB9F9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{50FBD0B7-65F8-49C0-BEEE-3991CA5AF0CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{50FBD0B7-65F8-49C0-BEEE-3991CA5AF0CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{50FBD0B7-65F8-49C0-BEEE-3991CA5AF0CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{50FBD0B7-65F8-49C0-BEEE-3991CA5AF0CC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
