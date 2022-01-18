@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Oracle.ManagedDataAccess.Client;
+using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Authors;
 public class AddModel : BasePageModel
@@ -13,7 +14,7 @@ public class AddModel : BasePageModel
     public void OnGet()
     {
     }
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostSave()
     {
         Author.Ownerid = ConfigOwner;
 
@@ -51,6 +52,12 @@ public class AddModel : BasePageModel
 
         return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Author Added" });
 
+    }
+
+    public void OnPostDeleteFootnotes()
+    {
+        Author.Description = Regex.Replace(Author.Description, @"\[(\d)+\]", string.Empty);
+        ModelState["Author.Description"].AttemptedValue = Author.Description; //Allow the TextArea to receive the update
     }
 }
 
