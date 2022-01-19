@@ -53,6 +53,7 @@ public class BasePageModel : PageModel
             case "OnPostSearch":
             case "OnPostFilter":
             case "OnPostExport":
+            case "OnPostSave":
                 SetDataOwner();
                 break;
         }
