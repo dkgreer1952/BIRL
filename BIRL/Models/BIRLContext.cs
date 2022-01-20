@@ -1,7 +1,37 @@
 ﻿namespace BIRL.Models;
 
+using Microsoft.Extensions.Logging;
 public partial class BIRLContext : DbContext
 {
+    //https://docs.microsoft.com/en-us/ef/core/miscellaneous/logging?tabs=v3
+    //https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/?tabs=aspnetcore2x&view=aspnetcore-3.1
+    //https://www.entityframeworktutorial.net/efcore/logging-in-entityframework-core.aspx
+
+#if DEBUG
+    public static readonly ILoggerFactory MyLoggerFactory = LoggerFactory.Create(builder =>
+    {
+        builder
+            .AddFilter((category, level) =>
+                category == DbLoggerCategory.Database.Command.Name
+                && level == LogLevel.Information)
+            .AddDebug();
+    });
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        => optionsBuilder
+            .UseLoggerFactory(MyLoggerFactory)
+            .EnableSensitiveDataLogging();
+#endif
+
+    //        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    //        {
+    //            if (!optionsBuilder.IsConfigured)
+    //            {
+    //#warning To protect potentially sensitive information in your connection string, you should move it out of source code. See http://go.microsoft.com/fwlink/?LinkId=723263 for guidance on storing connection strings.
+    //                optionsBuilder.UseOracle("User Id=birl;Password=books220;Data Source=pdbdev2;");
+    //            }
+    //        }
+
     public BIRLContext()
     {
     }
@@ -28,15 +58,6 @@ public partial class BIRLContext : DbContext
     public virtual DbSet<Filters> Filters { get; set; }
     public virtual DbSet<Genres> Genres { get; set; }
     public virtual DbSet<Lists> Lists { get; set; }
-
-    //        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    //        {
-    //            if (!optionsBuilder.IsConfigured)
-    //            {
-    //#warning To protect potentially sensitive information in your connection string, you should move it out of source code. See http://go.microsoft.com/fwlink/?LinkId=723263 for guidance on storing connection strings.
-    //                optionsBuilder.UseOracle("User Id=birl;Password=books220;Data Source=pdbdev2;");
-    //            }
-    //        }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
