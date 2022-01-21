@@ -56,7 +56,7 @@ public class AddModel : BasePageModel
 
     public void OnPostDeleteFootnotes()
     {
-        Author.Description = Regex.Replace(Author.Description, @"\[(\d)+\]|\[[a-z]\]", string.Empty);
+        Author.Description = Regex.Replace(Author.Description, @"\[(\d)+\]|\[[a-z]\]|\[citation needed\]", string.Empty);
         ModelState["Author.Description"].AttemptedValue = Author.Description; //Allow the TextArea to receive the update
     }
 }
