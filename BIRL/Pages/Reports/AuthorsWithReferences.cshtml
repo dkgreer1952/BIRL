@@ -149,43 +149,25 @@
         </div>
     </div>
     <table id="tblAuthorsHeader" class="author-table text-primary">
-        @{
-            var d1 = new Dictionary<string, string>
-        {
-        {"sortOrder", ""}
-        };
-        }
         <tr class="birl_background">
             @{
                 string css;
             }
             @if (@Model.sortOrder == AuthorsWithReferencesModel.ColSort.AuthorID_Asc_Sort) { css = "colasc"; } else if (@Model.sortOrder == AuthorsWithReferencesModel.ColSort.AuthorID_Desc_Sort) { css = "coldesc"; } else css = null;
-            @{
-                d1["sortOrder"] = @Model.AuthorIDSort;
-            }
             <th class="@css">
-                <a asp-page="./AuthorsWithReferences" asp-all-route-data="d1" onclick="ColSort();">ID</a>
+                <a asp-page="./AuthorsWithReferences" asp-route-sortOrder="@Model.AuthorIDSort" onclick="ColSort();">ID</a>
             </th>
             @if (@Model.sortOrder == AuthorsWithReferencesModel.ColSort.Author_Asc_Sort) { css = "colasc"; } else if (@Model.sortOrder == AuthorsWithReferencesModel.ColSort.Author_Desc_Sort) { css = "coldesc"; } else css = null;
-            @{
-                d1["sortOrder"] = @Model.AuthorSort;
-            }
             <th class="@css">
-                <a asp-page="./AuthorsWithReferences" asp-all-route-data="d1" onclick="ColSort();">Name</a>
+                <a asp-page="./AuthorsWithReferences" asp-route-sortOrder="@Model.AuthorSort" onclick="ColSort();">Name</a>
             </th>
             @if (@Model.sortOrder == AuthorsWithReferencesModel.ColSort.Born_Asc_Sort) { css = "colasc"; } else if (@Model.sortOrder == AuthorsWithReferencesModel.ColSort.Born_Desc_Sort) { css = "coldesc"; } else css = null;
-            @{
-                d1["sortOrder"] = @Model.BornSort;
-            }
             <th class="@css">
-                <a asp-page="./AuthorsWithReferences" asp-all-route-data="d1" onclick="ColSort();">Born</a>
+                <a asp-page="./AuthorsWithReferences" asp-route-sortOrder="@Model.BornSort" onclick="ColSort();">Born</a>
             </th>
             @if (@Model.sortOrder == AuthorsWithReferencesModel.ColSort.Died_Asc_Sort) { css = "colasc"; } else if (@Model.sortOrder == AuthorsWithReferencesModel.ColSort.Died_Desc_Sort) { css = "coldesc"; } else css = null;
-            @{
-                d1["sortOrder"] = @Model.DiedSort;
-            }
             <th class="@css">
-                <a asp-page="./AuthorsWithReferences" asp-all-route-data="d1" onclick="ColSort();">Died</a>
+                <a asp-page="./AuthorsWithReferences" asp-route-sortOrder="@Model.DiedSort" onclick="ColSort();">Died</a>
             </th>
             <th class="hidecol">Description</th>
             <th></th>
