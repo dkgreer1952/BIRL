@@ -7,7 +7,7 @@
 }
 <partial name="_BasePagePartial" />
 <div>
-    <div class="text-primary mx-1 float-end" >
+    <div class="text-primary mx-1 float-end">
         Last modified: @Model.Author.Moddate
     </div>
     <input id="txtDirty" name="txtDirty" type="hidden" value="false" />
@@ -64,15 +64,24 @@
                     </div>
                 </div>
             </div>
+            @if (!string.IsNullOrEmpty(Model.OriginalDescription))
+            {
+                <div class="mt-2">
+                    <div class="form-floating mb-1">
+                        <textarea asp-for="OriginalDescription" readonly="readonly" placeholder="Original Description" style="height:200px; width:600px;" class="@elementclass"></textarea>
+                        <label asp-for="OriginalDescription" class="@labelclass"></label>
+                    </div>
+                </div>
+            }
             <div class="mt-2">
                 <button asp-page-handler="Save" tabindex="5" onclick="setNoClick();" class="btn btn-primary btn-save btn-sm rounded me-2">
                     <span>Save</span>
                 </button>
                 <a href="#!" tabindex="6" onclick="Cancel();" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</a>
-                 <button asp-page-handler="DeleteFootnotes" tabindex="7" onclick="setNoClick();" class="btn btn-danger btn-sm rounded me-2" title="Remove footnotes">
+                <button asp-page-handler="DeleteFootnotes" tabindex="7" onclick="setNoClick();" class="btn btn-danger btn-sm rounded me-2" title="Remove footnotes">
                     <span>[X]</span>
                 </button>
-           </div>
+            </div>
         </form>
     </div>
 </div>
