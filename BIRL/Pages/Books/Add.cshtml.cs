@@ -33,9 +33,7 @@ public class AddModel : BaseBooksPageModel
     {
         Book.Ownerid = ConfigOwner;
 
-        //This function is called after any list selection, or when a delete button is clicked.
-
-        InitForm();
+        InitForm(); //This function is called after any list selection, or when a delete button is clicked.
 
         if (Action.Equals("Save"))
         {
@@ -170,6 +168,9 @@ public class AddModel : BaseBooksPageModel
         {
             AddAuthor();
         }
+
+        //Here if a post was made which modified the form content
+        SetDirty();
 
         //These two lines are required to get the html textarea fields to update properly.
         //Comments is also a textarea, but is never updated by server-side code.
