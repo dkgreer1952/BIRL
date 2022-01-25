@@ -1,11 +1,10 @@
 using System.Text.RegularExpressions;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace BIRL.Pages.Authors;
 
-public class AddEditBaseModel : BasePageModel
+public class AddEditBasePageModel : BasePageModel
 {
     [BindProperty(SupportsGet = true)]
     public Models.Authors Author { get; set; }
@@ -16,7 +15,7 @@ public class AddEditBaseModel : BasePageModel
 
     public string Mode;
 
-    public AddEditBaseModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
+    public AddEditBasePageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
         DeleteFootnotesClicked = false;
     }
