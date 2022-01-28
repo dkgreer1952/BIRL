@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <Folder Include="Areas\Identity\Pages\Admin\" />
+    <Folder Include="Pages\Errors\" />
     <Folder Include="wwwroot\images\" />
     <Folder Include="wwwroot\Public\" />
   </ItemGroup>

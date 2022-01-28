@@ -68,7 +68,7 @@ public class Startup
 
         app.UseHttpsRedirection();
         app.UseStaticFiles();
-
+        app.UseStatusCodePagesWithReExecute("/errors/{0}");
         app.UseRouting();
 
         app.UseAuthentication();
