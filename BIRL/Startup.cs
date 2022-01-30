@@ -49,6 +49,10 @@ public class Startup
             options.UseOracle(Configuration.GetConnectionString("BIRLContext"))
         );
 
+#if DEBUG
+        services.AddDatabaseDeveloperPageExceptionFilter();
+#endif
+
         services.AddRazorPages();
 
     }
@@ -59,6 +63,7 @@ public class Startup
         if (env.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();
+            app.UseMigrationsEndPoint();
         }
         else
         {
