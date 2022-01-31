@@ -79,7 +79,7 @@ public class EditModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Booklist Updated" });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = "Booklist", Action = "Updated" });
 
     }
 

@@ -53,7 +53,7 @@ public class DeleteModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Booklist Deleted" });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = "Booklist", Action = "Deleted" });
     }
 }
 

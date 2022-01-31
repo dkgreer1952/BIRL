@@ -76,7 +76,7 @@ public class EditModel : AddEditBasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Author Updated" });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = "Author", Action = "Updated" });
 
     }
     private bool AuthorExists(int AuthorId, string OwnerId)

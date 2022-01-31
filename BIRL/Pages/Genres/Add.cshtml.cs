@@ -51,7 +51,7 @@ public class AddModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Genre Added" });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = "Genre", Action = "Added" });
     }
 
 }

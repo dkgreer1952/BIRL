@@ -50,7 +50,7 @@ public class AddModel : AddEditBasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Action = "Author Added" });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = "Author", Action = "Added" });
 
     }
 
