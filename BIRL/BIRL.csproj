@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <Version>1.7.0</Version>
+    <Version>1.7.1</Version>
     <Authors>Keith Greer</Authors>
     <Product>Book Inventory and Reading List</Product>
     <Description>A management system for tracking book inventory, and reading history and priority.</Description>
@@ -14,8 +14,8 @@
     <UserSecretsId>60f8c143-5a52-4707-adcc-459b833837c4</UserSecretsId>
     <Company>KG Consulting</Company>
     <PackageReleaseNotes>Upgraded Bootstrap to 5.1.3</PackageReleaseNotes>
-    <AssemblyVersion>1.7.0</AssemblyVersion>
-    <FileVersion>1.7.0</FileVersion>
+    <AssemblyVersion></AssemblyVersion>
+    <FileVersion></FileVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
