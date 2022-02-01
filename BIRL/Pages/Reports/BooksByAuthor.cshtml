@@ -145,6 +145,7 @@
 
     var bcDataOwnerChanged = new BroadcastChannel('DataOwnerChanged');
     var bcAuthorsRefresh = new BroadcastChannel('Authors_Refresh');
+    var bcBooksRefresh = new BroadcastChannel('Books_Refresh');
 
     bcDataOwnerChanged.onmessage = function Refresh(msg) {
         location.reload();
@@ -154,6 +155,9 @@
     location.reload();
     };
 
+    bcBooksRefresh.onmessage = function Refresh(msg) {
+    location.reload();
+    };
 
 </script>
 }
