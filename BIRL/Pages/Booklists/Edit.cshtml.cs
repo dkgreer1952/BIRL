@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Booklists;
 
@@ -58,23 +57,7 @@ public class EditModel : BasePageModel
         }
         catch (DbUpdateException ex)
         {
-            if (ex.GetBaseException() is OracleException exInner)
-            {
-                if (exInner.Number == 1)
-                {
-                    ReportError("This booklist name already exists.", exInner.Message);
-                }
-                else if (exInner.Number == 1407)
-                {
-                    ReportError("Name must not be empty.", exInner.Message);
-                }
-                else
-                {
-                    ReportError(ex.Message, exInner.Message);
-                }
-
-            }
-            ReportError(ex.Message, ex.StackTrace);
+            ReportError(ex.Message, ex.InnerException.Message);
 
             return Page();
         }

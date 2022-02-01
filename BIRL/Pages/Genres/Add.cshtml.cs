@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Genres;
 
@@ -24,6 +23,18 @@ public class AddModel : BasePageModel
 
         genre.Ownerid = ConfigOwner;
 
+        var qryGenres = from g in _context.Genres
+                        where g.Genre.Equals(genre.Genre) && g.Ownerid.Equals(genre.Ownerid)
+                        select g;
+
+        if (qryGenres.Any())
+        {
+            ModelState.AddModelError("genre.Genre", "Genre already exists");
+            SetDirty();
+
+            return Page();
+        }
+
         try
         {
             _context.Genres.Add(genre);
@@ -32,21 +43,7 @@ public class AddModel : BasePageModel
         }
         catch (DbUpdateException ex)
         {
-            if (ex.GetBaseException() is OracleException exInner)
-            {
-                if (exInner.Number == 1)
-                {
-                    ReportError("This genre name already exists.", exInner.Message);
-                }
-                else if (exInner.Number == 12899)
-                {
-                    ReportError("Name must not be empty.", exInner.Message);
-                }
-                else
-                {
-                    ReportError(ex.Message, exInner.Message);
-                }
-            }
+            ReportError(ex.Message, ex.InnerException.Message);
 
             return Page();
         }

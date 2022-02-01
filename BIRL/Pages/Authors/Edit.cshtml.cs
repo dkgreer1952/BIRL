@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Authors;
 public class EditModel : AddEditBasePageModel
@@ -37,6 +36,19 @@ public class EditModel : AddEditBasePageModel
             return Page();
         }
 
+        var qryAuthors = from a in _context.Authors
+                         where a.Author.Equals(Author.Author) &&
+                         !a.Authorid.Equals(Author.Authorid) &&
+                         a.Ownerid.Equals(Author.Ownerid)
+                         select a;
+
+        if (qryAuthors.Any())
+        {
+            ModelState.AddModelError("Author.Author", "Author already exists");
+            SetDirty();
+            return Page();
+        }
+
         try
         {
             _context.Attach(Author).State = EntityState.Modified;
@@ -57,21 +69,7 @@ public class EditModel : AddEditBasePageModel
         }
         catch (DbUpdateException ex)
         {
-            if (ex.GetBaseException() is OracleException exInner)
-            {
-                if (exInner.Number == 1)
-                {
-                    ReportError("This author name already exists.", exInner.Message);
-                }
-                else if (exInner.Number == 1407)
-                {
-                    ReportError("Name must not be empty.", exInner.Message);
-                }
-                else
-                {
-                    ReportError(ex.Message, exInner.Message);
-                }
-            }
+            ReportError(ex.Message, ex.InnerException.Message);
 
             return Page();
         }

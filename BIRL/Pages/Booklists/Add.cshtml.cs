@@ -23,6 +23,18 @@ public class AddModel : BasePageModel
 
         booklist.Ownerid = ConfigOwner;
 
+        var qryBooklists = from l in _context.Lists
+                           where l.Name.Equals(booklist.Name) && l.Ownerid.Equals(booklist.Ownerid)
+                           select l;
+
+        if (qryBooklists.Any())
+        {
+            ModelState.AddModelError("booklist.Name", "Booklist name already exists");
+            SetDirty();
+
+            return Page();
+        }
+
         try
         {
             _context.Lists.Add(booklist);
@@ -31,21 +43,7 @@ public class AddModel : BasePageModel
         }
         catch (DbUpdateException ex)
         {
-            if (ex.GetBaseException() is OracleException exInner)
-            {
-                if (exInner.Number == 1)
-                {
-                    ReportError("This list name already exists.", exInner.Message);
-                }
-                else if (exInner.Number == 12899)
-                {
-                    ReportError("Name must not be empty.", exInner.Message);
-                }
-                else
-                {
-                    ReportError(ex.Message, exInner.Message);
-                }
-            }
+            ReportError(ex.Message, ex.InnerException.Message);
 
             return Page();
         }
