@@ -391,18 +391,6 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index UK_FILTERDESC on FILTERS (DESCRIPTION, OWNERID)
-  tablespace INDX
-  pctfree 10
-  initrans 2
-  maxtrans 255
-  storage
-  (
-    initial 64K
-    next 1M
-    minextents 1
-    maxextents unlimited
-  );
 alter table FILTERS
   add constraint PK_FILTERS primary key (FILTERID, OWNERID)
   using index 
