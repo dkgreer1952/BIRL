@@ -1,5 +1,5 @@
-prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, December 20, 2020
+prompt PL/SQL Developer Export User Objects for user BIRL@PDBDEV2
+prompt Created by keith on Saturday, February 5, 2022
 set define off
 spool BIRL_Create.log
 
@@ -49,7 +49,7 @@ alter table AUTHORS
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 128K
     next 1M
     minextents 1
     maxextents unlimited
@@ -153,7 +153,7 @@ alter table BOOKS
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 256K
     next 1M
     minextents 1
     maxextents unlimited
@@ -190,7 +190,7 @@ alter table BOOKSAUTHORSLINK
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 256K
     next 1M
     minextents 1
     maxextents unlimited
@@ -383,6 +383,18 @@ create table FILTERS
 tablespace USERS
   pctfree 10
   initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+create unique index UK_FILTERDESC on FILTERS (DESCRIPTION, OWNERID)
+  tablespace INDX
+  pctfree 10
+  initrans 2
   maxtrans 255
   storage
   (

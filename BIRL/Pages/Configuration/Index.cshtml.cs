@@ -283,7 +283,7 @@ public class IndexModel : BasePageModel
                         {
                             ReportError("This filter description already exists.", exInner.Message);
                         }
-                        else if (exInner.Number == 1400)
+                        else if (exInner.Number == 1407)
                         {
                             ReportError("Filter description must not be empty.", exInner.Message);
                         }
