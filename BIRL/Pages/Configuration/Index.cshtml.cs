@@ -222,15 +222,10 @@ public class IndexModel : BasePageModel
                     return Page();
                 }
 
-                //All filters for this user...
-                var qryFilters = from f in _context.Filters
-                                 where f.Ownerid.Equals(FormOwner)
-                                 select f;
-
                 try
                 {
                     //Delete all the filters for this user...
-                    _context.Filters.RemoveRange(qryFilters);
+                    _context.Filters.RemoveRange(_context.Filters.Where(f => f.Ownerid.Equals(FormOwner)));
 
                     //Add the filters from the form
 

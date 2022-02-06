@@ -44,7 +44,8 @@ public partial class BIRLContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasAnnotation("Relational:DefaultSchema", "BIRL");
+        modelBuilder.HasDefaultSchema("BIRL")
+            .UseCollation("USING_NLS_COMP");
 
         modelBuilder.Entity<Authors>(entity =>
         {
