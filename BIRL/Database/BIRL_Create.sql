@@ -377,7 +377,7 @@ create table FILTERS
 (
   filterid    NUMBER(10) not null,
   description VARCHAR2(50) not null,
-  filter      VARCHAR2(2048),
+  filter      VARCHAR2(2048) not null,
   ownerid     VARCHAR2(256) not null
 )
 tablespace USERS
