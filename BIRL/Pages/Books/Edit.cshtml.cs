@@ -58,6 +58,8 @@ public class EditModel : BaseBooksPageModel
     {
         InitForm(); //This function is called after any list selection, or when a delete button is clicked.
 
+        //Dispatch actions
+        #region Actions
         if (Action.Equals("Save"))
         {
             //All form fields except ISBN have been validated by the UI and/or 
@@ -283,16 +285,47 @@ public class EditModel : BaseBooksPageModel
                 PopulateBookFromCloud(out ISBNError);
             }
 
-            if (ISBNError != string.Empty)
+            if (!string.IsNullOrEmpty(ISBNError))
             {
                 ModelState.AddModelError("Book.Isbn", ISBNError);
             }
         }
 
-        if (Action.Equals("AddAuthor"))
+        if (Action.Equals("AddNewAuthor"))
         {
-            AddAuthor();
+            AddNewAuthor();
         }
+
+        if (Action.Equals("AssignAuthor"))
+        {
+            AssignAuthor();
+        }
+
+        if (Action.Equals("UnassignAuthor"))
+        {
+            UnassignAuthor();
+        }
+
+        if (Action.Equals("AssignList"))
+        {
+            AssignList();
+        }
+
+        if (Action.Equals("UnassignList"))
+        {
+            UnassignList();
+        }
+
+        if (Action.Equals("AssignGenre"))
+        {
+            AssignGenre();
+        }
+
+        if (Action.Equals("UnassignGenre"))
+        {
+            UnassignGenre();
+        }
+        #endregion
 
         //Here if a post was made which modified the form content
         SetDirty();
