@@ -31,7 +31,7 @@ public partial class BIRLContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema("BIRLDEV")
+        modelBuilder.HasDefaultSchema("BIRL")
             .UseCollation("USING_NLS_COMP");
 
         modelBuilder.Entity<Author>(entity =>

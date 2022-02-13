@@ -755,7 +755,7 @@ prompt =================================
 prompt
 create or replace trigger TRG_INSERTFILTER
   before insert
-  on birldev.FILTERS
+  on FILTERS
   for each row
 declare
   -- local variables here
@@ -835,7 +835,7 @@ prompt =================================
 prompt
 create or replace trigger TRG_UPDATEFILTER
   before update
-  on birldev.FILTERS
+  on FILTERS
   for each row
 declare
   -- local variables here
