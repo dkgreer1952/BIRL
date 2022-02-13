@@ -32,7 +32,7 @@ public class EditModel : BaseBooksPageModel
             return RedirectToPage("/Errors/Forbid");
         }
 
-        Message = $"Last modified: {Book.Moddate}";
+        Message = $"Created: {Book.Createdate} Last modified: {Book.Moddate}";
 
         chkHardcover = !string.IsNullOrEmpty(Book.Hardcover) && Book.Hardcover.Equals("X");
         chkPaperback = !string.IsNullOrEmpty(Book.Paperback) && Book.Paperback.Equals("X");
