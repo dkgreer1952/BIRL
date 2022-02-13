@@ -389,7 +389,7 @@ public static class Export
 
         ICell cell;
 
-        var lstBooksForUser = _context.Bookslistslinks.Where(o => o.Ownerid.Equals(books[0].Ownerid)).ToList();
+        var lstBooksForUser = _context.Bookslistslinks.Include(list => list.List).Where(o => o.Ownerid.Equals(books[0].Ownerid)).ToList();
 
         foreach (var book in books)
         {
@@ -427,7 +427,7 @@ public static class Export
 
             foreach (Bookslistslink list in lstBooksForUser.Where(b => b.Bookid.Equals(book.Bookid)))
             {
-                cell = row.CreateCell((int)ColHash[list.Listid]);
+                cell = row.CreateCell((int)ColHash[list.List.Listname]);
                 cell.CellStyle = centerStyle;
 
                 if (list.Rank == null)
