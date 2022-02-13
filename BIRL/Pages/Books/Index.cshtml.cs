@@ -542,13 +542,18 @@ public class BooksModel : BasePageModel
                       where b.Ownerid.Equals(OwnerId)
                       select b;
 
-        var isAuthorized = await AuthorizationService.AuthorizeAsync(
-                            User, qryBook.FirstOrDefault(),
-                            BIRLOperations.Read);
+        var theBook = qryBook.FirstOrDefault();
 
-        if (!isAuthorized.Succeeded)
+        if (theBook != null)
         {
-            return RedirectToPage("/Errors/Forbid");
+            var isAuthorized = await AuthorizationService.AuthorizeAsync(
+                                User, theBook,
+                                BIRLOperations.Read);
+
+            if (!isAuthorized.Succeeded)
+            {
+                return RedirectToPage("/Errors/Forbid");
+            }
         }
 
         var qryFilters = from f in _context.Filters
