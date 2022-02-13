@@ -5,8 +5,8 @@ public partial class Booksauthorslink
     public int Bookid { get; set; }
     public int Authorid { get; set; }
     public string Ownerid { get; set; }
-    public DateTime Moddate { get; set; }
+    public DateTime Createdate { get; set; }
 
-    public virtual Authors Authors { get; set; }
-    public virtual Books Books { get; set; }
+    public virtual Author Author { get; set; }
+    public virtual Book Book { get; set; }
 }

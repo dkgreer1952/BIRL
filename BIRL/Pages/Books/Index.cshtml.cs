@@ -10,43 +10,50 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BIRL.Pages.Books;
 
-public class AuthorBooks : Author
+public class AuthorBooks
 {
-    public AuthorBooks() : base() { }
+    public AuthorBooks() { }
 
     public AuthorBooks(int inAuthorId, string inAuthorName, int inBookId, string inOwner)
     {
         AuthorID = inAuthorId;
-        Name = inAuthorName;
+        AuthorName = inAuthorName;
         BookId = inBookId;
-        Ownerid = inOwner;
+        Owner = inOwner;
     }
     public int BookId { get; set; }
+    public int AuthorID { get; set; }
+    public string AuthorName { get; set; }
+    public string Owner { get; set; }
 }
 
-public class Genre
+public class GenreBooks
 {
-    public Genre() { }
+    public GenreBooks() { }
 
-    public Genre(string inName, string inOwner)
+    public GenreBooks(int inGenreId, string inGenreName, int inBookId, string inOwner)
     {
-        Name = inName;
-        OwnerId = inOwner;
+        BookId = inBookId;
+        GenreID = inGenreId;
+        GenreName = inGenreName;
+        Owner = inOwner;
     }
+    public int BookId { get; set; }
+    public int GenreID { get; set; }
+    public string GenreName { get; set; }
+    public string Owner { get; set; }
 
-    public string Name { get; set; }
-    public string OwnerId { get; set; }
 }
 
-public class Book
+public class BookEx
 {
-    public Book() { }
+    public BookEx() { }
 
-    public Book(BirlTitlesandauthors inBook)
+    public BookEx(BirlTitlesandauthor inBook)
     {
         Bookid = inBook.Bookid;
         Title = inBook.Title;
-        AuthorsConcat = inBook.Author;
+        AuthorsConcat = inBook.Authorname;
         GenresConcat = inBook.Genre;
         Have = inBook.Have;
         Read = inBook.Read;
@@ -72,7 +79,7 @@ public class Book
     public string Title { get; set; }
     public string AuthorsConcat { get; set; }
     public string GenresConcat { get; set; }
-    public IList<Genre> Genres { get; set; }
+    public IList<GenreBooks> Genres { get; set; }
     public IList<AuthorBooks> Authors { get; set; }
     public string Have { get; set; }
 
@@ -101,11 +108,11 @@ public class Book
 }
 public static class BIRLBooksView
 {
-    public static List<Book> GetBooks(string Filter, string Sort, BIRLContext context, out string ErrorDetails)
+    public static List<BookEx> GetBooks(string Filter, string Sort, BIRLContext context, out string ErrorDetails)
     {
         ErrorDetails = string.Empty;
 
-        List<Book> books = new();
+        List<BookEx> books = new();
 
         string sql;
 
@@ -134,29 +141,30 @@ public static class BIRLBooksView
             //We're going to hit the database once for this,
             //then query the resulting in-memory list within the loop
 
-            var qryAuthorsAndBooks = from a in context.Booksauthorslink
-                                     .Include(authors => authors.Authors)
-                                     select new AuthorBooks(a.Authorid, a.Authors.Author, a.Bookid, a.Ownerid);
+            var qryAuthorsAndBooks = from a in context.Booksauthorslinks
+                                     .Include(authors => authors.Author)
+                                     select new AuthorBooks(a.Authorid, a.Author.Authorname, a.Bookid, a.Ownerid);
 
             var AuthorsAndBooksList = qryAuthorsAndBooks.AsNoTracking().ToList();
 
+            //Take the same approach for the genres
+
+            var qryGenresAndBooks = from g in context.Booksgenrelinks
+                                    .Include(genres => genres.Genre)
+                                    select new GenreBooks(g.Genreid, g.Genre.Genrename, g.Bookid, g.Ownerid);
+
+            var GenresAndBooksList = qryGenresAndBooks.AsNoTracking().ToList();
+
             foreach (var book in tempBooks)
             {
-                var newBook = new Book(book);
-
-                if (!string.IsNullOrEmpty(newBook.GenresConcat))
+                var newBook = new BookEx(book)
                 {
-                    newBook.Genres = new List<Genre>();
+                    Authors = AuthorsAndBooksList.Where(b => b.BookId.Equals(book.Bookid) && b.Owner.Equals(book.Ownerid))
+                                    .OrderBy(a => a.AuthorName).ToList(),
 
-                    string[] arGenres = newBook.GenresConcat.Split(';');
-                    foreach (string genre in arGenres)
-                    {
-                        newBook.Genres.Add(new Genre(genre.Trim(), book.Ownerid));
-                    }
-                }
-
-                newBook.Authors = AuthorsAndBooksList.Where(b => b.BookId.Equals(book.Bookid) && b.Ownerid.Equals(book.Ownerid))
-                                    .OrderBy(a => a.Name).ToList();
+                    Genres = GenresAndBooksList.Where(b => b.BookId.Equals(book.Bookid) && b.Owner.Equals(book.Ownerid))
+                                    .OrderBy(g => g.GenreName).ToList()
+                };
 
                 books.Add(newBook);
             }
@@ -225,7 +233,7 @@ public class BooksModel : BasePageModel
     public SelectList Filters { get; set; }
     public string FilterDescription { get; set; }
 
-    public List<Book> books;
+    public List<BookEx> books;
 
     [BindProperty(SupportsGet = true)]
     public string sortOrder { get; set; }
@@ -237,10 +245,10 @@ public class BooksModel : BasePageModel
     public int? AuthorID { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public string Genre { get; set; }
+    public int Genreid { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public string Booklist { get; set; }
+    public int Listid { get; set; }
 
     [BindProperty(SupportsGet = true)]
     public string Search { get; set; }
@@ -261,10 +269,10 @@ public class BooksModel : BasePageModel
         ReadSort = ColSort.Read_Desc_Sort;
         RankSort = ColSort.Rank_Desc_Sort;
     }
-    private Filters GetDefaultFilter()
+    private Filter GetDefaultFilter()
     {
 
-        var qryDesc = from c in _context.Birlconfig
+        var qryDesc = from c in _context.Birlconfigs
                       from f in _context.Filters
                       where f.Description.Equals(c.ConfigValue)
                       && f.Ownerid.Equals(ConfigOwner)
@@ -278,7 +286,7 @@ public class BooksModel : BasePageModel
     private string GetSort(string Column, string SortDir)
     {
         //Look up the sort query for this column from the BIRLCONFIG table
-        var qrySort = from c in _context.Birlconfig
+        var qrySort = from c in _context.Birlconfigs
                       where c.Ownerid.Equals(ConfigOwner)
                       && c.Configcategory.Equals("SORT")
                       && c.Sortdir.Equals(SortDir)
@@ -324,7 +332,9 @@ public class BooksModel : BasePageModel
             int i = 0;
             foreach (string booklist in arBooklists)
             {
-                sbSelect.Append($"select bookid from BOOKSLISTSLINK where listid='{booklist.Trim()}'");
+                sbSelect.Append($"(select l.bookid from BOOKSLISTSLINK l where " +
+                    $"l.listid=(select l2.listid from lists l2 where " +
+                    $"l2.listname='{booklist.Trim()}' and l2.ownerid='{OwnerId}') and l.ownerid='{OwnerId}')");
                 i++;
                 if (i < arBooklists.Length)
                     sbSelect.Append(" intersect ");
@@ -343,8 +353,8 @@ public class BooksModel : BasePageModel
 
             string[] arBooklists = Booklists.Split(',');
 
-            StringBuilder sbSelect = new("bookid in (select distinct (bookid) from BOOKSLISTSLINK l " +
-                "where l.listid in (");
+            StringBuilder sbSelect = new("bookid in ((select distinct (l.bookid) from BOOKSLISTSLINK l " +
+                "where l.listid in (select l2.listid from lists l2 where l2.listname in (");
 
             int i = 0;
             foreach (string bookList in arBooklists)
@@ -355,7 +365,7 @@ public class BooksModel : BasePageModel
                 i++;
             }
 
-            sbSelect.Append($") and OwnerId='{OwnerId}')");
+            sbSelect.Append($") and l2.OwnerId='{OwnerId}') and l.ownerid='{OwnerId}'))");
 
             result = sbSelect.ToString();
         }
@@ -368,8 +378,10 @@ public class BooksModel : BasePageModel
 
             string[] arBooklists = Booklists.Split(',');
 
-            StringBuilder sbSelect = new("bookid in (select distinct (bookid) from BOOKSLISTSLINK l " +
-                "where l.listid not in (");
+            StringBuilder sbSelect = new($"bookid in (select b.bookid from BOOKS b where b.ownerid='{OwnerId}' " +
+                $"minus select distinct(l.bookid) from bookslistslink l where l.ownerid='{OwnerId}' " +
+                $"and l.listid in (select l2.listid from lists l2 where l2.ownerid='{OwnerId}' " +
+                $"and l2.listname in (");
 
             int i = 0;
             foreach (string bookList in arBooklists)
@@ -380,7 +392,7 @@ public class BooksModel : BasePageModel
                 i++;
             }
 
-            sbSelect.Append($") and OwnerId='{OwnerId}')");
+            sbSelect.Append($")))");
 
             result = sbSelect.ToString();
 
@@ -399,7 +411,9 @@ public class BooksModel : BasePageModel
             int i = 0;
             foreach (string genre in arGenres)
             {
-                sbSelect.Append($"select bookid from BOOKSGENRELINK where genreid='{genre.Replace("'", "''").Trim()}'");
+                sbSelect.Append($"select distinct(gl.bookid) from BOOKSGENRELINK gl " +
+                    $"where gl.genreid=(select g.genreid from genres g " +
+                    $"where g.genrename='{genre.Replace("'", "''").Trim()}' and g.ownerid='{OwnerId}')");
                 i++;
                 if (i < arGenres.Length)
                     sbSelect.Append(" intersect ");
@@ -419,7 +433,8 @@ public class BooksModel : BasePageModel
             string[] arGenres = Genres.Split(',');
 
             StringBuilder sbSelect = new(
-                "bookid in (select distinct(bookid) from booksgenrelink l where l.genreid in (");
+                "bookid in ((select distinct(gl.bookid) from booksgenrelink gl where gl.genreid in (" +
+                "select g.genreid from genres g where g.genrename in (");
 
             int i = 0;
             foreach (string genre in arGenres)
@@ -429,7 +444,7 @@ public class BooksModel : BasePageModel
                 sbSelect.Append($"'{genre.Trim().Replace("'", "''")}'");
                 i++;
             }
-            sbSelect.Append($") and OwnerId = '{OwnerId}')");
+            sbSelect.Append($") and g.OwnerId = '{OwnerId}') and gl.Ownerid='{OwnerId}'))");
 
             result = sbSelect.ToString();
         }
@@ -443,7 +458,10 @@ public class BooksModel : BasePageModel
             string[] arGenres = Genres.Split(',');
 
             StringBuilder sbSelect = new(
-                "bookid in (select distinct(bookid) from booksgenrelink l where l.genreid not in (");
+                $"bookid in (select b.bookid from books b where b.ownerid='{OwnerId}' minus " +
+                $"select distinct(gl.bookid) from booksgenrelink gl where gl.ownerid='{OwnerId}' " +
+                $"and gl.genreid in (select g.genreid from genres g where g.ownerid='{OwnerId}' " +
+                $"and g.genrename in (");
 
             int i = 0;
             foreach (string genre in arGenres)
@@ -453,7 +471,7 @@ public class BooksModel : BasePageModel
                 sbSelect.Append($"'{genre.Trim().Replace("'", "''")}'");
                 i++;
             }
-            sbSelect.Append($") and OwnerId = '{OwnerId}')");
+            sbSelect.Append($")))");
 
             result = sbSelect.ToString();
         }
@@ -489,7 +507,7 @@ public class BooksModel : BasePageModel
 
     public async Task<IActionResult> OnPostFilter()
     {
-        var filter = _context.Birlconfig
+        var filter = _context.Birlconfigs
             .Where(c => c.Configcategory.Equals("FILTER") &&
             c.Ownerid.Equals(ConfigOwner) &&
             c.ConfigKey.Equals("BOOKS"))
@@ -509,11 +527,11 @@ public class BooksModel : BasePageModel
         }
 
         //Verify that this is a valid registered user
-        var qryDataOwner = from o in _context.Birlconfig
+        var qryDataOwner = from o in _context.Birlconfigs
                            where o.Ownerid.Equals(OwnerId)
                            select o;
 
-        if(!qryDataOwner.Any())
+        if (!qryDataOwner.Any())
         {
             return NotFound();
         }
@@ -542,7 +560,7 @@ public class BooksModel : BasePageModel
 
         //Locate the currently active filter
 
-        var qryFilter = from f in _context.Birlconfig
+        var qryFilter = from f in _context.Birlconfigs
                         where f.Configcategory.Equals("FILTER") && f.ConfigKey.Equals("BOOKS")
                         && f.Ownerid.Equals(ConfigOwner)
                         select f.ConfigValue;
@@ -555,7 +573,7 @@ public class BooksModel : BasePageModel
         //If we have some text in the search box...
         if (!string.IsNullOrEmpty(Search))
         {
-            Booklist = string.Empty; //Search overrides Booklist filter.  Set to empty to remove the Rank column display.
+            //Booklist = string.Empty; //Search overrides Booklist filter.  Set to empty to remove the Rank column display.
 
             StringBuilder sbFilter = new();
 
@@ -581,7 +599,7 @@ public class BooksModel : BasePageModel
                 searchBuilder.Replace("'", "''");
                 searchBuilder.Replace("%", "\\%");
 
-                sbFilter.Append($"lower(title) like '%{searchBuilder.ToString().Trim().ToLower()}%' or lower(author) like '%{searchBuilder.ToString().Trim().ToLower()}%'");
+                sbFilter.Append($"lower(title) like '%{searchBuilder.ToString().Trim().ToLower()}%' or lower(authorname) like '%{searchBuilder.ToString().Trim().ToLower()}%'");
                 i++;
             }
 
@@ -606,7 +624,7 @@ public class BooksModel : BasePageModel
             {
                 Filter = $"BOOKID IN ( select a.bookid from booksauthorslink a where a.authorid = {AuthorID} and a.OwnerId = '{OwnerId}') and OwnerId = '{OwnerId}'";
 
-                PageTitle = $"Author: {_context.Authors.First(a => a.Authorid.Equals(AuthorID) && a.Ownerid.Equals(OwnerId)).Author}";
+                PageTitle = $"Author: {_context.Authors.First(a => a.Authorid.Equals(AuthorID) && a.Ownerid.Equals(OwnerId)).Authorname}";
 
                 FilterDescription = PageTitle;
             }
@@ -617,39 +635,47 @@ public class BooksModel : BasePageModel
                 return Page();
             }
         }
-        else if (Genre != "*") //Default routing parameter value
+        else if (Genreid != 0) //Default routing parameter value
         {
             //Verify that this Genre is still in the GENRES table
 
-            if (_context.Genres.Any(g => g.Genre.Equals(Genre) && g.Ownerid.Equals(OwnerId)))
-            {
-                Filter = $"BOOKID IN ( select g.bookid from booksgenrelink g where g.genreid = '{Genre.Replace("'", "''")}' and g.OwnerId = '{OwnerId}') and OwnerId = '{OwnerId}'";
+            var theGenre = _context.Genres.FirstOrDefault(g => g.Genreid.Equals(Genreid) && g.Ownerid.Equals(OwnerId));
 
-                PageTitle = $"Genre: {Genre}";
+            if (theGenre != null)
+            {
+                Filter = $"BOOKID IN ( select l.bookid from booksgenrelink l where l.genreid = {Genreid} and l.ownerid='{OwnerId}') and ownerid='{OwnerId}'";
+
+
+                PageTitle = $"Genre: {theGenre.Genrename}";
 
                 FilterDescription = PageTitle;
             }
             else
             {
-                ReportError($"Genre {Genre} was deleted by another process.");
+                ReportError($"Genreid {Genreid} was deleted by another process.");
                 PageTitle = "ERROR";
                 return Page();
             }
         }
-        else if (!string.IsNullOrEmpty(Booklist))
+        else if (!Listid.Equals(0))
         {
             //Verify that this booklist is still in the LISTS table
 
-            if (_context.Lists.Any(l => l.Name.Equals(Booklist) && l.Ownerid.Equals(OwnerId)))
+            if (_context.Lists.Any(l => l.Listid.Equals(Listid) && l.Ownerid.Equals(OwnerId)))
             {
-                Filter = $"(BOOKID IN (select l.bookid from bookslistslink l where l.listid = '{Booklist}' and l.OwnerId = '{OwnerId}') and OwnerId = '{OwnerId}')";
+                Filter = $"BOOKID IN (select l.bookid from bookslistslink l where l.listid = {Listid} and l.OwnerId = '{OwnerId}') and ownerid='{OwnerId}'";
 
-                PageTitle = $"Booklist: {Booklist}";
-                FilterDescription = $"Booklist: {_context.Lists.First(l => l.Name.Equals(Booklist) && l.Ownerid.Equals(OwnerId)).Description}";
+                var theList = _context.Lists.FirstOrDefault(l => l.Listid.Equals(Listid) && l.Ownerid.Equals(OwnerId));
+
+                if (theList != null)
+                {
+                    PageTitle = $"Booklist: {theList.Listname}";
+                    FilterDescription = $"Booklist: {theList.Description}";
+                }
             }
             else
             {
-                ReportError($"Booklist {Booklist} was deleted by another process.");
+                ReportError($"Booklist with Listid {Listid} was not found.");
                 PageTitle = "ERROR";
                 return Page();
             }
@@ -658,10 +684,10 @@ public class BooksModel : BasePageModel
         {
             FilterDescription = "";
 
-            Filters filter;
+            Filter filter;
             if ((filter = GetDefaultFilter()) != null)
             {
-                Filter = FilterEnhance(filter.Filter);
+                Filter = FilterEnhance(filter.Query);
             }
 
             if (!DataOwner.Equals("All"))
@@ -759,7 +785,7 @@ public class BooksModel : BasePageModel
 
         //Set any options
 
-        var qryToolTipOption = from o in _context.Birlconfig
+        var qryToolTipOption = from o in _context.Birlconfigs
                                where o.Ownerid.Equals(ConfigOwner)
                                && o.Configcategory.Equals("OPTION")
                                && o.ConfigKey.Equals("TOOLTIPS")
@@ -777,13 +803,15 @@ public class BooksModel : BasePageModel
         {
             books = BIRLBooksView.GetBooks(Filter, Sort, _context, out ErrorDetails);
 
-            if (!string.IsNullOrEmpty(Booklist))
+            if (!Listid.Equals(0))
             {
+                //Get the listid
+                var thelist = _context.Lists.Where(l => l.Ownerid.Equals(ConfigOwner) && l.Listid.Equals(Listid)).FirstOrDefault();
                 //Fetch the rank for each book on this booklist, and put it into the Book record.
                 var qryListsJoin = from b in books
-                                   from l in _context.Bookslistslink.Where(x => x.Bookid == b.Bookid &&
+                                   from l in _context.Bookslistslinks.Where(x => x.Bookid == b.Bookid &&
                                    x.Ownerid == b.Ownerid &&
-                                   x.Listid == Booklist).DefaultIfEmpty()
+                                   x.Listid == thelist.Listid).DefaultIfEmpty()
                                    select new { b, l };
 
                 foreach (var j in qryListsJoin)

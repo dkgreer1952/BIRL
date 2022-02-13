@@ -1,4 +1,4 @@
-﻿@page "{OwnerId}/{Genre}"
+﻿@page "{OwnerId}/{Genreid:int}"
 @model BIRL.Pages.Genres.DeleteModel
 @{
     ViewData["Title"] = "Delete Genre";
@@ -25,13 +25,13 @@
     <div style="width:450px;" class="center">
         <form method="post">
             <div class="row">
-                <div class="col-sm-6">
+                <div class="col-sm">
                     <div class="form-floating mb-1">
-                        <input asp-for="genre.Genre" readonly="readonly oninput="setDirty();" maxlength="25" style="width:220px;" class="@elementclass" />
-                        <label asp-for="genre.Genre" class="@labelclass"></label>
+                        <input asp-for="genre.Genreid" readonly="readonly oninput="setDirty();" maxlength="25" style="width:220px;" class="@elementclass" />
+                        <label asp-for="genre.Genreid" class="@labelclass"></label>
                     </div>
                 </div>
-                <div class="col-sm-6">
+                <div class="col-sm">
                     <div class="form-floating mb-1">
                         @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
                         {
@@ -42,6 +42,12 @@
                         {
                             <input type="hidden" asp-for="genre.Ownerid" />
                         }
+                    </div>
+                </div>
+                <div class="col-sm">
+                    <div class="form-floating mb-1">
+                        <input asp-for="genre.Genrename" readonly="readonly oninput="setDirty();" maxlength="25" style="width:220px;" class="@elementclass" />
+                        <label asp-for="genre.Genrename" class="@labelclass"></label>
                     </div>
                 </div>
             </div>

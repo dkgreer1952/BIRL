@@ -9,21 +9,21 @@ public class DeleteModel : BasePageModel
     }
 
     [BindProperty(SupportsGet = true)]
-    public Lists booklist { get; set; }
+    public List booklist { get; set; }
 
-    public async Task<IActionResult> OnGetAsync(string Name, string OwnerId)
+    public async Task<IActionResult> OnGetAsync(string OwnerId, int Listid)
     {
-        if (Name == null || OwnerId == null)
+        if (Listid == 0 || OwnerId == null)
         {
             ReportError("No Booklist or OwnerId name passed");
             return Page();
         }
 
-        booklist = await _context.Lists.FindAsync(Name, OwnerId);
+        booklist = await _context.Lists.FindAsync(Listid, OwnerId);
 
         if (booklist == null)
         {
-            ReportError($"Booklist: {Name} was deleted by another process.");
+            ReportError($"Booklist with Listid: {Listid} was deleted by another process.");
             return Page();
         }
 
@@ -39,17 +39,14 @@ public class DeleteModel : BasePageModel
     }
     public async Task<IActionResult> OnPostAsync()
     {
-        string name = booklist.Name;
-        booklist = await _context.Lists.FindAsync(name, booklist.Ownerid);
-
-        if (booklist != null)
+        if (_context.Lists.Any(l => l.Ownerid.Equals(booklist.Ownerid) && l.Listid == booklist.Listid))
         {
             _context.Lists.Remove(booklist);
             await _context.SaveChangesAsync();
         }
         else
         {
-            ReportError($"Booklist: {name} was deleted by another process.");
+            ReportError($"Booklist: {booklist.Listname} was deleted by another process.");
             return Page();
         }
 

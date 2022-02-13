@@ -22,7 +22,7 @@ public class BooksByAuthorModel : BasePageModel
     public string HaveSort { get; set; }
     public string ReadSort { get; set; }
 
-    public List<BirlAuthorsNumbooks> Items;
+    public List<BirlAuthorsNumbook> Items;
 
     public int NumAuthors;
 
@@ -40,8 +40,8 @@ public class BooksByAuthorModel : BasePageModel
     public async Task<IActionResult> OnGetAsync()
     {
         //Default
-        IQueryable<BirlAuthorsNumbooks> qryItems = from i in _context.BirlAuthorsNumbooks
-                                                   orderby i.Numbooks descending, i.Author.ToLower() ascending
+        IQueryable<BirlAuthorsNumbook> qryItems = from i in _context.BirlAuthorsNumbooks
+                                                   orderby i.Numbooks descending, i.Authorname.ToLower() ascending
                                                    select i;
 
         if (!DataOwner.Equals("All"))
@@ -61,28 +61,28 @@ public class BooksByAuthorModel : BasePageModel
             switch (sortOrder)
             {
                 case ColSort.Author_Asc_Sort:
-                    qryItems = qryItems.OrderBy(i => i.Author.ToLower());
+                    qryItems = qryItems.OrderBy(i => i.Authorname.ToLower());
                     break;
                 case ColSort.Author_Desc_Sort:
-                    qryItems = qryItems.OrderByDescending(i => i.Author.ToLower());
+                    qryItems = qryItems.OrderByDescending(i => i.Authorname.ToLower());
                     break;
                 case ColSort.Books_Asc_Sort:
-                    qryItems = qryItems.OrderBy(i => i.Numbooks).ThenBy(i => i.Author);
+                    qryItems = qryItems.OrderBy(i => i.Numbooks).ThenBy(i => i.Authorname);
                     break;
                 case ColSort.Books_Desc_Sort:
-                    qryItems = qryItems.OrderByDescending(i => i.Numbooks).ThenBy(i => i.Author.ToLower());
+                    qryItems = qryItems.OrderByDescending(i => i.Numbooks).ThenBy(i => i.Authorname.ToLower());
                     break;
                 case ColSort.Have_Asc_Sort:
-                    qryItems = qryItems.OrderBy(i => i.Have).ThenBy(i => i.Author.ToLower());
+                    qryItems = qryItems.OrderBy(i => i.Have).ThenBy(i => i.Authorname.ToLower());
                     break;
                 case ColSort.Have_Desc_Sort:
-                    qryItems = qryItems.OrderByDescending(i => i.Have).ThenBy(i => i.Author.ToLower());
+                    qryItems = qryItems.OrderByDescending(i => i.Have).ThenBy(i => i.Authorname.ToLower());
                     break;
                 case ColSort.Read_Asc_Sort:
-                    qryItems = qryItems.OrderBy(i => i.Read).ThenBy(i => i.Author.ToLower());
+                    qryItems = qryItems.OrderBy(i => i.Read).ThenBy(i => i.Authorname.ToLower());
                     break;
                 case ColSort.Read_Desc_Sort:
-                    qryItems = qryItems.OrderByDescending(i => i.Read).ThenBy(i => i.Author.ToLower());
+                    qryItems = qryItems.OrderByDescending(i => i.Read).ThenBy(i => i.Authorname.ToLower());
                     break;
                 default: break;
 

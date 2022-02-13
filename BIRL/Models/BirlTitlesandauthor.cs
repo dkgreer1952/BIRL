@@ -1,11 +1,11 @@
 ﻿namespace BIRL.Models;
 
-public partial class BirlTitlesandauthors
+public partial class BirlTitlesandauthor
 {
     public int Bookid { get; set; }
     public string Title { get; set; }
     public string Genre { get; set; }
-    public string Author { get; set; }
+    public string Authorname { get; set; }
     public string Have { get; set; }
     public DateTime? Read { get; set; }
     public string Edition { get; set; }
@@ -21,6 +21,7 @@ public partial class BirlTitlesandauthors
     public string Description { get; set; }
     public string ThumbnailUrl { get; set; }
     public string PreviewUrl { get; set; }
+    public DateTime Createdate { get; set; }
     public DateTime Moddate { get; set; }
     public string Ownerid { get; set; }
     public decimal? Numlists { get; set; }

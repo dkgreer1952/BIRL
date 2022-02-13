@@ -214,17 +214,17 @@
 
                             string lastName = string.Empty;
 
-                            if (!string.IsNullOrEmpty(item.Author))
+                            if (!string.IsNullOrEmpty(item.Authorname))
                             {
-                                int comma = item.Author.IndexOf(',');
-                                lastName = comma != -1 ? item.Author.Substring(0, comma) : item.Author;
+                                int comma = item.Authorname.IndexOf(',');
+                                lastName = comma != -1 ? item.Authorname.Substring(0, comma) : item.Authorname;
 
                             }
                             string rowStyle = IsOdd ? "table-primary" : "table-secondary";
                             <tr class="@rowStyle">
                                 <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target="_blank" title="Edit">@item.Bookid</a></td>
                                 <td><a href="#!" onclick="GoodReads(`@item.Title`, `@lastName`);" title="Look up on Goodreads">@item.Title</a></td>
-                                <td><a href="#!" onclick="WikiName(`@item.Author`);" title="Look up author on Wikipedia">@item.Author</a></td>
+                                <td><a href="#!" onclick="WikiName(`@item.Authorname`);" title="Look up author on Wikipedia">@item.Authorname</a></td>
                                 <td>@item.Firstpublished</td>
                                 <td>@item.Numlists</td>
                                 <td></td>

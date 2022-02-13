@@ -1,4 +1,4 @@
-﻿@page "{OwnerId=*}/{AuthorID:int=0}/{Genre=*}/{Booklist?}"
+﻿@page "{OwnerId=*}/{AuthorID:int=0}/{Genreid:int=0}/{Listid:int=0}"
 @model BIRL.Pages.Books.BooksModel
 @{
     ViewData["Title"] = Model.PageTitle;
@@ -185,7 +185,7 @@
             <tr>
                 @{
                     string css;
-                    string rankclass = string.IsNullOrEmpty(Model.Booklist) ? "rank" : string.Empty;
+                    string rankclass = Model.Listid.Equals(0) ? "rank" : string.Empty;
                 }
                 @if (@Model.sortOrder == BooksModel.ColSort.BookID_Asc_Sort) { css = "colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.BookID_Desc_Sort) { css = "coldesc"; } else css = null;
                 @{
@@ -274,7 +274,7 @@
 
                     var dGenre = new Dictionary<string, string>
             {
-            {"Genre", "" },
+            {"Genreid", "" },
             {"OwnerId", "" }
             };
 
@@ -294,8 +294,8 @@
                                     string lastName = string.Empty;
                                     if (book.Authors != null && book.Authors.Count > 0)
                                     {
-                                        int comma = book.Authors[0].Name.IndexOf(',');
-                                        lastName = comma != -1 ? book.Authors[0].Name.Substring(0, comma) : book.Authors[0].Name;
+                                        int comma = book.Authors[0].AuthorName.IndexOf(',');
+                                        lastName = comma != -1 ? book.Authors[0].AuthorName.Substring(0, comma) : book.Authors[0].AuthorName;
                                     }
 
                                     if (Model.chkDescriptions && !string.IsNullOrEmpty(book.Description))
@@ -312,12 +312,12 @@
                             <td>
                                 @if (book.Authors != null)
                                 {
-                                    foreach (Author author in book.Authors)
+                                    foreach (var author in book.Authors)
                                     {
                                         dAuthor["AuthorID"] = author.AuthorID.ToString();
-                                        dAuthor["OwnerId"] = author.Ownerid;
+                                        dAuthor["OwnerId"] = author.Owner;
                                         <a class="search-icon" asp-page="./Index" asp-all-route-data="dAuthor" target="_blank" title="View books by this author"></a>
-                                        <a href="#!" onclick="WikiName(`@author.Name`);" title="Look up author on Wikipedia">@author.Name</a>
+                                        <a href="#!" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia">@author.AuthorName</a>
                                     }
 
                                 }
@@ -327,9 +327,9 @@
                                 {
                                     foreach (var genre in book.Genres)
                                     {
-                                        dGenre["Genre"] = genre.Name;
-                                        dGenre["OwnerId"] = genre.OwnerId;
-                                        <a asp-page="./Index" asp-all-route-data="dGenre" target="_blank" title="Filter by this genre">@genre.Name</a>
+                                        dGenre["Genreid"] = genre.GenreID.ToString();
+                                        dGenre["OwnerId"] = genre.Owner;
+                                        <a asp-page="./Index" asp-all-route-data="dGenre" target="_blank" title="Filter by this genre">@genre.GenreName</a>
                                     }
                                 }
                             </td>

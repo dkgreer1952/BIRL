@@ -9,14 +9,14 @@ public class EditModel : BasePageModel
     }
 
     [BindProperty(SupportsGet = true)]
-    public Models.Lists booklist { get; set; }
-    public async Task<IActionResult> OnGetAsync(string Name, string OwnerId)
+    public Models.List booklist { get; set; }
+    public async Task<IActionResult> OnGetAsync(int Listid, string OwnerId)
     {
-        booklist = await _context.Lists.FindAsync(Name, OwnerId);
+        booklist = await _context.Lists.FindAsync(Listid, OwnerId);
 
         if (booklist == null)
         {
-            ReportError($"Booklist {Name} not found.");
+            ReportError($"Booklist with Listid {Listid} not found.");
             return Page();
         }
 
@@ -45,9 +45,9 @@ public class EditModel : BasePageModel
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            if (!BooklistExists(booklist.Name))
+            if (!BooklistExists())
             {
-                ReportError($"Booklist: {booklist.Name} was deleted by another process.", ex.Message);
+                ReportError($"Booklist: {booklist.Listname} was deleted by another process.", ex.Message);
                 return Page();
             }
             else
@@ -66,9 +66,9 @@ public class EditModel : BasePageModel
 
     }
 
-    private bool BooklistExists(string name)
+    private bool BooklistExists()
     {
-        return _context.Lists.Any(l => l.Name.Equals(name) && l.Ownerid.Equals(booklist.Ownerid));
+        return _context.Lists.Any(l => l.Listid.Equals(booklist.Listid) && l.Ownerid.Equals(booklist.Ownerid));
     }
 
 

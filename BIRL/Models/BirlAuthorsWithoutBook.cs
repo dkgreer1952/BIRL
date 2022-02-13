@@ -1,9 +1,9 @@
 ﻿namespace BIRL.Models;
 
-public partial class BirlAuthorsWithoutBooks
+public partial class BirlAuthorsWithoutBook
 {
     public int Authorid { get; set; }
-    public string Author { get; set; }
+    public string Authorname { get; set; }
     public DateTime Moddate { get; set; }
     public string Ownerid { get; set; }
 }

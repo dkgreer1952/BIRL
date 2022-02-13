@@ -62,8 +62,8 @@
                                                         string lastName = string.Empty;
                                                         if (Model.AssignedAuthors != null && Model.AssignedAuthors.Count > 0)
                                                         {
-                                                            int comma = Model.AssignedAuthors[0].Name.IndexOf(',');
-                                                            lastName = comma != -1 ? Model.AssignedAuthors[0].Name.Substring(0, comma) : Model.AssignedAuthors[0].Name;
+                                                            int comma = Model.AssignedAuthors[0].Authorname.IndexOf(',');
+                                                            lastName = comma != -1 ? Model.AssignedAuthors[0].Authorname.Substring(0, comma) : Model.AssignedAuthors[0].Authorname;
                                                         }
                                                     }
                                                     <a href="#" onclick="GoodReads('Book_Title', '@lastName');" title="Look up on Goodreads"><i class="fab fa-goodreads fa-2x"></i></a>
@@ -183,16 +183,16 @@
                                         {
                                             <tr>
                                                 @{
-                                                    string authorid = $"author.id.{author.AuthorID}";
-                                                    string authorname = $"author.name.{author.AuthorID}";
-                                                    dAuthor["AuthorId"] = author.AuthorID.ToString();
+                                                    string authorid = $"author.id.{author.Authorid}";
+                                                    string authorname = $"author.name.{author.Authorid}";
+                                                    dAuthor["AuthorId"] = author.Authorid.ToString();
                                                     dAuthor["OwnerId"] = author.Ownerid;
                                                 }
 
-                                                <td style="display:none;"><input type="hidden" name="@authorid" value="@author.AuthorID" /></td>
-                                                <td style="display:none;"><input type="hidden" name="@authorname" value="@author.Name" /></td>
-                                                <td style="width:350px;"><a asp-page="/Authors/Edit" asp-all-route-data="dAuthor" target="_blank" title="Edit Author">@author.Name</a></td>
-                                                <td><a class="trash-icon" onclick="UnassignAuthor('@author.AuthorID');" href="#"></a></td>
+                                                <td style="display:none;"><input type="hidden" name="@authorid" value="@author.Authorid" /></td>
+                                                <td style="display:none;"><input type="hidden" name="@authorname" value="@author.Authorname" /></td>
+                                                <td style="width:350px;"><a asp-page="/Authors/Edit" asp-all-route-data="dAuthor" target="_blank" title="Edit Author">@author.Authorname</a></td>
+                                                <td><a class="trash-icon" onclick="UnassignAuthor('@author.Authorid');" href="#"></a></td>
                                             </tr>
                                         }
                                     }
@@ -282,11 +282,11 @@
                                         {
                                             <tr>
                                                 @{
-                                                    string genrename = $"genre.name.{@genre.Name}";
+                                                    string genrename = $"genre.name.{@genre.Genrename}";
                                                 }
-                                                <td style="display:none;"><input type="hidden" name="@genrename" value="@genre.Name" /></td>
-                                                <td style="width:350px;">@genre.Name</td>
-                                                <td><a class="trash-icon" onclick="UnassignGenre('@genre.Name');" href="#"></a></td>
+                                                <td style="display:none;"><input type="hidden" name="@genrename" value="@genre.Genrename" /></td>
+                                                <td style="width:350px;">@genre.Genrename</td>
+                                                <td><a class="trash-icon" onclick="UnassignGenre('@genre.Genreid');" href="#"></a></td>
                                             </tr>
                                         }
                                     }

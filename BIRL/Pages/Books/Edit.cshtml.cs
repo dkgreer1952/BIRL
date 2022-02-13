@@ -100,7 +100,7 @@ public class EditModel : BaseBooksPageModel
                 //Author links...
 
                 //First get the existing author links
-                var qryOrigAuthors = from a in _context.Booksauthorslink
+                var qryOrigAuthors = from a in _context.Booksauthorslinks
                                      where a.Bookid.Equals(Book.Bookid) && a.Ownerid.Equals(Book.Ownerid)
                                      select a;
 
@@ -110,14 +110,14 @@ public class EditModel : BaseBooksPageModel
 
                 foreach (var author in AssignedAuthors)
                 {
-                    var FindAuthor = OriginalAuthors.Find(a => a.Authorid.Equals(author.AuthorID));
+                    var FindAuthor = OriginalAuthors.Find(a => a.Authorid.Equals(author.Authorid));
 
                     if (FindAuthor == null)
                     {
-                        _context.Booksauthorslink.Add(new Booksauthorslink
+                        _context.Booksauthorslinks.Add(new Booksauthorslink
                         {
                             Bookid = Book.Bookid,
-                            Authorid = author.AuthorID,
+                            Authorid = author.Authorid,
                             Ownerid = Book.Ownerid
                         });
                     }
@@ -127,24 +127,24 @@ public class EditModel : BaseBooksPageModel
 
                 foreach (var origAuthor in OriginalAuthors)
                 {
-                    var FindAuthor = AssignedAuthors.Find(a => a.AuthorID.Equals(origAuthor.Authorid));
+                    var FindAuthor = AssignedAuthors.Find(a => a.Authorid.Equals(origAuthor.Authorid));
 
                     if (FindAuthor == null)
                     {
-                        var oldAuthor = _context.Booksauthorslink.Where(a => a.Authorid.Equals(origAuthor.Authorid)
+                        var oldAuthor = _context.Booksauthorslinks.Where(a => a.Authorid.Equals(origAuthor.Authorid)
                                                             && a.Bookid.Equals(Book.Bookid)
                                                             && a.Ownerid.Equals(Book.Ownerid)).FirstOrDefault();
 
                         if (oldAuthor != null)
                         {
-                            _context.Booksauthorslink.Remove(oldAuthor);
+                            _context.Booksauthorslinks.Remove(oldAuthor);
                         }
                     }
                 }
 
                 //Booklist links...
 
-                var qryOrigLists = from l in _context.Bookslistslink
+                var qryOrigLists = from l in _context.Bookslistslinks
                                    where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
                                    select l;
 
@@ -154,14 +154,14 @@ public class EditModel : BaseBooksPageModel
 
                 foreach (var list in AssignedLists)
                 {
-                    var FindList = OrigLists.Find(l => l.Listid.Equals(list.ListName));
+                    var FindList = OrigLists.Find(l => l.Listid.Equals(list.Listid));
 
                     if (FindList == null)
                     {
-                        _context.Bookslistslink.Add(new Bookslistslink
+                        _context.Bookslistslinks.Add(new Bookslistslink
                         {
                             Bookid = Book.Bookid,
-                            Listid = list.ListName,
+                            Listid = list.Listid,
                             Rank = list.Rank,
                             Ownerid = Book.Ownerid
                         });
@@ -176,24 +176,24 @@ public class EditModel : BaseBooksPageModel
 
                 foreach (var origList in OrigLists)
                 {
-                    var FindList = AssignedLists.Find(l => l.ListName.Equals(origList.Listid));
+                    var FindList = AssignedLists.Find(l => l.Listid.Equals(origList.Listid));
 
                     if (FindList == null)
                     {
-                        var oldList = _context.Bookslistslink.Where(l => l.Listid.Equals(origList.Listid)
+                        var oldList = _context.Bookslistslinks.Where(l => l.Listid.Equals(origList.Listid)
                                                                 && l.Bookid.Equals(Book.Bookid)
                                                                 && l.Ownerid.Equals(Book.Ownerid)).FirstOrDefault();
 
                         if (oldList != null)
                         {
-                            _context.Bookslistslink.Remove(oldList);
+                            _context.Bookslistslinks.Remove(oldList);
                         }
                     }
                 }
 
                 //Genre links...
 
-                var qryOrigGenres = from g in _context.Booksgenrelink
+                var qryOrigGenres = from g in _context.Booksgenrelinks
                                     where g.Bookid.Equals(Book.Bookid) && g.Ownerid.Equals(Book.Ownerid)
                                     select g;
 
@@ -203,14 +203,14 @@ public class EditModel : BaseBooksPageModel
 
                 foreach (var assignedgenre in AssignedGenres)
                 {
-                    var FindGenre = OrigGenres.Find(g => g.Genreid.Equals(assignedgenre.Name));
+                    var FindGenre = OrigGenres.Find(g => g.Genreid.Equals(assignedgenre.Genreid));
 
                     if (FindGenre == null)
                     {
-                        _context.Booksgenrelink.Add(new Booksgenrelink
+                        _context.Booksgenrelinks.Add(new Booksgenrelink
                         {
                             Bookid = Book.Bookid,
-                            Genreid = assignedgenre.Name,
+                            Genreid = assignedgenre.Genreid,
                             Ownerid = Book.Ownerid
                         });
                     }
@@ -220,17 +220,17 @@ public class EditModel : BaseBooksPageModel
 
                 foreach (var origGenre in OrigGenres)
                 {
-                    var FindGenre = AssignedGenres.Find(g => g.Name.Equals(origGenre.Genreid));
+                    var FindGenre = AssignedGenres.Find(g => g.Genreid.Equals(origGenre.Genreid));
 
                     if (FindGenre == null)
                     {
-                        var oldGenre = _context.Booksgenrelink.Where(g => g.Genreid.Equals(origGenre.Genreid)
+                        var oldGenre = _context.Booksgenrelinks.Where(g => g.Genreid.Equals(origGenre.Genreid)
                                                                 && g.Bookid.Equals(Book.Bookid)
                                                                 && g.Ownerid.Equals(Book.Ownerid)).FirstOrDefault();
 
                         if (oldGenre != null)
                         {
-                            _context.Booksgenrelink.Remove(oldGenre);
+                            _context.Booksgenrelinks.Remove(oldGenre);
                         }
                     }
                 }

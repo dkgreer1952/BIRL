@@ -1,8 +1,9 @@
 ﻿namespace BIRL.Models;
 
-public partial class BirlLists
+public partial class BirlList
 {
-    public string Name { get; set; }
+    public int Listid { get; set; }
+    public string Listname { get; set; }
     public string Description { get; set; }
     public string Listurl { get; set; }
     public string Ownerid { get; set; }

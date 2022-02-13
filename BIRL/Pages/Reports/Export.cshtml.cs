@@ -46,7 +46,7 @@ public static class Export
         public const string Spreadsheet = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
         public const string XMLFile = "application/xhtml+xml";
     }
-    public static MemoryStream ExportExcel(IList<Book> books, BIRLContext _context, string user = "BIRL")
+    public static MemoryStream ExportExcel(IList<BookEx> books, BIRLContext _context, string user = "BIRL")
     {
         //This array sets the order of the columns
         var Columns = new string[]
@@ -159,8 +159,8 @@ public static class Export
 
         var qryLists = from l in _context.Lists
                        where l.Ownerid.Equals(books[0].Ownerid)
-                       orderby l.Name
-                       select l.Name;
+                       orderby l.Listname
+                       select l.Listname;
 
         int col = Columns.Length;
 
@@ -180,7 +180,7 @@ public static class Export
 
         ICell cell;
 
-        var lstBooksForUser = _context.Bookslistslink.Where(o => o.Ownerid.Equals(books[0].Ownerid)).ToList();
+        var lstBooksForUser = _context.Bookslistslinks.Include(list => list.List).Where(o => o.Ownerid.Equals(books[0].Ownerid)).ToList();
 
         foreach (var book in books)
         {
@@ -278,7 +278,7 @@ public static class Export
 
             foreach (Bookslistslink list in lstBooksForUser.Where(b => b.Bookid.Equals(book.Bookid)))
             {
-                cell = row.CreateCell((int)ColHash[list.Listid]);
+                cell = row.CreateCell((int)ColHash[list.List.Listname]);
                 cell.CellStyle = centerStyle;
 
                 if (list.Rank == null)
@@ -369,8 +369,8 @@ public static class Export
 
         var qryLists = from l in _context.Lists
                        where l.Ownerid.Equals(books[0].Ownerid)
-                       orderby l.Name
-                       select l.Name;
+                       orderby l.Listname
+                       select l.Listname;
 
         int col = Columns.Length;
 
@@ -389,7 +389,7 @@ public static class Export
 
         ICell cell;
 
-        var lstBooksForUser = _context.Bookslistslink.Where(o => o.Ownerid.Equals(books[0].Ownerid)).ToList();
+        var lstBooksForUser = _context.Bookslistslinks.Where(o => o.Ownerid.Equals(books[0].Ownerid)).ToList();
 
         foreach (var book in books)
         {
@@ -404,7 +404,7 @@ public static class Export
             cell.CellStyle = WrapStyle;
 
             cell = row.CreateCell((int)ColHash[ColumnNames.Author]);
-            cell.SetCellValue(book.Author);
+            cell.SetCellValue(book.Authorname);
             cell.CellStyle = WrapStyle;
 
             cell = row.CreateCell((int)ColHash[ColumnNames.FirstPublished]);
@@ -454,7 +454,7 @@ public static class Export
         return outstream;
 
     }
-    public static MemoryStream ExportExcel(IList<BirlAuthorsNumbooks> Items, string user = "BIRL")
+    public static MemoryStream ExportExcel(IList<BirlAuthorsNumbook> Items, string user = "BIRL")
     {
         if (Items == null || Items.Count == 0)
         {
@@ -500,7 +500,7 @@ public static class Export
             IRow row = excelSheet.CreateRow(r);
 
             ICell AuthorCell = row.CreateCell(0);
-            AuthorCell.SetCellValue(item.Author);
+            AuthorCell.SetCellValue(item.Authorname);
             AuthorCell.CellStyle = WrapStyle;
 
             ICell NumbooksCell = row.CreateCell(1);
@@ -528,7 +528,7 @@ public static class Export
 
         return outstream;
     }
-    public static MemoryStream ExportExcel(IList<Book> books, string user = "BIRL")
+    public static MemoryStream ExportExcel(IList<BookEx> books, string user = "BIRL")
     {
 
         //This array sets the order of the columns
@@ -697,7 +697,7 @@ public static class Export
             foreach (var author in book.SortedAuthors)
             {
                 XmlNode authorNode = returnXml.CreateNode("element", "Author", "");
-                authorNode.InnerText = author.Authors.Author;
+                authorNode.InnerText = author.Author.Authorname;
                 newBook.AppendChild(authorNode);
             }
 
@@ -784,7 +784,7 @@ public static class Export
                 newBook.AppendChild(BookList);
                 XmlNode ListID = returnXml.CreateNode("element", "ListID", "");
                 BookList.AppendChild(ListID);
-                ListID.InnerText = list.Listid;
+                ListID.InnerText = list.List.Listname;
 
                 if (list.Rank != null)
                 {
@@ -797,7 +797,7 @@ public static class Export
             foreach (var genre in book.SortedGenres)
             {
                 XmlNode genreNode = returnXml.CreateNode("element", "Genre", "");
-                genreNode.InnerText = genre.Genreid;
+                genreNode.InnerText = genre.Genre.Genrename;
                 newBook.AppendChild(genreNode);
             }
         }
@@ -808,13 +808,13 @@ public static class Export
     }
 }
 
-public class BooksEx : Models.Books
+public class BooksEx : Models.Book
 {
     public BooksEx()
     {
     }
 
-    public BooksEx(Models.Books book)
+    public BooksEx(Models.Book book)
     {
         Bookid = book.Bookid;
         Title = book.Title;
@@ -833,21 +833,21 @@ public class BooksEx : Models.Books
         Moddate = book.Moddate;
         ThumbnailUrl = book.ThumbnailUrl;
         PreviewUrl = book.PreviewUrl;
-        Booksauthorslink = book.Booksauthorslink;
-        Booksgenrelink = book.Booksgenrelink;
-        Bookslistslink = book.Bookslistslink;
+        Booksauthorslinks = book.Booksauthorslinks;
+        Booksgenrelinks = book.Booksgenrelinks;
+        Bookslistslinks = book.Bookslistslinks;
     }
     public string AuthorsConcat
     {
         get
         {
-            if (Booksauthorslink != null)
+            if (Booksauthorslinks != null)
             {
                 StringBuilder sbAuthor = new();
 
                 foreach (var author in SortedAuthors)
                 {
-                    sbAuthor.Append($"{author.Authors.Author};");
+                    sbAuthor.Append($"{author.Author.Authorname};");
                 }
 
                 return sbAuthor.ToString();
@@ -863,8 +863,8 @@ public class BooksEx : Models.Books
     {
         get
         {
-            var qrySortAuthors = from a in Booksauthorslink
-                                 orderby a.Authors.Author
+            var qrySortAuthors = from a in Booksauthorslinks
+                                 orderby a.Author.Authorname
                                  select a;
 
             return qrySortAuthors.ToList();
@@ -875,7 +875,7 @@ public class BooksEx : Models.Books
     {
         get
         {
-            var qrySortedLists = from l in Bookslistslink
+            var qrySortedLists = from l in Bookslistslinks
                                  orderby l.Listid
                                  select l;
 
@@ -887,7 +887,7 @@ public class BooksEx : Models.Books
     {
         get
         {
-            var qrySortedGenres = from g in Booksgenrelink
+            var qrySortedGenres = from g in Booksgenrelinks
                                   orderby g.Genreid
                                   select g;
 
@@ -900,7 +900,7 @@ public class ExportModel : BasePageModel
 {
     public List<BooksEx> BooksExList { get; set; }
 
-    private IList<Book> books;
+    private IList<BookEx> books;
 
     public string message;
 
@@ -914,7 +914,7 @@ public class ExportModel : BasePageModel
     private string GetSort(string Column, string SortDir, string User)
     {
         //Look up the sort query for this column from the BIRLCONFIG table
-        var qrySort = from c in _context.Birlconfig
+        var qrySort = from c in _context.Birlconfigs
                       where c.Ownerid.Equals(User)
                       && c.Configcategory.Equals("SORT")
                       && c.Sortdir.Equals(SortDir)
@@ -981,10 +981,10 @@ public class ExportModel : BasePageModel
         else if (ExportType == "XML")
         {
             var qryBooks = from b in _context.Books
-                            .Include(authors => authors.Booksauthorslink)
-                                .ThenInclude(a => a.Authors)
-                            .Include(lists => lists.Bookslistslink)
-                            .Include(genres => genres.Booksgenrelink)
+                            .Include(authors => authors.Booksauthorslinks)
+                                .ThenInclude(a => a.Author)
+                            .Include(lists => lists.Bookslistslinks)
+                            .Include(genres => genres.Booksgenrelinks)
                            where b.Ownerid.Equals(DataOwner)
                            select b;
 

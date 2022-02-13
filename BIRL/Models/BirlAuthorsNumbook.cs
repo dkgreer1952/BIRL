@@ -1,9 +1,9 @@
 ﻿namespace BIRL.Models;
 
-public partial class BirlAuthorsNumbooks
+public partial class BirlAuthorsNumbook
 {
     public int Authorid { get; set; }
-    public string Author { get; set; }
+    public string Authorname { get; set; }
     public decimal? Numbooks { get; set; }
     public decimal? Have { get; set; }
     public decimal? Read { get; set; }

@@ -14,12 +14,6 @@ public class ColumnSort
     public string DescSort { get; set; }
 }
 
-public class Filter
-{
-    public int FilterID { get; set; }
-    public string Description { get; set; }
-    public string Query { get; set; }
-}
 public class IndexModel : BasePageModel
 {
     public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
@@ -73,7 +67,7 @@ public class IndexModel : BasePageModel
     {
         FormOwner = ConfigOwner;
 
-        var qrySort = from s in _context.Birlconfig
+        var qrySort = from s in _context.Birlconfigs
                       where s.Ownerid.Equals(FormOwner)
                       && s.Configcategory.Equals("SORT")
                       orderby s.ConfigKey
@@ -123,14 +117,14 @@ public class IndexModel : BasePageModel
         {
             FilterList.Add(new Filter
             {
-                FilterID = filter.Filterid,
+                Filterid = filter.Filterid,
                 Description = filter.Description,
-                Query = filter.Filter
+                Query = filter.Query
             });
         }
 
         //Options
-        var qryDescriptions = from o in _context.Birlconfig
+        var qryDescriptions = from o in _context.Birlconfigs
                               where o.Configcategory.Equals("OPTION")
                               && o.Ownerid.Equals(FormOwner)
                               && o.ConfigKey.Equals("TOOLTIPS")
@@ -145,7 +139,7 @@ public class IndexModel : BasePageModel
             chkDescriptions = Options.Equals("X");
         }
 
-        var qryBanner = from o in _context.Birlconfig
+        var qryBanner = from o in _context.Birlconfigs
                         where o.Configcategory.Equals("OPTION")
                         && o.Ownerid.Equals("ALL")
                         && o.ConfigKey.Equals("BANNER")
@@ -177,7 +171,7 @@ public class IndexModel : BasePageModel
 
                 FilterList.Add(new Filter
                 {
-                    FilterID = filterid,
+                    Filterid = filterid,
                     Description = filterdescription,
                     Query = filterquery
                 });
@@ -227,25 +221,29 @@ public class IndexModel : BasePageModel
 
                 try
                 {
+                    var qryDeleteFilters = from f in _context.Filters
+                                           where f.Ownerid.Equals(FormOwner)
+                                           select f;
+
                     //Delete all the filters for this user...
-                    _context.Filters.RemoveRange(_context.Filters.Where(f => f.Ownerid.Equals(FormOwner)));
+                    _context.Filters.RemoveRange(qryDeleteFilters);
 
                     //Add the filters from the form
 
                     foreach (var filter in FilterList)
                     {
-                        _context.Filters.Add(new Filters
+                        _context.Filters.Add(new Filter
                         {
-                            Filterid = filter.FilterID,
+                            Filterid = filter.Filterid+1,
                             Description = filter.Description,
-                            Filter = filter.Query,
+                            Query = filter.Query,
                             Ownerid = FormOwner
                         });
                     }
 
                     //Update the column sort values
 
-                    var qrySort = from s in _context.Birlconfig
+                    var qrySort = from s in _context.Birlconfigs
                                   where s.Ownerid.Equals(FormOwner)
                                   && s.Configcategory.Equals("SORT")
                                   orderby s.ConfigKey
@@ -265,7 +263,7 @@ public class IndexModel : BasePageModel
 
                     //Save the options
 
-                    var qryToolTips = from o in _context.Birlconfig
+                    var qryToolTips = from o in _context.Birlconfigs
                                       where o.Configcategory.Equals("OPTION")
                                       && o.ConfigKey.Equals("TOOLTIPS")
                                       && o.Ownerid.Equals(FormOwner)
@@ -278,7 +276,7 @@ public class IndexModel : BasePageModel
                         ToolTips.ConfigValue = chkDescriptions ? "X" : null;
                     }
 
-                    var qryBanner = from o in _context.Birlconfig
+                    var qryBanner = from o in _context.Birlconfigs
                                     where o.Configcategory.Equals("OPTION")
                                     && o.ConfigKey.Equals("BANNER")
                                     select o;
@@ -335,20 +333,20 @@ public class IndexModel : BasePageModel
                 {
                     foreach (var filter in FilterList)
                     {
-                        filter.FilterID += 1;
+                        filter.Filterid += 1;
                     }
 
                     FilterList.Insert(0, new Filter
                     {
-                        FilterID = 0
+                        Filterid = 0
                     });
 
                 }
-                else if (iRow == FilterList.Count - 1)
+                else if (iRow == FilterList.Count-1)
                 {
                     FilterList.Add(new Filter
                     {
-                        FilterID = iRow + 1
+                        Filterid = iRow + 1
                     });
                 }
                 else
@@ -358,7 +356,7 @@ public class IndexModel : BasePageModel
                     int i = 0;
                     foreach (var filter in FilterList)
                     {
-                        filter.FilterID = i++;
+                        filter.Filterid = i++;
                     }
                 }
             }
@@ -374,10 +372,10 @@ public class IndexModel : BasePageModel
             {
                 //Rows are zero-based.  Move this row up
                 int iRow = int.Parse(RowNum);
-                FilterList[iRow].FilterID = iRow - 1;
-                FilterList[iRow - 1].FilterID = iRow;
+                FilterList[iRow].Filterid = iRow - 1;
+                FilterList[iRow - 1].Filterid = iRow;
 
-                FilterList.Sort((a, b) => a.FilterID.CompareTo(b.FilterID));
+                FilterList.Sort((a, b) => a.Filterid.CompareTo(b.Filterid));
 
             }
             else if (Action.Equals("MoveRowDown"))
@@ -385,10 +383,10 @@ public class IndexModel : BasePageModel
                 //Rows are zero-based.  Move this row down
                 int iRow = int.Parse(RowNum);
 
-                FilterList[iRow].FilterID = iRow + 1;
-                FilterList[iRow + 1].FilterID = iRow;
+                FilterList[iRow].Filterid = iRow + 1;
+                FilterList[iRow + 1].Filterid = iRow;
 
-                FilterList.Sort((a, b) => a.FilterID.CompareTo(b.FilterID));
+                FilterList.Sort((a, b) => a.Filterid.CompareTo(b.Filterid));
             }
 
         }

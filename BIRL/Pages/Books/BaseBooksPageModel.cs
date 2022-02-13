@@ -4,26 +4,13 @@ using BIRL_Lib;
 
 namespace BIRL.Pages.Books;
 
-public class Author
-{
-    public Author() { }
-    public Author(Models.Authors inAuthor)
-    {
-        AuthorID = inAuthor.Authorid;
-        Name = inAuthor.Author;
-        Ownerid = inAuthor.Ownerid;
-    }
-    public int AuthorID { get; set; }
-    public string Name { get; set; }
-    public string Ownerid { get; set; }
-}
-
 public class AuthorList : List<Author>
 {
 }
 
 public class Booklist
 {
+    public int Listid { get; set; }
     public string ListName { get; set; }
     public string Description { get; set; }
     public int? Rank { get; set; }
@@ -54,7 +41,7 @@ public class BaseBooksPageModel : BasePageModel
     public string msgInfo { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public Models.Books Book { get; set; }
+    public Models.Book Book { get; set; }
 
     [BindProperty(SupportsGet = true)]
     public bool chkHardcover { get; set; }
@@ -109,20 +96,20 @@ public class BaseBooksPageModel : BasePageModel
     private void LoadUnassignedAuthors()
     {
         // Refresh authors dropist
-        IQueryable<Models.Authors> qryUnassignedAuthors = from a in _context.Authors
+        IQueryable<Models.Author> qryUnassignedAuthors = from a in _context.Authors
                                                           where a.Ownerid.Equals(Book.Ownerid)
-                                                          orderby a.Author.ToLower()
+                                                          orderby a.Authorname.ToLower()
                                                           select a;
 
         if (AssignedAuthors != null)
         {
             foreach (Author author in AssignedAuthors)
             {
-                qryUnassignedAuthors = qryUnassignedAuthors.Where(a => !a.Authorid.Equals(author.AuthorID));
+                qryUnassignedAuthors = qryUnassignedAuthors.Where(a => !a.Authorid.Equals(author.Authorid));
             }
         }
 
-        UnassignedAuthors = new SelectList(qryUnassignedAuthors.ToList(), "Authorid", "Author");
+        UnassignedAuthors = new SelectList(qryUnassignedAuthors.ToList(), "Authorid", "Authorname");
 
     }
     private void LoadUnassignedLists()
@@ -131,8 +118,8 @@ public class BaseBooksPageModel : BasePageModel
 
         var qryUnassignedLists = from l in _context.Lists
                                  where l.Ownerid.Equals(Book.Ownerid)
-                                 orderby l.Name
-                                 select l.Name;
+                                 orderby l.Listname
+                                 select l.Listname;
 
         if (AssignedLists != null)
         {
@@ -151,14 +138,14 @@ public class BaseBooksPageModel : BasePageModel
 
         var qryUnassignedGenres = from g in _context.Genres
                                   where g.Ownerid.Equals(Book.Ownerid)
-                                  orderby g.Genre
-                                  select g.Genre;
+                                  orderby g.Genrename
+                                  select g.Genrename;
 
         if (AssignedGenres != null)
         {
             foreach (var genre in AssignedGenres)
             {
-                qryUnassignedGenres = qryUnassignedGenres.Where(g => !g.Equals(genre.Name));
+                qryUnassignedGenres = qryUnassignedGenres.Where(g => !g.Equals(genre.Genrename));
             }
         }
 
@@ -174,7 +161,7 @@ public class BaseBooksPageModel : BasePageModel
     protected void GetAssignedAuthors()
     {
 
-        var qryAssignedAuthorIDs = from a in _context.Booksauthorslink
+        var qryAssignedAuthorIDs = from a in _context.Booksauthorslinks
                                    where a.Bookid.Equals(Book.Bookid) && a.Ownerid.Equals(Book.Ownerid)
                                    select a.Authorid;
 
@@ -190,21 +177,21 @@ public class BaseBooksPageModel : BasePageModel
 
             foreach (int id in authorids)
             {
-                Models.Authors author = qryAssignedAuthors.Where(a => a.Authorid.Equals(id)).FirstOrDefault();
+                Models.Author author = qryAssignedAuthors.Where(a => a.Authorid.Equals(id)).FirstOrDefault();
 
                 if (author != null)
                 {
                     authors.Add(new Author
                     {
-                        AuthorID = author.Authorid,
-                        Name = author.Author,
+                        Authorid = author.Authorid,
+                        Authorname = author.Authorname,
                         Ownerid = author.Ownerid
                     });
                 }
             }
 
             var qrySortedAuthors = from a in authors
-                                   orderby a.Name
+                                   orderby a.Authorname
                                    select a;
 
             AssignedAuthors = new AuthorList();
@@ -213,8 +200,8 @@ public class BaseBooksPageModel : BasePageModel
             {
                 AssignedAuthors.Add(new Author
                 {
-                    Name = author.Name,
-                    AuthorID = author.AuthorID,
+                    Authorname = author.Authorname,
+                    Authorid = author.Authorid,
                     Ownerid = author.Ownerid
                 });
             }
@@ -222,7 +209,7 @@ public class BaseBooksPageModel : BasePageModel
     }
     protected void GetAssignedLists()
     {
-        var qryAssignedLists = from l in _context.Bookslistslink
+        var qryAssignedLists = from l in _context.Bookslistslinks
                                where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
                                select l;
 
@@ -236,14 +223,15 @@ public class BaseBooksPageModel : BasePageModel
 
             foreach (var list in theLists)
             {
-                var qryDescription = from l in _context.Lists
-                                     where l.Name.Equals(list.Listid) && l.Ownerid.Equals(Book.Ownerid)
-                                     select l.Description;
+                var qryList = from l in _context.Lists
+                                     where l.Listid.Equals(list.Listid) && l.Ownerid.Equals(Book.Ownerid)
+                                     select l;
 
                 bookLists.Add(new Booklist
                 {
-                    ListName = list.Listid,
-                    Description = qryDescription.First(),
+                    Listid = list.Listid,
+                    ListName = qryList.First().Listname,
+                    Description = qryList.First().Description,
                     Rank = list.Rank
                 });
             }
@@ -265,20 +253,24 @@ public class BaseBooksPageModel : BasePageModel
     }
     protected void GetAssignedGenres()
     {
-        var qryAssignedGenres = from g in _context.Booksgenrelink
+        var qryAssignedGenreIds = from g in _context.Booksgenrelinks
                                 where g.Bookid.Equals(Book.Bookid) && g.Ownerid.Equals(Book.Ownerid)
-                                orderby g.Genreid
-                                select new Genre(g.Genreid, g.Ownerid);
+                                select g.Genreid;
+
+        var qryGenre = from g in _context.Genres
+                      where g.Ownerid.Equals(Book.Ownerid)
+                      select g;
 
         AssignedGenres = new GenreList();
 
-        var theGenres = qryAssignedGenres.ToList();
+        var theGenres = qryAssignedGenreIds.ToList();
 
         if (theGenres != null && theGenres.Count > 0)
         {
             foreach (var genre in theGenres)
             {
-                AssignedGenres.Add(genre);
+                var theGenre = qryGenre.Where(g => g.Genreid.Equals(genre)).First();
+                AssignedGenres.Add(theGenre);
             }
         }
     }
@@ -300,7 +292,7 @@ public class BaseBooksPageModel : BasePageModel
                 //Another page or process could have deleted this list out from under us since the last form load
                 //Verify it still exists before adding it to the AssignedLists
 
-                if (_context.Lists.Any(l => l.Name.Equals(listname) && l.Ownerid.Equals(Book.Ownerid)))
+                if (_context.Lists.Any(l => l.Listname.Equals(listname) && l.Ownerid.Equals(Book.Ownerid)))
                 {
                     var rank = Request.Form[$"list.rank.{listname}"];
 
@@ -322,16 +314,22 @@ public class BaseBooksPageModel : BasePageModel
                     var IsAdded = Request.Form[$"list.added.{listname}"];
 
                     var qryList = from l in _context.Lists
-                                  where l.Name.Equals(listname) && l.Ownerid.Equals(Book.Ownerid)
-                                  select l.Description;
+                                  where l.Listname.Equals(listname) && l.Ownerid.Equals(Book.Ownerid)
+                                  select l;
 
-                    AssignedLists.Add(new Booklist
+                    var theList = qryList.FirstOrDefault();
+
+                    if (theList != null)
                     {
-                        ListName = listname,
-                        Rank = nrank,
-                        Description = qryList.FirstOrDefault(),
-                        Added = !string.IsNullOrEmpty(IsAdded)
-                    });
+                        AssignedLists.Add(new Booklist
+                        {
+                            Listid = theList.Listid,
+                            ListName = theList.Listname,
+                            Rank = nrank,
+                            Description = theList.Description,
+                            Added = !string.IsNullOrEmpty(IsAdded)
+                        });
+                    }
                 }
             }
             else if (key.StartsWith("author.id"))
@@ -345,8 +343,8 @@ public class BaseBooksPageModel : BasePageModel
                 {
                     AssignedAuthors.Add(new Author
                     {
-                        Name = _context.Authors.First(a => a.Authorid.Equals(authorid) && a.Ownerid.Equals(Book.Ownerid)).Author, //Author name may have been edited
-                        AuthorID = authorid,
+                        Authorname = _context.Authors.First(a => a.Authorid.Equals(authorid) && a.Ownerid.Equals(Book.Ownerid)).Authorname, //Author name may have been edited
+                        Authorid = authorid,
                         Ownerid = Book.Ownerid
                     });
                 }
@@ -358,9 +356,11 @@ public class BaseBooksPageModel : BasePageModel
                 //Another page or process could have deleted this genre out from under us since the last form load
                 //Verify it still exists before adding it to the AssignedGenres
 
-                if (_context.Genres.Any(g => g.Genre.Equals(genre) && g.Ownerid.Equals(Book.Ownerid)))
+                var theGenre = _context.Genres.FirstOrDefault(g => g.Genrename.Equals(genre) && g.Ownerid.Equals(Book.Ownerid));
+
+                if (theGenre != null)
                 {
-                    AssignedGenres.Add(new Genre(genre, Book.Ownerid));
+                    AssignedGenres.Add(theGenre);
                 }
             }
             else if (key.Equals("DeleteAuthor"))
@@ -464,7 +464,7 @@ public class BaseBooksPageModel : BasePageModel
 
                         //See if this author is already assigned to this book
 
-                        if (!AssignedAuthors.Any(a => a.Name.Equals(authorSearch, StringComparison.OrdinalIgnoreCase) && a.Ownerid.Equals(Book.Ownerid)))
+                        if (!AssignedAuthors.Any(a => a.Authorname.Equals(authorSearch, StringComparison.OrdinalIgnoreCase) && a.Ownerid.Equals(Book.Ownerid)))
                         {
                             //See if we have an author by this name in the database
 
@@ -472,7 +472,7 @@ public class BaseBooksPageModel : BasePageModel
                                                     where x.Ownerid.Equals(Book.Ownerid)
                                                     select x;
 
-                            var ExistingAuthor = qryExistingAuthor.Where(x => x.Author.Equals(authorSearch)).FirstOrDefault();
+                            var ExistingAuthor = qryExistingAuthor.Where(x => x.Authorname.Equals(authorSearch)).FirstOrDefault();
 
                             if (ExistingAuthor == null)
                             {
@@ -481,7 +481,7 @@ public class BaseBooksPageModel : BasePageModel
 
                                 authorName = $"{authorLast}, {authorFirst}".Trim();
 
-                                ExistingAuthor = qryExistingAuthor.Where(x => x.Author.Equals(authorName)).FirstOrDefault();
+                                ExistingAuthor = qryExistingAuthor.Where(x => x.Authorname.Equals(authorName)).FirstOrDefault();
 
                                 if (ExistingAuthor == null)
                                 {
@@ -489,7 +489,7 @@ public class BaseBooksPageModel : BasePageModel
                                     //be in two parts.
 
                                     authorName = $"{authorMI} {authorLast}, {authorFirst}".Trim();
-                                    ExistingAuthor = qryExistingAuthor.Where(x => x.Author.Equals(authorName)).FirstOrDefault();
+                                    ExistingAuthor = qryExistingAuthor.Where(x => x.Authorname.Equals(authorName)).FirstOrDefault();
                                 }
                             }
 
@@ -498,13 +498,13 @@ public class BaseBooksPageModel : BasePageModel
                                 //Verify that the author just found is not already in AssignedAuthors
                                 //before we add them.
 
-                                if (!AssignedAuthors.Any(a => a.AuthorID.Equals(ExistingAuthor.Authorid)
+                                if (!AssignedAuthors.Any(a => a.Authorid.Equals(ExistingAuthor.Authorid)
                                                                             && a.Ownerid.Equals(ExistingAuthor.Ownerid)))
                                 {
                                     AssignedAuthors.Add(new Author
                                     {
-                                        AuthorID = ExistingAuthor.Authorid,
-                                        Name = ExistingAuthor.Author,
+                                        Authorid = ExistingAuthor.Authorid,
+                                        Authorname = ExistingAuthor.Authorname,
                                         Ownerid = ExistingAuthor.Ownerid
                                     });
                                 };
@@ -546,11 +546,11 @@ public class BaseBooksPageModel : BasePageModel
                     g++;
 
                     //If this genre is not already assigned, see if we have it in the database
-                    if (!AssignedGenres.Any(g => g.Name.Equals(genre, StringComparison.OrdinalIgnoreCase)))
+                    if (!AssignedGenres.Any(g => g.Genrename.Equals(genre, StringComparison.OrdinalIgnoreCase)))
                     {
                         var qryGenre = from x in _context.Genres
-                                       where x.Genre.Equals(genre) && x.Ownerid.Equals(Book.Ownerid)
-                                       select new Genre(x.Genre, x.Ownerid);
+                                       where x.Genrename.Equals(genre) && x.Ownerid.Equals(Book.Ownerid)
+                                       select x;
 
                         var ExistingGenre = qryGenre.FirstOrDefault();
 
@@ -575,30 +575,25 @@ public class BaseBooksPageModel : BasePageModel
         //Add this author to the database and assign them to the book
         string NewAuthor = Request.Form["newauthor"];
 
-        _context.Authors.Add(new Models.Authors
+        _context.Authors.Add(new Models.Author
         {
-            Author = NewAuthor,
+            Authorname = NewAuthor,
             Ownerid = Book.Ownerid
         });
 
         _context.SaveChanges();
 
         var qryNewAuthor = from a in _context.Authors
-                           where a.Author.Equals(NewAuthor) && a.Ownerid.Equals(Book.Ownerid)
+                           where a.Authorname.Equals(NewAuthor) && a.Ownerid.Equals(Book.Ownerid)
                            select a;
 
         var theAuthor = qryNewAuthor.FirstOrDefault();
 
         if (theAuthor != null)
         {
-            AssignedAuthors.Add(new Author
-            {
-                AuthorID = theAuthor.Authorid,
-                Name = theAuthor.Author,
-                Ownerid = Book.Ownerid
-            });
+            AssignedAuthors.Add(theAuthor);
 
-            AssignedAuthors.Sort((a, b) => a.Name.CompareTo(b.Name));
+            AssignedAuthors.Sort((a, b) => a.Authorname.CompareTo(b.Authorname));
         }
 
         //Rebuild NewAuthors
@@ -632,17 +627,17 @@ public class BaseBooksPageModel : BasePageModel
 
             var qryAuthor = from a in _context.Authors
                             where a.Authorid.Equals(id) && a.Ownerid.Equals(Book.Ownerid)
-                            select a.Author;
+                            select a;
 
 
             AssignedAuthors.Add(new Author
             {
-                Name = qryAuthor.FirstOrDefault(),
-                AuthorID = id,
+                Authorname = qryAuthor.FirstOrDefault().Authorname,
+                Authorid = id,
                 Ownerid = Book.Ownerid
             });
 
-            AssignedAuthors.Sort((a, b) => a.Name.CompareTo(b.Name));
+            AssignedAuthors.Sort((a, b) => a.Authorname.CompareTo(b.Authorname));
 
             LoadUnassignedAuthors();
         }
@@ -651,10 +646,10 @@ public class BaseBooksPageModel : BasePageModel
     {
         if (DeleteAuthorID != 0)
         {
-            AssignedAuthors.RemoveAt(AssignedAuthors.FindIndex(a => a.AuthorID.Equals(DeleteAuthorID) && a.Ownerid.Equals(Book.Ownerid)));
+            AssignedAuthors.RemoveAt(AssignedAuthors.FindIndex(a => a.Authorid.Equals(DeleteAuthorID) && a.Ownerid.Equals(Book.Ownerid)));
         }
 
-        AssignedAuthors.Sort((a, b) => a.Name.CompareTo(b.Name));
+        AssignedAuthors.Sort((a, b) => a.Authorname.CompareTo(b.Authorname));
 
         LoadUnassignedAuthors();
 
@@ -664,7 +659,7 @@ public class BaseBooksPageModel : BasePageModel
         if (!string.IsNullOrEmpty(SelectedList) && SelectedList != "Top")
         {
             var qryList = from l in _context.Lists
-                          where l.Name.Equals(SelectedList) && l.Ownerid.Equals(Book.Ownerid)
+                          where l.Listname.Equals(SelectedList) && l.Ownerid.Equals(Book.Ownerid)
                           select l.Description;
 
             AssignedLists.Add(new Booklist
@@ -691,17 +686,23 @@ public class BaseBooksPageModel : BasePageModel
     {
         if (!string.IsNullOrEmpty(SelectedGenre) && SelectedGenre != "Top")
         {
-            AssignedGenres.Add(new Genre(SelectedGenre, Book.Ownerid));
+            var theGenre = _context.Genres.Where(g => g.Genrename.Equals(SelectedGenre) && g.Ownerid.Equals(Book.Ownerid)).FirstOrDefault();
 
-            AssignedGenres.Sort((a, b) => a.Name.CompareTo(b.Name));
+            if (theGenre != null)
+            {
+                AssignedGenres.Add(theGenre);
+
+                AssignedGenres.Sort((a, b) => a.Genrename.CompareTo(b.Genrename));
+            }
 
             LoadUnassignedGenres();
         }
     }
     protected void UnassignGenre()
     {
-        AssignedGenres.Remove(AssignedGenres.Find(g => g.Name.Equals(DeleteGenre)));
-        AssignedGenres.Sort((a, b) => a.Name.CompareTo(b.Name));
+        int genreid = int.Parse(DeleteGenre);
+        AssignedGenres.Remove(AssignedGenres.Find(g => g.Genreid.Equals(genreid)));
+        AssignedGenres.Sort((a, b) => a.Genrename.CompareTo(b.Genrename));
         LoadUnassignedGenres();
     }
 

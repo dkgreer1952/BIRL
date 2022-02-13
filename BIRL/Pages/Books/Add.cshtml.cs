@@ -87,10 +87,10 @@ public class AddModel : BaseBooksPageModel
 
                 foreach (var author in AssignedAuthors)
                 {
-                    _context.Booksauthorslink.Add(new Booksauthorslink
+                    _context.Booksauthorslinks.Add(new Booksauthorslink
                     {
                         Bookid = Book.Bookid,
-                        Authorid = author.AuthorID,
+                        Authorid = author.Authorid,
                         Ownerid = Book.Ownerid
                     });
                 }
@@ -99,10 +99,10 @@ public class AddModel : BaseBooksPageModel
 
                 foreach (var list in AssignedLists)
                 {
-                    _context.Bookslistslink.Add(new Bookslistslink
+                    _context.Bookslistslinks.Add(new Bookslistslink
                     {
                         Bookid = Book.Bookid,
-                        Listid = list.ListName,
+                        Listid = list.Listid,
                         Rank = list.Rank,
                         Ownerid = Book.Ownerid
                     });
@@ -114,10 +114,10 @@ public class AddModel : BaseBooksPageModel
 
                 foreach (var genre in AssignedGenres)
                 {
-                    _context.Booksgenrelink.Add(new Booksgenrelink
+                    _context.Booksgenrelinks.Add(new Booksgenrelink
                     {
                         Bookid = Book.Bookid,
-                        Genreid = genre.Name,
+                        Genreid = genre.Genreid,
                         Ownerid = Book.Ownerid
                     });
                 }
