@@ -311,7 +311,7 @@ public class BaseBooksPageModel : BasePageModel
 
                 if (_context.Lists.Any(l => l.Listid.Equals(listid) && l.Ownerid.Equals(Book.Ownerid)))
                 {
-                    var rank = Request.Form[$"list.name.rank.{listid}"];
+                    var rank = Request.Form[$"list.id.rank.{listid}"];
 
                     int? nrank = null;
 
@@ -367,14 +367,14 @@ public class BaseBooksPageModel : BasePageModel
                     });
                 }
             }
-            else if (key.StartsWith("genre.name"))
+            else if (key.StartsWith("genre.id"))
             {
-                var genre = Request.Form[key];
+                _ = int.TryParse(Request.Form[key], out int genreid);
 
                 //Another page or process could have deleted this genre out from under us since the last form load
                 //Verify it still exists before adding it to the AssignedGenres
 
-                var theGenre = _context.Genres.FirstOrDefault(g => g.Genrename.Equals(genre) && g.Ownerid.Equals(Book.Ownerid));
+                var theGenre = _context.Genres.Find(genreid, Book.Ownerid);
 
                 if (theGenre != null)
                 {

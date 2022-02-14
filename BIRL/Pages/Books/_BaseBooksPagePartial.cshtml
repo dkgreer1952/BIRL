@@ -241,7 +241,7 @@
                                                 @{
                                                     string listid = $"list.id.{list.Listid}";
                                                     string listname = $"list.name.{list.ListName}";
-                                                    string rankname = $"list.name.rank.{list.Listid}";
+                                                    string rankname = $"list.id.rank.{list.Listid}";
                                                     string addedname = $"list.added.{list.ListName}";
                                                     string placeholder = list.Added ? "Rank" : string.Empty;
                                                 }
@@ -284,9 +284,9 @@
                                         {
                                             <tr>
                                                 @{
-                                                    string genrename = $"genre.name.{@genre.Genrename}";
+                                                    string genreid = $"genre.id.{@genre.Genreid}";
                                                 }
-                                                <td style="display:none;"><input type="hidden" name="@genrename" value="@genre.Genrename" /></td>
+                                                <td style="display:none;"><input type="hidden" name="@genreid" value="@genre.Genreid" /></td>
                                                 <td style="width:350px;">@genre.Genrename</td>
                                                 <td><a class="trash-icon" onclick="UnassignGenre('@genre.Genreid');" href="#"></a></td>
                                             </tr>
