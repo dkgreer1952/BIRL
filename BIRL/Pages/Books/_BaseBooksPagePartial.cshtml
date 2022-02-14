@@ -199,7 +199,7 @@
                                 </table>
                             </td>
                             <td>
-                                <select asp-for="SelectedAuthorID" asp-items="Model.UnassignedAuthors" onfocus="setLeaving()" onchange="AssignAuthor();" tabindex="13" style="width:200px;" class="form-control form-control-sm rounded">
+                                <select asp-for="SelectedAuthorId" asp-items="Model.UnassignedAuthors" onfocus="setLeaving()" onchange="AssignAuthor();" tabindex="13" style="width:200px;" class="form-control form-control-sm rounded">
                                     <option value="Top">---</option>
                                 </select>
                             </td>
@@ -255,14 +255,14 @@
                                                     }
                                                 </td>
                                                 <td style="width:150px;"><input type="number" min="0" name="@rankname" class="form-control form-control-sm rounded" style="width:55px;" placeholder="@placeholder" oninput="setDirty();" value="@list.Rank" /></td>
-                                                <td><a class="trash-icon" onclick="UnassignList('@list.ListName');" href="#"></a></td>
+                                                <td><a class="trash-icon" onclick="UnassignList('@list.Listid');" href="#"></a></td>
                                             </tr>
                                         }
                                     }
                                 </table>
                             </td>
                             <td>
-                                <select asp-for="SelectedList" asp-items="Model.UnassignedLists" onfocus="setLeaving()" onchange="AssignList();" tabindex="15" style="width:200px;" class="form-control form-control-sm rounded">
+                                <select asp-for="SelectedListId" asp-items="Model.UnassignedLists" onfocus="setLeaving()" onchange="AssignList();" tabindex="15" style="width:200px;" class="form-control form-control-sm rounded">
                                     <option value="Top">---</option>
                                 </select>
                             </td>
@@ -293,7 +293,7 @@
                                 </table>
                             </td>
                             <td>
-                                <select tabindex="17" asp-for="SelectedGenre" asp-items="Model.UnassignedGenres" onfocus="setLeaving()" onchange="AssignGenre();" style="width:200px;" class="form-control form-control-sm rounded">
+                                <select tabindex="17" asp-for="SelectedGenreId" asp-items="Model.UnassignedGenres" onfocus="setLeaving()" onchange="AssignGenre();" style="width:200px;" class="form-control form-control-sm rounded">
                                     <option value="Top">---</option>
                                 </select>
                             </td>
