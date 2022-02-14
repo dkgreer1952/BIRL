@@ -31,3 +31,6 @@ alter table booksgenrelink enable all triggers;
 alter table bookslistslink enable all triggers;
 alter table genres enable all triggers;
 alter table lists enable all triggers;
+alter table filters enable all triggers;
+alter table birlconfig enable all triggers;
+
