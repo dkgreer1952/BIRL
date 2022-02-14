@@ -184,7 +184,7 @@
                                             <tr>
                                                 @{
                                                     string authorid = $"author.id.{author.Authorid}";
-                                                    string authorname = $"author.name.{author.Authorid}";
+                                                    string authorname = $"author.name.{author.Authorname}";
                                                     dAuthor["AuthorId"] = author.Authorid.ToString();
                                                     dAuthor["OwnerId"] = author.Ownerid;
                                                 }
@@ -200,7 +200,7 @@
                             </td>
                             <td>
                                 <select asp-for="SelectedAuthorId" asp-items="Model.UnassignedAuthors" onfocus="setLeaving()" onchange="AssignAuthor();" tabindex="13" style="width:200px;" class="form-control form-control-sm rounded">
-                                    <option value="Top">---</option>
+                                    <option value=0>---</option>
                                 </select>
                             </td>
                         </tr>
@@ -239,13 +239,15 @@
                                         {
                                             <tr>
                                                 @{
+                                                    string listid = $"list.id.{list.Listid}";
                                                     string listname = $"list.name.{list.ListName}";
-                                                    string rankname = $"list.rank.{list.ListName}";
+                                                    string rankname = $"list.name.rank.{list.Listid}";
                                                     string addedname = $"list.added.{list.ListName}";
                                                     string placeholder = list.Added ? "Rank" : string.Empty;
                                                 }
                                                 <td style="width:200px;">
                                                     <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-html="true">@list.ListName</span>
+                                                    <input type="hidden" name="@listid" value="@list.Listid" />
                                                     <input type="hidden" name="@listname" value="@list.ListName" />
                                                     @{
                                                         if (list.Added)
@@ -254,7 +256,7 @@
                                                         }
                                                     }
                                                 </td>
-                                                <td style="width:150px;"><input type="number" min="0" name="@rankname" class="form-control form-control-sm rounded" style="width:55px;" placeholder="@placeholder" oninput="setDirty();" value="@list.Rank" /></td>
+                                                <td style="width:150px;"><input type="number" min="0" name="@rankname" class="form-control form-control-sm rounded" style="width:55px;" placeholder="@placeholder" oninput="setDirty();" value="@list.Rank"  /></td>
                                                 <td><a class="trash-icon" onclick="UnassignList('@list.Listid');" href="#"></a></td>
                                             </tr>
                                         }
@@ -263,7 +265,7 @@
                             </td>
                             <td>
                                 <select asp-for="SelectedListId" asp-items="Model.UnassignedLists" onfocus="setLeaving()" onchange="AssignList();" tabindex="15" style="width:200px;" class="form-control form-control-sm rounded">
-                                    <option value="Top">---</option>
+                                    <option value=0>---</option>
                                 </select>
                             </td>
                         </tr>
@@ -294,7 +296,7 @@
                             </td>
                             <td>
                                 <select tabindex="17" asp-for="SelectedGenreId" asp-items="Model.UnassignedGenres" onfocus="setLeaving()" onchange="AssignGenre();" style="width:200px;" class="form-control form-control-sm rounded">
-                                    <option value="Top">---</option>
+                                    <option value=0>---</option>
                                 </select>
                             </td>
                         </tr>

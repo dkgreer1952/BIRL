@@ -169,6 +169,9 @@ public class BaseBooksPageModel : BasePageModel
         LoadUnassignedAuthors();
         LoadUnassignedLists();
         LoadUnassignedGenres();
+        //GetAssignedAuthors();
+        //GetAssignedLists();
+        //GetAssignedGenres();
     }
     protected void GetAssignedAuthors()
     {
@@ -296,18 +299,19 @@ public class BaseBooksPageModel : BasePageModel
         //and put them into the model variables for the screen to redraw
 
 
+
         foreach (var key in Request.Form.Keys)
         {
-            if (key.StartsWith("list.name"))
+            if (key.StartsWith("list.id"))
             {
-                var listname = Request.Form[key];
+                _ = int.TryParse(Request.Form[key], out int listid);
 
                 //Another page or process could have deleted this list out from under us since the last form load
                 //Verify it still exists before adding it to the AssignedLists
 
-                if (_context.Lists.Any(l => l.Listname.Equals(listname) && l.Ownerid.Equals(Book.Ownerid)))
+                if (_context.Lists.Any(l => l.Listid.Equals(listid) && l.Ownerid.Equals(Book.Ownerid)))
                 {
-                    var rank = Request.Form[$"list.rank.{listname}"];
+                    var rank = Request.Form[$"list.name.rank.{listid}"];
 
                     int? nrank = null;
 
@@ -320,14 +324,14 @@ public class BaseBooksPageModel : BasePageModel
                         }
                         else
                         {
-                            ReportError($"Rank for {listname} must be numeric");
+                            ReportError($"Rank for list id {listid} must be numeric");
                         }
                     }
 
-                    var IsAdded = Request.Form[$"list.added.{listname}"];
+                    var IsAdded = Request.Form[$"list.added.{listid}"];
 
                     var qryList = from l in _context.Lists
-                                  where l.Listname.Equals(listname) && l.Ownerid.Equals(Book.Ownerid)
+                                  where l.Listid.Equals(listid) && l.Ownerid.Equals(Book.Ownerid)
                                   select l;
 
                     var theList = qryList.FirstOrDefault();
