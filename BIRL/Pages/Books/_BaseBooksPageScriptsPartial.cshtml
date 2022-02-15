@@ -21,20 +21,12 @@
     };
 
     $(document).ready(function () {
-
         $('.toast').toast('show');
-
-        $('#SelectedAuthorID')[0].selectedIndex = 0;
-        $('#SelectedList')[0].selectedIndex = 0;
-        $('#SelectedGenre')[0].selectedIndex = 0;
+        $('[data-bs-toggle="tooltip"]').tooltip();
     });
 
     $(function () {
         $('[data-bs-toggle="popover"]').popover();
-    });
-
-    $(document).ready(function () {
-        $('[data-bs-toggle="tooltip"]').tooltip();
     });
 
     function Cancel() {
