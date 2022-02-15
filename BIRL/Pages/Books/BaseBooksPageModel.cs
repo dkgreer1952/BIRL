@@ -135,10 +135,10 @@ public class BaseBooksPageModel : BasePageModel
 
         if (AssignedAuthors != null)
         {
-            foreach (Author author in AssignedAuthors)
-            {
-                qryUnassignedAuthors = qryUnassignedAuthors.Where(a => !a.Authorid.Equals(author.Authorid));
-            }
+            var AssignedAuthorIds = from a in AssignedAuthors
+                                    select a.Authorid;
+
+            qryUnassignedAuthors = qryUnassignedAuthors.Where(a => !AssignedAuthorIds.ToList().Contains(a.Authorid));
         }
 
         UnassignedAuthors = new SelectList(qryUnassignedAuthors.ToList(), "Authorid", "Authorname");
@@ -153,12 +153,13 @@ public class BaseBooksPageModel : BasePageModel
                                               orderby l.Listname
                                               select l;
 
+
         if (AssignedLists != null)
         {
-            foreach (Booklist list in AssignedLists)
-            {
-                qryUnassignedLists = qryUnassignedLists.Where(l => !l.Listid.Equals(list.Listid));
-            }
+            var AssignedListIds = from l in AssignedLists
+                                  select l.Listid;
+
+            qryUnassignedLists = qryUnassignedLists.Where(l => !AssignedListIds.ToList().Contains(l.Listid));
         }
 
         UnassignedLists = new SelectList(qryUnassignedLists.ToList(), "Listid", "Listname");
@@ -175,10 +176,10 @@ public class BaseBooksPageModel : BasePageModel
 
         if (AssignedGenres != null)
         {
-            foreach (var genre in AssignedGenres)
-            {
-                qryUnassignedGenres = qryUnassignedGenres.Where(g => !g.Genreid.Equals(genre.Genreid));
-            }
+            var AssignedGenreIds = from g in AssignedGenres
+                                   select g.Genreid;
+
+            qryUnassignedGenres = qryUnassignedGenres.Where(g => !AssignedGenreIds.ToList().Contains(g.Genreid));
         }
 
         UnassignedGenres = new SelectList(qryUnassignedGenres.ToList(), "Genreid", "Genrename");
