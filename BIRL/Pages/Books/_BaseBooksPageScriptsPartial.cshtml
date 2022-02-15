@@ -43,7 +43,7 @@
 
     function setAction(theAction) {
         setLeaving();
-        $('#action').val(theAction);
+        $('#Action').val(theAction);
 
         //If this is an ISBN search post and no Title has yet been entered,
         //put a placeholder in the Title field to appease the Title Required client-side validation.
@@ -64,7 +64,7 @@
     function UnassignAuthor(authorid) {
         setDirty();
         setAction('UnassignAuthor');
-        $('#DeleteAuthor').val(authorid);
+        $('#DeleteAuthorID').val(authorid);
         $('#formBook').submit();
     };
 
@@ -77,7 +77,7 @@
     function UnassignList(listid) {
         setDirty();
         setAction('UnassignList');
-        $('#DeleteBooklist').val(listid);
+        $('#DeleteListID').val(listid);
         $('#formBook').submit();
     };
 
@@ -90,7 +90,7 @@
     function UnassignGenre(genreid) {
         setDirty();
         setAction('UnassignGenre');
-        $('#DeleteGenre').val(genreid);
+        $('#DeleteGenreID').val(genreid);
         $('#formBook').submit();
     };
 

@@ -58,8 +58,6 @@ public class EditModel : BaseBooksPageModel
     {
         InitForm(); //This function is called after any list selection, or when a delete button is clicked.
 
-        //Dispatch actions
-        #region Actions
         if (Action.Equals("Save"))
         {
             //All form fields except ISBN have been validated by the UI and/or 
@@ -282,58 +280,6 @@ public class EditModel : BaseBooksPageModel
             return RedirectToPage("/ConfirmDatabaseOperation", new { Item = "Book", Action = "Updated" });
 
         }
-
-        if (Action.Equals("SearchISBN") && !string.IsNullOrEmpty(Book.Isbn))
-        {
-            if (ISBN.IsValid(Book.Isbn, out string ISBNError))
-            {
-                PopulateBookFromCloud(out ISBNError);
-            }
-
-            if (!string.IsNullOrEmpty(ISBNError))
-            {
-                ModelState.AddModelError("Book.Isbn", ISBNError);
-            }
-        }
-
-        if (Action.Equals("AddNewAuthor"))
-        {
-            AddNewAuthor();
-        }
-
-        if (Action.Equals("AssignAuthor"))
-        {
-            AssignAuthor();
-        }
-
-        if (Action.Equals("UnassignAuthor"))
-        {
-            UnassignAuthor();
-        }
-
-        if (Action.Equals("AssignList"))
-        {
-            AssignList();
-        }
-
-        if (Action.Equals("UnassignList"))
-        {
-            UnassignList();
-        }
-
-        if (Action.Equals("AssignGenre"))
-        {
-            AssignGenre();
-        }
-
-        if (Action.Equals("UnassignGenre"))
-        {
-            UnassignGenre();
-        }
-        #endregion
-
-        //Here if a post was made which modified the form content
-        SetDirty();
 
         //These two lines are required to get the html textarea fields to update properly.
         //Comments is also a textarea, but is never updated by server-side code.

@@ -49,6 +49,7 @@ public class BaseBooksPageModel : BasePageModel
 
     }
 
+    #region Properties
     [BindProperty(SupportsGet = true)]
     public string msgInfo { get; set; }
 
@@ -95,11 +96,18 @@ public class BaseBooksPageModel : BasePageModel
     [BindProperty(SupportsGet = true)]
     public string Message { get; set; }
 
-    protected string Action = string.Empty;
+    [BindProperty(SupportsGet = true)]
+    public string Action { get; set; }
 
-    private int DeleteAuthorID = 0;
-    private int DeleteListID = 0;
-    private int DeleteGenreID = 0;
+    [BindProperty(SupportsGet = true)]
+    public int DeleteAuthorID { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public int DeleteListID { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public int DeleteGenreID { get; set; }
+    #endregion
 
     public SelectList UnassignedAuthors { get; set; }
     public SelectList UnassignedLists { get; set; }
@@ -169,9 +177,6 @@ public class BaseBooksPageModel : BasePageModel
         LoadUnassignedAuthors();
         LoadUnassignedLists();
         LoadUnassignedGenres();
-        //GetAssignedAuthors();
-        //GetAssignedLists();
-        //GetAssignedGenres();
     }
     protected void GetAssignedAuthors()
     {
@@ -298,8 +303,6 @@ public class BaseBooksPageModel : BasePageModel
         //Fetch form values for the dynamic fields (i.e. read the screen) from the POST
         //and put them into the model variables for the screen to redraw
 
-
-
         foreach (var key in Request.Form.Keys)
         {
             if (key.StartsWith("list.id"))
@@ -381,28 +384,64 @@ public class BaseBooksPageModel : BasePageModel
                     AssignedGenres.Add(theGenre);
                 }
             }
-            else if (key.Equals("DeleteAuthor"))
+        }
+        //Reload the lists after the above selected assignments.
+        LoadDropLists();
+
+        //Dispatch actions
+        #region Actions
+
+        if (Action.Equals("SearchISBN") && !string.IsNullOrEmpty(Book.Isbn))
+        {
+            if (ISBN.IsValid(Book.Isbn, out string ISBNError))
             {
-                _ = int.TryParse(Request.Form[key], out DeleteAuthorID);
+                PopulateBookFromCloud(out ISBNError);
             }
-            else if (key.Equals("DeleteBooklist"))
+
+            if (!string.IsNullOrEmpty(ISBNError))
             {
-                _ = int.TryParse(Request.Form[key], out DeleteListID);
-            }
-            else if (key.Equals("DeleteGenre"))
-            {
-                _ = int.TryParse(Request.Form[key], out DeleteGenreID);
-            }
-            else if (key.Equals("action"))
-            {
-                Action = Request.Form[key];
+                ModelState.AddModelError("Book.Isbn", ISBNError);
             }
         }
 
+        if (Action.Equals("AddNewAuthor"))
+        {
+            AddNewAuthor();
+        }
 
+        if (Action.Equals("AssignAuthor"))
+        {
+            AssignAuthor();
+        }
 
-        //Reload the lists after the above selected assignments.
-        LoadDropLists();
+        if (Action.Equals("UnassignAuthor"))
+        {
+            UnassignAuthor();
+        }
+
+        if (Action.Equals("AssignList"))
+        {
+            AssignList();
+        }
+
+        if (Action.Equals("UnassignList"))
+        {
+            UnassignList();
+        }
+
+        if (Action.Equals("AssignGenre"))
+        {
+            AssignGenre();
+        }
+
+        if (Action.Equals("UnassignGenre"))
+        {
+            UnassignGenre();
+        }
+        #endregion
+
+        //Here if a post was made which modified the form content
+        SetDirty();
 
     }
     protected void PopulateBookFromCloud(out string ISBNError)
@@ -636,7 +675,6 @@ public class BaseBooksPageModel : BasePageModel
             }
         }
     }
-
     protected void AssignAuthor()
     {
         if (SelectedAuthorId != 0)
