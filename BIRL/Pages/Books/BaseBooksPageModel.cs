@@ -4,6 +4,18 @@ using BIRL_Lib;
 
 namespace BIRL.Pages.Books;
 
+static public class Actions
+{
+    public const string Save = "Save";
+    public const string SearchISBN = "SearchISBN";
+    public const string AssignAuthor = "AssignAuthor";
+    public const string UnassignAuthor = "UnassignAuthor";
+    public const string AssignList = "AssignList";
+    public const string UnassignList = "UnassignList";
+    public const string AssignGenre = "AssignGenre";
+    public const string UnassignGenre = "UnassignGenre";
+    public const string AddNewAuthor = "AddNewAuthor";
+}
 public class AuthorList : List<Author>
 {
 }
@@ -389,56 +401,30 @@ public class BaseBooksPageModel : BasePageModel
         LoadDropLists();
 
         //Dispatch actions
-        #region Actions
 
-        if (Action.Equals("SearchISBN") && !string.IsNullOrEmpty(Book.Isbn))
+        switch (Action)
         {
-            if (ISBN.IsValid(Book.Isbn, out string ISBNError))
-            {
-                PopulateBookFromCloud(out ISBNError);
-            }
+            case Actions.SearchISBN:
+                if (ISBN.IsValid(Book.Isbn, out string ISBNError))
+                {
+                    PopulateBookFromCloud(out ISBNError);
+                }
 
-            if (!string.IsNullOrEmpty(ISBNError))
-            {
-                ModelState.AddModelError("Book.Isbn", ISBNError);
-            }
+                if (!string.IsNullOrEmpty(ISBNError))
+                {
+                    ModelState.AddModelError("Book.Isbn", ISBNError);
+                }
+                break;
+            case Actions.AddNewAuthor: AddNewAuthor(); break;
+            case Actions.AssignAuthor: AssignAuthor(); break;
+            case Actions.UnassignAuthor: UnassignAuthor(); break;
+            case Actions.AssignList: AssignList(); break;
+            case Actions.UnassignList: UnassignList(); break;
+            case Actions.AssignGenre: AssignGenre(); break;
+            case Actions.UnassignGenre: UnassignGenre(); break;
+            default:
+                break;
         }
-
-        if (Action.Equals("AddNewAuthor"))
-        {
-            AddNewAuthor();
-        }
-
-        if (Action.Equals("AssignAuthor"))
-        {
-            AssignAuthor();
-        }
-
-        if (Action.Equals("UnassignAuthor"))
-        {
-            UnassignAuthor();
-        }
-
-        if (Action.Equals("AssignList"))
-        {
-            AssignList();
-        }
-
-        if (Action.Equals("UnassignList"))
-        {
-            UnassignList();
-        }
-
-        if (Action.Equals("AssignGenre"))
-        {
-            AssignGenre();
-        }
-
-        if (Action.Equals("UnassignGenre"))
-        {
-            UnassignGenre();
-        }
-        #endregion
 
         //Here if a post was made which modified the form content
         SetDirty();

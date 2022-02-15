@@ -58,7 +58,7 @@ public class EditModel : BaseBooksPageModel
     {
         InitForm(); //This function is called after any list selection, or when a delete button is clicked.
 
-        if (Action.Equals("Save"))
+        if (Action.Equals(Actions.Save))
         {
             //All form fields except ISBN have been validated by the UI and/or 
             //loading code above at this point.

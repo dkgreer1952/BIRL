@@ -41,7 +41,7 @@
         //put a placeholder in the Title field to appease the Title Required client-side validation.
         //The search should return the proper Title and replace the placeholder.
 
-        if(theAction == 'SearchISBN' && $('#Book_Title').val().trim() == '')
+        if(theAction == '@Actions.SearchISBN' && $('#Book_Title').val().trim() == '')
         {
             $('#Book_Title').val('Searching for Title');
         };
@@ -49,39 +49,39 @@
 
     function AssignAuthor() {
         setDirty();
-        setAction('AssignAuthor');
+        setAction('@Actions.AssignAuthor');
         $('#formBook').submit();
     };
 
     function UnassignAuthor(authorid) {
         setDirty();
-        setAction('UnassignAuthor');
+        setAction('@Actions.UnassignAuthor');
         $('#DeleteAuthorID').val(authorid);
         $('#formBook').submit();
     };
 
     function AssignList() {
         setDirty();
-        setAction('AssignList');
+        setAction('@Actions.AssignList');
         $('#formBook').submit();
     };
 
     function UnassignList(listid) {
         setDirty();
-        setAction('UnassignList');
+        setAction('@Actions.UnassignList');
         $('#DeleteListID').val(listid);
         $('#formBook').submit();
     };
 
     function AssignGenre() {
         setDirty();
-        setAction('AssignGenre');
+        setAction('@Actions.AssignGenre');
         $('#formBook').submit();
     };
 
     function UnassignGenre(genreid) {
         setDirty();
-        setAction('UnassignGenre');
+        setAction('@Actions.UnassignGenre');
         $('#DeleteGenreID').val(genreid);
         $('#formBook').submit();
     };
@@ -89,7 +89,7 @@
     function AddNewAuthor(newAuthor) {
         setLeaving();
         setDirty();
-        setAction('AddNewAuthor');
+        setAction('@Actions.AddNewAuthor');
         $('#newauthor').val(newAuthor);
         $('#formBook').submit();
     };
