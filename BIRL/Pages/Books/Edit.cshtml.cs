@@ -134,9 +134,7 @@ public class EditModel : BaseBooksPageModel
 
                     if (FindAuthor == null)
                     {
-                        var oldAuthor = _context.Booksauthorslinks.Where(a => a.Authorid.Equals(origAuthor.Authorid)
-                                                            && a.Bookid.Equals(Book.Bookid)
-                                                            && a.Ownerid.Equals(Book.Ownerid)).FirstOrDefault();
+                        var oldAuthor = _context.Booksauthorslinks.Find(Book.Bookid, origAuthor.Authorid, Book.Ownerid);
 
                         if (oldAuthor != null)
                         {
@@ -183,9 +181,7 @@ public class EditModel : BaseBooksPageModel
 
                     if (FindList == null)
                     {
-                        var oldList = _context.Bookslistslinks.Where(l => l.Listid.Equals(origList.Listid)
-                                                                && l.Bookid.Equals(Book.Bookid)
-                                                                && l.Ownerid.Equals(Book.Ownerid)).FirstOrDefault();
+                        var oldList = _context.Bookslistslinks.Find(Book.Bookid, origList.Listid, Book.Ownerid);
 
                         if (oldList != null)
                         {
@@ -227,10 +223,8 @@ public class EditModel : BaseBooksPageModel
 
                     if (FindGenre == null)
                     {
-                        var oldGenre = _context.Booksgenrelinks.Where(g => g.Genreid.Equals(origGenre.Genreid)
-                                                                && g.Bookid.Equals(Book.Bookid)
-                                                                && g.Ownerid.Equals(Book.Ownerid)).FirstOrDefault();
-
+                        var oldGenre = _context.Booksgenrelinks.Find(Book.Bookid, origGenre.Genreid, Book.Ownerid);
+                            
                         if (oldGenre != null)
                         {
                             _context.Booksgenrelinks.Remove(oldGenre);
