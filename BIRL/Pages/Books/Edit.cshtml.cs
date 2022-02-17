@@ -175,20 +175,17 @@ public class EditModel : BaseBooksPageModel
 
                 //Now locate any list links in the original set no longer in the current set and remove them
 
-                foreach (var origList in OrigLists)
-                {
-                    var FindList = AssignedLists.Find(l => l.Listid.Equals(origList.Listid));
+                var qryAssignedListIds = from l in AssignedLists
+                                         select l.Listid;
 
-                    if (FindList == null)
-                    {
-                        var oldList = _context.Bookslistslinks.Find(Book.Bookid, origList.Listid, Book.Ownerid);
+                var AssignedListIds = qryAssignedListIds.ToList();
 
-                        if (oldList != null)
-                        {
-                            _context.Bookslistslinks.Remove(oldList);
-                        }
-                    }
-                }
+                var qryListsToDelete = from l in _context.Bookslistslinks
+                                       where l.Ownerid.Equals(Book.Ownerid) && l.Bookid.Equals(Book.Bookid)
+                                       && !AssignedListIds.Contains(l.Listid)
+                                       select l;
+
+                _context.Bookslistslinks.RemoveRange(qryListsToDelete);
 
                 //Genre links...
 
@@ -217,21 +214,17 @@ public class EditModel : BaseBooksPageModel
 
                 //Locate any genres in the original set that are no longer in the current set and remove them
 
-                foreach (var origGenre in OrigGenres)
-                {
-                    var FindGenre = AssignedGenres.Find(g => g.Genreid.Equals(origGenre.Genreid));
+                var qryAssignedGenreIds = from g in AssignedGenres
+                                          select g.Genreid;
 
-                    if (FindGenre == null)
-                    {
-                        var oldGenre = _context.Booksgenrelinks.Find(Book.Bookid, origGenre.Genreid, Book.Ownerid);
-                            
-                        if (oldGenre != null)
-                        {
-                            _context.Booksgenrelinks.Remove(oldGenre);
-                        }
-                    }
-                }
+                var AssignedGenreIds = qryAssignedGenreIds.ToList();
 
+                var qryGenresToDelete = from g in _context.Booksgenrelinks
+                                        where g.Ownerid.Equals(Book.Ownerid) && g.Bookid.Equals(Book.Bookid)
+                                        && !AssignedGenreIds.Contains(g.Genreid)
+                                        select g;
+
+                _context.Booksgenrelinks.RemoveRange(qryGenresToDelete);
 
                 await _context.SaveChangesAsync();
             }
