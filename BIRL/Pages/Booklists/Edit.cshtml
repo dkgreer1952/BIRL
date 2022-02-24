@@ -43,7 +43,7 @@
                 </div>
                 <div class="col-sm">
                     <div class="form-floating mb-1">
-                        <input asp-for="booklist.Listname" class="@elementclass" style="width:100px;" oninput="setDirty();" />
+                        <input asp-for="booklist.Listname" autofocus="autofocus" tabindex="1" class="@elementclass" style="width:100px;" oninput="setDirty();" />
                         <label asp-for="booklist.Listname" class="@labelclass"></label>
                         <span asp-validation-for="booklist.Listname" class="text-danger"></span>
                     </div>
@@ -51,14 +51,14 @@
                 <div class="col-sm"></div>
                 <div class="col-sm">
                     <div class="form-floating mb-1">
-                        <input asp-for="booklist.Description" autofocus="autofocus" tabindex="1" placeholder="Description" oninput="setDirty();" maxlength="255" style="width:400px;" class="@elementclass" />
+                        <input asp-for="booklist.Description" tabindex="2" placeholder="Description" oninput="setDirty();" maxlength="255" style="width:400px;" class="@elementclass" />
                         <label asp-for="booklist.Description" class="@labelclass"></label>
                     </div>
                 </div>
                 <div class="col-sm"></div>
                 <div class="col-sm">
                     <div class="form-floating mb-1">
-                        <input asp-for="booklist.Listurl" tabindex="2" placeholder="URL" type="url" spellcheck="false" maxlength="255" oninput="setDirty();" class="form-control urlwidth form-control-sm rounded" />
+                        <input asp-for="booklist.Listurl" tabindex="3" placeholder="URL" type="url" spellcheck="false" maxlength="255" oninput="setDirty();" class="form-control urlwidth form-control-sm rounded" />
                         <label asp-for="booklist.Listurl" class="@labelclass"></label>
                     </div>
                 </div>
