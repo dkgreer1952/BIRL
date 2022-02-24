@@ -128,20 +128,17 @@ public class EditModel : BaseBooksPageModel
 
                 //Locate any authors in the original list that are no longer assigned and remove them
 
-                foreach (var origAuthor in OriginalAuthors)
-                {
-                    var FindAuthor = AssignedAuthors.Find(a => a.Authorid.Equals(origAuthor.Authorid));
+                var qryAssignedAuthorIds = from a in AssignedAuthors
+                                           select a.Authorid;
 
-                    if (FindAuthor == null)
-                    {
-                        var oldAuthor = _context.Booksauthorslinks.Find(Book.Bookid, origAuthor.Authorid, Book.Ownerid);
+                var AssignedAuthorIds = qryAssignedAuthorIds.ToList();
 
-                        if (oldAuthor != null)
-                        {
-                            _context.Booksauthorslinks.Remove(oldAuthor);
-                        }
-                    }
-                }
+                var qryAuthorsToDelete = from a in _context.Booksauthorslinks
+                                         where a.Ownerid == Book.Ownerid && a.Bookid == Book.Bookid
+                                         && !AssignedAuthorIds.Contains(a.Authorid)
+                                         select a;
+
+                _context.Booksauthorslinks.RemoveRange(qryAuthorsToDelete);
 
                 //Booklist links...
 
@@ -149,7 +146,7 @@ public class EditModel : BaseBooksPageModel
                                    where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
                                    select l;
 
-                var OrigLists = qryOrigLists.ToList();
+                var OrigLists = qryOrigLists.AsNoTracking().ToList();
 
                 //Locate any list links not in the original set and add them...
 
