@@ -671,7 +671,7 @@ public static class Export
 
         return outstream;
     }
-    public static MemoryStream ExportXML(IList<BooksEx> books)
+    public static MemoryStream ExportXML(IList<BooksExport> books)
     {
         if (books == null || books.Count == 0)
         {
@@ -694,10 +694,10 @@ public static class Export
             newTitle.InnerText = book.Title;
             newBook.AppendChild(newTitle);
 
-            foreach (var author in book.SortedAuthors)
+            foreach (var author in book.Authors)
             {
                 XmlNode authorNode = returnXml.CreateNode("element", "Author", "");
-                authorNode.InnerText = author.Author.Authorname;
+                authorNode.InnerText = author.Authorname;
                 newBook.AppendChild(authorNode);
             }
 
@@ -778,13 +778,13 @@ public static class Export
                 newBook.AppendChild(comments);
             }
 
-            foreach (var list in book.SortedLists)
+            foreach (var list in book.Booklists)
             {
                 XmlNode BookList = returnXml.CreateNode("element", "BookList", "");
                 newBook.AppendChild(BookList);
                 XmlNode ListID = returnXml.CreateNode("element", "ListID", "");
                 BookList.AppendChild(ListID);
-                ListID.InnerText = list.List.Listname;
+                ListID.InnerText = list.Listname;
 
                 if (list.Rank != null)
                 {
@@ -794,10 +794,10 @@ public static class Export
                 }
             }
 
-            foreach (var genre in book.SortedGenres)
+            foreach (var genre in book.Genres)
             {
                 XmlNode genreNode = returnXml.CreateNode("element", "Genre", "");
-                genreNode.InnerText = genre.Genre.Genrename;
+                genreNode.InnerText = genre.Genrename;
                 newBook.AppendChild(genreNode);
             }
         }
@@ -808,13 +808,75 @@ public static class Export
     }
 }
 
-public class BooksEx : Models.Book
+public class AuthorsExport
 {
-    public BooksEx()
+    public int Authorid;
+    public string Authorname;
+    public AuthorsExport()
+    { }
+
+    public AuthorsExport(Author inAuthor)
+    {
+        Authorid = inAuthor.Authorid;
+        Authorname = inAuthor.Authorname;
+    }
+}
+
+public class BookListsExport
+{
+    public int Listid;
+    public string Listname;
+    public int? Rank;
+    public BookListsExport() { }
+
+    public BookListsExport(List inList)
+    {
+        Listid = inList.Listid;
+        Listname = inList.Listname;
+    }
+}
+
+public class GenresExport
+{
+    public int Genreid;
+    public string Genrename;
+    public GenresExport() { }
+    public GenresExport(Genre inGenre)
+    {
+        Genreid = inGenre.Genreid;
+        Genrename = inGenre.Genrename;
+    }
+
+}
+public class BooksExport 
+{
+    public int Bookid;
+    public string Title;
+    public string Edition;
+    public string Firstpublished;
+    public string Published;
+    public string Hardcover;
+    public string Paperback;
+    public string Kindle;
+    public string Nook;
+    public DateTime? Acquired;
+    public DateTime? Read;
+    public string Isbn;
+    public string Comments;
+    public string Description;
+    public DateTime Moddate;
+    public string ThumbnailUrl;
+    public string PreviewUrl;
+    public string AuthorsConcat;
+    public List<AuthorsExport> Authors;
+    public List<BookListsExport> Booklists;
+    public List<GenresExport> Genres;
+
+    public BooksExport()
     {
     }
 
-    public BooksEx(Models.Book book)
+    public BooksExport(Models.Book book)
     {
         Bookid = book.Bookid;
         Title = book.Title;
@@ -833,72 +895,59 @@ public class BooksEx : Models.Book
         Moddate = book.Moddate;
         ThumbnailUrl = book.ThumbnailUrl;
         PreviewUrl = book.PreviewUrl;
-        Booksauthorslinks = book.Booksauthorslinks;
-        Booksgenrelinks = book.Booksgenrelinks;
-        Bookslistslinks = book.Bookslistslinks;
-    }
-    public string AuthorsConcat
-    {
-        get
+
+        Authors = new();
+
+        foreach(var author in book.Booksauthorslinks)
         {
-            if (Booksauthorslinks != null)
+            Authors.Add(new AuthorsExport
             {
-                StringBuilder sbAuthor = new();
+                Authorid = author.Author.Authorid,
+                Authorname = author.Author.Authorname           
+            });
+        }
 
-                foreach (var author in SortedAuthors)
-                {
-                    sbAuthor.Append($"{author.Author.Authorname};");
-                }
+        Booklists = new();
 
-                return sbAuthor.ToString();
-            }
-            else
+        foreach(var list in book.Bookslistslinks)
+        {
+            Booklists.Add(new BookListsExport
             {
-                return string.Empty;
-            }
+                Listid = list.List.Listid,
+                Listname = list.List.Listname,
+                Rank = list.Rank
+            });
         }
-    }
 
-    public ICollection<Booksauthorslink> SortedAuthors
-    {
-        get
+        Genres = new();
+
+        foreach(var genre in book.Booksgenrelinks)
         {
-            var qrySortAuthors = from a in Booksauthorslinks
-                                 orderby a.Author.Authorname
-                                 select a;
-
-            return qrySortAuthors.ToList();
+            Genres.Add(new GenresExport
+            {
+                Genreid = genre.Genre.Genreid,
+                Genrename = genre.Genre.Genrename
+            });
         }
-    }
 
-    public ICollection<Bookslistslink> SortedLists
-    {
-        get
+        Authors.Sort((a, b) => a.Authorname.CompareTo(b.Authorname));
+        Booklists.Sort((a, b) => a.Listname.CompareTo(b.Listname));
+        Genres.Sort((a, b) => a.Genrename.CompareTo(b.Genrename));
+
+        StringBuilder sbAuthors = new();
+
+        foreach (var author in Authors )
         {
-            var qrySortedLists = from l in Bookslistslinks
-                                 orderby l.Listid
-                                 select l;
-
-            return qrySortedLists.ToList();
+            sbAuthors.Append($"{author.Authorname}; ");
         }
-    }
 
-    public ICollection<Booksgenrelink> SortedGenres
-    {
-        get
-        {
-            var qrySortedGenres = from g in Booksgenrelinks
-                                  orderby g.Genreid
-                                  select g;
-
-            return qrySortedGenres.ToList();
-        }
+        AuthorsConcat = sbAuthors.ToString();
     }
 }
 
 public class ExportModel : BasePageModel
 {
-    public List<BooksEx> BooksExList { get; set; }
+    public List<BooksExport> BooksExList { get; set; }
 
     private IList<BookEx> books;
 
@@ -984,15 +1033,19 @@ public class ExportModel : BasePageModel
                             .Include(authors => authors.Booksauthorslinks)
                                 .ThenInclude(a => a.Author)
                             .Include(lists => lists.Bookslistslinks)
+                                .ThenInclude(l => l.List)
                             .Include(genres => genres.Booksgenrelinks)
+                                .ThenInclude(g => g.Genre)
                            where b.Ownerid.Equals(DataOwner)
                            select b;
 
-            BooksExList = new List<BooksEx>();
+            var theBooks = qryBooks.ToList();
+
+            BooksExList = new List<BooksExport>();
 
             foreach (var book in await qryBooks.ToListAsync())
             {
-                BooksExList.Add(new BooksEx(book));
+                BooksExList.Add(new BooksExport(book));
             }
 
             var qrySortBooks = from b in BooksExList
