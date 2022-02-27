@@ -167,6 +167,7 @@ public class EditModel : BaseBooksPageModel
                     else if (FindList.Rank != list.Rank) //Found an existing list link.  Check the Rank to see if it's changed
                     {
                         FindList.Rank = list.Rank;
+                        _context.Attach(FindList).State = EntityState.Modified;
                     }
                 }
 
