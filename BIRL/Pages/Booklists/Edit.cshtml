@@ -43,7 +43,7 @@
                 </div>
                 <div class="col-sm">
                     <div class="form-floating mb-1">
-                        <input asp-for="booklist.Listname" autofocus="autofocus" tabindex="1" class="@elementclass" style="width:100px;" oninput="setDirty();" />
+                        <input asp-for="booklist.Listname" autofocus="autofocus" tabindex="1" class="@elementclass" style="width:9em;" oninput="setDirty();" />
                         <label asp-for="booklist.Listname" class="@labelclass"></label>
                         <span asp-validation-for="booklist.Listname" class="text-danger"></span>
                     </div>
@@ -78,5 +78,9 @@
     function Cancel() {
         window.close();
     };
+
 </script>
+
+<partial name="_ValidationScriptsPartial" />
+
 }

@@ -13,6 +13,8 @@ public partial class List
     public int Listid { get; set; }
 
     [Required]
+    [MaxLength(10)]
+    [RegularExpression(@"^[a-zA-Z][0-9a-zA-Z]+$", ErrorMessage = "List name must begin with a letter, followed by alphanumeric characters")]
     public string Listname { get; set; }
     public string Description { get; set; }
 
