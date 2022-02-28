@@ -268,7 +268,7 @@ public static class Export
 
             cell = row.CreateCell((int)ColHash[ColumnNames.ModDate]);
             cell.CellStyle = longdateStyle;
-            cell.SetCellValue(book.Moddate);
+            cell.SetCellValue((DateTime)book.Moddate);
 
             cell = row.CreateCell((int)ColHash[ColumnNames.NumLists]);
             cell.CellStyle = VertStyle;
@@ -864,7 +864,7 @@ public class BooksExport
     public string Isbn;
     public string Comments;
     public string Description;
-    public DateTime Moddate;
+    public DateTime? Moddate;
     public string ThumbnailUrl;
     public string PreviewUrl;
     public string AuthorsConcat;

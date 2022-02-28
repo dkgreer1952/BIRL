@@ -18,8 +18,8 @@ public partial class Author
     public string Died { get; set; }
     public string Description { get; set; }
     public string Ownerid { get; set; }
-    public DateTime Createdate { get; set; }
-    public DateTime Moddate { get; set; }
+    public DateTime? Createdate { get; set; }
+    public DateTime? Moddate { get; set; }
 
     public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; }
 }

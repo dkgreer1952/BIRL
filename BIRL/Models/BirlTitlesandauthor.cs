@@ -21,8 +21,8 @@ public partial class BirlTitlesandauthor
     public string Description { get; set; }
     public string ThumbnailUrl { get; set; }
     public string PreviewUrl { get; set; }
-    public DateTime Createdate { get; set; }
-    public DateTime Moddate { get; set; }
+    public DateTime? Createdate { get; set; }
+    public DateTime? Moddate { get; set; }
     public string Ownerid { get; set; }
     public decimal? Numlists { get; set; }
     public decimal? Age { get; set; }

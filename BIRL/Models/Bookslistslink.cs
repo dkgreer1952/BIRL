@@ -6,8 +6,8 @@ public partial class Bookslistslink
     public int Listid { get; set; }
     public int? Rank { get; set; }
     public string Ownerid { get; set; }
-    public DateTime Createdate { get; set; }
-    public DateTime Moddate { get; set; }
+    public DateTime? Createdate { get; set; }
+    public DateTime? Moddate { get; set; }
 
     public virtual Book Book { get; set; }
     public virtual List List { get; set; }
