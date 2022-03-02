@@ -9,7 +9,7 @@ public class EditModel : BasePageModel
     }
 
     [BindProperty(SupportsGet = true)]
-    public Models.List booklist { get; set; }
+    public List booklist { get; set; }
     public async Task<IActionResult> OnGetAsync(int Listid, string OwnerId)
     {
         booklist = await _context.Lists.FindAsync(Listid, OwnerId);
