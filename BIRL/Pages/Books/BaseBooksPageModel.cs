@@ -327,7 +327,7 @@ public class BaseBooksPageModel : BasePageModel
 
                 if (_context.Lists.Any(l => l.Listid.Equals(listid) && l.Ownerid.Equals(Book.Ownerid)))
                 {
-                    var rank = Request.Form[$"list.id.rank.{listid}"];
+                    var rank = Request.Form[$"list.rank.{listid}"];
 
                     int? nrank = null;
 
