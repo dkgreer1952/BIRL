@@ -34,7 +34,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "DEFAULT",
-                ConfigValue = "AUTHOR, TITLE, FIRSTPUBLISHED",
+                ConfigValue = "AUTHORNAME, TITLE, FIRSTPUBLISHED",
                 Ownerid = TemplateOwner,
                 Sortdir = Asc
             },
@@ -66,7 +66,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "TITLE",
-                ConfigValue = "TITLE, AUTHOR",
+                ConfigValue = "TITLE, AUTHORNAME",
                 Ownerid = TemplateOwner,
                 Sortdir = Asc
             },
@@ -74,7 +74,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "TITLE",
-                ConfigValue = "TITLE desc, AUTHOR",
+                ConfigValue = "TITLE desc, AUTHORNAME",
                 Ownerid = TemplateOwner,
                 Sortdir = Desc
             },
@@ -82,7 +82,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "AUTHOR",
-                ConfigValue = "AUTHOR nulls first, TITLE, FIRSTPUBLISHED",
+                ConfigValue = "AUTHORNAME nulls first, TITLE, FIRSTPUBLISHED",
                 Ownerid = TemplateOwner,
                 Sortdir = Asc
             },
@@ -90,7 +90,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "AUTHOR",
-                ConfigValue = "AUTHOR desc nulls last, TITLE, FIRSTPUBLISHED",
+                ConfigValue = "AUTHORNAME desc nulls last, TITLE, FIRSTPUBLISHED",
                 Ownerid = TemplateOwner,
                 Sortdir = Desc
             },
@@ -114,7 +114,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "PUBLISHED",
-                ConfigValue = "FIRSTPUBLISHED desc nulls last, AUTHOR, TITLE",
+                ConfigValue = "FIRSTPUBLISHED desc nulls last, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Asc
             },
@@ -122,7 +122,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "PUBLISHED",
-                ConfigValue = "FIRSTPUBLISHED nulls first, AUTHOR, TITLE",
+                ConfigValue = "FIRSTPUBLISHED nulls first, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Desc
             },
@@ -130,7 +130,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "HARDCOVER",
-                ConfigValue = "HARDCOVER desc nulls last, PAPERBACK desc nulls last, KINDLE desc nulls last, NOOK DESC nulls last, AUTHOR, ACQUIRED",
+                ConfigValue = "HARDCOVER desc nulls last, PAPERBACK desc nulls last, KINDLE desc nulls last, NOOK DESC nulls last, AUTHORNAME, ACQUIRED",
                 Ownerid = TemplateOwner,
                 Sortdir = Asc
             },
@@ -138,7 +138,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "HARDCOVER",
-                ConfigValue = "HARDCOVER nulls first, PAPERBACK nulls first, KINDLE nulls first, NOOK nulls first, AUTHOR, ACQUIRED",
+                ConfigValue = "HARDCOVER nulls first, PAPERBACK nulls first, KINDLE nulls first, NOOK nulls first, AUTHORNAME, ACQUIRED",
                 Ownerid = TemplateOwner,
                 Sortdir = Desc
             },
@@ -146,7 +146,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "PAPERBACK",
-                ConfigValue = "PAPERBACK desc nulls last, AUTHOR, TITLE",
+                ConfigValue = "PAPERBACK desc nulls last, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Asc
             },
@@ -154,7 +154,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "PAPERBACK",
-                ConfigValue = "PAPERBACK nulls first, AUTHOR, TITLE",
+                ConfigValue = "PAPERBACK nulls first, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Desc
             },
@@ -162,7 +162,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "KINDLE",
-                ConfigValue = "KINDLE desc nulls last, ACQUIRED, AUTHOR, TITLE",
+                ConfigValue = "KINDLE desc nulls last, ACQUIRED, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Asc
             },
@@ -170,7 +170,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "KINDLE",
-                ConfigValue = "KINDLE nulls first, ACQUIRED, AUTHOR, TITLE",
+                ConfigValue = "KINDLE nulls first, ACQUIRED, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Desc
             },
@@ -178,7 +178,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "NOOK",
-                ConfigValue = "NOOK desc nulls last, ACQUIRED, AUTHOR, TITLE",
+                ConfigValue = "NOOK desc nulls last, ACQUIRED, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Asc
             },
@@ -186,7 +186,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "NOOK",
-                ConfigValue = "NOOK nulls first, ACQUIRED, AUTHOR, TITLE",
+                ConfigValue = "NOOK nulls first, ACQUIRED, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Desc
             },
@@ -194,7 +194,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "ACQUIRED",
-                ConfigValue = "ACQUIRED, AUTHOR, TITLE",
+                ConfigValue = "ACQUIRED, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Asc
             },
@@ -202,7 +202,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "ACQUIRED",
-                ConfigValue = "ACQUIRED desc nulls last, AUTHOR, TITLE",
+                ConfigValue = "ACQUIRED desc nulls last, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Desc
             },
@@ -218,7 +218,7 @@ public static class SeedData
             {
                 Configcategory = SortCat,
                 ConfigKey = "READ",
-                ConfigValue = "READ desc nulls last, AUTHOR, TITLE",
+                ConfigValue = "READ desc nulls last, AUTHORNAME, TITLE",
                 Ownerid = TemplateOwner,
                 Sortdir = Desc
             }
