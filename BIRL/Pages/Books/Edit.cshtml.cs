@@ -43,7 +43,7 @@ public class EditModel : BaseBooksPageModel
         GetAssignedLists();
         GetAssignedGenres();
 
-        LoadDropLists();
+        await LoadDropLists();
 
         return Page();
     }
@@ -56,7 +56,7 @@ public class EditModel : BaseBooksPageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        InitForm(); //This function is called after any list selection, or when a delete button is clicked.
+        await InitForm(); //This function is called after any list selection, or when a delete button is clicked.
 
         if (Action.Equals(Actions.Save))
         {
