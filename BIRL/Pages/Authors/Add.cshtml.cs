@@ -27,7 +27,7 @@ public class AddModel : AddEditBasePageModel
                          a.Ownerid.Equals(Author.Ownerid)
                          select a;
 
-        if (qryAuthors.Any())
+        if (await qryAuthors.AnyAsync())
         {
             ModelState.AddModelError("Author.Author", "Author already exists");
             SetDirty();
@@ -37,7 +37,7 @@ public class AddModel : AddEditBasePageModel
 
         try
         {
-            _context.Authors.Add(Author);
+            await _context.Authors.AddAsync(Author);
 
             await _context.SaveChangesAsync();
         }

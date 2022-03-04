@@ -42,7 +42,7 @@ public class EditModel : AddEditBasePageModel
                          a.Ownerid.Equals(Author.Ownerid)
                          select a;
 
-        if (qryAuthors.Any())
+        if (await qryAuthors.AnyAsync())
         {
             ModelState.AddModelError("Author.Author", "Author already exists");
             SetDirty();
@@ -57,7 +57,7 @@ public class EditModel : AddEditBasePageModel
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            if (!AuthorExists(Author.Authorid, Author.Ownerid))
+            if (!await AuthorExists(Author.Authorid, Author.Ownerid))
             {
                 ReportError($"Author with id: {Author.Authorid} was deleted by another process.", ex.Message);
                 return Page();
@@ -77,9 +77,9 @@ public class EditModel : AddEditBasePageModel
         return RedirectToPage("/ConfirmDatabaseOperation", new { Item = "Author", Action = "Updated" });
 
     }
-    private bool AuthorExists(int AuthorId, string OwnerId)
+    private async Task<bool> AuthorExists(int AuthorId, string OwnerId)
     {
-        return _context.Authors.Any(a => a.Authorid.Equals(AuthorId) && a.Ownerid.Equals(OwnerId));
+        return await _context.Authors.AnyAsync(a => a.Authorid.Equals(AuthorId) && a.Ownerid.Equals(OwnerId));
     }
 
 }
