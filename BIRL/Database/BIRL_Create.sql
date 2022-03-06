@@ -1,7 +1,44 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBDEV2
-prompt Created by keith on Monday, February 28, 2022
+prompt Created by keith on Sunday, March 6, 2022
 set define off
 spool BIRL_Create.log
+
+prompt
+prompt Creating table ACTIVITY_LOG
+prompt ===========================
+prompt
+create table ACTIVITY_LOG
+(
+  id       NUMBER(10) not null,
+  type     VARCHAR2(25) not null,
+  log_date DATE,
+  entry    VARCHAR2(2048)
+)
+tablespace USERS
+  pctfree 10
+  initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+alter table ACTIVITY_LOG
+  add constraint PK_LOG primary key (ID, TYPE)
+  using index 
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
 
 prompt
 prompt Creating table AUTHORS
@@ -50,7 +87,7 @@ alter table AUTHORS
   maxtrans 255
   storage
   (
-    initial 128K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -157,7 +194,7 @@ alter table BOOKS
   maxtrans 255
   storage
   (
-    initial 256K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -194,7 +231,7 @@ alter table BOOKSAUTHORSLINK
   maxtrans 255
   storage
   (
-    initial 256K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -811,6 +848,23 @@ end TRG_INSERTLIST;
 /
 
 prompt
+prompt Creating trigger TRG_INSERT_LOG
+prompt ===============================
+prompt
+create or replace trigger TRG_INSERT_LOG
+  before insert
+  on ACTIVITY_LOG 
+  for each row
+declare
+  new_id number(10) null;
+begin
+  select (select max(id)+1 from activity_log where type = :new.type) into new_id from dual;
+  select decode(new_id, null, 1, new_id) into :new.id from dual;
+  :new.log_date := sysdate;
+end TRG_INSERT_LOG;
+/
+
+prompt
 prompt Creating trigger TRG_UPDATEBOOKSLISTSLNK
 prompt ========================================
 prompt
@@ -881,6 +935,21 @@ begin
   :new.listname := TRIM(REGEXP_REPLACE(:new.listname,'( ){2,}', ' '));
   :new.description := TRIM(REGEXP_REPLACE(:new.description,'( ){2,}', ' '));
 end TRG_UPDATELIST;
+/
+
+prompt
+prompt Creating trigger TRG_UPDATE_LOG
+prompt ===============================
+prompt
+create or replace trigger TRG_UPDATE_LOG
+  before update
+  on ACTIVITY_LOG 
+  for each row
+declare
+  -- local variables here
+begin
+  :new.log_date := sysdate;
+end TRG_UPDATE_LOG;
 /
 
 
