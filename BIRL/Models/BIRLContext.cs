@@ -19,7 +19,7 @@ public partial class BIRLContext : DbContext
         : base(options)
     {
     }
-
+    public virtual DbSet<ActivityLog> ActivityLogs { get; set; }
     public virtual DbSet<Author> Authors { get; set; }
     public virtual DbSet<BirlAuthorsNumbook> BirlAuthorsNumbooks { get; set; }
     public virtual DbSet<BirlAuthorsWithoutBook> BirlAuthorsWithoutBooks { get; set; }
@@ -42,6 +42,36 @@ public partial class BIRLContext : DbContext
     {
         modelBuilder.HasDefaultSchema("BIRL")
             .UseCollation("USING_NLS_COMP");
+
+        modelBuilder.Entity<ActivityLog>(entity =>
+        {
+            entity.HasKey(e => new { e.Id, e.Type })
+                .HasName("PK_LOG");
+
+            entity.ToTable("ACTIVITY_LOG");
+
+            entity.Property(e => e.Id)
+                .HasPrecision(10)
+                .ValueGeneratedOnAdd()
+                .HasColumnName("ID");
+
+            entity.Property(e => e.Type)
+                .HasMaxLength(25)
+                .IsUnicode(false)
+                .ValueGeneratedOnAdd()
+                .HasColumnName("TYPE");
+
+            entity.Property(e => e.Entry)
+                .HasMaxLength(2048)
+                .IsUnicode(false)
+                .ValueGeneratedOnAdd()
+                .HasColumnName("ENTRY");
+
+            entity.Property(e => e.LogDate)
+                .HasColumnType("DATE")
+                .ValueGeneratedOnAdd()
+                .HasColumnName("LOG_DATE");
+        });
 
         modelBuilder.Entity<Author>(entity =>
         {

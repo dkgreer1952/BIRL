@@ -49,7 +49,7 @@ body {
 }
 
 /* For applying borders to table cells for diagnostic purposes */
-.diag-borders td, .diag-borders th {
+.diag-borders, .diag-borders {
     border-style: solid;
     border-width: thin;
 }
