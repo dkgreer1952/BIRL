@@ -251,39 +251,25 @@ public class BaseBooksPageModel : BasePageModel
 
         if (theLists != null && theLists.Count > 0)
         {
-            AssignedLists = new BookListList();
-
-            BookListList bookLists = new();
+            AssignedLists = new();
 
             foreach (var list in theLists)
             {
-                var qryList = from l in _context.Lists
-                              where l.Listid.Equals(list.Listid) && l.Ownerid.Equals(Book.Ownerid)
-                              select l;
+                var theList = _context.Lists.Find(list.Listid, Book.Ownerid);
 
-                bookLists.Add(new Booklist
+                if (theList != null)
                 {
-                    Listid = list.Listid,
-                    ListName = qryList.First().Listname,
-                    Description = qryList.First().Description,
-                    Rank = list.Rank
-                });
+                    AssignedLists.Add(new()
+                    {
+                        Listid = theList.Listid,
+                        ListName = theList.Listname,
+                        Description = theList.Description,
+                        Rank = list.Rank
+                    });
+                }
             }
 
-            var qrySortedLists = from l in bookLists
-                                 orderby l.ListName
-                                 select l;
-
-            foreach (var list in qrySortedLists)
-            {
-                AssignedLists.Add(new Booklist
-                {
-                    Listid = list.Listid,
-                    ListName = list.ListName,
-                    Description = list.Description,
-                    Rank = list.Rank
-                });
-            }
+            AssignedLists.Sort((a, b) => a.ListName.CompareTo(b.ListName));
         }
     }
     protected void GetAssignedGenres()
