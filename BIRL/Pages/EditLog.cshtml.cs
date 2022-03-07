@@ -8,40 +8,50 @@ public class EditLogModel : BasePageModel
     { }
 
     [BindProperty(SupportsGet = true)]
-    public int EntryId { get; set; }
-
-    [BindProperty(SupportsGet = true)]
-    public string EntryType { get; set; }
-
-    [BindProperty(SupportsGet = true)]
-    public string EntryText { get; set; }
-
-    public ActivityLog theEntry { get; set; }
+    public ActivityLog TheEntry { get; set; }
     public async Task<IActionResult> OnGetAsync(int Id, string Type)
     {
-        EntryId = Id;
-        EntryType = Type;
+        TheEntry = await _context.ActivityLogs.FindAsync(Id, Type);
 
-        theEntry = await _context.ActivityLogs.FindAsync(Id, Type);
-
-        if(theEntry == null)
+        if (TheEntry == null)
         {
             ReportError($"Entry with id/Type: {Id}/{Type} was not found!");
             return Page();
         }
-
-        EntryText = theEntry.Entry;
 
         return Page();
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
-        theEntry = await _context.ActivityLogs.FindAsync(EntryId, EntryType);
+        if (!ModelState.IsValid)
+        {
+            return Page();
+        }
 
-        theEntry.Entry = EntryText;
+        try
+        {
+            _context.Attach(TheEntry).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            if (!await EntryExists())
+            {
+                ReportError($"Entry  with id/Type: {TheEntry.Id}/{TheEntry.Type} was deleted by another process.", ex.Message);
+                return Page();
+            }
+            else
+            {
+                throw;
+            }
+        }
+        catch (DbUpdateException ex)
+        {
+            ReportError(ex.Message, ex.InnerException.Message);
 
-        await _context.SaveChangesAsync();
+            return Page();
+        }
 
         return RedirectToPage("/Index");
     }
@@ -50,4 +60,10 @@ public class EditLogModel : BasePageModel
     {
         return RedirectToPage("/Index");
     }
+
+    private async Task<bool> EntryExists()
+    {
+        return await _context.ActivityLogs.AnyAsync(l => l.Id.Equals(TheEntry.Id) && l.Type.Equals(TheEntry.Type));
+    }
+
 }
