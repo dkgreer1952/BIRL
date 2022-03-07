@@ -22,9 +22,9 @@ public class AddModel : BaseBooksPageModel
 
         Book.Ownerid = ConfigOwner;
 
-        GetAssignedAuthors();
-        GetAssignedLists();
-        GetAssignedGenres();
+        await GetAssignedAuthors();
+        await GetAssignedLists();
+        await GetAssignedGenres();
 
         await LoadDropLists();
 
