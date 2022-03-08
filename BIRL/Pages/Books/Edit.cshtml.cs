@@ -43,8 +43,6 @@ public class EditModel : BaseBooksPageModel
         await GetAssignedLists();
         await GetAssignedGenres();
 
-        await LoadDropLists();
-
         return Page();
     }
 
