@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Monday, March 7, 2022
+prompt Created by keith on Tuesday, March 8, 2022
 set define off
 spool BIRL_Create.log
 
@@ -857,12 +857,10 @@ create or replace trigger TRG_INSERT_LOG
   for each row
 declare
   new_id number(10) null;
-  entrydate date null;
 begin
   select (select max(id)+1 from activity_log where type = :new.type) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.id from dual;
-  select decode(:new.log_date, null, sysdate, :new.log_date) into entrydate from dual;
-  :new.log_date := entrydate;
+  select decode(:new.log_date, null, sysdate, :new.log_date) into :new.log_date from dual;
 end TRG_INSERT_LOG;
 /
 
@@ -948,10 +946,9 @@ create or replace trigger TRG_UPDATE_LOG
   on ACTIVITY_LOG
   for each row
 declare
-  entrydate date null;
+
 begin
-  select decode(:new.log_date, null, sysdate, :new.log_date) into entrydate from dual;
-  :new.log_date := entrydate;
+  select decode(:new.log_date, null, sysdate, :new.log_date) into :new.log_date from dual;
 end TRG_UPDATE_LOG;
 /
 
