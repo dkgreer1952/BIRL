@@ -37,7 +37,7 @@ public class BasePageModel : PageModel
 
     }
 
-    public override Task OnPageHandlerExecutionAsync(PageHandlerExecutingContext context, PageHandlerExecutionDelegate next)
+    public async override Task OnPageHandlerExecutionAsync(PageHandlerExecutingContext context, PageHandlerExecutionDelegate next)
     {
         string theMethod = context?.HandlerMethod?.MethodInfo?.Name;
 
@@ -62,7 +62,7 @@ public class BasePageModel : PageModel
                 break;
         }
 
-        return base.OnPageHandlerExecutionAsync(context, next);
+        await next.Invoke();
     }
 
     public string ErrorMsg;
