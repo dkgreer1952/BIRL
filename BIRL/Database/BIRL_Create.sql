@@ -39,6 +39,9 @@ alter table ACTIVITY_LOG
     minextents 1
     maxextents unlimited
   );
+alter table ACTIVITY_LOG
+  add constraint LOG_TYPES
+  check (TYPE IN ('Feature', 'Request', 'Bug', 'Fix'));
 
 prompt
 prompt Creating table AUTHORS
