@@ -11,7 +11,7 @@ public class AddModel : BaseBooksPageModel
     {
     }
 
-    public async Task OnGet()
+    public async Task<IActionResult> OnGetAsync()
     {
         Mode = "Add";
 
@@ -22,11 +22,9 @@ public class AddModel : BaseBooksPageModel
 
         Book.Ownerid = ConfigOwner;
 
-        await GetAssignedAuthors();
-        await GetAssignedLists();
-        await GetAssignedGenres();
-
         await LoadDropLists();
+
+        return Page();
 
     }
     public async Task<IActionResult> OnPostAsync()
