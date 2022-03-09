@@ -108,6 +108,7 @@ public class BaseBooksPageModel : BasePageModel
     public int DeleteGenreID { get; set; }
     #endregion
 
+    //This function is called by the Razor framework subsequent to the OnGet, but before the result
     public async override void OnPageHandlerExecuted(PageHandlerExecutedContext context)
     {
         await LoadDropLists();
@@ -134,7 +135,6 @@ public class BaseBooksPageModel : BasePageModel
         }
 
         UnassignedAuthors = new SelectList(await qryUnassignedAuthors.ToListAsync(), nameof(Author.Authorid), nameof(Author.Authorname));
-
     }
     private async Task LoadUnassignedLists()
     {
@@ -177,7 +177,7 @@ public class BaseBooksPageModel : BasePageModel
         UnassignedGenres = new SelectList(await qryUnassignedGenres.ToListAsync(), nameof(Genre.Genreid), nameof(Genre.Genrename));
 
     }
-    protected async Task LoadDropLists()
+    private async Task LoadDropLists()
     {
         await LoadUnassignedAuthors();
         await LoadUnassignedLists();
@@ -222,14 +222,12 @@ public class BaseBooksPageModel : BasePageModel
     protected async Task InitForm()
     {
         //Fetch form values for the dynamic fields (i.e. read the screen) from the POST
-        //and put them into the model variables for the screen to redraw
+        //and put them into the model variables for the screen to redraw.
 
         foreach (var key in Request.Form.Keys)
         {
-            if (key.StartsWith("list.id"))
+            if (key.StartsWith("list.id") && int.TryParse(Request.Form[key], out int listid))
             {
-                _ = int.TryParse(Request.Form[key], out int listid);
-
                 //Another page or process could have deleted this list out from under us since the last form load
                 //Verify it still exists before adding it to the AssignedLists
 
@@ -267,10 +265,8 @@ public class BaseBooksPageModel : BasePageModel
                     });
                 }
             }
-            else if (key.StartsWith("author.id"))
+            else if (key.StartsWith("author.id") && int.TryParse(Request.Form[key], out int authorid))
             {
-                _ = int.TryParse(Request.Form[key], out int authorid);
-
                 //Another page or process could have deleted this author out from under us since the last form load
                 //Verify it still exists before adding it to the AssignedAuthors
 
@@ -286,10 +282,8 @@ public class BaseBooksPageModel : BasePageModel
                     });
                 }
             }
-            else if (key.StartsWith("genre.id"))
+            else if (key.StartsWith("genre.id") && int.TryParse(Request.Form[key], out int genreid))
             {
-                _ = int.TryParse(Request.Form[key], out int genreid);
-
                 //Another page or process could have deleted this genre out from under us since the last form load
                 //Verify it still exists before adding it to the AssignedGenres
 
@@ -301,8 +295,6 @@ public class BaseBooksPageModel : BasePageModel
                 }
             }
         }
-        //Reload the lists after the above selected assignments.
-        await LoadDropLists();
 
         //Dispatch actions
 
