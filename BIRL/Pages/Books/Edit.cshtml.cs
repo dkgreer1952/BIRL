@@ -54,7 +54,7 @@ public class EditModel : BaseBooksPageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        await InitForm(); //This function is called after any list selection, or when a delete button is clicked.
+        InitForm(); //This function is called after any list selection, or when a delete button is clicked.
 
         if (Action.Equals(Actions.Save))
         {
