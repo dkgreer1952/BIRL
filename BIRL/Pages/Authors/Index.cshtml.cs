@@ -67,6 +67,8 @@ public class AuthorsModel : BasePageModel
             qryAuthors = qryAuthors.Where(s => s.Authorname.ToLower().Contains(Search.ToLower()));
         }
 
+        NumAuthors = qryAuthors.Count();
+
         if (!string.IsNullOrEmpty(sortOrder)) //Column header clicked
         {
             //Toggle the column sort direction if the same column was clicked.  Set all others to asc sort.
@@ -114,10 +116,8 @@ public class AuthorsModel : BasePageModel
         }
         else
         {
-            authors = await qryAuthors.Take(200).ToListAsync();
+            authors = await qryAuthors.Take(_settings.AuthorsFetchSize).ToListAsync();
         }
-
-        NumAuthors = authors.Count;
 
         return Page();
     }
