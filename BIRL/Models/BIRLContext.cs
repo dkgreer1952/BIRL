@@ -27,7 +27,6 @@ public partial class BIRLContext : DbContext
     public virtual DbSet<BirlBooksListsReport> BirlBooksListsReports { get; set; }
     public virtual DbSet<BirlDuplicateIsbnReport> BirlDuplicateIsbnReports { get; set; }
     public virtual DbSet<BirlDuplicateTitle> BirlDuplicateTitles { get; set; }
-    public virtual DbSet<BirlList> BirlLists { get; set; }
     public virtual DbSet<BirlTitlesandauthor> BirlTitlesandauthors { get; set; }
     public virtual DbSet<Birlconfig> Birlconfigs { get; set; }
     public virtual DbSet<Book> Books { get; set; }
@@ -394,40 +393,6 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Title)
                 .HasMaxLength(255)
                 .HasColumnName("TITLE");
-        });
-
-        modelBuilder.Entity<BirlList>(entity =>
-        {
-            entity.HasNoKey();
-
-            entity.ToView("BIRL_LISTS");
-
-            entity.Property(e => e.Description)
-                .HasMaxLength(255)
-                .IsUnicode(false)
-                .HasColumnName("DESCRIPTION");
-
-            entity.Property(e => e.Listid)
-                .HasPrecision(10)
-                .HasColumnName("LISTID");
-
-            entity.Property(e => e.Listname)
-                .HasMaxLength(10)
-                .IsUnicode(false)
-                .HasColumnName("LISTNAME");
-
-            entity.Property(e => e.Listurl)
-                .HasMaxLength(255)
-                .IsUnicode(false)
-                .HasColumnName("LISTURL");
-
-            entity.Property(e => e.Numbooks)
-                .HasColumnType("NUMBER")
-                .HasColumnName("NUMBOOKS");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .HasColumnName("OWNERID");
         });
 
         modelBuilder.Entity<BirlTitlesandauthor>(entity =>

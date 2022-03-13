@@ -98,24 +98,24 @@
 
                 foreach (var booklist in Model.booklists)
                 {
-                    dBooklist["Listid"] = booklist.Listid.ToString();
-                    dBooklist["OwnerId"] = booklist.Ownerid;
+                    dBooklist["Listid"] = booklist.ListId.ToString();
+                    dBooklist["OwnerId"] = booklist.OwnerId;
 
-                    dBook["OwnerId"] = booklist.Ownerid;
-                    dBook["Listid"] = booklist.Listid.ToString();
+                    dBook["OwnerId"] = booklist.OwnerId;
+                    dBook["Listid"] = booklist.ListId.ToString();
 
                     string rowStyle = IsOdd ? "table-primary" : "table-secondary";
 
                     <tr class="@rowStyle">
                         <td>
-                            <a asp-page="./Edit" asp-all-route-data="dBooklist" target="_blank" title="Edit">@booklist.Listid</a>
+                            <a asp-page="./Edit" asp-all-route-data="dBooklist" target="_blank" title="Edit">@booklist.ListId</a>
                         </td>
-                        <td>@booklist.Listname</td>
+                        <td>@booklist.ListName</td>
                         <td>
-                            <a href="@booklist.Listurl" rel="noreferrer nofollow noopener external" target="_blank">@booklist.Description</a>
+                            <a href="@booklist.ListUrl" rel="noreferrer nofollow noopener external" target="_blank">@booklist.Description</a>
                         </td>
                         <td>
-                            <a asp-page="/Books/Index" asp-all-route-data="dBook" title="View these books" target="_blank">@booklist.Numbooks</a>
+                            <a asp-page="/Books/Index" asp-all-route-data="dBook" title="View these books" target="_blank">@booklist.NumBooks</a>
                         </td>
                         <td>
                             <a class="trash-icon" asp-page="./Delete" asp-all-route-data="dBooklist" target="_blank"></a>

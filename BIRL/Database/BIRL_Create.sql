@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Tuesday, March 8, 2022
+prompt Created by keith on Sunday, March 13, 2022
 set define off
 spool BIRL_Create.log
 
@@ -593,18 +593,6 @@ where bookid in
                   GROUP BY title, OwnerId HAVING count(title) > 1)
 )
 order by title, authorname;
-
-prompt
-prompt Creating view BIRL_LISTS
-prompt ========================
-prompt
-CREATE OR REPLACE FORCE VIEW BIRL_LISTS AS
-SELECT        l.listid, l.listname, DESCRIPTION, LISTURL, l.OwnerId, count(ll.BOOKID) as numbooks
-  FROM            LISTS l, BOOKSLISTSLINK ll
-  WHERE ll.LISTID(+) = l.listid
-  AND ll.ownerid(+) = l.ownerid
-  GROUP BY l.listid, l.listname, DESCRIPTION, l.OwnerId, LISTURL
-  ORDER BY l.listname;
 
 prompt
 prompt Creating view BIRL_TITLESANDAUTHORS
