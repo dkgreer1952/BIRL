@@ -47,41 +47,34 @@ public class IndexModel : BasePageModel
     public List<ListReport> booklists;
     public async Task<IActionResult> OnGetAsync()
     {
-        IQueryable<Bookslistslink> qryLinks = from l in _context.Bookslistslinks.AsNoTracking()
-                                              .Include(l => l.List).AsNoTracking()
-                                              where !l.Ownerid.Equals("TEMPLATE")
-                                              select l;
-
         IQueryable<List> qryLists = from l in _context.Lists.AsNoTracking()
-                                    where !l.Ownerid.Equals("TEMPLATE")
+                                    .Include(l => l.Bookslistslinks).AsNoTracking()
                                     orderby l.Listname
                                     select l;
 
         if (!DataOwner.Equals("All"))
         {
-            qryLinks = qryLinks.Where(l => l.Ownerid.Equals(DataOwner));
             qryLists = qryLists.Where(l => l.Ownerid.Equals(DataOwner));
+        }
+        else
+        {
+            qryLists = qryLists.Where(l => !l.Ownerid.Equals("TEMPLATE"));
         }
 
 
-        var qryInnerSelect = qryLinks
-            .GroupBy(x => new { x.Listid, x.Ownerid })
-            .Select(x => new { x.Key.Listid, x.Key.Ownerid, NumBooks = x.Count() });
+        var qryInnerSelect = qryLists
+            .GroupBy(x => new { x.Listid, x.Listname, x.Description, x.Listurl, x.Ownerid, x.Bookslistslinks.Count });
 
-#pragma warning disable CS0472 // The result of the expression is always the same since a value of this type is never equal to 'null'
-        IQueryable<ListReport> qryListReport =
-                              from l in qryLists
-                              from i in qryInnerSelect.Where(i => i.Listid.Equals(l.Listid) && i.Ownerid.Equals(l.Ownerid)).DefaultIfEmpty()
+        IQueryable<ListReport> qryListReport = from l in qryLists
                               select new ListReport
                               {
                                   ListId = l.Listid,
                                   ListName = l.Listname,
                                   Description = l.Description,
                                   ListUrl = l.Listurl,
-                                  NumBooks = i.NumBooks == null ? 0 : i.NumBooks,
+                                  NumBooks = l.Bookslistslinks.Count,
                                   OwnerId = l.Ownerid
                               };
-#pragma warning restore CS0472
 
         booklists = await qryListReport.ToListAsync();
         NumLists = booklists.Count;
