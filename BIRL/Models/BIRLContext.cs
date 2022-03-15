@@ -21,7 +21,6 @@ public partial class BIRLContext : DbContext
     }
     public virtual DbSet<ActivityLog> ActivityLogs { get; set; }
     public virtual DbSet<Author> Authors { get; set; }
-    public virtual DbSet<BirlAuthorsNumbook> BirlAuthorsNumbooks { get; set; }
     public virtual DbSet<BirlAuthorsWithoutBook> BirlAuthorsWithoutBooks { get; set; }
     public virtual DbSet<BirlBook> BirlBooks { get; set; }
     public virtual DbSet<BirlBooksListsReport> BirlBooksListsReports { get; set; }
@@ -123,38 +122,7 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("MODDATE");
         });
 
-        modelBuilder.Entity<BirlAuthorsNumbook>(entity =>
-        {
-            entity.HasNoKey();
-
-            entity.ToView("BIRL_AUTHORS_NUMBOOKS");
-
-            entity.Property(e => e.Authorid)
-                .HasPrecision(10)
-                .HasColumnName("AUTHORID");
-
-            entity.Property(e => e.Authorname)
-                .HasMaxLength(255)
-                .HasColumnName("AUTHORNAME");
-
-            entity.Property(e => e.Have)
-                .HasColumnType("NUMBER")
-                .HasColumnName("HAVE");
-
-            entity.Property(e => e.Numbooks)
-                .HasColumnType("NUMBER")
-                .HasColumnName("NUMBOOKS");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Read)
-                .HasColumnType("NUMBER")
-                .HasColumnName("READ");
-        });
-
-        modelBuilder.Entity<BirlAuthorsWithoutBook>(entity =>
+         modelBuilder.Entity<BirlAuthorsWithoutBook>(entity =>
         {
             entity.HasNoKey();
 
