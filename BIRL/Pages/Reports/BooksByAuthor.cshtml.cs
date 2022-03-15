@@ -107,7 +107,8 @@ public class BooksByAuthorModel : BasePageModel
             qryReport = qryReport.Where(o => o.OwnerId.Equals(DataOwner));
         }
 
-        Items = await qryReport.ToListAsync();
+        //Default sort:
+        Items = await qryReport.OrderByDescending(l => l.NumBooks).ThenBy(l => l.AuthorName).ToListAsync();
 
         NumAuthors = Items.Count;
 
@@ -115,8 +116,6 @@ public class BooksByAuthorModel : BasePageModel
         {
             return Page();
         }
-
-        Items.Sort((a, b) => a.CompareNumBooksDescending(a, b));
 
         if (!string.IsNullOrEmpty(sortOrder)) //Column header clicked
         {
