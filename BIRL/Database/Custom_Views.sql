@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Wednesday, March 16, 2022
+prompt Created by keith on Thursday, March 17, 2022
 set define off
 spool Custom_Views.log
 
@@ -22,6 +22,18 @@ select
              and b.ownerid(+) = l.ownerid
       group by a.authorid, a.authorname, a.ownerid
       order by NumBooks desc, Upper(a.authorname);
+
+prompt
+prompt Creating view AUTHORS_WITHOUT_BOOKS
+prompt ===================================
+prompt
+create or replace force view authors_without_books as
+Select AUTHORS.AUTHORID, AUTHORS.AUTHORNAME, AUTHORS.MODDATE, AUTHORS.OWNERID
+  From AUTHORS, BOOKSAUTHORSLINK
+ Where AUTHORS.AUTHORID = BOOKSAUTHORSLINK.AUTHORID(+)
+ and AUTHORS.Ownerid = BOOKSAUTHORSLINK.Ownerid(+)
+   And BOOKSAUTHORSLINK.BOOKID Is Null
+ Order By AUTHORS.AUTHORNAME;
 
 prompt
 prompt Creating view TITLESAUTHORSANDLISTS
@@ -184,10 +196,15 @@ prompt Creating view DUPLICATE_TITLES
 prompt ==============================
 prompt
 CREATE OR REPLACE FORCE VIEW DUPLICATE_TITLES AS
-select "BOOKID","TITLE","EDITION","FIRSTPUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","COMMENTS","ISBN","MODDATE" from BIRL.BOOKS b
-WHERE b.title IN (SELECT title FROM BIRL.books
-                GROUP BY title HAVING count(title) > 1)
-order by title;
+select BOOKID,TITLE, AUTHORNAME, EDITION, FIRSTPUBLISHED,ACQUIRED, ISBN, OwnerId
+from birl_books
+where bookid in
+(
+  select bookid from BOOKS
+  WHERE title IN (SELECT title FROM books
+                  GROUP BY title, OwnerId HAVING count(title) > 1)
+)
+order by title, authorname;
 
 prompt
 prompt Creating view KINDLE_BOOKS
@@ -362,21 +379,20 @@ where bks.bookid = bal.bookid and ats.authorid = bal.authorid
 order by ats.authorname, bks.firstpublished, bks.title;
 
 prompt
-prompt Creating view TITLESAUTHORSANDLISTS_EML
-prompt =======================================
+prompt Creating view TITLESAUTHORSANDLISTS_BN
+prompt ======================================
 prompt
-create or replace force view titlesauthorsandlists_eml as
-select t.BOOKID,
-         t.TITLE,
-         t.AUTHORNAME,
-         t.HAVE,
-         t.READ,
-         t.ACQUIRED,
-         t.PUBLISHED,
-          t.ELP,
-         t.EML,
-         t.ELMO
-    from TITLESAUTHORSANDLISTS t;
+create or replace force view titlesauthorsandlists_bn as
+select "BOOKID","TITLE","AUTHOR","PUBLISHED","1001","BMM","BN","MLB","MLR","RPH","HMR","MBP","LJMI","EML","BGB","PP","HPB","LOF","HAVE","READ" from
+(
+Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
+       t.have, decode(t.read, null, null, 'X') as read, t.published
+  From BIRL_BOOKS t, BOOKSLISTSLINK
+ Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
+)
+ pivot(max(onlist) for listid  in('1001+' AS "1001", 'BMM' AS BMM,'BN' AS "BN",'MLB' AS MLB, 'MLR' as MLR, 'RPH' as RPH, 'HMR' as HMR, 'MBP' as MBP,
+ 'LJMI' as LJMI, 'EML' as EML, 'BGB' as BGB,  'PP' as PP, 'HPB' as HPB, 'LOF' as LOF))
+ order by title;
 
 prompt
 prompt Creating view TITLESAUTHORSLISTS_MANBOOKER

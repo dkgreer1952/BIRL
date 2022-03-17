@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Wednesday, March 16, 2022
+prompt Created by keith on Thursday, March 17, 2022
 set define off
 spool BIRL_Create.log
 
@@ -482,18 +482,6 @@ alter table FILTERS
   );
 
 prompt
-prompt Creating view BIRL_AUTHORS_WITHOUT_BOOKS
-prompt ========================================
-prompt
-create or replace force view birl_authors_without_books as
-Select AUTHORS.AUTHORID, AUTHORS.AUTHORNAME, AUTHORS.MODDATE, AUTHORS.OWNERID
-  From AUTHORS, BOOKSAUTHORSLINK
- Where AUTHORS.AUTHORID = BOOKSAUTHORSLINK.AUTHORID(+)
- and AUTHORS.Ownerid = BOOKSAUTHORSLINK.Ownerid(+)
-   And BOOKSAUTHORSLINK.BOOKID Is Null
- Order By AUTHORS.AUTHORNAME;
-
-prompt
 prompt Creating view BIRL_BOOKS
 prompt ========================
 prompt
@@ -535,21 +523,6 @@ from birl_books
         group by isbn, OwnerId having count(isbn) > 1
     )
 order by isbn,authorname, title;
-
-prompt
-prompt Creating view BIRL_DUPLICATE_TITLES
-prompt ===================================
-prompt
-CREATE OR REPLACE FORCE VIEW BIRL_DUPLICATE_TITLES AS
-select BOOKID,TITLE, AUTHORNAME, EDITION, FIRSTPUBLISHED,ACQUIRED, ISBN, OwnerId
-from birl_books
-where bookid in
-(
-  select bookid from BOOKS
-  WHERE title IN (SELECT title FROM books
-                  GROUP BY title, OwnerId HAVING count(title) > 1)
-)
-order by title, authorname;
 
 prompt
 prompt Creating view BIRL_TITLESANDAUTHORS

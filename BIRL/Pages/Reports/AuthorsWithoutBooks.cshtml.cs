@@ -3,18 +3,34 @@ using System.Threading.Tasks;
 
 namespace BIRL.Pages.Reports;
 
+public class AuthorsWithoutBookItem
+{
+    public int Authorid { get; set; }
+    public string Authorname { get; set; }
+    public DateTime? Moddate { get; set; }
+    public string Ownerid { get; set; }
+}
+
 public class AuthorsWithoutBooksModel : BasePageModel
 {
     public AuthorsWithoutBooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
     }
 
-    public List<BirlAuthorsWithoutBook> Items;
+    public List<AuthorsWithoutBookItem> Items;
     public async Task<IActionResult> OnGetAsync()
     {
-        IQueryable<BirlAuthorsWithoutBook> qryItems = from i in _context.BirlAuthorsWithoutBooks
+        IQueryable<AuthorsWithoutBookItem> qryItems = from i in _context.Authors
+                                                      .Include(a => a.Booksauthorslinks)
+                                                      .Where(a => a.Booksauthorslinks.Count == 0)
                                                        orderby i.Authorname
-                                                       select i;
+                                                       select new AuthorsWithoutBookItem
+                                                       {
+                                                           Authorid = i.Authorid,
+                                                           Authorname = i.Authorname,
+                                                           Moddate = i.Moddate,
+                                                           Ownerid = i.Ownerid
+                                                       };
 
         if (!DataOwner.Equals("All"))
         {
