@@ -23,7 +23,6 @@ public partial class BIRLContext : DbContext
     public virtual DbSet<Author> Authors { get; set; }
     public virtual DbSet<BirlAuthorsWithoutBook> BirlAuthorsWithoutBooks { get; set; }
     public virtual DbSet<BirlBook> BirlBooks { get; set; }
-    public virtual DbSet<BirlBooksListsReport> BirlBooksListsReports { get; set; }
     public virtual DbSet<BirlDuplicateIsbnReport> BirlDuplicateIsbnReports { get; set; }
     public virtual DbSet<BirlDuplicateTitle> BirlDuplicateTitles { get; set; }
     public virtual DbSet<BirlTitlesandauthor> BirlTitlesandauthors { get; set; }
@@ -245,48 +244,6 @@ public partial class BIRLContext : DbContext
                 .HasMaxLength(1024)
                 .IsUnicode(false)
                 .HasColumnName("THUMBNAIL_URL");
-
-            entity.Property(e => e.Title)
-                .HasMaxLength(255)
-                .HasColumnName("TITLE");
-        });
-
-        modelBuilder.Entity<BirlBooksListsReport>(entity =>
-        {
-            entity.HasNoKey();
-
-            entity.ToView("BIRL_BOOKS_LISTS_REPORT");
-
-            entity.Property(e => e.Authorname)
-                .IsUnicode(false)
-                .HasColumnName("AUTHORNAME");
-
-            entity.Property(e => e.Bookid)
-                .HasPrecision(10)
-                .HasColumnName("BOOKID");
-
-            entity.Property(e => e.Firstpublished)
-                .HasMaxLength(20)
-                .IsUnicode(false)
-                .HasColumnName("FIRSTPUBLISHED");
-
-            entity.Property(e => e.Have)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("HAVE");
-
-            entity.Property(e => e.Numlists)
-                .HasColumnType("NUMBER")
-                .HasColumnName("NUMLISTS");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Read)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("READ");
 
             entity.Property(e => e.Title)
                 .HasMaxLength(255)

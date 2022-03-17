@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Tuesday, March 15, 2022
+prompt Created by keith on Wednesday, March 16, 2022
 set define off
 spool Custom_Views.log
 
@@ -56,6 +56,29 @@ create or replace force view bn_havenot as
 select "BOOKID","TITLE","AUTHORNAME","HAVE","READ","ACQUIRED","PUBLISHED","ABRL","ALABC","B4UDIE","BAN","BBC","BBTA","BCC","BCNYT","BGB","BMM","BN","BNC","BOB","BOTC","BPLOH","BTCTW","CP","ELP","EML","ELMO","FRA","GCA","GFSF","GTO","HC","HMR","HPB","JOR","LH","LJMI","LOA","LOF","MBP","MKCRL","MLB","MLBNIE","MLNB","MLNR","MLP","MLR","NBA","NM","NP","NPR","NRBM","NYT","OBCL","OCLCTN","OLCB","OMRCN","OMRHF","OMRPWN","ONETH","OTHER","OTSBC","PP","RPH","TG","TGAR","TGOBN","TIME","TNLRP","TNO","WOB" from TITLESAUTHORSANDLISTS t
 where t.BN='X' and t.ACQUIRED is null
 order by t.authorname, t.title;
+
+prompt
+prompt Creating view BOOKS_LISTS_REPORT
+prompt ================================
+prompt
+create or replace force view books_lists_report as
+Select          distinct(b.BOOKID),
+                b.TITLE,
+                listagg(cast(authorname as varchar2(255)), '; ') within group (order by authorname) over (PARTITION BY b.bookid,b.ownerid) as authorname,
+                b.firstpublished,
+                count(l.listid) as numlists,
+                DECODE(b.acquired, null, null, 'X') as HAVE,
+                DECODE(b.read, null, null, 'X') as "READ",
+                b.Ownerid
+  From BOOKS b, AUTHORS, BOOKSAUTHORSLINK, BOOKSLISTSLINK l
+ Where BOOKSAUTHORSLINK.BOOKID(+) = b.BOOKID
+   and BOOKSAUTHORSLINK.OWNERID(+) = b.ownerid
+   and l.bookid(+) = b.bookid
+   and l.ownerid(+) = b.ownerid
+   and AUTHORS.AUTHORID(+) = BOOKSAUTHORSLINK.AUTHORID
+   and authors.ownerid(+) = BOOKSAUTHORSLINK.OWNERID
+   group by b.bookid, authorname, b.title, b.firstpublished, b.acquired, b.read, b.Ownerid
+   order by numlists desc, upper(authorname), b.title;
 
 prompt
 prompt Creating view BOOKS_ON_LISTS
@@ -180,7 +203,7 @@ prompt Creating view KKG_BIRL_TITLESANDAUTHORS
 prompt =======================================
 prompt
 create or replace force view kkg_birl_titlesandauthors as
-Select t.BOOKID, t.TITLE, t.genre, t.author,
+Select t.BOOKID, t.TITLE, t.genre, t.authorname,
        t.have, t.read, t.edition, t.hardcover, t.paperback, t.kindle, t.nook,
        t.acquired, t.firstpublished, t.published, t.isbn, t.comments, t.description,
        t.thumbnail_url, t.preview_url, t.moddate, t.OwnerId,
@@ -192,7 +215,7 @@ Select t.BOOKID, t.TITLE, t.genre, t.author,
        ) as numlists,
        trunc(sysdate - t.moddate) as AGE
   From BIRL_BOOKS t
-  order by upper(author), title;
+  order by upper(authorname), title;
 
 prompt
 prompt Creating view LISTSANDNUMBOOKS
@@ -339,38 +362,6 @@ where bks.bookid = bal.bookid and ats.authorid = bal.authorid
 order by ats.authorname, bks.firstpublished, bks.title;
 
 prompt
-prompt Creating view TITLESAUTHORSANDLISTS_ACQUIRED
-prompt ============================================
-prompt
-create or replace force view titlesauthorsandlists_acquired as
-select "BOOKID","TITLE","AUTHOR","FIRSTPUBLISHED","ACQUIRED", "1001","MBP","EML","PP","HR","HAVE","READ" from
-(
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.firstpublished, t.acquired
-  From BIRL_BOOKS t, BOOKSLISTSLINK
- Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
-)
- pivot(max(onlist) for listid  in('1001+' AS "1001", 'MLB' AS MLB, 'MLR' as MLR, 'RPH' as RPH, 'HMR' as HMR, 'MBP' as MBP, 'EML' as EML, 'PP' as PP, 'HR' as HR))
--- order by 1000, author
-;
-
-prompt
-prompt Creating view TITLESAUTHORSANDLISTS_BN
-prompt ======================================
-prompt
-create or replace force view titlesauthorsandlists_bn as
-select "BOOKID","TITLE","AUTHOR","PUBLISHED","1001","BMM","BN","MLB","MLR","RPH","HMR","MBP","LJMI","EML","BGB","PP","HPB","LOF","HAVE","READ" from
-(
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.published
-  From BIRL_BOOKS t, BOOKSLISTSLINK
- Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
-)
- pivot(max(onlist) for listid  in('1001+' AS "1001", 'BMM' AS BMM,'BN' AS "BN",'MLB' AS MLB, 'MLR' as MLR, 'RPH' as RPH, 'HMR' as HMR, 'MBP' as MBP,
- 'LJMI' as LJMI, 'EML' as EML, 'BGB' as BGB,  'PP' as PP, 'HPB' as HPB, 'LOF' as LOF))
- order by title;
-
-prompt
 prompt Creating view TITLESAUTHORSANDLISTS_EML
 prompt =======================================
 prompt
@@ -388,32 +379,13 @@ select t.BOOKID,
     from TITLESAUTHORSANDLISTS t;
 
 prompt
-prompt Creating view TITLESAUTHORSANDLISTS_TEST
-prompt ========================================
-prompt
-create or replace force view titlesauthorsandlists_test as
-select "BOOKID","TITLE","AUTHOR","GENRE","EDITION","FIRSTPUBLISHED","PUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","ISBN","HAVE","COMMENTS","DESCRIPTION","MODDATE","NUMLISTS","B4UDIE","MLB","MLR","MLNB","MLNR","MLBNIE","RPH","HMR","MBP","LJMI","BBC","EML","ELP","BGB","BN","PP","BMM","HPB","LOF","BAN","HC","LOA","NBA","CP","MLP","NP","TG","TGAR","TIME","ONETH" from
-(
-Select t.BOOKID, t.TITLE, t.genre, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, t.read, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.moddate,
-       count(BOOKSLISTSLINK.LISTID) over (partition by t.BOOKID order by t.BOOKID range unbounded preceding) NUMLISTS
-  From BIRL_BOOKS t, BOOKSLISTSLINK
- Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
-)
- pivot(max(onlist) for listid  in('B4UDIE' AS B4UDIE, 'MLB' AS MLB, 'MLR' as MLR, 'RPH' as RPH, 'HMR' as HMR, 'MBP' as MBP,
- 'LJMI' as LJMI, 'BBC' as BBC, 'EML' as EML, 'ELP' as ELP, 'BGB' as BGB, 'BN' AS BN, 'PP' as PP, 'BMM' as BMM,
- 'HPB' as HPB, 'LOF' as LOF, 'BAN' as BAN, 'HC' as HC, 'LOA' as LOA,'MLNB' as MLNB,'NBA' as NBA, 'CP' as CP, 'MLBNiE' as MLBNIE,
- 'MLNR' as MLNR, 'MLP' as MLP, 'NP' as NP, 'TG' as TG, 'TGAR' as TGAR, 'TIME' as TIME, 'ONETH' as ONETH))
- order by author, title;
-
-prompt
 prompt Creating view TITLESAUTHORSLISTS_MANBOOKER
 prompt ==========================================
 prompt
 create or replace force view titlesauthorslists_manbooker as
-select "BOOKID","TITLE","AUTHOR","FIRSTPUBLISHED","MBP","EML","PP","HARDCOVER","PAPERBACK","HAVE","READ" from
+select "BOOKID","TITLE","AUTHORNAME","FIRSTPUBLISHED","MBP","EML","PP","HARDCOVER","PAPERBACK","HAVE","READ" from
 (
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
+Select t.BOOKID, t.TITLE, t.authorname, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
       t.have, decode(t.read, null, null, 'X') as read, t.firstpublished, t.hardcover, t.paperback
   From BIRL_BOOKS t, BOOKSLISTSLINK
  Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
@@ -421,54 +393,6 @@ Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, 
  pivot(max(onlist) for listid  in('MBP' as MBP, 'EML' as EML, 'PP' as PP))
 -- order by 1000, author
 ;
-
-prompt
-prompt Creating view TITLESAUTHORSLISTS_NBA
-prompt ====================================
-prompt
-create or replace force view titlesauthorslists_nba as
-select "BOOKID","TITLE","AUTHOR","FIRSTPUBLISHED","EML","MLB","MLR","NBA","PP","HARDCOVER","PAPERBACK","HAVE","READ" from
-(
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-      t.have, decode(t.read, null, null, 'X') as read, t.firstpublished, t.hardcover, t.paperback
-  From BIRL_BOOKS t, BOOKSLISTSLINK
- Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
-)
- pivot(max(onlist) for listid  in( 'EML' as EML, 'MLB' as MLB, 'MLR' as MLR, 'NBA' as NBA, 'PP' as PP ))
--- order by 1000, author
-;
-
-prompt
-prompt Creating view TITLES_AUTHORS_LISTS_BBC
-prompt ======================================
-prompt
-create or replace force view titles_authors_lists_bbc as
-select "BOOKID","TITLE","AUTHOR","PUBLISHED","BBC","TBR","BMM","MLB","RPH","HMR","MBP","EML","PP","LOF","HAVE","READ" from
-(
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.published
-  From BIRL_BOOKS t, BOOKSLISTSLINK
- Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
-)
- pivot(max(onlist) for listid  in('BBC' AS BBC, 'TBR' AS TBR, 'BMM' AS BMM,'MLB' AS MLB, 'RPH' as RPH, 'HMR' as HMR, 'MBP' as MBP,
- 'EML' as EML, 'PP' as PP, 'LOF' as LOF))
- order by title;
-
-prompt
-prompt Creating view TITLES_AUTHORS_LISTS_BTCTW
-prompt ========================================
-prompt
-create or replace force view titles_authors_lists_btctw as
-select "BOOKID","TITLE","AUTHOR","PUBLISHED","BBC","BTCTW","TBR","BMM","MLB","MBP","EML","PP","LOF","HAVE","READ" from
-(
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.published
-  From BIRL_BOOKS t, BOOKSLISTSLINK
- Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
-)
- pivot(max(onlist) for listid  in('BBC' AS BBC, 'BTCTW' AS BTCTW, 'TBR' AS TBR, 'BMM' AS BMM,'MLB' AS MLB, 'MBP' as MBP,
- 'EML' as EML, 'PP' as PP, 'LOF' as LOF))
- order by title;
 
 prompt
 prompt Creating view UNUSED_LISTS

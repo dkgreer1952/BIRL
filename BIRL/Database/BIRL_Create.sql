@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Tuesday, March 15, 2022
+prompt Created by keith on Wednesday, March 16, 2022
 set define off
 spool BIRL_Create.log
 
@@ -521,29 +521,6 @@ select bookid, title, authorname, listagg(genre, '; ') within group (order by ge
          group by bookid, title, genrename, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, comments, description, thumbnail_url, preview_url, createdate, moddate, OwnerId
 )  group by bookid, title, authorname, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, comments, description, thumbnail_url, preview_url, createdate, moddate, OwnerId
      order by title;
-
-prompt
-prompt Creating view BIRL_BOOKS_LISTS_REPORT
-prompt =====================================
-prompt
-create or replace force view birl_books_lists_report as
-Select          distinct(b.BOOKID),
-                b.TITLE,
-                listagg(cast(authorname as varchar2(255)), '; ') within group (order by authorname) over (PARTITION BY b.bookid,b.ownerid) as authorname,
-                b.firstpublished,
-                count(l.listid) as numlists,
-                DECODE(b.acquired, null, null, 'X') as HAVE,
-                DECODE(b.read, null, null, 'X') as "READ",
-                b.Ownerid
-  From BOOKS b, AUTHORS, BOOKSAUTHORSLINK, BOOKSLISTSLINK l
- Where BOOKSAUTHORSLINK.BOOKID(+) = b.BOOKID
-   and BOOKSAUTHORSLINK.OWNERID(+) = b.ownerid
-   and l.bookid(+) = b.bookid
-   and l.ownerid(+) = b.ownerid
-   and AUTHORS.AUTHORID(+) = BOOKSAUTHORSLINK.AUTHORID
-   and authors.ownerid(+) = BOOKSAUTHORSLINK.OWNERID
-   group by b.bookid, authorname, b.title, b.firstpublished, b.acquired, b.read, b.Ownerid
-   order by numlists desc, upper(authorname), b.title;
 
 prompt
 prompt Creating view BIRL_DUPLICATE_ISBN_REPORT

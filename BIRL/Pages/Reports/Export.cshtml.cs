@@ -302,7 +302,7 @@ public static class Export
 
         return outstream;
     }
-    public static MemoryStream ExportExcel(IList<BirlBooksListsReport> books, BIRLContext _context, string user = "BIRL")
+    public static MemoryStream ExportExcel(IList<BooksByListsItem> books, BIRLContext _context, string user = "BIRL")
     {
         //This array sets the order of the columns
         var Columns = new string[]
