@@ -12,7 +12,7 @@ public class BooksByListsItem
     public string Title { get; set; }
     public string Authorname => _authorname;
     public string Firstpublished { get; set; }
-    public int Numlists { get => _numlists; }
+    public int Numlists  => _numlists;
     public string Have { get; set; }
     public string Read { get; set; }
     public string Ownerid { get; set; }
