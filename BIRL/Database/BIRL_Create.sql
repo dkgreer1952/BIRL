@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Thursday, March 17, 2022
+prompt Created by keith on Friday, March 18, 2022
 set define off
 spool BIRL_Create.log
 
@@ -509,20 +509,6 @@ select bookid, title, authorname, listagg(genre, '; ') within group (order by ge
          group by bookid, title, genrename, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, comments, description, thumbnail_url, preview_url, createdate, moddate, OwnerId
 )  group by bookid, title, authorname, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, comments, description, thumbnail_url, preview_url, createdate, moddate, OwnerId
      order by title;
-
-prompt
-prompt Creating view BIRL_DUPLICATE_ISBN_REPORT
-prompt ========================================
-prompt
-create or replace force view birl_duplicate_isbn_report as
-select bookid, title, authorname, isbn, OwnerId
-from birl_books
-    where isbn in
-    (
-        select isbn from books
-        group by isbn, OwnerId having count(isbn) > 1
-    )
-order by isbn,authorname, title;
 
 prompt
 prompt Creating view BIRL_TITLESANDAUTHORS

@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Thursday, March 17, 2022
+prompt Created by keith on Friday, March 18, 2022
 set define off
 spool Custom_Views.log
 
@@ -192,6 +192,20 @@ And a.ownerid='kathy'
   order by authorname;
 
 prompt
+prompt Creating view DUPLICATE_ISBN_REPORT
+prompt ===================================
+prompt
+create or replace force view duplicate_isbn_report as
+select bookid, title, authorname, isbn, OwnerId
+from birl_books
+    where isbn in
+    (
+        select isbn from books
+        group by isbn, OwnerId having count(isbn) > 1
+    )
+order by isbn,authorname, title;
+
+prompt
 prompt Creating view DUPLICATE_TITLES
 prompt ==============================
 prompt
@@ -379,20 +393,21 @@ where bks.bookid = bal.bookid and ats.authorid = bal.authorid
 order by ats.authorname, bks.firstpublished, bks.title;
 
 prompt
-prompt Creating view TITLESAUTHORSANDLISTS_BN
-prompt ======================================
+prompt Creating view TITLESAUTHORSANDLISTS_EML
+prompt =======================================
 prompt
-create or replace force view titlesauthorsandlists_bn as
-select "BOOKID","TITLE","AUTHOR","PUBLISHED","1001","BMM","BN","MLB","MLR","RPH","HMR","MBP","LJMI","EML","BGB","PP","HPB","LOF","HAVE","READ" from
-(
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.published
-  From BIRL_BOOKS t, BOOKSLISTSLINK
- Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
-)
- pivot(max(onlist) for listid  in('1001+' AS "1001", 'BMM' AS BMM,'BN' AS "BN",'MLB' AS MLB, 'MLR' as MLR, 'RPH' as RPH, 'HMR' as HMR, 'MBP' as MBP,
- 'LJMI' as LJMI, 'EML' as EML, 'BGB' as BGB,  'PP' as PP, 'HPB' as HPB, 'LOF' as LOF))
- order by title;
+create or replace force view titlesauthorsandlists_eml as
+select t.BOOKID,
+         t.TITLE,
+         t.AUTHORNAME,
+         t.HAVE,
+         t.READ,
+         t.ACQUIRED,
+         t.PUBLISHED,
+          t.ELP,
+         t.EML,
+         t.ELMO
+    from TITLESAUTHORSANDLISTS t;
 
 prompt
 prompt Creating view TITLESAUTHORSLISTS_MANBOOKER
