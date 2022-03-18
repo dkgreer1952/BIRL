@@ -18,7 +18,7 @@ public class DuplicateTitleItem
     {
         set
         {
-            _authorname = string.Join("; ", value.Select(a => a.Author.Authorname).ToList());
+            _authorname = string.Join("; ", value.Select(a => a.Author.Authorname));
         }
     }
 
