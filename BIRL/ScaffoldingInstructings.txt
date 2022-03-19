@@ -10,8 +10,8 @@ Update-Database
 
 To scaffold the application tables & views:
 
-Scaffold-DbContext -context BIRLContext -connection "User Id=birl;Password=books220;Data Source=pdbdev2;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables AUTHORS,BOOKS,LISTS,GENRES,BOOKSAUTHORSLINK,BOOKSGENRELINK,BOOKSLISTSLINK,BIRLCONFIG,FILTERS,BIRL_DUPLICATE_ISBN_REPORT,BIRL_TITLESANDAUTHORS  -Force 
-optional: -DataAnnotations
+Scaffold-DbContext -context BIRLContext -connection "User Id=birl;Password=books220;Data Source=pdbdev2;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables AUTHORS,BOOKS,LISTS,GENRES,BOOKSAUTHORSLINK,BOOKSGENRELINK,BOOKSLISTSLINK,BIRLCONFIG,FILTERS,BIRL_TITLESANDAUTHORS  -Force 
+optional: -DataAnnotations -NoPluralize
 
 Optional Packages:
 
