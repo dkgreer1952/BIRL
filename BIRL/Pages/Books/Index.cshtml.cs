@@ -129,9 +129,9 @@ public class BookEx
 }
 public static class BIRLBooksView
 {
-    public static async Task<List<BookEx>> GetBooks(string Filter, string Sort, BIRLContext context, int Listid=0)
+    public static async Task<BookEx[]> GetBooks(string Filter, string Sort, BIRLContext context, int Listid=0)
     {
-        List<BookEx> books = new();
+        BookEx[] books = null;
 
         string sql;
 
@@ -155,13 +155,15 @@ public static class BIRLBooksView
 
         try
         {
-            var tempBooks = await context.BirlTitlesandauthors.FromSqlRaw(sql).AsNoTracking().ToListAsync();
+            var tempBooks = await context.BirlTitlesandauthors.FromSqlRaw(sql).AsNoTracking().ToArrayAsync();
 
             //We're going to hit the database once for the links,
             //then query the resulting in-memory lists within the loop
 
-            if (tempBooks.Count > 0)
+            if (tempBooks.Length > 0)
             {
+                books = new BookEx[tempBooks.Length];
+
                 var qryAuthorsAndBooks = from a in context.Booksauthorslinks
                                          .Include(authors => authors.Author)
                                          .Where(link => link.Ownerid.Equals(tempBooks[0].Ownerid))
@@ -199,6 +201,8 @@ public static class BIRLBooksView
 
                 Task.WaitAll(AuthorBooksTask, ListsAndBooksTask, GenresAndBooksTask);
 
+                int b = 0;
+
                 foreach (var book in tempBooks)
                 {
                     var newBook = new BookEx(book)
@@ -213,7 +217,7 @@ public static class BIRLBooksView
                                         .OrderBy(g => g.GenreName).ToList()
                     };
 
-                    books.Add(newBook);
+                    books[b++] = newBook;
                 }
             }
         }
@@ -279,7 +283,7 @@ public class BooksModel : BasePageModel
     public SelectList Filters { get; set; }
     public string FilterDescription { get; set; }
 
-    public List<BookEx> books;
+    public BookEx[] books;
 
     [BindProperty(SupportsGet = true)]
     public string sortOrder { get; set; }
@@ -541,7 +545,7 @@ public class BooksModel : BasePageModel
 
             //Now augment each book with all its lists and ranks
 
-            if (books.Count > 0)
+            if (books.Length > 0)
             {
                 var qryLists = from l in _context.Bookslistslinks
                             .Include(lists => lists.List)
@@ -881,10 +885,10 @@ public class BooksModel : BasePageModel
                     switch (sortOrder) //If it was the Rank column header...
                     {
                         case ColSort.Rank_Asc_Sort:
-                            books = books.OrderBy(r => r.Lists[0].Rank).ThenBy(a => a.AuthorsConcat).ThenBy(t => t.Title).ToList();
+                            books = books.OrderBy(r => r.Lists[0].Rank).ThenBy(a => a.AuthorsConcat).ThenBy(t => t.Title).ToArray();
                             break;
                         case ColSort.Rank_Desc_Sort:
-                            books = books.OrderByDescending(r => r.Lists[0].Rank).ThenBy(a => a.AuthorsConcat).ThenBy(t => t.Title).ToList();
+                            books = books.OrderByDescending(r => r.Lists[0].Rank).ThenBy(a => a.AuthorsConcat).ThenBy(t => t.Title).ToArray();
                             break;
                         default: //Other column sorting handled earlier
                             break;
@@ -898,7 +902,7 @@ public class BooksModel : BasePageModel
             return Page();
         }
 
-        NumBooks = books.Count;
+        NumBooks = books?.Length ?? 0;
 
 
         return Page();
