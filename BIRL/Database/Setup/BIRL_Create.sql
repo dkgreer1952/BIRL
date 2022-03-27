@@ -530,6 +530,7 @@ select bookid, title, authorname, listagg(genre, '; ') within group (order by ge
 )  group by bookid, title, authorname, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, comments, description, thumbnail_url, preview_url, createdate, moddate, OwnerId
      order by title;
 
+
 prompt
 prompt Creating view BIRL_TITLESANDAUTHORS
 prompt ===================================
@@ -548,6 +549,7 @@ Select t.BOOKID, t.TITLE, t.genre, t.authorname,
        trunc(sysdate - t.moddate) as AGE
   From BIRL_BOOKS t
   order by upper(authorname), title;
+
 
 prompt
 prompt Creating trigger TRG_AUTHORID

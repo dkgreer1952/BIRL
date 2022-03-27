@@ -27,6 +27,8 @@ decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK
  'OMRPWN' as OMRPWN, 'ONETH' as ONETH, 'OTHER' as OTHER, 'OTSBC' as OTSBC, 'PP' as PP, 'RPH' as RPH, 'RRFCR' as RRFCR, 'TG' as TG, 'TGAR' as TGAR,
  'TGOBN' as TGOBN, 'TIME' as TIME, 'TNLRP' as TNLRP, 'TNO' as TNO, 'WOB' as WOB))
  order by title;
+grant select on TITLESAUTHORSANDLISTS to KATHY;
+
 
 prompt
 prompt Creating view BN_HAVENOT
@@ -36,6 +38,8 @@ create or replace force view bn_havenot as
 select "BOOKID","TITLE","AUTHORNAME","HAVE","READ","ACQUIRED","PUBLISHED","ABRL","ALABC","B4UDIE","BAN","BBC","BBTA","BCC","BCNYT","BGB","BMM","BN","BNC","BOB","BOTC","BPLOH","BTCTW","CP","ELP","EML","ELMO","FRA","GCA","GFSF","GTO","HC","HMR","HPB","JOR","LH","LJMI","LOA","LOF","MBP","MKCRL","MLB","MLBNIE","MLNB","MLNR","MLP","MLR","NBA","NM","NP","NPR","NRBM","NYT","OBCL","OCLCTN","OLCB","OMRCN","OMRHF","OMRPWN","ONETH","OTHER","OTSBC","PP","RPH","TG","TGAR","TGOBN","TIME","TNLRP","TNO","WOB" from TITLESAUTHORSANDLISTS t
 where t.BN='X' and t.ACQUIRED is null
 order by t.authorname, t.title;
+grant select on BN_HAVENOT to KATHY;
+
 
 prompt
 prompt Creating view BOOKS_ON_LISTS
@@ -58,6 +62,8 @@ Select          b.BOOKID,
   and a.AUTHORID = BOOKSAUTHORSLINK.AUTHORID
      group by b.bookid, b.title, b.firstpublished
      order by upper(author), b.title;
+grant select on BOOKS_ON_LISTS to KATHY;
+
 
 prompt
 prompt Creating view BOOKS_ON_LIST_NOT_HAVE
@@ -75,6 +81,8 @@ Select BOOKS.TITLE, AUTHORS.AUTHORNAME
    And BOOKS.NOOK Is Null
    And BOOKS.ACQUIRED Is Null
  Order By AUTHORS.AUTHORNAME, BOOKS.TITLE;
+grant select on BOOKS_ON_LIST_NOT_HAVE to KATHY;
+
 
 prompt
 prompt Creating view BOOKS_ON_NO_LIST
@@ -89,6 +97,8 @@ select "BOOKID","TITLE","GENRE","AUTHORNAME","HAVE","READ","EDITION","HARDCOVER"
       select distinct(l.bookid) from bookslistslink l where l.ownerid = 'KATHY'
   )
   and ownerid = 'KATHY';
+grant select on BOOKS_ON_NO_LIST to KATHY;
+
 
 prompt
 prompt Creating view BOOKS_WITHOUT_AUTHORS
@@ -112,6 +122,8 @@ Select BOOKS.BOOKID,
    And BOOKSAUTHORSLINK.AUTHORID = AUTHORS.AUTHORID(+)
    and authorname is null
  Order By BOOKS.TITLE, AUTHORS.AUTHORNAME;
+grant select on BOOKS_WITHOUT_AUTHORS to KATHY;
+
 
 prompt
 prompt Creating view BOOKS_WITHOUT_GENRE
@@ -124,6 +136,8 @@ Select BIRL_BOOKS."BOOKID",BIRL_BOOKS."TITLE",BIRL_BOOKS."AUTHORNAME",BIRL_BOOKS
  And BIRL_BOOKS.OwnerId='kathy'
    And BOOKSGENRELINK.GENREID Is Null
    order by title, authorname;
+grant select on BOOKS_WITHOUT_GENRE to KATHY;
+
 
 prompt
 prompt Creating view DUPLICATE_AUTHORS
@@ -135,6 +149,8 @@ WHERE a.authorname IN (SELECT authorname FROM authors
                 GROUP BY authorname,ownerid HAVING count(authorname) > 1)
 And a.ownerid='kathy'
   order by authorname;
+grant select on DUPLICATE_AUTHORS to KATHY;
+
 
 prompt
 prompt Creating view DUPLICATE_ISBN_REPORT
@@ -149,6 +165,8 @@ from birl_books
         group by isbn, OwnerId having count(isbn) > 1
     )
 order by isbn,authorname, title;
+grant select on DUPLICATE_ISBN_REPORT to KATHY;
+
 
 prompt
 prompt Creating view DUPLICATE_TITLES
@@ -164,6 +182,8 @@ where bookid in
                   GROUP BY title, OwnerId HAVING count(title) > 1)
 )
 order by title, authorname;
+grant select on DUPLICATE_TITLES to KATHY;
+
 
 prompt
 prompt Creating view KINDLE_BOOKS
@@ -173,6 +193,8 @@ create or replace force view kindle_books as
 select "BOOKID","TITLE","AUTHORNAME","EDITION","FIRSTPUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","ISBN","HAVE","MODDATE"
     from birl_books
     where kindle is not null;
+grant select on KINDLE_BOOKS to KATHY;
+
 
 prompt
 prompt Creating view KKG_BIRL_TITLESANDAUTHORS
@@ -192,6 +214,8 @@ Select t.BOOKID, t.TITLE, t.genre, t.authorname,
        trunc(sysdate - t.moddate) as AGE
   From BIRL_BOOKS t
   order by upper(authorname), title;
+grant select on KKG_BIRL_TITLESANDAUTHORS to KATHY;
+
 
 prompt
 prompt Creating view LISTSANDNUMBOOKS
@@ -205,6 +229,8 @@ SELECT "l"."LISTID" "ListId", "l"."LISTNAME" "ListName", "l"."DESCRIPTION" "Desc
 FROM "BIRL"."LISTS" "l"
 WHERE "l"."OWNERID" <> unistr('\0054\0045\004D\0050\004C\0041\0054\0045')
 ORDER BY "l"."LISTNAME";
+grant select on LISTSANDNUMBOOKS to KATHY;
+
 
 prompt
 prompt Creating view MEDIA_COUNTS
@@ -217,6 +243,8 @@ select
   count(b.kindle) as NUM_KINDLE,
   count(b.nook) as NUM_NOOK
    from books b;
+grant select on MEDIA_COUNTS to KATHY;
+
 
 prompt
 prompt Creating view MULTIPLE_AUTHORS
@@ -231,6 +259,8 @@ SELECT bookid FROM booksauthorslink
 )
 and b.OwnerId='kathy'
   order by b.title;
+grant select on MULTIPLE_AUTHORS to KATHY;
+
 
 prompt
 prompt Creating view MULTIPLE_GENRES
@@ -245,6 +275,8 @@ select b.bookid, b.title, b.genre from birl_books b
                   GROUP BY bookid HAVING count(bookid) > 1)
   )
     order by b.title;
+grant select on MULTIPLE_GENRES to KATHY;
+
 
 prompt
 prompt Creating view NO_FICTION
@@ -275,6 +307,8 @@ select "BOOKID","TITLE","GENRE","AUTHORNAME","HAVE","READ","EDITION","HARDCOVER"
     )
     and ownerid='kathy'
 order by genre, authorname;
+grant select on NO_FICTION to KATHY;
+
 
 prompt
 prompt Creating view ORIG_DUPLICATE_TITLES
@@ -286,6 +320,8 @@ where rowid in (select rowid from (select rowid, row_number() over (partition by
  from books)
   where dup > 1)
   order by title;
+grant select on ORIG_DUPLICATE_TITLES to KATHY;
+
 
 prompt
 prompt Creating view PUBLISHED_HAVE
@@ -303,6 +339,8 @@ Select t.TITLE,
  Inner Join AUTHORS
     On AUTHORS.AUTHORID = BOOKSAUTHORSLINK.AUTHORID
  Order By authors.authorname, t.TITLE;
+grant select on PUBLISHED_HAVE to KATHY;
+
 
 prompt
 prompt Creating view TITLESANDAUTHORS
@@ -326,6 +364,8 @@ Select BOOKS.BOOKID,
  Where BOOKS.BOOKID = BOOKSAUTHORSLINK.BOOKID(+)
    And BOOKSAUTHORSLINK.AUTHORID = AUTHORS.AUTHORID(+)
  Order By BOOKS.TITLE, AUTHORS.AUTHORNAME;
+grant select on TITLESANDAUTHORS to KATHY;
+
 
 prompt
 prompt Creating view TITLESANDAUTHORS2
@@ -336,6 +376,8 @@ select bks.title, bks.firstpublished, ats.authorname, bks.read, Decode(bks.ACQUI
 from books bks, authors ats, booksauthorslink bal
 where bks.bookid = bal.bookid and ats.authorid = bal.authorid
 order by ats.authorname, bks.firstpublished, bks.title;
+grant select on TITLESANDAUTHORS2 to KATHY;
+
 
 prompt
 prompt Creating view TITLESAUTHORSANDLISTS_ACQUIRED
@@ -355,6 +397,8 @@ decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK
  pivot(max(onlist) for listid  in('B4UDIE' as B4UDIE, 'MLB' AS MLB, 'MLR' as MLR, 'RPH' as RPH, 'HMR' as HMR, 'MBP' as MBP, 'EML' as EML, 'PP' as PP, 'HR' as HR))
 -- order by 1000, author
 ;
+grant select on TITLESAUTHORSANDLISTS_ACQUIRED to KATHY;
+
 
 prompt
 prompt Creating view TITLESAUTHORSANDLISTS_BN
@@ -374,6 +418,8 @@ decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK
  pivot(max(onlist) for listid  in('BMM' AS BMM,'BN' AS "BN",'MLB' AS MLB, 'MLR' as MLR, 'RPH' as RPH, 'HMR' as HMR, 'MBP' as MBP,
  'LJMI' as LJMI, 'EML' as EML, 'BGB' as BGB,  'PP' as PP, 'HPB' as HPB, 'LOF' as LOF))
  order by title;
+grant select on TITLESAUTHORSANDLISTS_BN to KATHY;
+
 
 prompt
 prompt Creating view TITLESAUTHORSANDLISTS_EML
@@ -391,6 +437,8 @@ select t.BOOKID,
          t.EML,
          t.ELMO
     from TITLESAUTHORSANDLISTS t;
+grant select on TITLESAUTHORSANDLISTS_EML to KATHY;
+
 
 prompt
 prompt Creating view TITLESAUTHORSANDLISTS_TEST
@@ -426,6 +474,8 @@ Select t.BOOKID, t.TITLE, t.authorname, BOOKSLISTSLINK.LISTID, decode(listid, nu
  pivot(max(onlist) for listid  in('MBP' as MBP, 'EML' as EML, 'PP' as PP))
 -- order by 1000, author
 ;
+grant select on TITLESAUTHORSLISTS_MANBOOKER to KATHY;
+
 
 prompt
 prompt Creating view TITLESAUTHORSLISTS_NBA
@@ -487,6 +537,8 @@ select l.listid, l.listname, l.description from BIRL.lists l
       )
       and l.ownerid='kathy'
   order by l.listname;
+grant select on UNUSED_LISTS to KATHY;
+
 
 
 prompt Done
