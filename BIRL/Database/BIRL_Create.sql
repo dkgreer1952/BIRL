@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Friday, March 18, 2022
+prompt Created by keith on Sunday, March 27, 2022
 set define off
 spool BIRL_Create.log
 
@@ -42,6 +42,8 @@ alter table ACTIVITY_LOG
 alter table ACTIVITY_LOG
   add constraint LOG_TYPES
   check (TYPE IN ('Feature', 'Request', 'Bug', 'Fix'));
+grant select, insert, update, delete on ACTIVITY_LOG to KATHY;
+grant select, insert, update, delete on ACTIVITY_LOG to KEITH;
 
 prompt
 prompt Creating table AUTHORS
@@ -95,6 +97,8 @@ alter table AUTHORS
     minextents 1
     maxextents unlimited
   );
+grant select, insert, update, delete on AUTHORS to KATHY;
+grant select, insert, update, delete on AUTHORS to KEITH;
 
 prompt
 prompt Creating table BIRLCONFIG
@@ -138,6 +142,8 @@ alter table BIRLCONFIG
 alter table BIRLCONFIG
   add constraint CK_SORTDIR
   check (SORTDIR in ('ASC', 'DESC', 'NA'));
+grant select, insert, update, delete on BIRLCONFIG to KATHY;
+grant select, insert, update, delete on BIRLCONFIG to KEITH;
 
 prompt
 prompt Creating table BOOKS
@@ -202,6 +208,8 @@ alter table BOOKS
     minextents 1
     maxextents unlimited
   );
+grant select, insert, update, delete on BOOKS to KATHY;
+grant select, insert, update, delete on BOOKS to KEITH;
 
 prompt
 prompt Creating table BOOKSAUTHORSLINK
@@ -245,6 +253,8 @@ alter table BOOKSAUTHORSLINK
 alter table BOOKSAUTHORSLINK
   add constraint FK_BOOK_AUTHOR foreign key (AUTHORID, OWNERID)
   references AUTHORS (AUTHORID, OWNERID) on delete cascade;
+grant select, insert, update, delete on BOOKSAUTHORSLINK to KATHY;
+grant select, insert, update, delete on BOOKSAUTHORSLINK to KEITH;
 
 prompt
 prompt Creating table GENRES
@@ -298,6 +308,8 @@ alter table GENRES
 alter table GENRES
   add constraint CHK_GENRE
   check (regexp_like(genrename, '^[a-zA-Z][0-9a-zA-Z\ ]+'));
+grant select, insert, update, delete on GENRES to KATHY;
+grant select, insert, update, delete on GENRES to KEITH;
 
 prompt
 prompt Creating table BOOKSGENRELINK
@@ -341,6 +353,8 @@ alter table BOOKSGENRELINK
 alter table BOOKSGENRELINK
   add constraint FK_GENRE_BOOK foreign key (BOOKID, OWNERID)
   references BOOKS (BOOKID, OWNERID) on delete cascade;
+grant select, insert, update, delete on BOOKSGENRELINK to KATHY;
+grant select, insert, update, delete on BOOKSGENRELINK to KEITH;
 
 prompt
 prompt Creating table LISTS
@@ -396,6 +410,8 @@ alter table LISTS
 alter table LISTS
   add constraint CHK_LISTS
   check (regexp_like(listname, '^[a-zA-Z][0-9a-zA-Z]+$'));
+grant select, insert, update, delete on LISTS to KATHY;
+grant select, insert, update, delete on LISTS to KEITH;
 
 prompt
 prompt Creating table BOOKSLISTSLINK
@@ -441,6 +457,8 @@ alter table BOOKSLISTSLINK
 alter table BOOKSLISTSLINK
   add constraint FK_LIST_BOOK foreign key (BOOKID, OWNERID)
   references BOOKS (BOOKID, OWNERID) on delete cascade;
+grant select, insert, update, delete on BOOKSLISTSLINK to KATHY;
+grant select, insert, update, delete on BOOKSLISTSLINK to KEITH;
 
 prompt
 prompt Creating table FILTERS
@@ -480,6 +498,8 @@ alter table FILTERS
     minextents 1
     maxextents unlimited
   );
+grant select, insert, update, delete on FILTERS to KATHY;
+grant select, insert, update, delete on FILTERS to KEITH;
 
 prompt
 prompt Creating view BIRL_BOOKS
