@@ -58,13 +58,6 @@ Select          distinct(b.BOOKID),
    group by b.bookid, authorname, b.title, b.firstpublished, b.acquired, b.read, b.Ownerid
    order by numlists desc, upper(authorname), b.title;
 
-prompt
-prompt Creating trigger CHANGE_DATE_FORMAT
-prompt ===================================
-prompt
-CREATE OR REPLACE TRIGGER CHANGE_DATE_FORMAT
-AFTER LOGON ON DATABASE
-call DBMS_SESSION.SET_NLS('NLS_DATE_FORMAT','"MM/DD/YYYY"')
 /
 
 
