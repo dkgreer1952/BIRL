@@ -125,7 +125,10 @@ input[type="submit"]:hover, input[type="submit"]:focus, input[type="submit"]:act
     border:none;
     color:inherit;
     white-space:pre-line;
+    word-wrap:break-word;
     text-align:left;
+    vertical-align:top;
+    display:block;
 } 
 
 .border-top {

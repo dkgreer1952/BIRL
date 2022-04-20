@@ -300,11 +300,11 @@
 
                                     if (Model.chkDescriptions && !string.IsNullOrEmpty(book.Description))
                                     {
-                                        <button class="btn-lnk" onclick="GoodReads(`@book.Title`, `@lastName`);" title="@book.Description" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true">@book.Title</button>
+                                        <span class="btn-lnk" onclick="GoodReads(`@book.Title`, `@lastName`);" title="@book.Description" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true">@book.Title</span>
                                     }
                                     else
                                     {
-                                        <button class="btn-lnk" onclick="GoodReads(`@book.Title`, `@lastName`);" title="Look up on Goodreads">@book.Title</button>
+                                        <span class="btn-lnk" onclick="GoodReads(`@book.Title`, `@lastName`);" title="Look up on Goodreads">@book.Title</span>
                                     }
                                 }
 
@@ -317,7 +317,7 @@
                                         dAuthor["AuthorID"] = author.AuthorID.ToString();
                                         dAuthor["OwnerId"] = author.Owner;
                                         <a class="search-icon" asp-page="./Index" asp-all-route-data="dAuthor" target="_blank" title="View books by this author"></a>
-                                        <button class="btn-lnk" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia">@author.AuthorName</button>
+                                        <span class="btn-lnk" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia">@author.AuthorName</span>
                                     }
 
                                 }
