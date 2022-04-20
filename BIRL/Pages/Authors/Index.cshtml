@@ -239,7 +239,7 @@
                         <td>
                             <a class="search-icon" asp-page="/Books/Index" asp-all-route-data="dAuthor" target="_blank" title="View books by this author"></a>
 
-                            <a href="#!" onclick="WikiName(`@author.Authorname`);" title="Look up author on Wikipedia">@author.Authorname</a>
+                            <button class="btn-lnk" onclick="WikiName(`@author.Authorname`);" title="Look up author on Wikipedia">@author.Authorname</button>
                         </td>
                         <td>@author.Born</td>
                         <td>@author.Died</td>
