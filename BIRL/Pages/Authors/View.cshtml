@@ -1,0 +1,63 @@
+﻿@page
+@{
+    ViewData["Title"] = "View Author";
+    const string elementclass = "form-control form-control-sm rounded";
+    const string labelclass = "form-label col-form-label-sm";
+}
+<div style="width:525px;" class="container center py-4 text-primary">
+    <form method="post">
+        <input type="checkbox" id="IsDirty"  style="display:none;" />
+        <div class="row row-cols-sm-2 g-0">
+            <div class="col-sm">
+                <div class="form-floating mb-1">
+                    <input id="Authorid" readonly="readonly" class="text-muted @elementclass" style="width:200px;" />
+                    <label for="Authorid" class="@labelclass"></label>
+                </div>
+            </div>
+            <div class="col-sm">
+                <div class="form-floating mb-1">
+                    <input id="Ownerid" readonly="readonly" class="text-muted @elementclass" style="width:200px;" />
+                    <label for="Ownerid" class="@labelclass"></label>
+                </div>
+            </div>
+            <div class="col-sm">
+                <div class="form-floating mb-1">
+                    <input id="Authorname" autofocus="autofocus" tabindex="1" placeholder="Name" oninput="setDirty();" maxlength="255" class="@elementclass" style="width:235px;" />
+                    <label for="Authorname" class="@labelclass"></label>
+                </div>
+            </div>
+            <div class="col-sm">
+                <div class="form-floating mb-1" style="padding-top:10px; padding-bottom:10px;">
+                    <span class="btn btn-primary btn-sm rounded" role="button"
+                          onclick="WikiName('Author_Authorname');" title="Look up author on Wikipedia"><i class="fab fa-wikipedia-w fa-2x"></i></span>
+                </div>
+            </div>
+            <div class="col-sm">
+                <div class="form-floating mb-1">
+                    <input id="Born" tabindex="2" placeholder="Born" oninput="setDirty();" maxlength="25" class="@elementclass" style="width:100px;" />
+                    <label for="Born" class="@labelclass"></label>
+                </div>
+            </div>
+            <div class="col-sm">
+                <div class="form-floating mb-1">
+                    <input id="Died" tabindex="3" placeholder="Died" oninput="setDirty();" maxlength="25" class="@elementclass" style="width:100px;" />
+                    <label for="Died" class="@labelclass"></label>
+                </div>
+            </div>
+        </div>
+        <div class="form-floating mb-1">
+            <textarea id="Description" tabindex="4" placeholder="Description" oninput="setDirty();" class="@elementclass" style="height:200px; width:500px;"></textarea>
+            <label for="Description" class="@labelclass"></label>
+        </div>
+
+        <div class="mt-2">
+            <button tabindex="5" onclick="setLeaving();" class="btn btn-primary btn-save btn-sm rounded me-2">
+                <span>Save</span>
+            </button>
+            <span tabindex="6" onclick="Cancel();" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
+            <button tabindex="7" onclick="setLeaving();" class="btn btn-danger btn-sm rounded me-2" title="Remove footnotes">
+                <span>[X]</span>
+            </button>
+        </div>
+    </form>
+</div>
