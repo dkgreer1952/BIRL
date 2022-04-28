@@ -2,14 +2,13 @@ using System.Threading.Tasks;
 
 namespace BIRL.Pages.Booklists;
 
-public class EditModel : BasePageModel
+public class EditModel : BooklistBasePageModel
 {
     public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
+        Mode = "Edit";
     }
 
-    [BindProperty(SupportsGet = true)]
-    public List booklist { get; set; }
     public async Task<IActionResult> OnGetAsync(int Listid, string OwnerId)
     {
         booklist = await _context.Lists.FindAsync(Listid, OwnerId);
