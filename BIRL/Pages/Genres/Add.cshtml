@@ -5,27 +5,17 @@
     const string elementclass = "form-control form-control-sm rounded";
     const string labelclass = "form-label col-form-label-sm";
 }
-@section styles {
-<style type="text/css">
-    .leftstyle {
-        text-align: right;
-        padding-right: .5em;
-        width: 50%;
-    }
-</style>
-}
 <partial name="_BasePagePartial" />
 <div>
     @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
     {
         <h3 class="text-center text-primary">Adding Genre for @Model.ConfigOwner</h3>
     }
-    <div style="max-width:450px;" class="center">
+    <div style="max-width:350px;" class="center">
         <form method="post">
             <input type="checkbox" asp-for="@Model.IsDirty" checked="@Model.IsDirty" style="display:none;" />
-            <div class="center" style="max-width:300px;">
                 <div class="form-floating mb-1">
-                    <input asp-for="genre.Genrename" autofocus="autofocus" tabindex="1" placeholder="Genre" oninput="setDirty();" class="@elementclass" />
+                    <input asp-for="genre.Genrename" autofocus="autofocus" tabindex="1" placeholder="Genre" oninput="setDirty();"  class="@elementclass" />
                     <label asp-for="genre.Genrename" class="@labelclass"></label>
                     <span asp-validation-for="genre.Genrename" class="text-danger"></span>
                 </div>
@@ -35,7 +25,6 @@
                     </button>
                     <spane tabindex="3" onclick="Cancel();" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</spane>
                 </div>
-            </div>
         </form>
     </div>
 </div>

@@ -21,8 +21,8 @@ public partial class List
     [Display(Name = "URL")]
     public string Listurl { get; set; }
     public string Ownerid { get; set; }
-    public DateTime Createdate { get; set; }
-    public DateTime Moddate { get; set; }
+    public DateTime? Createdate { get; set; }
+    public DateTime? Moddate { get; set; }
 
     public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; }
 }
