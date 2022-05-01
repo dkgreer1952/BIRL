@@ -1,4 +1,4 @@
-﻿@page "{sortOrder?}/{Search?}"
+﻿@page "{sortOrder?}/{chkAll:bool?}/{chkRefs:bool?}"
 @model BIRL.Pages.Authors.AuthorsModel
 @{
     ViewData["Title"] = "Authors";
@@ -22,7 +22,7 @@
         table-layout: fixed;
     }
 
-        @@media (max-width: 991.98px) {
+    @@media (max-width: 991.98px) {
         .author-headers {
             position: fixed;
             top: 60px;
@@ -34,11 +34,6 @@
             left: 50%;
             transform: translate(-50%,0);
             table-layout: fixed;
-        }
-
-        /* Don't show certain elements on very small viewports such as a phone in portrait */
-        .hideme {
-            display: none;
         }
     }
 
@@ -115,6 +110,14 @@
             position: relative;
             top: 60px;
         }
+
+        .hide-chk {
+            display: none;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            visibility: collapse;
+        }
     }
 
     @@media (max-width: 575.98px) {
@@ -148,14 +151,20 @@
                     <div class="col">
                         <div class="search">
                             <input asp-for="Search" placeholder="Author Search" type="search" class="form-control form-control-sm searchTerm" style="width: 200px; display: inline;" />
-                            <button class="searchButton bg-primary" title="Find"><i class="fas fa-search"></i></button>
+                            <button class="searchButton bg-primary" asp-page-handler="Search" title="Find"><i class="fas fa-search"></i></button>
                             <input type="hidden" asp-for="sortOrder" />
                         </div>
                     </div>
                     <div class="col">
-                        <label class='custom-checkbox hide-sm'>
-                            <input type="checkbox" asp-for="chkAll" onclick="CheckBoxClicked();" />
-                            <span>Select All</span>
+                        <label class='custom-checkbox hide-chk' title="Do not limit records fetched">
+                            <input type="checkbox" asp-for="chkAll" onclick="CheckBoxClicked();"  />
+                            <span>Show All</span>
+                        </label>
+                    </div>
+                    <div class="col">
+                        <label class='custom-checkbox hide-chk' title="Show only authors with references in the description">
+                            <input type="checkbox" asp-for="chkRefs" onclick="CheckBoxClicked();"  />
+                            <span>Refs Only</span>
                         </label>
                     </div>
                 </form>
@@ -167,7 +176,9 @@
             var d1 = new Dictionary<string, string>
         {
         {"sortOrder", ""},
-        {"Search", @Model.Search}
+        {"Search", Model.Search},
+        {"chkAll", Model.chkAll.ToString()},
+        {"chkRefs", Model.chkRefs.ToString()}
         };
         }
         <tr class="birl_background">
