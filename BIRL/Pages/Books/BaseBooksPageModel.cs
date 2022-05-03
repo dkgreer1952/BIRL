@@ -339,14 +339,17 @@ public class BaseBooksPageModel : BasePageModel
         switch (Action)
         {
             case Actions.SearchISBN:
-                if (ISBN.IsValid(Book.Isbn, out string ISBNError))
+                if (!string.IsNullOrWhiteSpace(Book.Isbn))
                 {
-                    PopulateBookFromCloud(out ISBNError);
-                }
+                    if (ISBN.IsValid(Book.Isbn, out string ISBNError))
+                    {
+                        PopulateBookFromCloud(out ISBNError);
+                    }
 
-                if (!string.IsNullOrEmpty(ISBNError))
-                {
-                    ModelState.AddModelError("Book.Isbn", ISBNError);
+                    if (!string.IsNullOrEmpty(ISBNError))
+                    {
+                        ModelState.AddModelError("Book.Isbn", ISBNError);
+                    }
                 }
                 break;
             case Actions.AddNewAuthor: AddNewAuthor(); break;
