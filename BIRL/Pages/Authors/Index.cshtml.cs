@@ -52,12 +52,6 @@ public class AuthorsModel : BasePageModel
 
         return await OnGetAsync();
     }
-
-    public async Task<IActionResult> OnPostSearch()
-    {
-        return await OnGetAsync();
-    }
-
     public async Task<IActionResult> OnGetAsync()
     {
 

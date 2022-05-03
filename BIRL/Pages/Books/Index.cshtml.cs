@@ -569,11 +569,10 @@ public class BooksModel : BasePageModel
 
     }
 
-    public async Task<IActionResult> OnPostSearch()
+    public async Task<IActionResult> OnPost()
     {
         return await OnGetAsync();
     }
-
     public async Task<IActionResult> OnPostFilter()
     {
         var filter = _context.Birlconfigs
