@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using BIRL_Lib;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc.Filters;
 using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Pages.Books;
@@ -24,7 +23,7 @@ public class Booklist
 {
     public Booklist() { }
 
-    public Booklist(List inList, int? inRank, bool bAdded=false)
+    public Booklist(List inList, int? inRank, bool bAdded = false)
     {
         Listid = inList.Listid;
         ListName = inList.Listname;
@@ -109,13 +108,23 @@ public class BaseBooksPageModel : BasePageModel
     public int DeleteGenreID { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    [Display (Name ="Acquired")]
+    [DateValidator(ErrorMessage ="Invalid date")]
+    [Display(Name = "Acquired")]
     public string AcquiredStr { get; set; }
 
     [BindProperty(SupportsGet = true)]
+    [DateValidator(ErrorMessage = "Invalid date")]
     [Display(Name = "Read")]
     public string ReadStr { get; set; }
     #endregion
+
+    public class DateValidator : ValidationAttribute
+    {
+        public override bool IsValid(object value)
+        {
+            return string.IsNullOrWhiteSpace((string)value) || DateTime.TryParse((string)value, out _);
+        }
+    }
 
     //This function is called by the Razor framework subsequent to the OnGet, but before the result
     //public override void OnPageHandlerExecuted(PageHandlerExecutedContext context) => LoadDropLists();
@@ -214,9 +223,9 @@ public class BaseBooksPageModel : BasePageModel
 
         var qryAssignedAuthors = from l in _context.Booksauthorslinks
                                    .Include(l => l.Author).AsNoTracking()
-                                   where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
-                                   orderby l.Author.Authorname
-                                   select l.Author;
+                                 where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
+                                 orderby l.Author.Authorname
+                                 select l.Author;
 
         AssignedAuthors = await qryAssignedAuthors.ToListAsync();
 
@@ -239,9 +248,9 @@ public class BaseBooksPageModel : BasePageModel
     {
         var qryAssignedGenres = from g in _context.Booksgenrelinks
                                   .Include(g => g.Genre).AsNoTracking()
-                                  where g.Bookid.Equals(Book.Bookid) && g.Ownerid.Equals(Book.Ownerid)
-                                  orderby g.Genre.Genrename
-                                  select g.Genre;
+                                where g.Bookid.Equals(Book.Bookid) && g.Ownerid.Equals(Book.Ownerid)
+                                orderby g.Genre.Genrename
+                                select g.Genre;
 
         AssignedGenres = await qryAssignedGenres.ToListAsync();
 
