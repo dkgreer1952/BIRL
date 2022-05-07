@@ -15,10 +15,13 @@ public partial class List
     [Required]
     [MaxLength(10)]
     [RegularExpression(@"^[a-zA-Z][0-9a-zA-Z]+$", ErrorMessage = "List name must begin with a letter, followed by alphanumeric characters")]
+    [Display(Name ="Name")]
     public string Listname { get; set; }
+    [MaxLength(255)]
     public string Description { get; set; }
 
     [Display(Name = "URL")]
+    [MaxLength(255)]
     public string Listurl { get; set; }
     public string Ownerid { get; set; }
     public DateTime? Createdate { get; set; }
