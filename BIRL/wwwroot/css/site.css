@@ -237,7 +237,7 @@ table a {
     }
 
 .trash-icon:hover {
-    cursor:pointer;
+    cursor: pointer;
 }
 
 .trash-icon::after {
@@ -341,11 +341,12 @@ table caption {
 }
 
 .form-floating {
-    overflow:hidden;
+    overflow: hidden;
+    padding: 5px;
 }
 
 label.label-bold {
-    font-weight:bolder;
+    font-weight: bolder;
 }
 
 /* Styled checkbox */
@@ -434,9 +435,9 @@ input[type="search"].searchTerm {
     }
 
     .searchButton:disabled {
-        color:grey;
-        background-color:lightgrey !important;
-        cursor:default;
+        color: grey;
+        background-color: lightgrey !important;
+        cursor: default;
     }
 
 /* Tooltip color customizations */
