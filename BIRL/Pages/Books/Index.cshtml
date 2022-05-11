@@ -165,7 +165,7 @@
             else
             {
                 <form method="post" id="formFilter" asp-page-handler="Filter">
-                    <span class="text-dark">Filter: </span>
+                    <span class="text-dark hide-sm">Filter: </span>
                     <select asp-for="SelectedFilter" asp-items="Model.Filters" onchange="FilterSelected();" style="display:inline; width:400px;" class="form-control form-control-sm rounded">
                         <option value="">None</option>
                     </select>
@@ -202,47 +202,47 @@
                     d1["sortOrder"] = @Model.AuthorSort;
                 }
                 <th class="@css"><a asp-page="./Index" asp-all-route-data="d1" >Author</a></th>
-                @if (@Model.sortOrder == BooksModel.ColSort.Genre_Asc_Sort) { css = "hidecol-sm colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Genre_Desc_Sort) { css = "hidecol-sm coldesc"; } else css = "hidecol-sm";
+                @if (@Model.sortOrder == BooksModel.ColSort.Genre_Asc_Sort) { css = "hide-md colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Genre_Desc_Sort) { css = "hide-sm coldesc"; } else css = "hide-sm";
                 @{
                     d1["sortOrder"] = @Model.GenreSort;
                 }
                 <th class="@css"><a asp-page="./Index" asp-all-route-data="d1" >Genre</a></th>
-                @if (@Model.sortOrder == BooksModel.ColSort.Published_Asc_Sort) { css = "hidecol-sm colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Published_Desc_Sort) { css = "hidecol-sm coldesc"; } else css = "hidecol-sm";
+                @if (@Model.sortOrder == BooksModel.ColSort.Published_Asc_Sort) { css = "hide-md colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Published_Desc_Sort) { css = "hide-md coldesc"; } else css = "hide-md";
                 @{
                     d1["sortOrder"] = @Model.PublishedSort;
                 }
                 <th class="@css"><a asp-page="./Index" asp-all-route-data="d1" >Published</a></th>
-                @if (@Model.sortOrder == BooksModel.ColSort.Hardcover_Asc_Sort) { css = "hidecol-sm colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Hardcover_Desc_Sort) { css = "hidecol-sm coldesc"; } else css = "hidecol-sm";
+                @if (@Model.sortOrder == BooksModel.ColSort.Hardcover_Asc_Sort) { css = "hide-md colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Hardcover_Desc_Sort) { css = "hide-md coldesc"; } else css = "hide-md";
                 @{
                     d1["sortOrder"] = @Model.HardcoverSort;
                 }
                 <th class="@css"><a asp-page="./Index" asp-all-route-data="d1"  title="Hardcover">H</a></th>
-                @if (@Model.sortOrder == BooksModel.ColSort.Paperback_Asc_Sort) { css = "hidecol-sm colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Paperback_Desc_Sort) { css = "hidecol-sm coldesc"; } else css = "hidecol-sm";
+                @if (@Model.sortOrder == BooksModel.ColSort.Paperback_Asc_Sort) { css = "hide-md colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Paperback_Desc_Sort) { css = "hide-md coldesc"; } else css = "hide-md";
                 @{
                     d1["sortOrder"] = @Model.PaperbackSort;
                 }
                 <th class="@css"><a asp-page="./Index" asp-all-route-data="d1"  title="Paperback">P</a></th>
-                @if (@Model.sortOrder == BooksModel.ColSort.Kindle_Asc_Sort) { css = "hidecol-sm colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Kindle_Desc_Sort) { css = "hidecol-sm coldesc"; } else css = "hidecol-sm";
+                @if (@Model.sortOrder == BooksModel.ColSort.Kindle_Asc_Sort) { css = "hide-md colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Kindle_Desc_Sort) { css = "hide-md coldesc"; } else css = "hide-md";
                 @{
                     d1["sortOrder"] = @Model.KindleSort;
                 }
                 <th class="@css"><a asp-page="./Index" asp-all-route-data="d1"  title="Kindle">K</a></th>
-                @if (@Model.sortOrder == BooksModel.ColSort.Nook_Asc_Sort) { css = "hidecol-sm colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Nook_Desc_Sort) { css = "hidecol-sm coldesc"; } else css = "hidecol-sm";
+                @if (@Model.sortOrder == BooksModel.ColSort.Nook_Asc_Sort) { css = "hide-md colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Nook_Desc_Sort) { css = "hide-md coldesc"; } else css = "hide-md";
                 @{
                     d1["sortOrder"] = @Model.NookSort;
                 }
                 <th class="@css"><a asp-page="./Index" asp-all-route-data="d1"  title="Nook">N</a></th>
-                @if (@Model.sortOrder == BooksModel.ColSort.Acquired_Asc_Sort) { css = "colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Acquired_Desc_Sort) { css = "coldesc"; } else css = null;
+                @if (@Model.sortOrder == BooksModel.ColSort.Acquired_Asc_Sort) { css = "hide-md colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Acquired_Desc_Sort) { css = "hide-md coldesc"; } else css = "hide-md";
                 @{
                     d1["sortOrder"] = @Model.AcquiredSort;
                 }
                 <th class="@css"><a asp-page="./Index" asp-all-route-data="d1" >Acquired</a></th>
-                @if (@Model.sortOrder == BooksModel.ColSort.Read_Asc_Sort) { css = "colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Read_Desc_Sort) { css = "coldesc"; } else css = null;
+                @if (@Model.sortOrder == BooksModel.ColSort.Read_Asc_Sort) { css = "hide-md colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Read_Desc_Sort) { css = "hide-md coldesc"; } else css = "hide-md";
                 @{
                     d1["sortOrder"] = @Model.ReadSort;
                 }
                 <th class="@css"><a asp-page="./Index" asp-all-route-data="d1" >Read</a></th>
-                @if (@Model.sortOrder == BooksModel.ColSort.Rank_Asc_Sort) { css = "colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Rank_Desc_Sort) { css = "coldesc"; } else css = null;
+                @if (@Model.sortOrder == BooksModel.ColSort.Rank_Asc_Sort) { css = "hide-sm colasc"; } else if (@Model.sortOrder == BooksModel.ColSort.Rank_Desc_Sort) { css = "hide-sm coldesc"; } else css = "hide-sm";
                 @{
                     d1["sortOrder"] = @Model.RankSort;
                 }
@@ -322,7 +322,7 @@
 
                                 }
                             </td>
-                            <td class="hidecol-sm">
+                            <td class="hide-sm">
                                 @if (book.Genres != null)
                                 {
                                     foreach (var genre in book.Genres)
@@ -333,28 +333,28 @@
                                     }
                                 }
                             </td>
-                            <td class="hidecol-sm">
+                            <td class="hide-md">
                                 @book.Firstpublished
                             </td>
-                            <td class="hidecol-sm">
+                            <td class="hide-md">
                                 @book.Hardcover
                             </td>
-                            <td class="hidecol-sm">
+                            <td class="hide-md">
                                 @book.Paperback
                             </td>
-                            <td class="hidecol-sm">
+                            <td class="hide-md">
                                 @book.Kindle
                             </td>
-                            <td class="hidecol-sm">
+                            <td class="hide-md">
                                 @book.Nook
                             </td>
-                            <td>
+                            <td class="hide-md">
                                 @{
                                     string aDate = book.Acquired == null ? string.Empty : ((DateTime)book.Acquired).ToString("MM/dd/yyyy");
                                 }
                                 @aDate
                             </td>
-                            <td>
+                            <td class="hide-md">
                                 @{
                                     aDate = book.Read == null ? string.Empty : ((DateTime)book.Read).ToString("MM/dd/yyyy");
                                 }
