@@ -2,12 +2,27 @@ using System.Threading.Tasks;
 
 namespace BIRL.Pages.Genres;
 
+static public class ColSort
+{
+    public const string GenreId_Asc_Sort = "GenreId_Asc_Sort";
+    public const string GenreId_Desc_Sort = "GenreId_Desc_Sort";
+    public const string GenreName_Asc_Sort = "GenreName_Asc_Sort";
+    public const string GenreName_Desc_Sort = "GenreName_Desc_Sort";
+}
+
+
 public class IndexModel : BasePageModel
 {
     public int NumGenres;
     public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
     }
+
+    public string GenreIdSort { get; set; } = ColSort.GenreId_Asc_Sort;
+    public string GenreNameSort { get; set; } = ColSort.GenreName_Asc_Sort;
+
+    [BindProperty(SupportsGet = true)]
+    public string sortOrder { get; set; }
 
     public Genre[] genres;
     public async Task<IActionResult> OnGetAsync()
@@ -23,6 +38,29 @@ public class IndexModel : BasePageModel
         else
         {
             qryGenres = qryGenres.Where(g => !g.Ownerid.Equals("TEMPLATE"));
+        }
+
+        if (!string.IsNullOrEmpty(sortOrder))
+        {
+
+            //Toggle the column sort direction if the same column was clicked.  Set all others to asc sort.
+
+            GenreIdSort = sortOrder == ColSort.GenreId_Asc_Sort ? ColSort.GenreId_Desc_Sort : ColSort.GenreId_Asc_Sort;
+            GenreNameSort = sortOrder == ColSort.GenreName_Asc_Sort ? ColSort.GenreName_Desc_Sort : ColSort.GenreName_Asc_Sort;
+
+            qryGenres = sortOrder switch
+            {
+                ColSort.GenreId_Asc_Sort => qryGenres.OrderBy(l => l.Genreid),
+                ColSort.GenreId_Desc_Sort => qryGenres.OrderByDescending(l => l.Genreid),
+                ColSort.GenreName_Asc_Sort => qryGenres.OrderBy(l => l.Genrename),
+                ColSort.GenreName_Desc_Sort => qryGenres.OrderByDescending(l => l.Genrename),
+                _ => null //sortOrder parameter is invalid
+            };
+        }
+
+        if (qryGenres is null)
+        {
+            return NotFound();
         }
 
         genres = await qryGenres.AsNoTracking().ToArrayAsync();
