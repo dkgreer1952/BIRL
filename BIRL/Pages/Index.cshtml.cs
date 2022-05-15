@@ -4,15 +4,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Pages;
 
-public enum LogType
-{
-    All,
-    Feature,
-    Request,
-    Bug,
-    Fix
-}
-
 [AllowAnonymous]
 public class IndexModel : BasePageModel
 {
@@ -29,10 +20,6 @@ public class IndexModel : BasePageModel
     public string Version { get; set; }
 
     public SelectList DataOwners { get; set; }
-
-    [Display(Name = "Log Type:")]
-    [BindProperty(SupportsGet = true)]
-    public LogType LogType { get; set; }
     public IList<ActivityLog> TheLog { get; set; }
 
     public void OnGet()
@@ -68,14 +55,7 @@ public class IndexModel : BasePageModel
 
         DataOwners = new SelectList(qryDataOwner.Distinct().ToList());
 
-        if (LogType.Equals(LogType.All))
-        {
-            TheLog = _context.ActivityLogs.OrderByDescending(l => l.LogDate).ToList();
-        }
-        else
-        {
-            TheLog = _context.ActivityLogs.Where(l => l.Type.Equals(LogType.ToString())).OrderByDescending(l => l.LogDate).ToList();
-        }
+        TheLog = _context.ActivityLogs.OrderByDescending(l => l.Id).ToList();
 
     }
 

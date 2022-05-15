@@ -9,13 +9,18 @@ public class EditLogModel : BasePageModel
 
     [BindProperty(SupportsGet = true)]
     public ActivityLog TheEntry { get; set; }
-    public async Task<IActionResult> OnGetAsync(int Id, string Type)
+    public async Task<IActionResult> OnGetAsync(int Id)
     {
-        TheEntry = await _context.ActivityLogs.FindAsync(Id, Type);
+        if (!(User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole)))
+        {
+            return Forbid();
+        }
+
+        TheEntry = await _context.ActivityLogs.FindAsync(Id);
 
         if (TheEntry == null)
         {
-            ReportError($"Entry with id/Type: {Id}/{Type} was not found!");
+            ReportError($"Entry with id: {Id} was not found!");
             return Page();
         }
 
@@ -38,7 +43,7 @@ public class EditLogModel : BasePageModel
         {
             if (!await EntryExists())
             {
-                ReportError($"Entry  with id/Type: {TheEntry.Id}/{TheEntry.Type} was deleted by another process.", ex.Message);
+                ReportError($"Entry  with id: {TheEntry.Id} was deleted by another process.", ex.Message);
                 return Page();
             }
             else
@@ -63,7 +68,7 @@ public class EditLogModel : BasePageModel
 
     private async Task<bool> EntryExists()
     {
-        return await _context.ActivityLogs.AnyAsync(l => l.Id.Equals(TheEntry.Id) && l.Type.Equals(TheEntry.Type));
+        return await _context.ActivityLogs.AnyAsync(l => l.Id.Equals(TheEntry.Id));
     }
 
 }

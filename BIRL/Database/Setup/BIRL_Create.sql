@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, March 27, 2022
+prompt Created by keith on Sunday, May 15, 2022
 set define off
 spool BIRL_Create.log
 
@@ -10,9 +10,10 @@ prompt
 create table ACTIVITY_LOG
 (
   id       NUMBER(10) not null,
-  type     VARCHAR2(25) not null,
   log_date DATE,
-  entry    VARCHAR2(2048)
+  entry    VARCHAR2(2048),
+  status   VARCHAR2(2048),
+  moddate  DATE
 )
 tablespace USERS
   pctfree 10
@@ -26,7 +27,7 @@ tablespace USERS
     maxextents unlimited
   );
 alter table ACTIVITY_LOG
-  add constraint PK_LOG primary key (ID, TYPE)
+  add constraint PK_LOG primary key (ID)
   using index 
   tablespace USERS
   pctfree 10
@@ -39,9 +40,7 @@ alter table ACTIVITY_LOG
     minextents 1
     maxextents unlimited
   );
-alter table ACTIVITY_LOG
-  add constraint LOG_TYPES
-  check (TYPE IN ('Feature', 'Request', 'Bug', 'Fix'));
+grant select, insert, update, delete, alter on ACTIVITY_LOG to BIRL_RW_ROLE;
 grant select, insert, update, delete on ACTIVITY_LOG to KATHY;
 grant select, insert, update, delete on ACTIVITY_LOG to KEITH;
 
@@ -97,6 +96,7 @@ alter table AUTHORS
     minextents 1
     maxextents unlimited
   );
+grant select, insert, update, delete, alter on AUTHORS to BIRL_RW_ROLE;
 grant select, insert, update, delete on AUTHORS to KATHY;
 grant select, insert, update, delete on AUTHORS to KEITH;
 
@@ -142,6 +142,7 @@ alter table BIRLCONFIG
 alter table BIRLCONFIG
   add constraint CK_SORTDIR
   check (SORTDIR in ('ASC', 'DESC', 'NA'));
+grant select, insert, update, delete, alter on BIRLCONFIG to BIRL_RW_ROLE;
 grant select, insert, update, delete on BIRLCONFIG to KATHY;
 grant select, insert, update, delete on BIRLCONFIG to KEITH;
 
@@ -208,6 +209,7 @@ alter table BOOKS
     minextents 1
     maxextents unlimited
   );
+grant select, insert, update, delete, alter on BOOKS to BIRL_RW_ROLE;
 grant select, insert, update, delete on BOOKS to KATHY;
 grant select, insert, update, delete on BOOKS to KEITH;
 
@@ -253,6 +255,7 @@ alter table BOOKSAUTHORSLINK
 alter table BOOKSAUTHORSLINK
   add constraint FK_BOOK_AUTHOR foreign key (AUTHORID, OWNERID)
   references AUTHORS (AUTHORID, OWNERID) on delete cascade;
+grant select, insert, update, delete, alter on BOOKSAUTHORSLINK to BIRL_RW_ROLE;
 grant select, insert, update, delete on BOOKSAUTHORSLINK to KATHY;
 grant select, insert, update, delete on BOOKSAUTHORSLINK to KEITH;
 
@@ -308,6 +311,7 @@ alter table GENRES
 alter table GENRES
   add constraint CHK_GENRE
   check (regexp_like(genrename, '^[a-zA-Z][0-9a-zA-Z\ ]+'));
+grant select, insert, update, delete, alter on GENRES to BIRL_RW_ROLE;
 grant select, insert, update, delete on GENRES to KATHY;
 grant select, insert, update, delete on GENRES to KEITH;
 
@@ -353,6 +357,7 @@ alter table BOOKSGENRELINK
 alter table BOOKSGENRELINK
   add constraint FK_GENRE_BOOK foreign key (BOOKID, OWNERID)
   references BOOKS (BOOKID, OWNERID) on delete cascade;
+grant select, insert, update, delete, alter on BOOKSGENRELINK to BIRL_RW_ROLE;
 grant select, insert, update, delete on BOOKSGENRELINK to KATHY;
 grant select, insert, update, delete on BOOKSGENRELINK to KEITH;
 
@@ -410,6 +415,7 @@ alter table LISTS
 alter table LISTS
   add constraint CHK_LISTS
   check (regexp_like(listname, '^[a-zA-Z][0-9a-zA-Z]+$'));
+grant select, insert, update, delete, alter on LISTS to BIRL_RW_ROLE;
 grant select, insert, update, delete on LISTS to KATHY;
 grant select, insert, update, delete on LISTS to KEITH;
 
@@ -457,6 +463,7 @@ alter table BOOKSLISTSLINK
 alter table BOOKSLISTSLINK
   add constraint FK_LIST_BOOK foreign key (BOOKID, OWNERID)
   references BOOKS (BOOKID, OWNERID) on delete cascade;
+grant select, insert, update, delete, alter on BOOKSLISTSLINK to BIRL_RW_ROLE;
 grant select, insert, update, delete on BOOKSLISTSLINK to KATHY;
 grant select, insert, update, delete on BOOKSLISTSLINK to KEITH;
 
@@ -498,6 +505,7 @@ alter table FILTERS
     minextents 1
     maxextents unlimited
   );
+grant select, insert, update, delete, alter on FILTERS to BIRL_RW_ROLE;
 grant select, insert, update, delete on FILTERS to KATHY;
 grant select, insert, update, delete on FILTERS to KEITH;
 
@@ -529,6 +537,7 @@ select bookid, title, authorname, listagg(genre, '; ') within group (order by ge
          group by bookid, title, genrename, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, comments, description, thumbnail_url, preview_url, createdate, moddate, OwnerId
 )  group by bookid, title, authorname, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, comments, description, thumbnail_url, preview_url, createdate, moddate, OwnerId
      order by title;
+grant select on BIRL_BOOKS to BIRL_RW_ROLE;
 
 
 prompt
@@ -549,6 +558,7 @@ Select t.BOOKID, t.TITLE, t.genre, t.authorname,
        trunc(sysdate - t.moddate) as AGE
   From BIRL_BOOKS t
   order by upper(authorname), title;
+grant select on BIRL_TITLESANDAUTHORS to BIRL_RW_ROLE;
 
 
 prompt
@@ -787,7 +797,7 @@ create or replace trigger TRG_INSERT_LOG
 declare
   new_id number(10) null;
 begin
-  select (select max(id)+1 from activity_log where type = :new.type) into new_id from dual;
+  select (select max(id)+1 from activity_log) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.id from dual;
   select decode(:new.log_date, null, sysdate, :new.log_date) into :new.log_date from dual;
 end TRG_INSERT_LOG;
@@ -877,7 +887,7 @@ create or replace trigger TRG_UPDATE_LOG
 declare
 
 begin
-  select decode(:new.log_date, null, sysdate, :new.log_date) into :new.log_date from dual;
+  select sysdate into :new.moddate from dual;
 end TRG_UPDATE_LOG;
 /
 
