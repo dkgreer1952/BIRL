@@ -35,35 +35,39 @@
         z-index: 1;
     }
 
-    .booklist_row tr {
+        .booklist th {
+            border-bottom: solid 2px;
+        }
+
+            .booklist td:nth-child(1), .booklist th:nth-child(1) {
+                width: 5em;
+            }
+
+        .booklist td:nth-child(1) {
+            text-decoration: underline;
+        }
+
+        .booklist td:nth-child(2), .booklist th:nth-child(2) {
+            width: 12em;
+        }
+
+        .booklist td:nth-child(3), .booklist th:nth-child(3) {
+            width: 37em;
+        }
+
+        .booklist td:nth-child(4), .booklist th:nth-child(4) {
+            width: 9em;
+            text-align: right;
+        }
+
+        .booklist td:nth-child(5), .booklist th:nth-child(5) {
+            width: 2em;
+        }
+
+    #tblBookList tr {
         border-style: solid;
         border-width: 2px;
         vertical-align: top;
-    }
-
-    .booklist td:nth-child(1), .booklist th:nth-child(1) {
-        width: 5em;
-    }
-
-    .booklist td:nth-child(1) {
-        text-decoration: underline;
-    }
-
-    .booklist td:nth-child(2), .booklist th:nth-child(2) {
-        width: 12em;
-    }
-
-    .booklist td:nth-child(3), .booklist th:nth-child(3) {
-        width: 37em;
-    }
-
-    .booklist td:nth-child(4), .booklist th:nth-child(4) {
-        width: 9em;
-        text-align: right;
-    }
-
-    .booklist td:nth-child(5), .booklist th:nth-child(5) {
-        width: 2em;
     }
 
 </style>
@@ -101,7 +105,7 @@
     </div>
     <partial name="_BasePagePartial" />
     <div class="scroll-area-1">
-        <table ID="tblBookList" class="text-dark center table table-sm booklist_row">
+        <table ID="tblBookList" class="text-dark center table table-sm">
             @{
                 bool IsOdd = true;
                 if (Model.booklists != null)

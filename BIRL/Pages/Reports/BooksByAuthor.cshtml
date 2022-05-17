@@ -17,15 +17,19 @@
         overflow: hidden;
     }
 
-        /*Use fixed widths for both the column headers, and the data (tbody) columns*/
-        .the-table td:nth-child(1), .the-table th:nth-child(1) {
-            width: 40%;
+        .the-table th {
+            border-bottom: solid 2px;
         }
 
-        .the-table td:nth-child(2), .the-table th:nth-child(2) {
-            width: 20%;
-            text-align: right;
-        }
+            /*Use fixed widths for both the column headers, and the data (tbody) columns*/
+            .the-table td:nth-child(1), .the-table th:nth-child(1) {
+                width: 40%;
+            }
+
+            .the-table td:nth-child(2), .the-table th:nth-child(2) {
+                width: 20%;
+                text-align: right;
+            }
 
         .the-table td:nth-child(2) {
             text-decoration: underline;
@@ -48,6 +52,12 @@
         th a, td a {
             color: inherit;
         }
+
+    #tblReport tr {
+        border-style: solid;
+        border-width: 2px;
+    }
+
 </style>
 }
 <div class="fixed-headers birl_background border-primary">
@@ -86,7 +96,7 @@
 </div>
 <partial name="_BasePagePartial" />
 <div class="scroll-area-1 mt-1">
-    <table class="table table-sm the-table text-primary">
+    <table id="tblReport" class="table table-sm the-table text-primary">
         @{
             bool IsOdd = true;
             if (Model.Items != null)
