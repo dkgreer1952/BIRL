@@ -44,7 +44,7 @@ public class EditModel : AddEditBasePageModel
 
         if (await qryAuthors.AnyAsync())
         {
-            ModelState.AddModelError("Author.Author", "Author already exists");
+            ModelState.AddModelError("Author.Authorname", "Author already exists");
             SetDirty();
             return Page();
         }

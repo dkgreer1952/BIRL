@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, May 15, 2022
+prompt Created by keith on Tuesday, May 24, 2022
 set define off
 spool BIRL_Create.log
 
@@ -468,6 +468,43 @@ grant select, insert, update, delete on BOOKSLISTSLINK to KATHY;
 grant select, insert, update, delete on BOOKSLISTSLINK to KEITH;
 
 prompt
+prompt Creating table ERR_LOG
+prompt ======================
+prompt
+create table ERR_LOG
+(
+  id          NUMBER(10) not null,
+  message     VARCHAR2(2048) not null,
+  err_details VARCHAR2(2048),
+  err_date    DATE
+)
+tablespace USERS
+  pctfree 10
+  initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+alter table ERR_LOG
+  add constraint PK_ERR primary key (ID)
+  using index 
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+
+prompt
 prompt Creating table FILTERS
 prompt ======================
 prompt
@@ -784,6 +821,23 @@ begin
   :new.description := TRIM(REGEXP_REPLACE(:new.description,'( ){2,}', ' '));
   :new.Ownerid := UPPER(:new.Ownerid);
 end TRG_INSERTLIST;
+/
+
+prompt
+prompt Creating trigger TRG_INSERT_ERR
+prompt ===============================
+prompt
+create or replace trigger TRG_INSERT_ERR
+  before insert
+  on ERR_LOG
+  for each row
+declare
+  new_id number(10) null;
+begin
+  select (select max(id)+1 from err_log) into new_id from dual;
+  select decode(new_id, null, 1, new_id) into :new.id from dual;
+  select decode(:new.err_date, null, sysdate, :new.err_date) into :new.err_date from dual;
+end TRG_INSERT_ERR;
 /
 
 prompt
