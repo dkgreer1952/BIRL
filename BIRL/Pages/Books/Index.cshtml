@@ -152,7 +152,7 @@
                 <div class="me-3 float-start">
                     <div class="search">
                         <input type="search" asp-for="Search" placeholder="Book Search" spellcheck="false" autofocus class="form-control form-control-sm searchTerm" style="width: 200px; display: inline;" />
-                        <button class="searchButton bg-primary"  asp-page-handler="Search" title="Find"><i class="fas fa-search"></i></button>
+                        <button class="searchButton bg-primary" asp-page-handler="Search" title="Find"><i class="fas fa-search"></i></button>
                         <input asp-page-handler="Export" type="image" class="ExcelButton hide-sm" ID="btnExcelExport" src="~/images/Excel.ico" style="height:32px; margin-left:10px;" title="Export to Excel" />
                         <input type="hidden" asp-for="sortOrder" />
                     </div>
@@ -364,23 +364,15 @@
                                 @book.Nook
                             </td>
                             <td class="hide-md">
-                                @{
-                                    string aDate = book.Acquired == null ? string.Empty : ((DateTime)book.Acquired).ToString("MM/dd/yyyy");
-                                }
-                                @aDate
+                                @Html.DisplayFor(item => book.Acquired)
                             </td>
                             <td class="hide-md">
-                                @{
-                                    aDate = book.Read == null ? string.Empty : ((DateTime)book.Read).ToString("MM/dd/yyyy");
-                                }
-                                @aDate
+                                @Html.DisplayFor(item => book.Read)
                             </td>
                             <td class="@rankclass">
-                                @{
-                                    if (@book.Lists.Count > 0 && @book.Lists[0].Rank != 0)
-                                    {
-                                        @book.Lists[0].Rank
-                                    }
+                                @if (book.Lists.Count > 0 && book.Lists[0].Rank != 0)
+                                {
+                                    @book.Lists[0].Rank
                                 }
                             </td>
                             <td><a class="trash-icon link-danger" asp-page="./Delete" asp-all-route-data="dBook" target="_blank" title="Delete book"></a></td>
