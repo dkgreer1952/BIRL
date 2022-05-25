@@ -129,7 +129,7 @@ public class BookEx
 }
 public static class BIRLBooksView
 {
-    public static async Task<BookEx[]> GetBooks(string Filter, string Sort, BIRLContext context, int Listid=0)
+    public static async Task<BookEx[]> GetBooks(string Filter, string Sort, BIRLContext context, int Listid = 0)
     {
         BookEx[] books = null;
 
@@ -186,13 +186,13 @@ public static class BIRLBooksView
                     //Not a books-on-list view.  Just initialize the Lists member, but don't load it.
                     ListsAndBooksTask = Task.Run(() => new List<ListBooks>());
                 }
-                else 
+                else
                 {
                     //We have a list specified.  Load the Lists member.
                     var qryListsAndBooks = from l in context.Bookslistslinks
                                             .Include(lists => lists.List)
                                             .Where(l => l.Ownerid.Equals(tempBooks[0].Ownerid) && l.Listid.Equals(Listid))
-                                       select new ListBooks(l.Bookid, l.Listid, l.Rank, l.List.Listname, l.Ownerid);
+                                           select new ListBooks(l.Bookid, l.Listid, l.Rank, l.List.Listname, l.Ownerid);
 
                     ListsAndBooksTask = qryListsAndBooks.AsNoTracking().ToListAsync();
                 }
@@ -529,7 +529,11 @@ public class BooksModel : BasePageModel
         return result;
     }
 
-    public async Task<IActionResult> OnPostExport()
+    public async Task<IActionResult> OnPostAsync()
+    {
+        return await OnGetAsync();
+    }
+    public async Task<IActionResult> OnPostExportAsync()
     {
         //Build and return an Excel spreadsheet
 
@@ -552,7 +556,7 @@ public class BooksModel : BasePageModel
                             .Where(l => l.Ownerid.Equals(books[0].Ownerid))
                                select new ListBooks(l.Bookid, l.Listid, l.Rank, l.List.Listname, l.Ownerid);
 
-                var theLists = await qryLists.ToListAsync();
+                var theLists = await qryLists.AsNoTracking().ToListAsync();
 
                 foreach (var book in books)
                 {
@@ -562,25 +566,18 @@ public class BooksModel : BasePageModel
                 }
             }
 
-            string header = !string.IsNullOrEmpty(FilterDescription) ? FilterDescription: SelectedFilter; 
+            string header = !string.IsNullOrEmpty(FilterDescription) ? FilterDescription : SelectedFilter;
 
             return File(Export.ExportExcel(books, _context, User.Identity.Name, header),
                 Export.MIMETypes.Spreadsheet,
                 "BookList.xlsx");
         }
-
     }
-
-    public async Task<IActionResult> OnPost()
+    public async Task<IActionResult> OnPostSearchAsync()
     {
         return await OnGetAsync();
     }
-
-    public async Task<IActionResult> OnPostSearch()
-    {
-        return await OnGetAsync();
-    }
-    public async Task<IActionResult> OnPostFilter()
+    public async Task<IActionResult> OnPostFilterAsync()
     {
         var filter = _context.Birlconfigs
             .Where(c => c.Configcategory.Equals("FILTER") &&
