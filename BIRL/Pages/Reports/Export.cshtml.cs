@@ -178,6 +178,9 @@ public static class Export
         excelSheet.SetMargin(MarginType.TopMargin, 0.75);
         excelSheet.SetMargin(MarginType.BottomMargin, 0.75);
 
+        var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
+        printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
+
         int r = 1;
 
         ICell cell;
@@ -288,7 +291,7 @@ public static class Export
 
         return outstream;
     }
-    public static MemoryStream ExportExcel(BooksByListsItem[] books, BIRLContext _context, string user = "BIRL", string Header="")
+    public static MemoryStream ExportExcel(BooksByListsItem[] books, BIRLContext _context, string user = "BIRL", string Header = "")
     {
         //This array sets the order of the columns
         var Columns = new string[]
@@ -380,6 +383,9 @@ public static class Export
         excelSheet.SetMargin(MarginType.RightMargin, 0.25);
         excelSheet.SetMargin(MarginType.TopMargin, 0.75);
         excelSheet.SetMargin(MarginType.BottomMargin, 0.75);
+
+        var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
+        printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
 
         int r = 1;
 
@@ -536,6 +542,9 @@ public static class Export
         excelSheet.SetMargin(MarginType.TopMargin, 0.75);
         excelSheet.SetMargin(MarginType.BottomMargin, 0.75);
 
+        var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
+        printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
+
         MemoryStream memory = new();
 
         workbook.Write(memory);  //memory stream is closed by the Write
@@ -691,6 +700,9 @@ public static class Export
         excelSheet.SetMargin(MarginType.RightMargin, 0.25);
         excelSheet.SetMargin(MarginType.TopMargin, 0.75);
         excelSheet.SetMargin(MarginType.BottomMargin, 0.75);
+
+        var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
+        printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
 
         MemoryStream memory = new();
 
