@@ -101,6 +101,10 @@ public static class Export
         centerStyle.Alignment = HorizontalAlignment.Center;
         centerStyle.VerticalAlignment = VerticalAlignment.Top;
 
+        //ICellStyle headerStyle = workbook.CreateCellStyle();
+        //headerStyle.FillForegroundColor = IndexedColors.Grey25Percent.Index;
+        //headerStyle.FillPattern = FillPattern.ThinBackwardDiagonals;
+
         ISheet excelSheet = workbook.CreateSheet("Booklist");
 
         //This hash table is used to look up the column numbers by column name
@@ -110,7 +114,9 @@ public static class Export
         for (int c = 0; c < Columns.Length; c++)
         {
             ColHash.Add(Columns[c], c);
-            HeaderRow.CreateCell(c).SetCellValue(Columns[c]);
+            var headerCell = HeaderRow.CreateCell(c);
+            headerCell.SetCellValue(Columns[c]);
+            //headerCell.CellStyle = headerStyle;
         }
 
         //set media header styles and column widths
@@ -166,7 +172,7 @@ public static class Export
             col++;
         }
 
-        excelSheet.Header.Center = string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&");
+        excelSheet.Header.Center = "&\"Arial Black,Regular\"&12"+(string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&"));
         excelSheet.Footer.Center = $"Page {HeaderFooter.Page} of {HeaderFooter.NumPages}";
         excelSheet.Footer.Right = DateTime.Now.ToString("g");
 
@@ -180,6 +186,7 @@ public static class Export
 
         var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
         printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
+        printSetup.PaperSize = (short)PaperSize.US_Statement;  //Don't ask why, but this properly sets Legal size.  PaperSize.US_Legal doesn't.
 
         int r = 1;
 
@@ -372,7 +379,7 @@ public static class Export
             col++;
         }
 
-        excelSheet.Header.Center = string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&");
+        excelSheet.Header.Center = "&\"Arial Black,Regular\"&12" + (string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&"));
         excelSheet.Footer.Center = $"Page {HeaderFooter.Page} of {HeaderFooter.NumPages}";
         excelSheet.Footer.Right = DateTime.Now.ToString("g");
 
@@ -386,6 +393,7 @@ public static class Export
 
         var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
         printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
+        printSetup.PaperSize = (short)PaperSize.US_Statement;
 
         int r = 1;
 
@@ -530,7 +538,7 @@ public static class Export
             r++;
         }
 
-        excelSheet.Header.Center = string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&");
+        excelSheet.Header.Center = "&\"Arial Black,Regular\"&12" + (string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&"));
         excelSheet.Footer.Center = $"Page {HeaderFooter.Page} of {HeaderFooter.NumPages}";
         excelSheet.Footer.Right = DateTime.Now.ToString("g");
 
@@ -544,6 +552,7 @@ public static class Export
 
         var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
         printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
+        printSetup.PaperSize = (short)PaperSize.US_Statement;
 
         MemoryStream memory = new();
 
@@ -688,8 +697,7 @@ public static class Export
             r++;
         }
 
-
-        excelSheet.Header.Center = "Books && Media";
+        excelSheet.Header.Center = "&\"Arial Black,Regular\"&12" + "Books && Media";
         excelSheet.Footer.Center = $"Page {HeaderFooter.Page} of {HeaderFooter.NumPages}";
         excelSheet.Footer.Right = DateTime.Now.ToString("g");
 
@@ -703,6 +711,7 @@ public static class Export
 
         var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
         printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
+        printSetup.PaperSize = (short)PaperSize.US_Statement;
 
         MemoryStream memory = new();
 
