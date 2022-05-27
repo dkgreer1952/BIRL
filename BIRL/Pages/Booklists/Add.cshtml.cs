@@ -1,6 +1,3 @@
-using System.Threading.Tasks;
-using Oracle.ManagedDataAccess.Client;
-
 namespace BIRL.Pages.Booklists;
 
 public class AddModel : BooklistBasePageModel

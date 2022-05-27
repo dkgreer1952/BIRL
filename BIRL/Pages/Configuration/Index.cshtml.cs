@@ -1,8 +1,6 @@
-using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Text;
-using System.Threading.Tasks;
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Configuration;

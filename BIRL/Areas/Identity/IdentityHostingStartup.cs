@@ -1,8 +1,6 @@
 ﻿global using Microsoft.AspNetCore.Authorization;
 using BIRL.Areas.Identity.Data;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection;
 
 [assembly: HostingStartup(typeof(BIRL.Areas.Identity.IdentityHostingStartup))]
 namespace BIRL.Areas.Identity;

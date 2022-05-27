@@ -1,10 +1,6 @@
 global using BIRL.Models;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 
 // Site security references to investigate
 // https://stackoverflow.com/questions/48113243/asp-net-core-authorize-ad-groups-through-web-config

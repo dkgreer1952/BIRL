@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using BIRL_Lib;
 using Oracle.ManagedDataAccess.Client;
 
