@@ -1,6 +1,5 @@
-﻿Reference: https://docs.microsoft.com/en-us/aspnet/core/security/authentication/scaffold-identity?view=aspnetcore-3.1&tabs=visual-studio
-
-To scaffold Identity:
+﻿To scaffold Identity:
+Reference: https://docs.microsoft.com/en-us/aspnet/core/security/authentication/scaffold-identity?view=aspnetcore-6.0&tabs=visual-studio
 
 FIRST:  Remove Sql Server Packages, and replace with Oracle
 
@@ -10,7 +9,8 @@ Update-Database
 
 To scaffold the application tables & views:
 
-Scaffold-DbContext -context BIRLContext -connection "User Id=birl;Password=books220;Data Source=pdbdev2;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables AUTHORS,BOOKS,LISTS,GENRES,BOOKSAUTHORSLINK,BOOKSGENRELINK,BOOKSLISTSLINK,BIRLCONFIG,FILTERS,BIRL_TITLESANDAUTHORS  -Force 
+Scaffold-DbContext -context BIRLContext -connection "User Id=birl;Password=books220;Data Source=pdbdev2;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables ACTIVITY_LOG,AUTHORS,BOOKS,LISTS,GENRES,BOOKSAUTHORSLINK,BOOKSGENRELINK,BOOKSLISTSLINK,BIRLCONFIG,FILTERS,BIRL_TITLESANDAUTHORS  -Force 
+Scaffold-DbContext -context LogContext -connection "User Id=birl;Password=books220;Data Source=pdbdev2;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables ERR_LOG  -Force 
 optional: -DataAnnotations -NoPluralize
 
 Optional Packages:
