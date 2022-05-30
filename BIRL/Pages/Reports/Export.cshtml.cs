@@ -39,7 +39,7 @@ public static class Export
         public const string Spreadsheet = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
         public const string XMLFile = "application/xhtml+xml";
     }
-    public static MemoryStream ExportExcel(BookEx[] books, BIRLContext _context, string user = "BIRL", string Header = "")
+    public static MemoryStream ExportExcel(BookEx[] books, BIRLContext _context,  string Header, string user = "BIRL")
     {
         //This array sets the order of the columns
         var Columns = new string[]
@@ -155,7 +155,6 @@ public static class Export
         excelSheet.SetColumnWidth((int)ColHash[ColumnNames.ModDate], 20 * 256);
 
         //Add headers for the booklists
-        const int ListColWidth = 6 * 256;
 
         var qryLists = from l in _context.Lists
                        where l.Ownerid.Equals(books[0].Ownerid)
@@ -169,7 +168,6 @@ public static class Export
             ColHash.Add(ListName, col);
 
             ICell ListCell = HeaderRow.CreateCell(col);
-            excelSheet.SetColumnWidth(col, ListColWidth);
             ListCell.CellStyle = centerStyle;
             ListCell.SetCellValue(ListName);
 
@@ -292,6 +290,11 @@ public static class Export
             r++;
         }
 
+        foreach (string ListName in qryLists)
+        {
+            excelSheet.AutoSizeColumn((int)ColHash[ListName]);
+        }
+
         MemoryStream memory = new();
 
         workbook.Write(memory);  //memory stream is closed by the Write
@@ -302,7 +305,7 @@ public static class Export
 
         return outstream;
     }
-    public static MemoryStream ExportExcel(BookEx[] books, BIRLContext _context, int ListId, string user = "BIRL",   string Header = "")
+    public static MemoryStream ExportExcel(BookEx[] books, string Header, string user = "BIRL")
     {
         //This array sets the order of the columns
         var Columns = new string[]
@@ -529,7 +532,7 @@ public static class Export
         return outstream;
     }
 
-    public static MemoryStream ExportExcel(BooksByListsItem[] books, BIRLContext _context, string user = "BIRL", string Header = "")
+    public static MemoryStream ExportExcel(BooksByListsItem[] books, BIRLContext _context, string Header, string user = "BIRL")
     {
         //This array sets the order of the columns
         var Columns = new string[]
@@ -595,7 +598,6 @@ public static class Export
         excelSheet.SetColumnWidth((int)ColHash[ColumnNames.Read], 5 * 256);
 
         //Add headers for the booklists
-        const int ListColWidth = 6 * 256;
 
         var qryLists = from l in _context.Lists
                        where l.Ownerid.Equals(books[0].Ownerid)
@@ -609,7 +611,6 @@ public static class Export
             ColHash.Add(ListName, col);
 
             ICell ListCell = HeaderRow.CreateCell(col);
-            excelSheet.SetColumnWidth(col, ListColWidth);
             ListCell.CellStyle = centerStyle;
             ListCell.SetCellValue(ListName);
             col++;
@@ -691,6 +692,11 @@ public static class Export
             r++;
         }
 
+        foreach (string ListName in qryLists)
+        {
+            excelSheet.AutoSizeColumn((int)ColHash[ListName]);
+        }
+
         MemoryStream memory = new();
 
         workbook.Write(memory);  //memory stream is closed by the Write
@@ -702,7 +708,7 @@ public static class Export
         return outstream;
 
     }
-    public static MemoryStream ExportExcel(BooksByAuthorItems[] Items, string user = "BIRL", string Header = "")
+    public static MemoryStream ExportExcel(BooksByAuthorItems[] Items, string Header, string user = "BIRL")
     {
         if (Items == null || Items.Length == 0)
         {
@@ -801,7 +807,7 @@ public static class Export
 
         return outstream;
     }
-    public static MemoryStream ExportExcel(IList<BookEx> books, string user = "BIRL")
+    public static MemoryStream ExportMedia(BookEx[] books, string user = "BIRL")
     {
 
         //This array sets the order of the columns
@@ -1296,6 +1302,20 @@ public class ExportModel : BasePageModel
             try
             {
                 books = await BIRLBooksView.GetBooks($"OwnerId = '{DataOwner}'", Sort, _context);
+
+                IQueryable<ListBooks> qryLists = from l in _context.Bookslistslinks
+                            .Include(lists => lists.List)
+                            .Where(l => l.Ownerid.Equals(books[0].Ownerid))
+                           select new ListBooks(l.Bookid, l.Listid, l.Rank, l.List.Listname, l.Ownerid);
+
+                var theLists = await qryLists.AsNoTracking().ToListAsync();
+
+                foreach (var book in books)
+                {
+                    book.Lists.Clear();
+
+                    book.Lists = theLists.Where(l => l.BookId.Equals(book.Bookid)).ToList();
+                }
             }
             catch (Exception ex)
             {
@@ -1305,14 +1325,14 @@ public class ExportModel : BasePageModel
 
             if (ExportType == "BookList")
             {
-                return File(Export.ExportExcel(books, _context, User.Identity.Name),
+                return File(Export.ExportExcel(books, _context, "Books List", User.Identity.Name),
                     Export.MIMETypes.Spreadsheet,
                     "BookList.xlsx");
             }
 
             if (ExportType == "Media")
             {
-                return File(Export.ExportExcel(books, User.Identity.Name),
+                return File(Export.ExportMedia(books, User.Identity.Name),
                     Export.MIMETypes.Spreadsheet,
                     "BooksAndMedia.xlsx");
             }
