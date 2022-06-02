@@ -298,7 +298,7 @@ public class IndexModel : BasePageModel
                         }
                         else if (exInner.Number == 1407)
                         {
-                            ReportError("Filter description must not be empty.", exInner.Message);
+                            ReportError("Filter description and query must not be empty.", exInner.Message);
                         }
                         else
                         {
