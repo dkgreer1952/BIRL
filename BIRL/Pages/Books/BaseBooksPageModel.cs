@@ -47,6 +47,18 @@ public class BaseBooksPageModel : BasePageModel
 
     }
 
+    // The DateValidator implementation below is adequate for server-side validation at post
+    // If client-side validation is desired, see
+    // https://docs.microsoft.com/en-us/aspnet/core/mvc/models/validation?view=aspnetcore-6.0#custom-client-side-validation
+    //specifically the IClientModelValidator for client-side validation paragraph
+    public class DateValidator : ValidationAttribute
+    {
+        public override bool IsValid(object value)
+        {
+            return string.IsNullOrWhiteSpace((string)value) || DateTime.TryParse((string)value, out _);
+        }
+    }
+
     #region Properties
     [BindProperty(SupportsGet = true)]
     public string msgInfo { get; set; }
@@ -115,17 +127,6 @@ public class BaseBooksPageModel : BasePageModel
     [Display(Name = "Read")]
     public string ReadStr { get; set; }
     #endregion
-
-    public class DateValidator : ValidationAttribute
-    {
-        public override bool IsValid(object value)
-        {
-            return string.IsNullOrWhiteSpace((string)value) || DateTime.TryParse((string)value, out _);
-        }
-    }
-
-    //This function is called by the Razor framework subsequent to the OnGet, but before the result
-    //public override void OnPageHandlerExecuted(PageHandlerExecutedContext context) => LoadDropLists();
 
     public SelectList UnassignedAuthors { get; set; }
     public SelectList UnassignedLists { get; set; }
