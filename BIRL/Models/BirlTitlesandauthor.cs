@@ -1,4 +1,6 @@
-﻿namespace BIRL.Models;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace BIRL.Models;
 
 public partial class BirlTitlesandauthor
 {
@@ -7,12 +9,16 @@ public partial class BirlTitlesandauthor
     public string Genre { get; set; }
     public string Authorname { get; set; }
     public string Have { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime? Read { get; set; }
     public string Edition { get; set; }
     public string Hardcover { get; set; }
     public string Paperback { get; set; }
     public string Kindle { get; set; }
     public string Nook { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime? Acquired { get; set; }
     public string Firstpublished { get; set; }
     public string Published { get; set; }

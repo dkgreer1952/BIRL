@@ -531,7 +531,7 @@ public static class Export
 
         return outstream;
     }
-    public static MemoryStream ExportExcel(BooksByListsItem[] books, BIRLContext _context, string Header, string user = "BIRL")
+    public static MemoryStream ExportExcel(BirlTitlesandauthor[] books, BIRLContext _context, string Header, string user = "BIRL")
     {
         //This array sets the order of the columns
         var Columns = new string[]
@@ -540,7 +540,7 @@ public static class Export
                 ColumnNames.Title,
                 ColumnNames.Author,
                 ColumnNames.FirstPublished,
-                ColumnNames.Have,
+                ColumnNames.Acquired,
                 ColumnNames.Read,
                 ColumnNames.NumLists
         };
@@ -563,6 +563,8 @@ public static class Export
 
         //Create column styles
 
+        ICreationHelper helper = workbook.GetCreationHelper();
+
         ICellStyle rightStyle = workbook.CreateCellStyle();
         rightStyle.VerticalAlignment = VerticalAlignment.Top;
         rightStyle.Alignment = HorizontalAlignment.Right;
@@ -577,6 +579,10 @@ public static class Export
         ICellStyle WrapStyle = workbook.CreateCellStyle();
         WrapStyle.WrapText = true;
         WrapStyle.VerticalAlignment = VerticalAlignment.Top;
+
+        ICellStyle dateStyle = workbook.CreateCellStyle();
+        dateStyle.DataFormat = helper.CreateDataFormat().GetFormat("mm/dd/yyyy");
+        dateStyle.VerticalAlignment = VerticalAlignment.Top;
 
         //This hash table is used to look up the column numbers by column name
         Hashtable ColHash = new();
@@ -593,8 +599,8 @@ public static class Export
         excelSheet.SetColumnWidth((int)ColHash[ColumnNames.Title], 30 * 256);
         excelSheet.SetColumnWidth((int)ColHash[ColumnNames.Author], 25 * 256);
         excelSheet.SetColumnWidth((int)ColHash[ColumnNames.FirstPublished], 14 * 256);
-        excelSheet.SetColumnWidth((int)ColHash[ColumnNames.Have], 5 * 256);
-        excelSheet.SetColumnWidth((int)ColHash[ColumnNames.Read], 5 * 256);
+        excelSheet.SetColumnWidth((int)ColHash[ColumnNames.Acquired], 12 * 256);
+        excelSheet.SetColumnWidth((int)ColHash[ColumnNames.Read], 12 * 256);
 
         //Add headers for the booklists
 
@@ -663,13 +669,19 @@ public static class Export
             cell.SetCellValue((int)book.Numlists);
             cell.CellStyle = VertStyle;
 
-            cell = row.CreateCell((int)ColHash[ColumnNames.Have]);
-            cell.SetCellValue(book.Have);
-            cell.CellStyle = centerStyle;
+            cell = row.CreateCell((int)ColHash[ColumnNames.Acquired]);
+            if (book.Acquired != null)
+            {
+                cell.SetCellValue((DateTime)book.Acquired);
+            }
+            cell.CellStyle = dateStyle;
 
             cell = row.CreateCell((int)ColHash[ColumnNames.Read]);
-            cell.SetCellValue(book.Read);
-            cell.CellStyle = centerStyle;
+            if (book.Read != null)
+            {
+                cell.SetCellValue((DateTime)book.Read);
+            }
+            cell.CellStyle = dateStyle;
 
             //Populate the booklists
 
