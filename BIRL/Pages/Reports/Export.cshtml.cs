@@ -39,7 +39,7 @@ public static class Export
         public const string Spreadsheet = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
         public const string XMLFile = "application/xhtml+xml";
     }
-    public static MemoryStream ExportExcel(BookEx[] books, BIRLContext _context,  string Header, string user = "BIRL")
+    public static MemoryStream ExportExcel(BookEx[] books, BIRLContext _context, string Header, string user = "BIRL")
     {
         //This array sets the order of the columns
         var Columns = new string[]
@@ -174,7 +174,7 @@ public static class Export
             col++;
         }
 
-        excelSheet.Header.Center = "&\"Arial Black,Regular\"&12"+(string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&"));
+        excelSheet.Header.Center = "&\"Arial Black,Regular\"&12" + (string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&"));
         excelSheet.Footer.Center = $"Page {HeaderFooter.Page} of {HeaderFooter.NumPages}";
         excelSheet.Footer.Right = DateTime.Now.ToString("g");
 
@@ -491,8 +491,8 @@ public static class Export
 
             cell = row.CreateCell((int)ColHash[ColumnNames.Rank]);
             cell.CellStyle = rightStyle;
-            if(book.Lists[0].Rank != 0)
-            cell.SetCellValue((int)book.Lists[0].Rank);
+            if (book.Lists[0].Rank != 0)
+                cell.SetCellValue((int)book.Lists[0].Rank);
 
             cell = row.CreateCell((int)ColHash[ColumnNames.Acquired]);
             cell.CellStyle = dateStyle;
@@ -1148,7 +1148,7 @@ public class ExportModel : BasePageModel
                 IQueryable<ListBooks> qryLists = from l in _context.Bookslistslinks
                             .Include(lists => lists.List)
                             .Where(l => l.Ownerid.Equals(books[0].Ownerid))
-                           select new ListBooks(l.Bookid, l.Listid, l.Rank, l.List.Listname, l.Ownerid);
+                                                 select new ListBooks(l.Bookid, l.Listid, l.Rank, l.List.Listname, l.Ownerid);
 
                 var theLists = await qryLists.AsNoTracking().ToListAsync();
 
@@ -1165,12 +1165,9 @@ public class ExportModel : BasePageModel
                 return Page();
             }
 
-            if (ExportType == "BookList")
-            {
-                return File(Export.ExportExcel(books, _context, "Books List", User.Identity.Name),
-                    Export.MIMETypes.Spreadsheet,
-                    "BookList.xlsx");
-            }
+            return File(Export.ExportExcel(books, _context, "Books List", User.Identity.Name),
+                Export.MIMETypes.Spreadsheet,
+                "BookList.xlsx");
         }
         else if (ExportType == "XML")
         {
