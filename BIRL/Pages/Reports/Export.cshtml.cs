@@ -719,7 +719,7 @@ public static class Export
         return outstream;
 
     }
-    public static MemoryStream ExportExcel(BooksByAuthorItem[] Items, string Header, string user = "BIRL")
+    public static MemoryStream ExportExcel(BirlBooksByAuthor[] Items, string Header, string user = "BIRL")
     {
         if (Items == null || Items.Length == 0)
         {
@@ -775,19 +775,19 @@ public static class Export
             IRow row = excelSheet.CreateRow(r);
 
             ICell AuthorCell = row.CreateCell(0);
-            AuthorCell.SetCellValue(item.AuthorName);
+            AuthorCell.SetCellValue(item.Authorname);
             AuthorCell.CellStyle = WrapStyle;
 
             ICell NumbooksCell = row.CreateCell(1);
-            NumbooksCell.SetCellValue(item.NumBooks);
+            NumbooksCell.SetCellValue((int)item.Numbooks);
             NumbooksCell.CellStyle = VertStyle;
 
             ICell HaveCell = row.CreateCell(2);
-            HaveCell.SetCellValue(item.NumAcquired);
+            HaveCell.SetCellValue((int)item.Numacquired);
             HaveCell.CellStyle = VertStyle;
 
             ICell ReadCell = row.CreateCell(3);
-            ReadCell.SetCellValue(item.NumRead);
+            ReadCell.SetCellValue((int)item.Numread);
             ReadCell.CellStyle = VertStyle;
 
             r++;
