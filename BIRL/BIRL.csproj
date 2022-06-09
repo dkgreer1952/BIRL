@@ -7,8 +7,8 @@
     <Product>Book Inventory and Reading List</Product>
     <Description>A management system for tracking book inventory, and reading history and priority.</Description>
     <Copyright>© 2020 by Keith Greer</Copyright>
-    <PackageIcon>BIRL.png</PackageIcon>
-    <ApplicationIcon>wwwroot\favicon.ico</ApplicationIcon>
+    <PackageIcon></PackageIcon>
+    <ApplicationIcon>wwwroot\images\Book-Stack.ico</ApplicationIcon>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <UserSecretsId>60f8c143-5a52-4707-adcc-459b833837c4</UserSecretsId>
@@ -33,7 +33,6 @@
 
   <ItemGroup>
     <Folder Include="Areas\Identity\Pages\Admin\" />
-    <Folder Include="wwwroot\images\" />
     <Folder Include="wwwroot\Public\" />
   </ItemGroup>
 
