@@ -44,7 +44,7 @@ public class BooksByListsModel : BasePageModel
     public string HaveSort { get; set; } = ColSort.Acquired_Asc_Sort;
     public string ReadSort { get; set; } = ColSort.Read_Asc_Sort;
 
-    public BirlTitlesandauthor[] Items;
+    public BirlBook[] Items;
 
     public int numBooks { get; set; }
 
@@ -57,8 +57,8 @@ public class BooksByListsModel : BasePageModel
     }
     public async Task<IActionResult> OnGetAsync()
     {
-        IQueryable<BirlTitlesandauthor> qryReport =
-            from b in _context.BirlTitlesandauthors
+        IQueryable<BirlBook> qryReport =
+            from b in _context.BirlBooks
             orderby b.Numlists descending, b.Authorname.ToLower(), b.Title.ToLower()
             select b;
 
