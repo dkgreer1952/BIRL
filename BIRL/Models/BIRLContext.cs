@@ -57,15 +57,9 @@ public partial class BIRLContext : DbContext
                 .HasPrecision(10)
                 .HasColumnName("BOOKID");
 
-            entity.Property(e => e.Comments)
-                .HasMaxLength(1000)
-                .HasColumnName("COMMENTS");
-
             entity.Property(e => e.Createdate)
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
-
-            entity.Property(e => e.Description).HasColumnName("DESCRIPTION");
 
             entity.Property(e => e.Edition)
                 .HasMaxLength(20)
@@ -119,11 +113,6 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("PAPERBACK");
 
-            entity.Property(e => e.PreviewUrl)
-                .HasMaxLength(1024)
-                .IsUnicode(false)
-                .HasColumnName("PREVIEW_URL");
-
             entity.Property(e => e.Published)
                 .HasMaxLength(20)
                 .IsUnicode(false)
@@ -132,11 +121,6 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Read)
                 .HasColumnType("DATE")
                 .HasColumnName("READ");
-
-            entity.Property(e => e.ThumbnailUrl)
-                .HasMaxLength(1024)
-                .IsUnicode(false)
-                .HasColumnName("THUMBNAIL_URL");
 
             entity.Property(e => e.Title)
                 .HasMaxLength(255)

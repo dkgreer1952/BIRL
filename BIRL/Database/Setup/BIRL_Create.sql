@@ -1,4 +1,4 @@
-prompt PL/SQL Developer Export User Objects for user BIRL@PDBDEV2
+prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
 prompt Created by keith on Friday, June 10, 2022
 set define off
 spool BIRL_Create.log
@@ -91,7 +91,7 @@ alter table AUTHORS
   maxtrans 255
   storage
   (
-    initial 192K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -204,7 +204,7 @@ alter table BOOKS
   maxtrans 255
   storage
   (
-    initial 256K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -244,7 +244,7 @@ alter table BOOKSAUTHORSLINK
   maxtrans 255
   storage
   (
-    initial 320K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -465,7 +465,7 @@ alter table BOOKSLISTSLINK
   references BOOKS (BOOKID, OWNERID) on delete cascade;
 grant select, insert, update, delete, alter on BOOKSLISTSLINK to BIRL_RW_ROLE;
 grant select, insert, update, delete on BOOKSLISTSLINK to KATHY;
-grant select, insert, update, delete, alter on BOOKSLISTSLINK to KEITH;
+grant select, insert, update, delete on BOOKSLISTSLINK to KEITH;
 
 prompt
 prompt Creating table ERR_LOG
@@ -551,14 +551,13 @@ prompt Creating view BIRL_BOOKS
 prompt ========================
 prompt
 create or replace force view birl_books as
-select bookid, title, authorname, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, comments, description, thumbnail_url, preview_url, createdate, moddate, OwnerId,
-  (select(count(bl.LISTID)) from BOOKSLISTSLINK bl
+select bookid, title, authorname, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, createdate, moddate, OwnerId,
+  (select(count(*)) from BOOKSLISTSLINK bl
   where bl.bookid = t.bookid and bl.ownerid = t.ownerid) as NumLists
    from
   ( Select b.BOOKID, a2.authorname, TITLE, EDITION, FIRSTPUBLISHED, PUBLISHED,
-       HARDCOVER, PAPERBACK,Kindle, Nook, acquired,read,isbn, DECODE(acquired, null, null, 'X') as HAVE,
-       comments, dbms_lob.substr(b.description,500) as description,
-       thumbnail_url, preview_url, b.createdate, b.moddate, b.OwnerId
+       HARDCOVER, PAPERBACK, Kindle, Nook, acquired, read, isbn, DECODE(acquired, null, null, 'X') as HAVE,
+       b.createdate, b.moddate, b.OwnerId
    From BOOKS b,
    (
       select b2.bookid, listagg(cast(authorname as varchar2(255)), '; ') within group (order by authorname) as authorname, b2.ownerid
@@ -597,14 +596,15 @@ prompt Creating view BIRL_TITLESANDAUTHORS
 prompt ===================================
 prompt
 create or replace force view birl_titlesandauthors as
-Select t.BOOKID, t.TITLE,
+Select b.BOOKID, b.TITLE,
        g2.genre,
        t.authorname,
-       t.have, t.read, t.edition, t.hardcover, t.paperback, t.kindle, t.nook,
-       t.acquired, t.firstpublished, t.published, t.isbn, t.comments, t.description,
-       t.thumbnail_url, t.preview_url, t.createdate, t.moddate, t.OwnerId, t.NumLists,
+       t.have, b.read, b.edition, b.hardcover, b.paperback, b.kindle, b.nook,
+       b.acquired, b.firstpublished, b.published, b.isbn, b.comments,
+       dbms_lob.substr(b.description,500) as description,
+       b.thumbnail_url, b.preview_url, b.createdate, b.moddate, b.OwnerId, t.NumLists,
        trunc(sysdate - t.moddate) as AGE
-  From BIRL_BOOKS t,
+  From BOOKS b, BIRL_BOOKS t,
   (
       select b.bookid, listagg(g.genrename, '; ') within group (order by genrename) as genre, b.ownerid
       from books b, booksgenrelink gl, genres g
@@ -615,7 +615,8 @@ Select t.BOOKID, t.TITLE,
       group by b.bookid, b.ownerid
 
   ) g2
-  where g2.ownerid=t.OwnerId and g2.bookid=t.bookid;
+  where g2.ownerid=b.OwnerId and g2.bookid=b.bookid
+  and t.bookid = b.bookid and t.OwnerId = b.ownerid;
 grant select on BIRL_TITLESANDAUTHORS to BIRL_RW_ROLE;
 
 
@@ -867,7 +868,7 @@ prompt ===============================
 prompt
 create or replace trigger TRG_INSERT_LOG
   before insert
-  on ACTIVITY_LOG 
+  on ACTIVITY_LOG
   for each row
 declare
   new_id number(10) null;
@@ -957,12 +958,12 @@ prompt ===============================
 prompt
 create or replace trigger TRG_UPDATE_LOG
   before update
-  on ACTIVITY_LOG 
+  on ACTIVITY_LOG
   for each row
 declare
-  
+
 begin
-  select  sysdate into :new.moddate from dual;
+  select sysdate into :new.moddate from dual;
 end TRG_UPDATE_LOG;
 /
 

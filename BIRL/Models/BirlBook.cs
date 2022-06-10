@@ -22,10 +22,6 @@ namespace BIRL.Models
         public DateTime? Read { get; set; }
         public string Isbn { get; set; }
         public string Have { get; set; }
-        public string Comments { get; set; }
-        public string Description { get; set; }
-        public string ThumbnailUrl { get; set; }
-        public string PreviewUrl { get; set; }
         public DateTime? Createdate { get; set; }
         public DateTime? Moddate { get; set; }
         public string Ownerid { get; set; }
