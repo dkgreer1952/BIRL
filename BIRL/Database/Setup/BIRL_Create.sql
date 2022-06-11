@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Friday, June 10, 2022
+prompt Created by keith on Saturday, June 11, 2022
 set define off
 spool BIRL_Create.log
 
@@ -551,12 +551,12 @@ prompt Creating view BIRL_BOOKS
 prompt ========================
 prompt
 create or replace force view birl_books as
-select bookid, title, authorname, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, have, createdate, moddate, OwnerId,
+select bookid, title, authorname, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, createdate, moddate, OwnerId,
   (select(count(*)) from BOOKSLISTSLINK bl
   where bl.bookid = t.bookid and bl.ownerid = t.ownerid) as NumLists
    from
   ( Select b.BOOKID, a2.authorname, TITLE, EDITION, FIRSTPUBLISHED, PUBLISHED,
-       HARDCOVER, PAPERBACK, Kindle, Nook, acquired, read, isbn, DECODE(acquired, null, null, 'X') as HAVE,
+       HARDCOVER, PAPERBACK, Kindle, Nook, acquired, read, isbn,
        b.createdate, b.moddate, b.OwnerId
    From BOOKS b,
    (
@@ -599,8 +599,8 @@ create or replace force view birl_titlesandauthors as
 Select b.BOOKID, b.TITLE,
        g2.genre,
        t.authorname,
-       t.have, b.read, b.edition, b.hardcover, b.paperback, b.kindle, b.nook,
-       b.acquired, b.firstpublished, b.published, b.isbn, b.comments,
+       b.edition, b.hardcover, b.paperback, b.kindle, b.nook,
+       b.acquired, b.read, b.firstpublished, b.published, b.isbn, b.comments,
        dbms_lob.substr(b.description,500) as description,
        b.thumbnail_url, b.preview_url, b.createdate, b.moddate, b.OwnerId, t.NumLists,
        trunc(sysdate - t.moddate) as AGE

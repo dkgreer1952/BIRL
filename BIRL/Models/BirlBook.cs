@@ -21,7 +21,6 @@ namespace BIRL.Models
         [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}")]
         public DateTime? Read { get; set; }
         public string Isbn { get; set; }
-        public string Have { get; set; }
         public DateTime? Createdate { get; set; }
         public DateTime? Moddate { get; set; }
         public string Ownerid { get; set; }

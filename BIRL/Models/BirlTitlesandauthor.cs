@@ -8,7 +8,6 @@ public partial class BirlTitlesandauthor
     public string Title { get; set; }
     public string Genre { get; set; }
     public string Authorname { get; set; }
-    public string Have { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}")]
     public DateTime? Read { get; set; }

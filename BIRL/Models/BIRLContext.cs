@@ -76,11 +76,6 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("HARDCOVER");
 
-            entity.Property(e => e.Have)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("HAVE");
-
             entity.Property(e => e.Isbn)
                 .HasMaxLength(30)
                 .IsUnicode(false)
@@ -291,11 +286,6 @@ public partial class BIRLContext : DbContext
                 .HasMaxLength(10)
                 .IsUnicode(false)
                 .HasColumnName("HARDCOVER");
-
-            entity.Property(e => e.Have)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("HAVE");
 
             entity.Property(e => e.Isbn)
                 .HasMaxLength(30)
