@@ -46,22 +46,8 @@ prompt Creating view BOOKS_ON_LISTS
 prompt ============================
 prompt
 create or replace force view books_on_lists as
-Select          b.BOOKID,
-                b.TITLE,
-                listagg(cast(authorname as varchar2(255)), '; ') within group (order by authorname) as author,
-                b.firstpublished
-  From BOOKS b, AUTHORS a, BOOKSAUTHORSLINK
-  where b.ownerid = 'KATHY' and a.ownerid = 'KATHY'
-  and b.bookid in
-  (
-  select distinct(t.bookid) from BOOKSLISTSLINK t
-  where t.ownerid = 'KATHY'
-  and t.listid in (select l.listid from lists l where l.listname in ('MLB', 'MLBNiE', 'PP', 'B4UDIE', 'BMM') and l.ownerid='kathy')
-  )
-  and BOOKSAUTHORSLINK.BOOKID = b.BOOKID
-  and a.AUTHORID = BOOKSAUTHORSLINK.AUTHORID
-     group by b.bookid, b.title, b.firstpublished
-     order by upper(author), b.title;
+select b.bookid, b.title, b.authorname from birl_titlesandauthors b
+where b.OwnerId='kathy' and b.NumLists > 0;
 grant select on BOOKS_ON_LISTS to KATHY;
 
 
@@ -70,17 +56,10 @@ prompt Creating view BOOKS_ON_LIST_NOT_HAVE
 prompt ====================================
 prompt
 create or replace force view books_on_list_not_have as
-Select BOOKS.TITLE, AUTHORS.AUTHORNAME
-  From BOOKS, AUTHORS, BOOKSLISTSLINK, BOOKSAUTHORSLINK
- Where BOOKS.BOOKID = BOOKSAUTHORSLINK.BOOKID
-   And BOOKSAUTHORSLINK.AUTHORID = AUTHORS.AUTHORID
-   And BOOKSAUTHORSLINK.BOOKID = BOOKSLISTSLINK.BOOKID
-   And BOOKS.HARDCOVER Is Null
-   And BOOKS.PAPERBACK Is Null
-   And BOOKS.KINDLE Is Null
-   And BOOKS.NOOK Is Null
-   And BOOKS.ACQUIRED Is Null
- Order By AUTHORS.AUTHORNAME, BOOKS.TITLE;
+Select b.bookid, b.title, b.authorname
+  From BIRL_TITLESANDAUTHORS b
+ Where b.OwnerId='kathy' and b.NumLists > 0 and b.acquired is null
+ Order By b.authorname, b.title;
 grant select on BOOKS_ON_LIST_NOT_HAVE to KATHY;
 
 
@@ -90,13 +69,7 @@ prompt ==============================
 prompt
 create or replace force view books_on_no_list as
 select "BOOKID","TITLE","GENRE","AUTHORNAME","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","MODDATE","NUMLISTS","AGE" from birl_titlesandauthors
-  where bookid in
-  (
-      select b.bookid from BOOKS b where b.ownerid = 'KATHY'
-      minus
-      select distinct(l.bookid) from bookslistslink l where l.ownerid = 'KATHY'
-  )
-  and ownerid = 'KATHY';
+where ownerid = 'KATHY' and NumLists=0;
 grant select on BOOKS_ON_NO_LIST to KATHY;
 
 
@@ -107,7 +80,6 @@ prompt
 create or replace force view books_without_authors as
 Select BOOKS.BOOKID,
        BOOKS.TITLE,
-       AUTHORS.AUTHORNAME,
        BOOKS.EDITION,
        BOOKS.FIRSTPUBLISHED,
        BOOKS.HARDCOVER,
@@ -117,11 +89,12 @@ Select BOOKS.BOOKID,
        BOOKS.ACQUIRED,
        BOOKS."READ",
        BOOKS.ISBN
-  From BOOKS, AUTHORS, BOOKSAUTHORSLINK
- Where BOOKS.BOOKID = BOOKSAUTHORSLINK.BOOKID(+)
-   And BOOKSAUTHORSLINK.AUTHORID = AUTHORS.AUTHORID(+)
-   and authorname is null
- Order By BOOKS.TITLE, AUTHORS.AUTHORNAME;
+  From BOOKS, BOOKSAUTHORSLINK
+ Where BOOKS.Ownerid = 'kathy'
+   And BOOKSAUTHORSLINK.OWNERID(+) = BOOKS.Ownerid
+   And BOOKSAUTHORSLINK.BOOKID(+) = BOOKS.BOOKID
+   And BOOKSAUTHORSLINK.BOOKID is null
+ Order By BOOKS.TITLE;
 grant select on BOOKS_WITHOUT_AUTHORS to KATHY;
 
 
