@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Saturday, June 11, 2022
+prompt Created by keith on Sunday, June 12, 2022
 set define off
 spool BIRL_Create.log
 
@@ -551,13 +551,9 @@ prompt Creating view BIRL_BOOKS
 prompt ========================
 prompt
 create or replace force view birl_books as
-select bookid, title, authorname, edition, firstpublished, published, hardcover, paperback, kindle, nook, acquired, read, isbn, createdate, moddate, OwnerId,
+select b.bookid, b.title, a2.authorname, b.edition, b.firstpublished, b.published, b.hardcover, b.paperback, b.kindle, b.nook, b.acquired, b.read, b.isbn, b.createdate, b.moddate, b.OwnerId,
   (select(count(*)) from BOOKSLISTSLINK bl
-  where bl.bookid = t.bookid and bl.ownerid = t.ownerid) as NumLists
-   from
-  ( Select b.BOOKID, a2.authorname, TITLE, EDITION, FIRSTPUBLISHED, PUBLISHED,
-       HARDCOVER, PAPERBACK, Kindle, Nook, acquired, read, isbn,
-       b.createdate, b.moddate, b.OwnerId
+  where bl.bookid = b.bookid and bl.ownerid = b.ownerid) as NumLists
    From BOOKS b,
    (
       select b2.bookid, listagg(cast(authorname as varchar2(255)), '; ') within group (order by authorname) as authorname, b2.ownerid
@@ -567,7 +563,7 @@ select bookid, title, authorname, edition, firstpublished, published, hardcover,
       and a.authorid(+)=al.authorid and a.ownerid(+)=b2.ownerid
       group by b2.bookid, b2.ownerid
    ) a2
- where a2.ownerid=b.ownerid and a2.bookid=b.bookid  ) t;
+ where a2.ownerid=b.ownerid and a2.bookid=b.bookid;
 grant select on BIRL_BOOKS to BIRL_RW_ROLE;
 
 
@@ -596,27 +592,32 @@ prompt Creating view BIRL_TITLESANDAUTHORS
 prompt ===================================
 prompt
 create or replace force view birl_titlesandauthors as
-Select b.BOOKID, b.TITLE,
-       g2.genre,
-       t.authorname,
-       b.edition, b.hardcover, b.paperback, b.kindle, b.nook,
-       b.acquired, b.read, b.firstpublished, b.published, b.isbn, b.comments,
+select b.bookid, b.title, sgenres.genre, sauthors.authorname, b.edition,
+       b.hardcover, b.paperback, b.kindle, b.nook,
+       b.acquired, b.read, b.firstpublished, b.published, b.isbn,
+       b.comments,
        dbms_lob.substr(b.description,500) as description,
-       b.thumbnail_url, b.preview_url, b.createdate, b.moddate, b.OwnerId, t.NumLists,
-       trunc(sysdate - t.moddate) as AGE
-  From BOOKS b, BIRL_BOOKS t,
-  (
-      select b.bookid, listagg(g.genrename, '; ') within group (order by genrename) as genre, b.ownerid
-      from books b, booksgenrelink gl, genres g
-      where gl.ownerid(+)=b.ownerid
-      and gl.bookid(+)=b.bookid
-      and g.ownerid(+)=b.ownerid
-      and g.genreid(+)=gl.genreid
-      group by b.bookid, b.ownerid
-
-  ) g2
-  where g2.ownerid=b.OwnerId and g2.bookid=b.bookid
-  and t.bookid = b.bookid and t.OwnerId = b.ownerid;
+       b.thumbnail_url, b.preview_url, b.createdate, b.moddate, b.OwnerId,
+       (select(count(*)) from BOOKSLISTSLINK bl
+       where bl.bookid = b.bookid and bl.ownerid = b.ownerid) as NumLists,
+       trunc(sysdate - b.moddate) as Age
+   From BOOKS b,
+   (
+      select b2.bookid, b2.ownerid, listagg(cast(authorname as varchar2(255)), '; ') within group (order by authorname) as authorname
+      from books b2, booksauthorslink al, authors a
+      where
+      al.ownerid=b2.ownerid and al.bookid=b2.bookid
+      and a.authorid=al.authorid and a.ownerid=b2.ownerid
+      group by b2.bookid, b2.ownerid
+   ) sauthors,
+   (
+     select b3.bookid, b3.ownerid, listagg(g.genrename, '; ') within group (order by g.genrename) as genre
+     from books b3, booksgenrelink gl, genres g
+     where gl.bookid=b3.bookid and gl.ownerid=b3.ownerid and g.genreid=gl.genreid and g.ownerid=b3.ownerid
+     group by b3.bookid, b3.ownerid
+   ) sgenres
+   where sauthors.bookid(+) = b.bookid and sauthors.ownerid(+)=b.ownerid
+   and sgenres.bookid(+) = b.bookid and sgenres.ownerid(+)=b.ownerid;
 grant select on BIRL_TITLESANDAUTHORS to BIRL_RW_ROLE;
 
 
