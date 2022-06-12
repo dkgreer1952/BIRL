@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, March 27, 2022
+prompt Created by keith on Sunday, June 12, 2022
 set define off
 spool Custom_Views.log
 
@@ -8,12 +8,12 @@ prompt Creating view TITLESAUTHORSANDLISTS
 prompt ===================================
 prompt
 create or replace force view titlesauthorsandlists as
-select "BOOKID","TITLE","AUTHORNAME","HAVE","READ","ACQUIRED","PUBLISHED","ABRL","ALABC","B4UDIE","BAN","BBC","BBTA","BCC","BCNYT","BGB","BMM","BN","BNC","BOB","BOTC","BPLOH","BTCTW","CP","ELP","EML","ELMO","FRA","GCA","GFSF","GTO","HC","HMR","HPB","JOR","LH","LJMI","LOA","LOF","MBP","MKCRL","MLB","MLBNIE","MLNB","MLNR","MLP","MLR","NBA","NM","NP","NPR","NRBM","NYT","OBCL","OCLCTN","OLCB","OMRCN","OMRHF","OMRPWN","ONETH","OTHER","OTSBC","PP","RPH","RRFCR","TG","TGAR","TGOBN","TIME","TNLRP","TNO","WOB" from
+select "BOOKID","TITLE","AUTHORNAME","READ","ACQUIRED","PUBLISHED","ABRL","ALABC","B4UDIE","BAN","BBC","BBTA","BCC","BCNYT","BGB","BMM","BN","BNC","BOB","BOTC","BPLOH","BTCTW","CP","ELP","EML","ELMO","FRA","GCA","GFSF","GTO","HC","HMR","HPB","JOR","LH","LJMI","LOA","LOF","MBP","MKCRL","MLB","MLBNIE","MLNB","MLNR","MLP","MLR","NBA","NM","NP","NPR","NRBM","NYT","OBCL","OCLCTN","OLCB","OMRCN","OMRHF","OMRPWN","ONETH","OTHER","OTSBC","PP","RPH","RRFCR","TG","TGAR","TGOBN","TIME","TNLRP","TNO","WOB" from
 (
 Select t.BOOKID, t.TITLE, t.authorname,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.acquired, t.published
+       t.read,t.acquired, t.published
   From BIRL_BOOKS t, BOOKSLISTSLINK
  Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
  and t.OwnerId = 'kathy'
@@ -35,7 +35,7 @@ prompt Creating view BN_HAVENOT
 prompt ========================
 prompt
 create or replace force view bn_havenot as
-select "BOOKID","TITLE","AUTHORNAME","HAVE","READ","ACQUIRED","PUBLISHED","ABRL","ALABC","B4UDIE","BAN","BBC","BBTA","BCC","BCNYT","BGB","BMM","BN","BNC","BOB","BOTC","BPLOH","BTCTW","CP","ELP","EML","ELMO","FRA","GCA","GFSF","GTO","HC","HMR","HPB","JOR","LH","LJMI","LOA","LOF","MBP","MKCRL","MLB","MLBNIE","MLNB","MLNR","MLP","MLR","NBA","NM","NP","NPR","NRBM","NYT","OBCL","OCLCTN","OLCB","OMRCN","OMRHF","OMRPWN","ONETH","OTHER","OTSBC","PP","RPH","TG","TGAR","TGOBN","TIME","TNLRP","TNO","WOB" from TITLESAUTHORSANDLISTS t
+select "BOOKID","TITLE","AUTHORNAME","ACQUIRED","PUBLISHED","ABRL","ALABC","B4UDIE","BAN","BBC","BBTA","BCC","BCNYT","BGB","BMM","BN","BNC","BOB","BOTC","BPLOH","BTCTW","CP","ELP","EML","ELMO","FRA","GCA","GFSF","GTO","HC","HMR","HPB","JOR","LH","LJMI","LOA","LOF","MBP","MKCRL","MLB","MLBNIE","MLNB","MLNR","MLP","MLR","NBA","NM","NP","NPR","NRBM","NYT","OBCL","OCLCTN","OLCB","OMRCN","OMRHF","OMRPWN","ONETH","OTHER","OTSBC","PP","RPH","TG","TGAR","TGOBN","TIME","TNLRP","TNO","WOB" from TITLESAUTHORSANDLISTS t
 where t.BN='X' and t.ACQUIRED is null
 order by t.authorname, t.title;
 grant select on BN_HAVENOT to KATHY;
@@ -89,7 +89,7 @@ prompt Creating view BOOKS_ON_NO_LIST
 prompt ==============================
 prompt
 create or replace force view books_on_no_list as
-select "BOOKID","TITLE","GENRE","AUTHORNAME","HAVE","READ","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","MODDATE","NUMLISTS","AGE" from birl_titlesandauthors
+select "BOOKID","TITLE","GENRE","AUTHORNAME","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","MODDATE","NUMLISTS","AGE" from birl_titlesandauthors
   where bookid in
   (
       select b.bookid from BOOKS b where b.ownerid = 'KATHY'
@@ -130,7 +130,7 @@ prompt Creating view BOOKS_WITHOUT_GENRE
 prompt =================================
 prompt
 create or replace force view books_without_genre as
-Select BIRL_BOOKS."BOOKID",BIRL_BOOKS."TITLE",BIRL_BOOKS."AUTHORNAME",BIRL_BOOKS."EDITION",BIRL_BOOKS."FIRSTPUBLISHED",BIRL_BOOKS."HARDCOVER",BIRL_BOOKS."PAPERBACK",BIRL_BOOKS."KINDLE",BIRL_BOOKS."NOOK",BIRL_BOOKS."ACQUIRED",BIRL_BOOKS."READ",BIRL_BOOKS."ISBN",BIRL_BOOKS."HAVE",BIRL_BOOKS."COMMENTS",BIRL_BOOKS."MODDATE"
+Select BIRL_BOOKS."BOOKID",BIRL_BOOKS."TITLE",BIRL_BOOKS."AUTHORNAME",BIRL_BOOKS."EDITION",BIRL_BOOKS."FIRSTPUBLISHED",BIRL_BOOKS."HARDCOVER",BIRL_BOOKS."PAPERBACK",BIRL_BOOKS."KINDLE",BIRL_BOOKS."NOOK",BIRL_BOOKS."ACQUIRED",BIRL_BOOKS."READ",BIRL_BOOKS."ISBN",BIRL_BOOKS."MODDATE"
   From BIRL_BOOKS, BOOKSGENRELINK
  Where BIRL_BOOKS.BOOKID = BOOKSGENRELINK.BOOKID(+)
  And BIRL_BOOKS.OwnerId='kathy'
@@ -190,7 +190,7 @@ prompt Creating view KINDLE_BOOKS
 prompt ==========================
 prompt
 create or replace force view kindle_books as
-select "BOOKID","TITLE","AUTHORNAME","EDITION","FIRSTPUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","ISBN","HAVE","MODDATE"
+select "BOOKID","TITLE","AUTHORNAME","EDITION","FIRSTPUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","ISBN","MODDATE"
     from birl_books
     where kindle is not null;
 grant select on KINDLE_BOOKS to KATHY;
@@ -201,10 +201,10 @@ prompt Creating view KKG_BIRL_TITLESANDAUTHORS
 prompt =======================================
 prompt
 create or replace force view kkg_birl_titlesandauthors as
-Select t.BOOKID, t.TITLE, t.genre, t.authorname,
-       t.have, t.read, t.edition, t.hardcover, t.paperback, t.kindle, t.nook,
-       t.acquired, t.firstpublished, t.published, t.isbn, t.comments, t.description,
-       t.thumbnail_url, t.preview_url, t.moddate, t.OwnerId,
+Select t.BOOKID, t.TITLE, t.authorname,
+       t.read, t.edition, t.hardcover, t.paperback, t.kindle, t.nook,
+       t.acquired, t.firstpublished, t.published, t.isbn,
+       t.moddate, t.OwnerId,
        (
         select(count(BOOKSLISTSLINK.LISTID))
         from bookslistslink
@@ -267,7 +267,7 @@ prompt Creating view MULTIPLE_GENRES
 prompt =============================
 prompt
 CREATE OR REPLACE FORCE VIEW MULTIPLE_GENRES AS
-select b.bookid, b.title, b.genre from birl_books b
+select b.bookid, b.title from birl_books b
   where b.bookid in
   (
   select a.bookid from booksgenrelink a
@@ -283,7 +283,7 @@ prompt Creating view NO_FICTION
 prompt ========================
 prompt
 create or replace force view no_fiction as
-select "BOOKID","TITLE","GENRE","AUTHORNAME","HAVE","READ","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","MODDATE","NUMLISTS","AGE" from birl_titlesandauthors
+select "BOOKID","TITLE","GENRE","AUTHORNAME","READ","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","MODDATE","NUMLISTS","AGE" from birl_titlesandauthors
     where bookid in
     (
       select distinct(g.bookid) from booksgenrelink g where g.ownerid='kathy'
@@ -384,12 +384,12 @@ prompt Creating view TITLESAUTHORSANDLISTS_ACQUIRED
 prompt ============================================
 prompt
 create or replace force view titlesauthorsandlists_acquired as
-select "BOOKID","TITLE","AUTHORNAME","PUBLISHED","ACQUIRED", "B4UDIE","MLB", "MLR", "RPH", "HMR", "MBP","EML","PP","HR","HAVE","READ" from
+select "BOOKID","TITLE","AUTHORNAME","PUBLISHED","ACQUIRED", "B4UDIE","MLB", "MLR", "RPH", "HMR", "MBP","EML","PP","HR","READ" from
 (
 Select t.BOOKID, t.TITLE, t.authorname,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.acquired, t.published
+       decode(t.read, null, null, 'X') as read, t.acquired, t.published
   From BIRL_BOOKS t, BOOKSLISTSLINK
  Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
  and t.OwnerId = 'kathy'
@@ -405,12 +405,12 @@ prompt Creating view TITLESAUTHORSANDLISTS_BN
 prompt ======================================
 prompt
 create or replace force view titlesauthorsandlists_bn as
-select "BOOKID","TITLE","AUTHORNAME","PUBLISHED","BMM","BN","MLB","MLR","RPH","HMR","MBP","LJMI","EML","BGB","PP","HPB","LOF","HAVE","READ" from
+select "BOOKID","TITLE","AUTHORNAME","PUBLISHED","BMM","BN","MLB","MLR","RPH","HMR","MBP","LJMI","EML","BGB","PP","HPB","LOF","READ" from
 (
 Select t.BOOKID, t.TITLE, t.authorname,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.acquired, t.published
+       decode(t.read, null, null, 'X') as read, t.acquired, t.published
   From BIRL_BOOKS t, BOOKSLISTSLINK
  Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
  and t.OwnerId = 'kathy'
@@ -429,7 +429,6 @@ create or replace force view titlesauthorsandlists_eml as
 select t.BOOKID,
          t.TITLE,
          t.AUTHORNAME,
-         t.HAVE,
          t.READ,
          t.ACQUIRED,
          t.PUBLISHED,
@@ -445,10 +444,10 @@ prompt Creating view TITLESAUTHORSANDLISTS_TEST
 prompt ========================================
 prompt
 create or replace force view titlesauthorsandlists_test as
-select "BOOKID","TITLE","AUTHOR","GENRE","EDITION","FIRSTPUBLISHED","PUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","ISBN","HAVE","COMMENTS","DESCRIPTION","MODDATE","NUMLISTS","B4UDIE","MLB","MLR","MLNB","MLNR","MLBNIE","RPH","HMR","MBP","LJMI","BBC","EML","ELP","BGB","BN","PP","BMM","HPB","LOF","BAN","HC","LOA","NBA","CP","MLP","NP","TG","TGAR","TIME","ONETH" from
+select "BOOKID","TITLE","AUTHORNAME","EDITION","FIRSTPUBLISHED","PUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","ISBN","MODDATE","NUMLISTS","B4UDIE","MLB","MLR","MLNB","MLNR","MLBNIE","RPH","HMR","MBP","LJMI","BBC","EML","ELP","BGB","BN","PP","BMM","HPB","LOF","BAN","HC","LOA","NBA","CP","MLP","NP","TG","TGAR","TIME","ONETH" from
 (
-Select t.BOOKID, t.TITLE, t.genre, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, t.read, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.moddate,
+Select t.BOOKID, t.TITLE, t.authorname, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
+       t.read, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired, t.firstpublished, t.published, t.isbn,t.moddate,
        count(BOOKSLISTSLINK.LISTID) over (partition by t.BOOKID order by t.BOOKID range unbounded preceding) NUMLISTS
   From BIRL_BOOKS t, BOOKSLISTSLINK
  Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
@@ -457,22 +456,24 @@ Select t.BOOKID, t.TITLE, t.genre, t.author, BOOKSLISTSLINK.LISTID, decode(listi
  'LJMI' as LJMI, 'BBC' as BBC, 'EML' as EML, 'ELP' as ELP, 'BGB' as BGB, 'BN' AS BN, 'PP' as PP, 'BMM' as BMM,
  'HPB' as HPB, 'LOF' as LOF, 'BAN' as BAN, 'HC' as HC, 'LOA' as LOA,'MLNB' as MLNB,'NBA' as NBA, 'CP' as CP, 'MLBNiE' as MLBNIE,
  'MLNR' as MLNR, 'MLP' as MLP, 'NP' as NP, 'TG' as TG, 'TGAR' as TGAR, 'TIME' as TIME, 'ONETH' as ONETH))
- order by author, title;
+ order by authorname, title;
 
 prompt
 prompt Creating view TITLESAUTHORSLISTS_MANBOOKER
 prompt ==========================================
 prompt
 create or replace force view titlesauthorslists_manbooker as
-select "BOOKID","TITLE","AUTHORNAME","FIRSTPUBLISHED","MBP","EML","PP","HARDCOVER","PAPERBACK","HAVE","READ" from
+select "BOOKID","TITLE","AUTHORNAME","PUBLISHED","MBP","EML","PP","READ" from
 (
-Select t.BOOKID, t.TITLE, t.authorname, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-      t.have, decode(t.read, null, null, 'X') as read, t.firstpublished, t.hardcover, t.paperback
+Select t.BOOKID, t.TITLE, t.authorname,
+(select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
+decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
+       decode(t.read, null, null, 'X') as read, t.acquired, t.published
   From BIRL_BOOKS t, BOOKSLISTSLINK
  Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
+ and t.OwnerId = 'kathy'
 )
- pivot(max(onlist) for listid  in('MBP' as MBP, 'EML' as EML, 'PP' as PP))
--- order by 1000, author
+ pivot(max(onlist) for listid  in('MBP' as MBP, 'EML' as EML, 'PP' as PP))-- order by 1000, author
 ;
 grant select on TITLESAUTHORSLISTS_MANBOOKER to KATHY;
 
@@ -482,12 +483,15 @@ prompt Creating view TITLESAUTHORSLISTS_NBA
 prompt ====================================
 prompt
 create or replace force view titlesauthorslists_nba as
-select "BOOKID","TITLE","AUTHOR","FIRSTPUBLISHED","EML","MLB","MLR","NBA","PP","HARDCOVER","PAPERBACK","HAVE","READ" from
+select "BOOKID","TITLE","AUTHORNAME","PUBLISHED","EML","MLB","MLR","NBA","PP","READ" from
 (
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-      t.have, decode(t.read, null, null, 'X') as read, t.firstpublished, t.hardcover, t.paperback
+Select t.BOOKID, t.TITLE, t.authorname,
+(select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
+decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
+       decode(t.read, null, null, 'X') as read, t.acquired, t.published
   From BIRL_BOOKS t, BOOKSLISTSLINK
  Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
+ and t.OwnerId = 'kathy'
 )
  pivot(max(onlist) for listid  in( 'EML' as EML, 'MLB' as MLB, 'MLR' as MLR, 'NBA' as NBA, 'PP' as PP ))
 -- order by 1000, author
@@ -498,12 +502,15 @@ prompt Creating view TITLES_AUTHORS_LISTS_BBC
 prompt ======================================
 prompt
 create or replace force view titles_authors_lists_bbc as
-select "BOOKID","TITLE","AUTHOR","PUBLISHED","BBC","TBR","BMM","MLB","RPH","HMR","MBP","EML","PP","LOF","HAVE","READ" from
+select "BOOKID","TITLE","AUTHORNAME","PUBLISHED","BBC","TBR","BMM","MLB","RPH","HMR","MBP","EML","PP","LOF","READ" from
 (
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.published
+Select t.BOOKID, t.TITLE, t.authorname,
+(select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
+decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
+       decode(t.read, null, null, 'X') as read, t.acquired, t.published
   From BIRL_BOOKS t, BOOKSLISTSLINK
  Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
+ and t.OwnerId = 'kathy'
 )
  pivot(max(onlist) for listid  in('BBC' AS BBC, 'TBR' AS TBR, 'BMM' AS BMM,'MLB' AS MLB, 'RPH' as RPH, 'HMR' as HMR, 'MBP' as MBP,
  'EML' as EML, 'PP' as PP, 'LOF' as LOF))
@@ -514,12 +521,15 @@ prompt Creating view TITLES_AUTHORS_LISTS_BTCTW
 prompt ========================================
 prompt
 create or replace force view titles_authors_lists_btctw as
-select "BOOKID","TITLE","AUTHOR","PUBLISHED","BBC","BTCTW","TBR","BMM","MLB","MBP","EML","PP","LOF","HAVE","READ" from
+select "BOOKID","TITLE","AUTHORNAME","PUBLISHED","BBC","BTCTW","TBR","BMM","MLB","MBP","EML","PP","LOF","READ" from
 (
-Select t.BOOKID, t.TITLE, t.author, BOOKSLISTSLINK.LISTID, decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
-       t.have, decode(t.read, null, null, 'X') as read, t.published
+Select t.BOOKID, t.TITLE, t.authorname,
+(select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
+decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist,
+       decode(t.read, null, null, 'X') as read, t.acquired, t.published
   From BIRL_BOOKS t, BOOKSLISTSLINK
  Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
+ and t.OwnerId = 'kathy'
 )
  pivot(max(onlist) for listid  in('BBC' AS BBC, 'BTCTW' AS BTCTW, 'TBR' AS TBR, 'BMM' AS BMM,'MLB' AS MLB, 'MBP' as MBP,
  'EML' as EML, 'PP' as PP, 'LOF' as LOF))
