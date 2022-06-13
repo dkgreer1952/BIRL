@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, June 12, 2022
+prompt Created by keith on Monday, June 13, 2022
 set define off
 spool Custom_Views.log
 
@@ -47,8 +47,9 @@ prompt Creating view BOOKS_ON_LISTS
 prompt ============================
 prompt
 create or replace force view books_on_lists as
-select b.bookid, b.title, b.authorname from birl_titlesandauthors b
-where b.OwnerId='kathy' and b.NumLists > 0;
+select "BOOKID","TITLE","GENRE","AUTHORNAME","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","CREATEDATE","MODDATE","OWNERID","NUMLISTS","AGE" from birl_titlesandauthors b
+where b.OwnerId='kathy' and b.NumLists > 0
+order by b.authorname, b.title;
 grant select on BOOKS_ON_LISTS to KATHY;
 
 
@@ -58,7 +59,7 @@ prompt ====================================
 prompt
 create or replace force view books_on_list_not_have as
 Select b.bookid, b.title, b.authorname
-  From BIRL_TITLESANDAUTHORS b
+  From BIRL_BOOKS b
  Where b.OwnerId='kathy' and b.NumLists > 0 and b.acquired is null
  Order By b.authorname, b.title;
 grant select on BOOKS_ON_LIST_NOT_HAVE to KATHY;
@@ -69,8 +70,9 @@ prompt Creating view BOOKS_ON_NO_LIST
 prompt ==============================
 prompt
 create or replace force view books_on_no_list as
-select "BOOKID","TITLE","GENRE","AUTHORNAME","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","MODDATE","NUMLISTS","AGE" from birl_titlesandauthors
-where ownerid = 'KATHY' and NumLists=0;
+select "BOOKID","TITLE","GENRE","AUTHORNAME","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","CREATEDATE","MODDATE","OWNERID","NUMLISTS","AGE" from birl_titlesandauthors
+where ownerid = 'KATHY' and NumLists=0
+order by authorname, title;
 grant select on BOOKS_ON_NO_LIST to KATHY;
 
 
@@ -114,23 +116,10 @@ grant select on BOOKS_WITHOUT_GENRE to KATHY;
 
 
 prompt
-prompt Creating view DUPLICATE_AUTHORS
-prompt ===============================
+prompt Creating view DUPLICATE_ISBN
+prompt ============================
 prompt
-CREATE OR REPLACE FORCE VIEW DUPLICATE_AUTHORS AS
-select "AUTHORID","AUTHORNAME","MODDATE" from authors a
-WHERE a.authorname IN (SELECT authorname FROM authors
-                GROUP BY authorname,ownerid HAVING count(authorname) > 1)
-And a.ownerid='kathy'
-  order by authorname;
-grant select on DUPLICATE_AUTHORS to KATHY;
-
-
-prompt
-prompt Creating view DUPLICATE_ISBN_REPORT
-prompt ===================================
-prompt
-create or replace force view duplicate_isbn_report as
+create or replace force view duplicate_isbn as
 select bookid, title, authorname, isbn, OwnerId
 from birl_books
     where isbn in
@@ -139,7 +128,7 @@ from birl_books
         group by isbn, OwnerId having count(isbn) > 1
     )
 order by isbn,authorname, title;
-grant select on DUPLICATE_ISBN_REPORT to KATHY;
+grant select on DUPLICATE_ISBN to KATHY;
 
 
 prompt
@@ -164,9 +153,10 @@ prompt Creating view KINDLE_BOOKS
 prompt ==========================
 prompt
 create or replace force view kindle_books as
-select "BOOKID","TITLE","AUTHORNAME","EDITION","FIRSTPUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","ISBN","MODDATE"
+select "BOOKID","TITLE","AUTHORNAME","EDITION","FIRSTPUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","ISBN","MODDATE","OWNERID"
     from birl_books
-    where kindle is not null;
+    where ownerid='kathy' and kindle is not null
+    order by authorname, title;
 grant select on KINDLE_BOOKS to KATHY;
 
 
@@ -195,14 +185,17 @@ prompt
 prompt Creating view LISTSANDNUMBOOKS
 prompt ==============================
 prompt
-CREATE OR REPLACE FORCE VIEW LISTSANDNUMBOOKS AS
-SELECT "l"."LISTID" "ListId", "l"."LISTNAME" "ListName", "l"."DESCRIPTION" "Description", "l"."LISTURL" "ListUrl", (
-    SELECT COUNT(*)
-    FROM "BIRL"."BOOKSLISTSLINK" "b"
-    WHERE (("l"."LISTID" = "b"."LISTID") AND ("l"."OWNERID" = "b"."OWNERID"))) "NumBooks", "l"."OWNERID" "OwnerId"
-FROM "BIRL"."LISTS" "l"
-WHERE "l"."OWNERID" <> unistr('\0054\0045\004D\0050\004C\0041\0054\0045')
-ORDER BY "l"."LISTNAME";
+create or replace force view listsandnumbooks as
+select l.listid, l.listname, l.description, slists.NumBooks
+from lists l,
+(
+select l2.listid, l2.ownerid, count(bl.bookid) as NumBooks from lists l2, bookslistslink bl
+where bl.listid(+)=l2.listid and bl.ownerid(+)=l2.ownerid
+group by l2.listid, l2.ownerid
+) slists
+where l.ownerid='kathy'
+and slists.listid=l.listid and slists.ownerid=l.ownerid
+order by l.listname;
 grant select on LISTSANDNUMBOOKS to KATHY;
 
 
@@ -229,6 +222,7 @@ select b.bookid, b.title, b.authorname from birl_books b
 where b.bookid in
 (
 SELECT bookid FROM booksauthorslink
+              where ownerid='kathy'
                 GROUP BY bookid, ownerid HAVING count(bookid) > 1
 )
 and b.OwnerId='kathy'
@@ -241,13 +235,15 @@ prompt Creating view MULTIPLE_GENRES
 prompt =============================
 prompt
 CREATE OR REPLACE FORCE VIEW MULTIPLE_GENRES AS
-select b.bookid, b.title from birl_books b
+select b.bookid, b.title, b.authorname, b.genre from birl_titlesandauthors b
   where b.bookid in
   (
   select a.bookid from booksgenrelink a
   WHERE a.bookid IN (SELECT bookid FROM booksgenrelink
+                   where ownerid='kathy'
                   GROUP BY bookid HAVING count(bookid) > 1)
   )
+  and b.OwnerId='kathy'
     order by b.title;
 grant select on MULTIPLE_GENRES to KATHY;
 
