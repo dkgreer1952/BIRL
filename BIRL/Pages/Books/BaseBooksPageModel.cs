@@ -8,6 +8,7 @@ static public class Actions
 {
     public const string Save = "Save";
     public const string SearchISBN = "SearchISBN";
+    public const string AssignVolume = "AssignVolume";
     public const string AssignAuthor = "AssignAuthor";
     public const string UnassignAuthor = "UnassignAuthor";
     public const string AssignList = "AssignList";
@@ -118,7 +119,7 @@ public class BaseBooksPageModel : BasePageModel
     public int DeleteGenreID { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    [DateValidator(ErrorMessage ="Invalid date")]
+    [DateValidator(ErrorMessage = "Invalid date")]
     [Display(Name = "Acquired")]
     public string AcquiredStr { get; set; }
 
@@ -126,6 +127,10 @@ public class BaseBooksPageModel : BasePageModel
     [DateValidator(ErrorMessage = "Invalid date")]
     [Display(Name = "Read")]
     public string ReadStr { get; set; }
+
+    public BookInfo[] Volumes { get; set; }
+
+    public int? SelectedVolume { get; set; } = null;
     #endregion
 
     public SelectList UnassignedAuthors { get; set; }
@@ -349,6 +354,10 @@ public class BaseBooksPageModel : BasePageModel
                     AssignedGenres.Add(theGenre);
                 }
             }
+            else if (key == "volume" && int.TryParse(Request.Form[key], out int volume))
+            {
+                SelectedVolume = volume;
+            }
         }
 
         //Dispatch actions
@@ -360,13 +369,31 @@ public class BaseBooksPageModel : BasePageModel
                 {
                     if (ISBN.IsValid(Book.Isbn, out string ISBNError))
                     {
-                        PopulateBookFromCloud(out ISBNError);
-                    }
+                        Volumes = BookService.SearchISBN(_settings.Google.ApplicationName, _settings.Google.APIKey, ISBN.StripISBN(Book.Isbn), out ISBNError);
 
-                    if (!string.IsNullOrEmpty(ISBNError))
-                    {
-                        ModelState.AddModelError("Book.Isbn", ISBNError);
+                        if (!string.IsNullOrEmpty(ISBNError))
+                        {
+                            ModelState.AddModelError("Book.Isbn", ISBNError);
+                        }
+                        else if (Volumes != null)
+                        {
+                            if (Volumes.Length == 1)
+                            {
+                                AssignVolume(Volumes[0]);
+                            }
+                        }
                     }
+                }
+                break;
+            case Actions.AssignVolume:
+                if (SelectedVolume != null)
+                {
+                    Volumes = BookService.SearchISBN(_settings.Google.ApplicationName, _settings.Google.APIKey, ISBN.StripISBN(Book.Isbn), out _);
+                    AssignVolume(Volumes[(int)SelectedVolume]);
+                }
+                else
+                {
+                    ModelState.AddModelError("Book.Isbn", "No record selected");
                 }
                 break;
             case Actions.AddNewAuthor: AddNewAuthor(); break;
@@ -384,198 +411,192 @@ public class BaseBooksPageModel : BasePageModel
         SetDirty();
 
     }
-    protected void PopulateBookFromCloud(out string ISBNError)
+    protected void AssignVolume(BookInfo volume)
     {
-        BookInfo[] theBooks = BookService.SearchISBN(_settings.Google.ApplicationName, _settings.Google.APIKey, ISBN.StripISBN(Book.Isbn), out ISBNError);
-        if (theBooks != null && theBooks.Length == 1)
+        if (string.IsNullOrEmpty(Book.Title.Trim()) || Book.Title.Equals("Searching for Title"))
         {
-            if (string.IsNullOrEmpty(Book.Title.Trim()) || Book.Title.Equals("Searching for Title"))
-            {
-                Book.Title = theBooks[0].Title;
-            }
+            Book.Title = volume.Title;
+        }
 
-            if (string.IsNullOrEmpty(Book.Description))
-            {
-                Book.Description = theBooks[0].Description;
-            }
-            else
-            {
-                Book.Description = $"{Book.Description}\r\n\r\n{theBooks[0].Description}";
-            }
+        if (string.IsNullOrEmpty(Book.Description))
+        {
+            Book.Description = volume.Description;
+        }
+        else if (Book.Description != volume.Description)
+        {
+            Book.Description = $"{Book.Description}\r\n\r\n{volume.Description}";
+        }
 
-            if (DateTime.TryParse(theBooks[0].Published, out DateTime dtPublished))
-            {
-                Book.Published = dtPublished.ToString("MM/dd/yyyy");
-            }
-            else
-            {
-                Book.Published = theBooks[0].Published;
-            }
-
-            if (!string.IsNullOrEmpty(theBooks[0].PreviewLink))
-            {
-                Book.PreviewUrl = theBooks[0].PreviewLink;
-                Book.ThumbnailUrl = theBooks[0].Thumbnail;
-            }
-
-            string Authors = string.Empty;
-
-            if (theBooks[0].Authors != null)
-            {
-                int a = 0;
-
-                foreach (string author in theBooks[0].Authors)
-                {
-                    if (a == 0)
-                    {
-                        Authors = author;
-                    }
-                    else
-                    {
-                        Authors += ", " + author;
-                    }
-
-                    a++;
-
-                    //Try to locate this author in lstUnassignedAuthors, and assign it
-
-                    string authorLast = string.Empty;
-                    string authorMI = string.Empty;
-                    string authorFirst = string.Empty;
-
-                    //Put the author name in the form "last, first [MI]"
-                    string[] splitted = author.Split(' ');
-                    if (splitted != null)
-                    {
-                        authorLast = splitted[^1];
-                        authorFirst = splitted[0];
-
-                        if (splitted.Length > 2) //There's a MI
-                        {
-                            authorMI = splitted[1];
-                        }
-
-                        string authorName = $"{authorLast}, {authorFirst} {authorMI}".Trim();
-
-                        string authorSearch = authorName;
-
-                        //See if this author is already assigned to this book
-
-                        if (!AssignedAuthors.Any(a => a.Authorname.Equals(authorSearch, StringComparison.OrdinalIgnoreCase) && a.Ownerid.Equals(Book.Ownerid)))
-                        {
-                            //See if we have an author by this name in the database
-
-                            var qryExistingAuthor = from x in _context.Authors
-                                                    where x.Ownerid.Equals(Book.Ownerid)
-                                                    select x;
-
-                            var ExistingAuthor = qryExistingAuthor.Where(x => x.Authorname.Equals(authorSearch)).FirstOrDefault();
-
-                            if (ExistingAuthor == null)
-                            {
-                                //The search failed.  
-                                //If there's a MI, we may not have it in the database.  Try omitting it, and search again.
-
-                                authorName = $"{authorLast}, {authorFirst}".Trim();
-
-                                ExistingAuthor = qryExistingAuthor.Where(x => x.Authorname.Equals(authorName)).FirstOrDefault();
-
-                                if (ExistingAuthor == null)
-                                {
-                                    //Still no match.  As a last attempt, consider that the last name may
-                                    //be in two parts.
-
-                                    authorName = $"{authorMI} {authorLast}, {authorFirst}".Trim();
-                                    ExistingAuthor = qryExistingAuthor.Where(x => x.Authorname.Equals(authorName)).FirstOrDefault();
-                                }
-                            }
-
-                            if (ExistingAuthor != null) //Found a matching author in the database.
-                            {
-                                //Verify that the author just found is not already in AssignedAuthors
-                                //before we add them.
-
-                                if (!AssignedAuthors.Any(a => a.Authorid.Equals(ExistingAuthor.Authorid)
-                                                                            && a.Ownerid.Equals(ExistingAuthor.Ownerid)))
-                                {
-                                    AssignedAuthors.Add(new Author
-                                    {
-                                        Authorid = ExistingAuthor.Authorid,
-                                        Authorname = ExistingAuthor.Authorname,
-                                        Ownerid = ExistingAuthor.Ownerid
-                                    });
-                                };
-                            }
-                            else
-                            {
-                                if (a > 1)
-                                {
-                                    NewAuthors += $";{authorName}";
-                                }
-                                else
-                                {
-                                    NewAuthors += authorName;
-                                }
-
-                            }
-                        }
-                    }
-                }
-            }
-
-            string Genres = string.Empty;
-
-            if (theBooks[0].Genres != null)
-            {
-                int g = 0;
-
-                foreach (string genre in theBooks[0].Genres)
-                {
-                    if (g == 0)
-                    {
-                        Genres = genre;
-                    }
-                    else
-                    {
-                        Genres += ", " + genre;
-                    }
-
-                    g++;
-
-                    //If this genre is not already assigned, see if we have it in the database
-                    if (!AssignedGenres.Any(g => g.Genrename.Equals(genre, StringComparison.OrdinalIgnoreCase)))
-                    {
-                        var qryGenre = from x in _context.Genres
-                                       where x.Genrename.Equals(genre) && x.Ownerid.Equals(Book.Ownerid)
-                                       select x;
-
-                        var ExistingGenre = qryGenre.FirstOrDefault();
-
-                        if (ExistingGenre != null) //Found it.  Assign it
-                        {
-                            AssignedGenres.Add(ExistingGenre);
-                        }
-                        //If not found, do nothing
-                    }
-                }
-            }
-
-            //Display a toast message.
-
-            string isEBook = string.Empty;
-
-            if (theBooks[0].IsEBook != null)
-            {
-                isEBook = theBooks[0].IsEBook.ToString();
-            }
-
-            msgInfo = $"Title: {theBooks[0].Title}\r\nAuthor(s): {Authors}\r\nGenre(s): {Genres}\r\nEBook: {isEBook}";
-
+        if (DateTime.TryParse(volume.Published, out DateTime dtPublished))
+        {
+            Book.Published = dtPublished.ToString("MM/dd/yyyy");
         }
         else
         {
-            ModelState.AddModelError("Book.Isbn", "Google book search was ambiguous");
+            Book.Published = volume.Published;
         }
+
+        if (!string.IsNullOrEmpty(volume.PreviewLink))
+        {
+            Book.PreviewUrl = volume.PreviewLink;
+            Book.ThumbnailUrl = volume.Thumbnail;
+        }
+
+        string Authors = string.Empty;
+
+        if (volume.Authors != null)
+        {
+            int a = 0;
+
+            foreach (string author in volume.Authors)
+            {
+                if (a == 0)
+                {
+                    Authors = author;
+                }
+                else
+                {
+                    Authors += ", " + author;
+                }
+
+                a++;
+
+                //Try to locate this author in lstUnassignedAuthors, and assign it
+
+                string authorLast = string.Empty;
+                string authorMI = string.Empty;
+                string authorFirst = string.Empty;
+
+                //Put the author name in the form "last, first [MI]"
+                string[] splitted = author.Split(' ');
+                if (splitted != null)
+                {
+                    authorLast = splitted[^1];
+                    authorFirst = splitted[0];
+
+                    if (splitted.Length > 2) //There's a MI
+                    {
+                        authorMI = splitted[1];
+                    }
+
+                    string authorName = $"{authorLast}, {authorFirst} {authorMI}".Trim();
+
+                    string authorSearch = authorName;
+
+                    //See if this author is already assigned to this book
+
+                    if (!AssignedAuthors.Any(a => a.Authorname.Equals(authorSearch, StringComparison.OrdinalIgnoreCase) && a.Ownerid.Equals(Book.Ownerid)))
+                    {
+                        //See if we have an author by this name in the database
+
+                        var qryExistingAuthor = from x in _context.Authors
+                                                where x.Ownerid.Equals(Book.Ownerid)
+                                                select x;
+
+                        var ExistingAuthor = qryExistingAuthor.Where(x => x.Authorname.Equals(authorSearch)).FirstOrDefault();
+
+                        if (ExistingAuthor == null)
+                        {
+                            //The search failed.  
+                            //If there's a MI, we may not have it in the database.  Try omitting it, and search again.
+
+                            authorName = $"{authorLast}, {authorFirst}".Trim();
+
+                            ExistingAuthor = qryExistingAuthor.Where(x => x.Authorname.Equals(authorName)).FirstOrDefault();
+
+                            if (ExistingAuthor == null)
+                            {
+                                //Still no match.  As a last attempt, consider that the last name may
+                                //be in two parts.
+
+                                authorName = $"{authorMI} {authorLast}, {authorFirst}".Trim();
+                                ExistingAuthor = qryExistingAuthor.Where(x => x.Authorname.Equals(authorName)).FirstOrDefault();
+                            }
+                        }
+
+                        if (ExistingAuthor != null) //Found a matching author in the database.
+                        {
+                            //Verify that the author just found is not already in AssignedAuthors
+                            //before we add them.
+
+                            if (!AssignedAuthors.Any(a => a.Authorid.Equals(ExistingAuthor.Authorid)
+                                                                        && a.Ownerid.Equals(ExistingAuthor.Ownerid)))
+                            {
+                                AssignedAuthors.Add(new Author
+                                {
+                                    Authorid = ExistingAuthor.Authorid,
+                                    Authorname = ExistingAuthor.Authorname,
+                                    Ownerid = ExistingAuthor.Ownerid
+                                });
+                            };
+                        }
+                        else
+                        {
+                            if (a > 1)
+                            {
+                                NewAuthors += $";{authorName}";
+                            }
+                            else
+                            {
+                                NewAuthors += authorName;
+                            }
+
+                        }
+                    }
+                }
+            }
+        }
+
+        string Genres = string.Empty;
+
+        if (volume.Genres != null)
+        {
+            int g = 0;
+
+            foreach (string genre in volume.Genres)
+            {
+                if (g == 0)
+                {
+                    Genres = genre;
+                }
+                else
+                {
+                    Genres += ", " + genre;
+                }
+
+                g++;
+
+                //If this genre is not already assigned, see if we have it in the database
+                if (!AssignedGenres.Any(g => g.Genrename.Equals(genre, StringComparison.OrdinalIgnoreCase)))
+                {
+                    var qryGenre = from x in _context.Genres
+                                   where x.Genrename.Equals(genre) && x.Ownerid.Equals(Book.Ownerid)
+                                   select x;
+
+                    var ExistingGenre = qryGenre.FirstOrDefault();
+
+                    if (ExistingGenre != null) //Found it.  Assign it
+                    {
+                        AssignedGenres.Add(ExistingGenre);
+                    }
+                    //If not found, do nothing
+                }
+            }
+        }
+
+        //Display a toast message.
+
+        string isEBook = string.Empty;
+
+        if (volume.IsEBook != null)
+        {
+            isEBook = volume.IsEBook.ToString();
+        }
+
+        msgInfo = $"Title: {volume.Title}\r\nAuthor(s): {Authors}\r\nGenre(s): {Genres}\r\nEBook: {isEBook}";
+
+        Volumes = null;
+
     }
     protected void AddNewAuthor()
     {
