@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, June 12, 2022
+prompt Created by keith on Friday, July 1, 2022
 set define off
 spool BIRL_Create.log
 
@@ -545,6 +545,28 @@ alter table FILTERS
 grant select, insert, update, delete, alter on FILTERS to BIRL_RW_ROLE;
 grant select, insert, update, delete on FILTERS to KATHY;
 grant select, insert, update, delete on FILTERS to KEITH;
+
+prompt
+prompt Creating view BIRL_ACQUIRED_BY_YEAR
+prompt ===================================
+prompt
+create or replace force view birl_acquired_by_year as
+select extract (year from b.acquired) as year, b.ownerid, count(b.acquired) as numbooks from
+    books b
+    where b.acquired is not null
+    group by extract (year from b.acquired), ownerid
+    order by year;
+
+prompt
+prompt Creating view BIRL_ACQUIRED_BY_YEAR_PHYSICAL
+prompt ============================================
+prompt
+create or replace force view birl_acquired_by_year_physical as
+select extract (year from b.acquired) as year, b.ownerid, count(b.acquired) as numbooks from
+    books b
+    where b.acquired is not null and (b.hardcover is not null or b.paperback is not null)
+    group by extract (year from b.acquired), ownerid
+    order by year;
 
 prompt
 prompt Creating view BIRL_BOOKS

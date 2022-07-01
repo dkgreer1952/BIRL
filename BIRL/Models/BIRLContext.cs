@@ -20,6 +20,8 @@ public partial class BIRLContext : DbContext
     {
     }
 
+    public virtual DbSet<BirlAcquiredByYearPhysical> BirlAcquiredByYearPhysicals { get; set; }
+    public virtual DbSet<BirlAcquiredByYear> BirlAcquiredByYears { get; set; }
     public virtual DbSet<BirlBook> BirlBooks { get; set; }
     public virtual DbSet<BirlBooksByAuthor> BirlBooksByAuthors { get; set; }
     public virtual DbSet<ActivityLog> ActivityLogs { get; set; }
@@ -38,6 +40,44 @@ public partial class BIRLContext : DbContext
     {
         modelBuilder.HasDefaultSchema("BIRL")
             .UseCollation("USING_NLS_COMP");
+
+        modelBuilder.Entity<BirlAcquiredByYearPhysical>(entity =>
+        {
+            entity.HasNoKey();
+
+            entity.ToView("BIRL_ACQUIRED_BY_YEAR_PHYSICAL");
+
+            entity.Property(e => e.Numbooks)
+                .HasColumnType("NUMBER")
+                .HasColumnName("NUMBOOKS");
+
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+
+            entity.Property(e => e.Year)
+                .HasColumnType("NUMBER")
+                .HasColumnName("YEAR");
+        });
+
+        modelBuilder.Entity<BirlAcquiredByYear>(entity =>
+        {
+            entity.HasNoKey();
+
+            entity.ToView("BIRL_ACQUIRED_BY_YEAR");
+
+            entity.Property(e => e.Numbooks)
+                .HasColumnType("NUMBER")
+                .HasColumnName("NUMBOOKS");
+
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+
+            entity.Property(e => e.Year)
+                .HasColumnType("NUMBER")
+                .HasColumnName("YEAR");
+        });
 
         modelBuilder.Entity<BirlBook>(entity =>
         {
