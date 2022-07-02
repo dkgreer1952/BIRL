@@ -33,35 +33,30 @@ namespace BIRL.Pages.Reports
         }
         public async Task<IActionResult> OnGetAsync()
         {
-            IQueryable<AcquiredByYearModelItems> qryReport;
+            IQueryable<Book> qry = from b in _context.Books
+                                   where b.Acquired != null
+                                   select b;
+
 
             if (chkPhysical)
             {
-                qryReport = from i in _context.BirlAcquiredByYearPhysicals.AsNoTracking()
-                            orderby i.Year
-                            select new AcquiredByYearModelItems
-                            {
-                                Year = i.Year,
-                                Numbooks = i.Numbooks,
-                                Ownerid = i.Ownerid
-                            };
-            }
-            else
-            {
-                qryReport = from i in _context.BirlAcquiredByYears.AsNoTracking()
-                            orderby i.Year
-                            select new AcquiredByYearModelItems
-                            {
-                                Year = i.Year,
-                                Numbooks = i.Numbooks,
-                                Ownerid = i.Ownerid
-                            };
+                qry = qry.Where(i => i.Hardcover != null || i.Paperback != null);
             }
 
             if (!DataOwner.Equals("All"))
             {
-                qryReport = qryReport.Where(o => o.Ownerid.Equals(DataOwner));
+                qry = qry.Where(o => o.Ownerid.Equals(DataOwner));
             }
+
+            IQueryable<AcquiredByYearModelItems> qryReport = qry
+                                                            .GroupBy(x => new { ((DateTime)x.Acquired).Year, x.Ownerid })
+                                                            .OrderBy(x => x.Key.Year)
+                                                            .Select(x => new AcquiredByYearModelItems
+                                                            {
+                                                                Year = x.Key.Year,
+                                                                Numbooks = x.Count(),
+                                                                Ownerid = x.Key.Ownerid
+                                                            });
 
             if (!string.IsNullOrEmpty(sortOrder))
             {
@@ -86,7 +81,7 @@ namespace BIRL.Pages.Reports
                 return NotFound();
             }
 
-            Items = await qryReport.ToArrayAsync();
+            Items = await qryReport.AsNoTracking().ToArrayAsync();
 
             return Page();
         }
