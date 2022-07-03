@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Saturday, July 2, 2022
+prompt Created by keith on Sunday, July 3, 2022
 set define off
 spool BIRL_Create.log
 
@@ -577,7 +577,7 @@ a.authorid,
 a.authorname,
 count(b.bookid) as NumBooks,
 count(b.acquired) as NumAcquired,
-count(b.read) as NumRead,
+count(b."READ") as NumRead,
 a.OwnerId
        from AUTHORS a, BOOKSAUTHORSLINK l, books b
        where l.AUTHORID(+) = a.authorid
