@@ -56,217 +56,206 @@ public class EditModel : BaseBooksPageModel
     }
 
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostSaveAsync()
     {
         InitForm(); //This function is called after any list selection, or when a delete button is clicked.
         await LoadDropListsAsync();
 
-        if (Action != null && Action.Equals(Actions.Save))
+        //All form fields have been validated by the UI and/or 
+        //loading code above at this point.
+
+        if (!ModelState.IsValid)
         {
-            //All form fields have been validated by the UI and/or 
-            //loading code above at this point.
+            //Diagnostic code
+            //var errors = ModelState
+            //    .Where(x => x.Value.Errors.Count > 0)
+            //    .Select(x => new { x.Key, x.Value.Errors })
+            //    .ToArray();
 
-            if (!ModelState.IsValid)
+            return Page();
+        }
+
+        Book.Title = StringOps.CompactWhitespace(Book.Title);
+        Book.Title = Book.Title.Replace("’", "'");
+        Book.Title = Book.Title.Replace("‘", "'");
+
+        if (!string.IsNullOrWhiteSpace(AcquiredStr)) Book.Acquired = DateTime.Parse(AcquiredStr);
+        if (!string.IsNullOrWhiteSpace(ReadStr)) Book.Read = DateTime.Parse(ReadStr);
+
+        try
+        {
+            _context.Attach(Book).State = EntityState.Modified;
+
+            Book.Hardcover = chkHardcover ? "X" : null;
+            Book.Paperback = chkPaperback ? "X" : null;
+            Book.Kindle = chkKindle ? "X" : null;
+            Book.Nook = chkNook ? "X" : null;
+
+            //Save the link fields
+
+            //Author links...
+
+            //First get the existing author links
+            var qryOrigAuthors = from a in _context.Booksauthorslinks
+                                 where a.Bookid.Equals(Book.Bookid) && a.Ownerid.Equals(Book.Ownerid)
+                                 select a;
+
+            var OriginalAuthors = qryOrigAuthors.AsNoTracking().ToList();
+
+            //Locate any authors not in the original list, and add them
+
+            foreach (var author in AssignedAuthors)
             {
-                //Diagnostic code
-                //var errors = ModelState
-                //    .Where(x => x.Value.Errors.Count > 0)
-                //    .Select(x => new { x.Key, x.Value.Errors })
-                //    .ToArray();
+                var FindAuthor = OriginalAuthors.Find(a => a.Authorid.Equals(author.Authorid));
 
-                return Page();
+                if (FindAuthor == null)
+                {
+                    _context.Booksauthorslinks.Add(new Booksauthorslink
+                    {
+                        Bookid = Book.Bookid,
+                        Authorid = author.Authorid,
+                        Ownerid = Book.Ownerid
+                    });
+                }
             }
 
-            Book.Title = StringOps.CompactWhitespace(Book.Title);
-            Book.Title = Book.Title.Replace("’", "'");
-            Book.Title = Book.Title.Replace("‘", "'");
+            //Locate any authors in the original list that are no longer assigned and remove them
 
-            if (!string.IsNullOrWhiteSpace(AcquiredStr)) Book.Acquired = DateTime.Parse(AcquiredStr);
-            if (!string.IsNullOrWhiteSpace(ReadStr)) Book.Read = DateTime.Parse(ReadStr);
+            var qryAssignedAuthorIds = from a in AssignedAuthors
+                                       select a.Authorid;
 
-            try
-            {
-                _context.Attach(Book).State = EntityState.Modified;
+            var AssignedAuthorIds = qryAssignedAuthorIds.ToList();
 
-                Book.Hardcover = chkHardcover ? "X" : null;
-                Book.Paperback = chkPaperback ? "X" : null;
-                Book.Kindle = chkKindle ? "X" : null;
-                Book.Nook = chkNook ? "X" : null;
-
-                //Save the link fields
-
-                //Author links...
-
-                //First get the existing author links
-                var qryOrigAuthors = from a in _context.Booksauthorslinks
-                                     where a.Bookid.Equals(Book.Bookid) && a.Ownerid.Equals(Book.Ownerid)
+            var qryAuthorsToDelete = from a in _context.Booksauthorslinks
+                                     where a.Ownerid == Book.Ownerid && a.Bookid == Book.Bookid
+                                     && !AssignedAuthorIds.Contains(a.Authorid)
                                      select a;
 
-                var OriginalAuthors = qryOrigAuthors.AsNoTracking().ToList();
+            _context.Booksauthorslinks.RemoveRange(qryAuthorsToDelete);
 
-                //Locate any authors not in the original list, and add them
+            //Booklist links...
 
-                foreach (var author in AssignedAuthors)
+            var qryOrigLists = from l in _context.Bookslistslinks
+                               where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
+                               select l;
+
+            var OrigLists = qryOrigLists.ToList();
+
+            //Locate any list links not in the original set and add them...
+
+            foreach (var list in AssignedLists)
+            {
+                var FindList = OrigLists.Find(l => l.Listid.Equals(list.Listid));
+
+                if (FindList == null)
                 {
-                    var FindAuthor = OriginalAuthors.Find(a => a.Authorid.Equals(author.Authorid));
-
-                    if (FindAuthor == null)
+                    _context.Bookslistslinks.Add(new Bookslistslink
                     {
-                        _context.Booksauthorslinks.Add(new Booksauthorslink
-                        {
-                            Bookid = Book.Bookid,
-                            Authorid = author.Authorid,
-                            Ownerid = Book.Ownerid
-                        });
-                    }
+                        Bookid = Book.Bookid,
+                        Listid = list.Listid,
+                        Rank = list.Rank,
+                        Ownerid = Book.Ownerid
+                    });
                 }
+                else if (FindList.Rank != list.Rank) //Found an existing list link.  Check the Rank to see if it's changed
+                {
+                    FindList.Rank = list.Rank;
+                }
+            }
 
-                //Locate any authors in the original list that are no longer assigned and remove them
+            //Now locate any list links in the original set no longer in the current set and remove them
 
-                var qryAssignedAuthorIds = from a in AssignedAuthors
-                                           select a.Authorid;
+            var qryAssignedListIds = from l in AssignedLists
+                                     select l.Listid;
 
-                var AssignedAuthorIds = qryAssignedAuthorIds.ToList();
+            var AssignedListIds = qryAssignedListIds.ToList();
 
-                var qryAuthorsToDelete = from a in _context.Booksauthorslinks
-                                         where a.Ownerid == Book.Ownerid && a.Bookid == Book.Bookid
-                                         && !AssignedAuthorIds.Contains(a.Authorid)
-                                         select a;
-
-                _context.Booksauthorslinks.RemoveRange(qryAuthorsToDelete);
-
-                //Booklist links...
-
-                var qryOrigLists = from l in _context.Bookslistslinks
-                                   where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
+            var qryListsToDelete = from l in _context.Bookslistslinks
+                                   where l.Ownerid.Equals(Book.Ownerid) && l.Bookid.Equals(Book.Bookid)
+                                   && !AssignedListIds.Contains(l.Listid)
                                    select l;
 
-                var OrigLists = qryOrigLists.ToList();
+            _context.Bookslistslinks.RemoveRange(qryListsToDelete);
 
-                //Locate any list links not in the original set and add them...
+            //Genre links...
 
-                foreach (var list in AssignedLists)
+            var qryOrigGenres = from g in _context.Booksgenrelinks
+                                where g.Bookid.Equals(Book.Bookid) && g.Ownerid.Equals(Book.Ownerid)
+                                select g;
+
+            var OrigGenres = qryOrigGenres.AsNoTracking().ToList();
+
+            //Locate any genres not in the original set and add them
+
+            foreach (var assignedgenre in AssignedGenres)
+            {
+                var FindGenre = OrigGenres.Find(g => g.Genreid.Equals(assignedgenre.Genreid));
+
+                if (FindGenre == null)
                 {
-                    var FindList = OrigLists.Find(l => l.Listid.Equals(list.Listid));
-
-                    if (FindList == null)
+                    _context.Booksgenrelinks.Add(new Booksgenrelink
                     {
-                        _context.Bookslistslinks.Add(new Bookslistslink
-                        {
-                            Bookid = Book.Bookid,
-                            Listid = list.Listid,
-                            Rank = list.Rank,
-                            Ownerid = Book.Ownerid
-                        });
-                    }
-                    else if (FindList.Rank != list.Rank) //Found an existing list link.  Check the Rank to see if it's changed
-                    {
-                        FindList.Rank = list.Rank;
-                    }
+                        Bookid = Book.Bookid,
+                        Genreid = assignedgenre.Genreid,
+                        Ownerid = Book.Ownerid
+                    });
                 }
+            }
 
-                //Now locate any list links in the original set no longer in the current set and remove them
+            //Locate any genres in the original set that are no longer in the current set and remove them
 
-                var qryAssignedListIds = from l in AssignedLists
-                                         select l.Listid;
+            var qryAssignedGenreIds = from g in AssignedGenres
+                                      select g.Genreid;
 
-                var AssignedListIds = qryAssignedListIds.ToList();
+            var AssignedGenreIds = qryAssignedGenreIds.ToList();
 
-                var qryListsToDelete = from l in _context.Bookslistslinks
-                                       where l.Ownerid.Equals(Book.Ownerid) && l.Bookid.Equals(Book.Bookid)
-                                       && !AssignedListIds.Contains(l.Listid)
-                                       select l;
-
-                _context.Bookslistslinks.RemoveRange(qryListsToDelete);
-
-                //Genre links...
-
-                var qryOrigGenres = from g in _context.Booksgenrelinks
-                                    where g.Bookid.Equals(Book.Bookid) && g.Ownerid.Equals(Book.Ownerid)
+            var qryGenresToDelete = from g in _context.Booksgenrelinks
+                                    where g.Ownerid.Equals(Book.Ownerid) && g.Bookid.Equals(Book.Bookid)
+                                    && !AssignedGenreIds.Contains(g.Genreid)
                                     select g;
 
-                var OrigGenres = qryOrigGenres.AsNoTracking().ToList();
+            _context.Booksgenrelinks.RemoveRange(qryGenresToDelete);
 
-                //Locate any genres not in the original set and add them
-
-                foreach (var assignedgenre in AssignedGenres)
-                {
-                    var FindGenre = OrigGenres.Find(g => g.Genreid.Equals(assignedgenre.Genreid));
-
-                    if (FindGenre == null)
-                    {
-                        _context.Booksgenrelinks.Add(new Booksgenrelink
-                        {
-                            Bookid = Book.Bookid,
-                            Genreid = assignedgenre.Genreid,
-                            Ownerid = Book.Ownerid
-                        });
-                    }
-                }
-
-                //Locate any genres in the original set that are no longer in the current set and remove them
-
-                var qryAssignedGenreIds = from g in AssignedGenres
-                                          select g.Genreid;
-
-                var AssignedGenreIds = qryAssignedGenreIds.ToList();
-
-                var qryGenresToDelete = from g in _context.Booksgenrelinks
-                                        where g.Ownerid.Equals(Book.Ownerid) && g.Bookid.Equals(Book.Bookid)
-                                        && !AssignedGenreIds.Contains(g.Genreid)
-                                        select g;
-
-                _context.Booksgenrelinks.RemoveRange(qryGenresToDelete);
-
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException ex)
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            if (!BookExists(Book.Bookid, Book.Ownerid))
             {
-                if (!BookExists(Book.Bookid, Book.Ownerid))
-                {
-                    ReportError($"BookID: {Book.Bookid} was deleted by another process.", ex.Message);
-                    return Page();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            catch (DbUpdateException ex)
-            {
-
-                if (ex.GetBaseException() is OracleException exInner)
-                {
-                    if (exInner.Number == 2291)
-                    {
-                        ReportError("Book not saved.  Integrity constraint violated.", exInner.Message);
-                    }
-                    else
-                    {
-                        ReportError(ex.Message, exInner.Message);
-                    }
-
-                }
-                else
-                {
-                    ReportError(ex.Message, ex.StackTrace);
-                }
-
+                ReportError($"BookID: {Book.Bookid} was deleted by another process.", ex.Message);
                 return Page();
+            }
+            else
+            {
+                throw;
+            }
+        }
+        catch (DbUpdateException ex)
+        {
+
+            if (ex.GetBaseException() is OracleException exInner)
+            {
+                if (exInner.Number == 2291)
+                {
+                    ReportError("Book not saved.  Integrity constraint violated.", exInner.Message);
+                }
+                else
+                {
+                    ReportError(ex.Message, exInner.Message);
+                }
 
             }
+            else
+            {
+                ReportError(ex.Message, ex.StackTrace);
+            }
 
-            return RedirectToPage("/ConfirmDatabaseOperation", new { Item = "Book", Action = "Updated" });
+            return Page();
 
         }
 
-        //These two lines are required to get the html textarea fields to update properly.
-        //Comments is also a textarea, but is never updated by server-side code.
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = "Book", Action = "Updated" });
 
-        ModelState["Book.Title"].AttemptedValue = Book.Title;
-        ModelState["Book.Description"].AttemptedValue = Book.Description;
-
-        return Page();
     }
 }
 
