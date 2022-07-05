@@ -107,14 +107,13 @@ public class BaseBooksPageModel : BasePageModel
     public int? SelectedVolume { get; set; } = null;
     #endregion
 
+    #region Methods
     public SelectList UnassignedAuthors { get; set; }
     public SelectList UnassignedLists { get; set; }
     public SelectList UnassignedGenres { get; set; }
-
     private class UnassignedAuthorsList { }
     private class UnassignedListsList { }
     private class UnassignedGenresList { }
-
     private class AssignedAuthorsList { }
     private class AssignedListsList { }
     private class AssignedGenresList { }
@@ -235,7 +234,6 @@ public class BaseBooksPageModel : BasePageModel
         return new AssignedGenresList();
 
     }
-
     protected async Task GetAssignments()
     {
         //The parallel, asynchronous code below isn't supported on SQL Server.
@@ -338,9 +336,197 @@ public class BaseBooksPageModel : BasePageModel
         //Here if a post was made which modified the form content
         SetDirty();
     }
+    #endregion
 
     //Handlers for UI element interactions
     #region Handlers
+    public async Task<IActionResult> OnPostAssignAuthorAsync()
+    {
+        InitForm();
+
+        if (SelectedAuthorId != 0)
+        {
+            var theAuthor = await _context.Authors.FindAsync(SelectedAuthorId, Book.Ownerid);
+
+            if (theAuthor != null)
+            {
+                AssignedAuthors.Add(theAuthor);
+
+                AssignedAuthors.Sort((a, b) => a.Authorname.CompareTo(b.Authorname));
+            }
+            else
+            {
+                ReportError($"Author with id: {SelectedAuthorId} not found");
+            }
+        }
+
+        await LoadDropListsAsync();
+
+        return Page();
+
+    }
+    public async Task<IActionResult> OnPostUnassignAuthorAsync(int id)
+    {
+        InitForm();
+
+        AssignedAuthors.Remove(AssignedAuthors.Find(a => a.Authorid.Equals(id)));
+
+        await LoadDropListsAsync();
+
+        return Page();
+    }
+    public async Task<IActionResult> OnPostAssignListAsync()
+    {
+        InitForm();
+
+        if (SelectedListId != 0)
+        {
+            var theList = await _context.Lists.FindAsync(SelectedListId, Book.Ownerid);
+
+            if (theList != null)
+            {
+                AssignedLists.Add(new(theList, null, true));
+
+                AssignedLists.Sort((a, b) => a.ListName.CompareTo(b.ListName));
+            }
+            else
+            {
+                ReportError($"List with id: {SelectedListId} was not found");
+            }
+        }
+
+        await LoadDropListsAsync();
+
+        return Page();
+    }
+    public async Task<IActionResult> OnPostUnassignListAsync(int id)
+    {
+        InitForm();
+
+        AssignedLists.Remove(AssignedLists.Find(a => a.Listid.Equals(id)));
+
+        await LoadDropListsAsync();
+
+        return Page();
+
+    }
+    public async Task<IActionResult> OnPostAssignGenreAsync()
+    {
+        InitForm();
+
+        if (SelectedGenreId != 0)
+        {
+            var theGenre = await _context.Genres.FindAsync(SelectedGenreId, Book.Ownerid);
+
+            if (theGenre != null)
+            {
+                AssignedGenres.Add(theGenre);
+
+                AssignedGenres.Sort((a, b) => a.Genrename.CompareTo(b.Genrename));
+            }
+            else
+            {
+                ReportError($"Genre with id {SelectedGenreId} not found");
+            }
+        }
+
+        await LoadDropListsAsync();
+
+        return Page();
+    }
+    public async Task<IActionResult> OnPostUnassignGenreAsync(int id)
+    {
+        InitForm();
+
+        AssignedGenres.Remove(AssignedGenres.Find(g => g.Genreid.Equals(id)));
+
+        await LoadDropListsAsync();
+
+        return Page();
+    }
+    public async Task<IActionResult> OnPostNewAuthorAsync(string author)
+    {
+        InitForm();
+
+        _context.Authors.Add(new Author
+        {
+            Authorname = author,
+            Ownerid = Book.Ownerid
+        });
+
+        _context.SaveChanges();
+
+        var qryNewAuthor = from a in _context.Authors
+                           where a.Authorname.Equals(author) && a.Ownerid.Equals(Book.Ownerid)
+                           select a;
+
+        var theAuthor = await qryNewAuthor.FirstOrDefaultAsync();
+
+        if (theAuthor != null)
+        {
+            AssignedAuthors.Add(theAuthor);
+
+            AssignedAuthors.Sort((a, b) => a.Authorname.CompareTo(b.Authorname));
+        }
+
+        //Rebuild NewAuthors
+
+        string[] theAuthors = NewAuthors.Split(';');
+        NewAuthors = string.Empty;
+
+        int i = 0;
+        foreach (string name in theAuthors)
+        {
+            if (name != author)
+            {
+                if (i > 0)
+                {
+                    NewAuthors += $";{name}";
+                }
+                else
+                {
+                    NewAuthors = name;
+                }
+                i++;
+            }
+        }
+
+
+        await LoadDropListsAsync();
+
+        return Page();
+    }
+    public async Task<IActionResult> OnPostSearchISBNAsync()
+    {
+
+        if (!string.IsNullOrWhiteSpace(Book.Isbn))
+        {
+            if (ISBN.IsValid(Book.Isbn, out string ISBNError))
+            {
+                Volumes = BookService.SearchISBN(_settings.Google.ApplicationName, _settings.Google.APIKey, ISBN.StripISBN(Book.Isbn), out ISBNError);
+
+                if (!string.IsNullOrEmpty(ISBNError))
+                {
+                    ModelState.AddModelError("Book.Isbn", ISBNError);
+                }
+                else if (Volumes != null)
+                {
+                    if (Volumes.Length == 1)
+                    {
+                        SelectedVolume = 0;
+                        await OnPostAssignVolumeAsync();
+                    }
+                }
+            }
+            else
+            {
+                ModelState.AddModelError("Book.Isbn", ISBNError);
+            }
+        }
+
+        return Page();
+
+    }
     public async Task<IActionResult> OnPostAssignVolumeAsync()
     {
         InitForm();
@@ -551,200 +737,6 @@ public class BaseBooksPageModel : BasePageModel
         ModelState["Book.Description"].AttemptedValue = Book.Description;
 
         return Page();
-    }
-    public async Task<IActionResult> OnPostUnassignAuthorAsync(int id)
-    {
-        InitForm();
-
-        AssignedAuthors.Remove(AssignedAuthors.Find(a => a.Authorid.Equals(id)));
-
-        await LoadDropListsAsync();
-
-        return Page();
-    }
-
-    public async Task<IActionResult> OnPostAssignAuthorAsync()
-    {
-        InitForm();
-
-        if (SelectedAuthorId != 0)
-        {
-            var theAuthor = _context.Authors.Find(SelectedAuthorId, Book.Ownerid);
-
-            if (theAuthor != null)
-            {
-                AssignedAuthors.Add(theAuthor);
-
-                AssignedAuthors.Sort((a, b) => a.Authorname.CompareTo(b.Authorname));
-            }
-            else
-            {
-                ReportError($"Author with id: {SelectedAuthorId} not found");
-            }
-        }
-
-        await LoadDropListsAsync();
-
-        return Page();
-
-    }
-
-    public async Task<IActionResult> OnPostNewAuthorAsync(string author)
-    {
-        InitForm();
-
-        _context.Authors.Add(new Author
-        {
-            Authorname = author,
-            Ownerid = Book.Ownerid
-        });
-
-        _context.SaveChanges();
-
-        var qryNewAuthor = from a in _context.Authors
-                           where a.Authorname.Equals(author) && a.Ownerid.Equals(Book.Ownerid)
-                           select a;
-
-        var theAuthor = qryNewAuthor.FirstOrDefault();
-
-        if (theAuthor != null)
-        {
-            AssignedAuthors.Add(theAuthor);
-
-            AssignedAuthors.Sort((a, b) => a.Authorname.CompareTo(b.Authorname));
-        }
-
-        //Rebuild NewAuthors
-
-        string[] theAuthors = NewAuthors.Split(';');
-        NewAuthors = string.Empty;
-
-        int i = 0;
-        foreach (string name in theAuthors)
-        {
-            if (name != author)
-            {
-                if (i > 0)
-                {
-                    NewAuthors += $";{name}";
-                }
-                else
-                {
-                    NewAuthors = name;
-                }
-                i++;
-            }
-        }
-
-
-        await LoadDropListsAsync();
-
-        return Page();
-    }
-
-    public async Task<IActionResult> OnPostUnassignListAsync(int id)
-    {
-        InitForm();
-
-        AssignedLists.Remove(AssignedLists.Find(a => a.Listid.Equals(id)));
-
-        await LoadDropListsAsync();
-
-        return Page();
-
-    }
-
-    public async Task<IActionResult> OnPostAssignListAsync()
-    {
-        InitForm();
-
-        if (SelectedListId != 0)
-        {
-            var theList = _context.Lists.Find(SelectedListId, Book.Ownerid);
-
-            if (theList != null)
-            {
-                AssignedLists.Add(new(theList, null, true));
-
-                AssignedLists.Sort((a, b) => a.ListName.CompareTo(b.ListName));
-            }
-            else
-            {
-                ReportError($"List with id: {SelectedListId} was not found");
-            }
-        }
-
-        await LoadDropListsAsync();
-
-        return Page();
-    }
-
-    public async Task<IActionResult> OnPostUnassignGenreAsync(int id)
-    {
-        InitForm();
-
-        AssignedGenres.Remove(AssignedGenres.Find(g => g.Genreid.Equals(id)));
-
-        await LoadDropListsAsync();
-
-        return Page();
-    }
-
-    public async Task<IActionResult> OnPostAssignGenreAsync()
-    {
-        InitForm();
-
-        if (SelectedGenreId != 0)
-        {
-            var theGenre = _context.Genres.Find(SelectedGenreId, Book.Ownerid);
-
-            if (theGenre != null)
-            {
-                AssignedGenres.Add(theGenre);
-
-                AssignedGenres.Sort((a, b) => a.Genrename.CompareTo(b.Genrename));
-            }
-            else
-            {
-                ReportError($"Genre with id {SelectedGenreId} not found");
-            }
-        }
-
-        await LoadDropListsAsync();
-
-        return Page();
-    }
-
-    public async Task<IActionResult> OnPostSearchISBNAsync()
-    {
-
-        if (!string.IsNullOrWhiteSpace(Book.Isbn))
-        {
-            if (ISBN.IsValid(Book.Isbn, out string ISBNError))
-            {
-                Volumes = BookService.SearchISBN(_settings.Google.ApplicationName, _settings.Google.APIKey, ISBN.StripISBN(Book.Isbn), out ISBNError);
-
-                if (!string.IsNullOrEmpty(ISBNError))
-                {
-                    ModelState.AddModelError("Book.Isbn", ISBNError);
-                }
-                else if (Volumes != null)
-                {
-                    if (Volumes.Length == 1)
-                    {
-                        SelectedVolume = 0;
-                        await OnPostAssignVolumeAsync();
-                    }
-                }
-            }
-            else
-            {
-                ModelState.AddModelError("Book.Isbn", ISBNError);
-            }
-        }
-
-        return Page();
-
     }
 
     #endregion
