@@ -232,7 +232,7 @@
                         <td><span class="link-span link-info" onclick="GoodReads(`@item.Title`, `@lastName`);" title="Look up on Goodreads">@item.Title</span></td>
                         <td>
                             @{
-                                if(item.Authorname.Contains(';'))
+                                if(item.Authorname != null && item.Authorname.Contains(';'))
                                 {
                                     string[] arAuthors = item.Authorname.Split(';', StringSplitOptions.TrimEntries);
 

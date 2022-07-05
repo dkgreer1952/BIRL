@@ -106,6 +106,7 @@ public class BaseBooksPageModel : BasePageModel
 
     public BookInfo[] Volumes { get; set; }
 
+    [BindProperty(SupportsGet = true)]
     public int? SelectedVolume { get; set; } = null;
     #endregion
 
@@ -328,10 +329,6 @@ public class BaseBooksPageModel : BasePageModel
                 {
                     AssignedGenres.Add(theGenre);
                 }
-            }
-            else if (key == "volume" && int.TryParse(Request.Form[key], out int volume))
-            {
-                SelectedVolume = volume;
             }
         }
 

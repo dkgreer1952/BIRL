@@ -164,14 +164,14 @@
 
                                     foreach (var newauthor in arNewAuthors)
                                     {
-                                        <tr>
-                                            <td style="width:250px;">@newauthor</td>
-                                            <td><button onclick="setLeaving();" class="btn btn-sm text-primary bg-transparent" title="Add this author to database & assign" asp-page-handler="NewAuthor" asp-route-author="@newauthor"><i class="fas fa-user-plus"></i></button></td>
-                                        </tr>
+                                            <tr>
+                                                <td style="width:250px;">@newauthor</td>
+                                                <td><button onclick="setLeaving();" class="btn btn-sm text-primary bg-transparent" title="Add this author to database & assign" asp-page-handler="NewAuthor" asp-route-author="@newauthor"><i class="fas fa-user-plus"></i></button></td>
+                                            </tr>
                                     }
-                                    <tr style="display:none;">
-                                        <td><input type="hidden" asp-for="NewAuthors" value="@Model.NewAuthors"></td>
-                                    </tr>
+                                        <tr style="display:none;">
+                                            <td><input type="hidden" asp-for="NewAuthors" value="@Model.NewAuthors"></td>
+                                        </tr>
                                 }
                             </table>
                         }
@@ -205,7 +205,7 @@
                                                         @{
                                                             if (list.Added)
                                                             {
-                                                                <input type="hidden" name="@addedname" value="Added" />
+                                                                    <input type="hidden" name="@addedname" value="Added" />
                                                             }
                                                         }
                                                     </td>
@@ -263,36 +263,36 @@
         @{
             if (Model.Volumes != null && Model.Volumes.Length > 1)
             {
-                <div class="border-thin">
-                    <h5>Multiple records found for ISBN: @Model.Book.Isbn</h5>
-                    <p>Select one, and click the Assign button below</p>
-                    <table id="tblVolumes" class="table table-sm table-borderless text-dark birl_background">
-                        @{
+                    <div class="border-thin">
+                        <h5>Multiple records found for ISBN: @Model.Book.Isbn</h5>
+                        <p>Select one, and click the Assign button below</p>
+                        <table id="tblVolumes" class="table table-sm table-borderless text-dark birl_background">
+                            @{
                             bool IsOdd = true;
                             int vol = 0;
                             foreach (var volume in Model.Volumes)
                             {
                                 string rowStyle = IsOdd ? "table-primary" : "table-secondary";
                                 string radioid = $"vol{vol}";
-                                <tr class="@rowStyle">
-                                    <td><input type="radio" id="@radioid" name="volume" value="@vol" style="cursor:pointer" /></td>
-                                    <td>@volume.Title</td>
-                                    <td>@volume.Published</td>
-                                    <td>@string.Join("; ", @volume.Authors)</td>
-                                    <td>@volume.Description</td>
-                                    <td>
-                                        <a href="@volume.PreviewLink" target="_blank" title="Preview Book" rel="noreferrer nofollow noopener external">
-                                            <img src="@volume.Thumbnail" style="border-style:inset;" />
-                                        </a>
-                                    </td>
-                                </tr>
+                                        <tr class="@rowStyle">
+                                            <td><input type="radio" id="@radioid" asp-for="SelectedVolume" value="@vol" style="cursor:pointer" /></td>
+                                            <td>@volume.Title</td>
+                                            <td>@volume.Published</td>
+                                            <td>@string.Join("; ", @volume.Authors)</td>
+                                            <td>@volume.Description</td>
+                                            <td>
+                                                <a href="@volume.PreviewLink" target="_blank" title="Preview Book" rel="noreferrer nofollow noopener external">
+                                                    <img src="@volume.Thumbnail" style="border-style:inset;" />
+                                                </a>
+                                            </td>
+                                        </tr>
                                 IsOdd = !IsOdd;
                                 vol++;
                             }
-                        }
-                    </table>
-                    <button id="assignVolume" asp-page-handler="AssignVolume" class="btn btn-primary btn-sm" onclick="setLeaving();" title="Assign selected volume">Assign</button>
-                </div>
+                            }
+                        </table>
+                        <button id="assignVolume" asp-page-handler="AssignVolume" class="btn btn-primary btn-sm" onclick="setLeaving();" title="Assign selected volume">Assign</button>
+                    </div>
             }
         }
         <div class="border-thin">
@@ -307,14 +307,14 @@
     @{
         if (!string.IsNullOrEmpty(Model.msgInfo))
         {
-            <div id="InfoToast" class="toast show fade message" data-bs-autohide="false">
-                <div class="toast-header">
-                    <img src="~/images/google.png" alt="Google Logo" style="height:32px; margin-right:5px;">
-                    <strong class="me-auto">Google Information</strong>
-                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                <div id="InfoToast" class="toast show fade message" data-bs-autohide="false">
+                    <div class="toast-header">
+                        <img src="~/images/google.png" alt="Google Logo" style="height:32px; margin-right:5px;">
+                        <strong class="me-auto">Google Information</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body" style="white-space:pre-line;">@Model.msgInfo</div>
                 </div>
-                <div class="toast-body" style="white-space:pre-line;">@Model.msgInfo</div>
-            </div>
         }
     }
 </div>
