@@ -539,6 +539,10 @@ public class BaseBooksPageModel : BasePageModel
         {
             Volumes = JsonSerializer.Deserialize<BookInfo[]>(jsonString);
         }
+        else //the session storage disappeared.  Refetch the volumes from Google.
+        {
+            Volumes = BookService.SearchISBN(_settings.Google.ApplicationName, _settings.Google.APIKey, ISBN.StripISBN(Book.Isbn), out _);
+        }
 
         if (Volumes!= null && SelectedVolume != null && SelectedVolume < Volumes.Length)
         {
