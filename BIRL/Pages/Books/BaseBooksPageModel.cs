@@ -470,7 +470,7 @@ public class BaseBooksPageModel : BasePageModel
 
         //Rebuild NewAuthors
 
-        string[] theAuthors = NewAuthors.Split(';');
+        string[] theAuthors = NewAuthors.Split(';', StringSplitOptions.TrimEntries);
         NewAuthors = string.Empty;
 
         int i = 0;
@@ -497,6 +497,7 @@ public class BaseBooksPageModel : BasePageModel
     }
     public async Task<IActionResult> OnPostSearchISBNAsync()
     {
+        InitForm();
 
         if (!string.IsNullOrWhiteSpace(Book.Isbn))
         {
@@ -530,15 +531,18 @@ public class BaseBooksPageModel : BasePageModel
     }
     public async Task<IActionResult> OnPostAssignVolumeAsync()
     {
-        InitForm();
-
         await LoadDropListsAsync();
 
         BookInfo volume = null;
-
-        if (SelectedVolume != null)
+        string jsonString = HttpContext.Session.GetString("BookVolumes");
+        if(!string.IsNullOrWhiteSpace(jsonString))
         {
-            Volumes = JsonSerializer.Deserialize<BookInfo[]>(HttpContext.Session.GetString("BookVolumes"));
+            Volumes = JsonSerializer.Deserialize<BookInfo[]>(jsonString);
+        }
+
+        if (Volumes!= null && SelectedVolume != null && SelectedVolume < Volumes.Length)
+        {
+            
             volume = Volumes[(int)SelectedVolume];
 
             if (string.IsNullOrEmpty(Book.Title.Trim()) || Book.Title.Equals("Searching for Title"))
@@ -594,7 +598,7 @@ public class BaseBooksPageModel : BasePageModel
                     string authorFirst = string.Empty;
 
                     //Put the author name in the form "last, first [MI]"
-                    string[] splitted = author.Split(' ');
+                    string[] splitted = author.Split(' ', StringSplitOptions.TrimEntries);
                     if (splitted != null)
                     {
                         authorLast = splitted[^1];
@@ -605,7 +609,7 @@ public class BaseBooksPageModel : BasePageModel
                             authorMI = splitted[1];
                         }
 
-                        string authorName = $"{authorLast}, {authorFirst} {authorMI}".Trim();
+                        string authorName = $"{authorLast}, {authorFirst} {authorMI}";
 
                         string authorSearch = authorName;
 
@@ -658,7 +662,7 @@ public class BaseBooksPageModel : BasePageModel
                             }
                             else
                             {
-                                if (a > 1)
+                                if (a >= 1)
                                 {
                                     NewAuthors += $";{authorName}";
                                 }

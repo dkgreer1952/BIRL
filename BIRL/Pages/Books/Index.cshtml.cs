@@ -365,7 +365,7 @@ public class BooksModel : BasePageModel
             lenList = lastParen - firstParen;
             string Booklists = filter.Substring(firstParen, lenList);
 
-            string[] arBooklists = Booklists.Split(',');
+            string[] arBooklists = Booklists.Split(',', StringSplitOptions.TrimEntries);
 
             StringBuilder sbSelect = new("bookid in (");
 
@@ -391,7 +391,7 @@ public class BooksModel : BasePageModel
             lenList = lastParen - firstParen;
             string Booklists = filter.Substring(firstParen, lenList);
 
-            string[] arBooklists = Booklists.Split(',');
+            string[] arBooklists = Booklists.Split(',', StringSplitOptions.TrimEntries);
 
             StringBuilder sbSelect = new("bookid in ((select distinct (l.bookid) from BOOKSLISTSLINK l " +
                 "where l.listid in (select l2.listid from lists l2 where l2.listname in (");
@@ -416,7 +416,7 @@ public class BooksModel : BasePageModel
             lenList = lastParen - firstParen;
             string Booklists = filter.Substring(firstParen, lenList);
 
-            string[] arBooklists = Booklists.Split(',');
+            string[] arBooklists = Booklists.Split(',', StringSplitOptions.TrimEntries);
 
             StringBuilder sbSelect = new($"bookid in (select b.bookid from BOOKS b where b.ownerid='{OwnerId}' " +
                 $"minus select distinct(l.bookid) from bookslistslink l where l.ownerid='{OwnerId}' " +
@@ -444,7 +444,7 @@ public class BooksModel : BasePageModel
             lenList = lastParen - firstParen;
             string Genres = filter.Substring(firstParen, lenList);
 
-            string[] arGenres = Genres.Split(',');
+            string[] arGenres = Genres.Split(',', StringSplitOptions.TrimEntries);
 
             StringBuilder sbSelect = new("bookid in (");
 
@@ -470,7 +470,7 @@ public class BooksModel : BasePageModel
             lenList = lastParen - firstParen;
             string Genres = filter.Substring(firstParen, lenList);
 
-            string[] arGenres = Genres.Split(',');
+            string[] arGenres = Genres.Split(',', StringSplitOptions.TrimEntries);
 
             StringBuilder sbSelect = new(
                 "bookid in ((select distinct(gl.bookid) from booksgenrelink gl where gl.genreid in (" +
@@ -676,7 +676,7 @@ public class BooksModel : BasePageModel
                 StringBuilder sbFilter = new();
 
                 char[] separators = new char[] { '|', ';' };
-                string[] arFilters = Search.Split(separators);
+                string[] arFilters = Search.Split(separators, StringSplitOptions.TrimEntries);
 
                 //Build the filter syntax.
 

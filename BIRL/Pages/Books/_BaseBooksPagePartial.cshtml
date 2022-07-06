@@ -113,7 +113,7 @@
                 </div>
                 <div class="col-md border-thin px-3 py-1">
                     <div style="border: solid thin;">
-                        <table cellpadding="5" class="book-info center">
+                        <table class="book-info center">
                             <tr>
                                 <th>Assigned Authors</th>
                                 <th>Unassigned Authors</th>
@@ -157,10 +157,11 @@
                         </table>
                         @if (!string.IsNullOrEmpty(Model.NewAuthors))
                         {
-                            <table id="tblNewAuthors" cellpadding="5" class="book-info center">
+                            <input type="hidden" asp-for="NewAuthors" value="@Model.NewAuthors">
+                            <table id="tblNewAuthors" class="book-info center">
                                 <caption>Add Author(s):</caption>
                                 @{
-                                    string[] arNewAuthors = Model.NewAuthors.Split(';');
+                                    string[] arNewAuthors = Model.NewAuthors.Split(';', StringSplitOptions.TrimEntries);
 
                                     foreach (var newauthor in arNewAuthors)
                                     {
@@ -169,13 +170,10 @@
                                                 <td><button onclick="setLeaving();" class="btn btn-sm text-primary bg-transparent" title="Add this author to database & assign" asp-page-handler="NewAuthor" asp-route-author="@newauthor"><i class="fas fa-user-plus"></i></button></td>
                                             </tr>
                                     }
-                                        <tr style="display:none;">
-                                            <td><input type="hidden" asp-for="NewAuthors" value="@Model.NewAuthors"></td>
-                                        </tr>
                                 }
                             </table>
                         }
-                        <table cellpadding="5" class="book-info center">
+                        <table  class="book-info center">
                             <tr>
                                 <th>Assigned Book Lists</th>
                                 <th>Unassigned Booklists</th>
@@ -224,7 +222,7 @@
                                 </td>
                             </tr>
                         </table>
-                        <table cellpadding="5" class="book-info center">
+                        <table class="book-info center">
                             <tr>
                                 <th>Assigned Genres</th>
                                 <th>Unassigned Genres</th>
