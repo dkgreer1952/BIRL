@@ -9,7 +9,7 @@
         <div class="fixed-headers birl_background border-primary p-1" style="width: 100%; ">
             <button onclick="setLeaving();" asp-page-handler="Save" tabindex="21" class="btn btn-primary btn-save btn-sm rounded">Save</button>
             <span onclick="Cancel();" tabindex="22" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
-            <button id="btnRefresh" asp-page-handler="Refresh" style="display:none;" >Refresh</button>
+            <button id="btnRefresh" asp-page-handler="Refresh" style="display:none;">Refresh</button>
             <span class="hide-sm float-end">@Model.Message</span>
             <input type="hidden" asp-for="msgInfo" value="@Model.msgInfo" />
             <input type="hidden" asp-for="Book.PreviewUrl" value="@Model.Book?.PreviewUrl" />
@@ -138,10 +138,11 @@
                                                         dAuthor["AuthorId"] = author.Authorid.ToString();
                                                         dAuthor["OwnerId"] = author.Ownerid;
                                                     }
-
-                                                    <td style="display:none;"><input type="hidden" name="@authorid" value="@author.Authorid" /></td>
-                                                    <td style="display:none;"><input type="hidden" name="@authorname" value="@author.Authorname" /></td>
-                                                    <td style="width:350px;"><a asp-page="/Authors/Edit" asp-all-route-data="dAuthor" target="_blank" title="Edit Author">@author.Authorname</a></td>
+                                                    <td style="width:350px;">
+                                                        <a asp-page="/Authors/Edit" asp-all-route-data="dAuthor" target="_blank" title="Edit Author">@author.Authorname</a>
+                                                        <input type="hidden" name="@authorid" value="@author.Authorid" />
+                                                        <input type="hidden" name="@authorname" value="@author.Authorname" />
+                                                    </td>
                                                     <td><button class="bg-transparent border-0 trash-icon link-danger" asp-page-handler="UnassignAuthor" asp-route-id="@author.Authorid" title="Unassign this author" onclick="setLeaving();"></button></td>
                                                 </tr>
                                             }
@@ -166,15 +167,15 @@
 
                                     foreach (var newauthor in arNewAuthors)
                                     {
-                                                        <tr>
-                                                            <td style="width:250px;">@newauthor</td>
-                                                            <td><button onclick="setLeaving();" class="btn btn-sm text-primary bg-transparent" title="Add this author to database & assign" asp-page-handler="NewAuthor" asp-route-author="@newauthor"><i class="fas fa-user-plus"></i></button></td>
-                                                        </tr>
+                                        <tr>
+                                            <td style="width:250px;">@newauthor</td>
+                                            <td><button onclick="setLeaving();" class="btn btn-sm text-primary bg-transparent" title="Add this author to database & assign" asp-page-handler="NewAuthor" asp-route-author="@newauthor"><i class="fas fa-user-plus"></i></button></td>
+                                        </tr>
                                     }
                                 }
                             </table>
                         }
-                        <table  class="book-info center">
+                        <table class="book-info center">
                             <tr>
                                 <th>Assigned Book Lists</th>
                                 <th>Unassigned Booklists</th>
@@ -201,11 +202,9 @@
                                                     <td style="width:200px;">
                                                         <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="left" data-bs-html="true">@list.ListName</span>
                                                         <input type="hidden" name="@listid" value="@list.Listid" />
-                                                        @{
-                                                            if (list.Added)
-                                                            {
-                                                                                <input type="hidden" name="@addedname" value="Added" />
-                                                            }
+                                                        @if (list.Added)
+                                                        {
+                                                            <input type="hidden" name="@addedname" value="Added" />
                                                         }
                                                     </td>
                                                     <td style="width:150px;"><input type="number" min="0" name="@rankname" class="form-control form-control-sm rounded" style="width:75px;" placeholder="@placeholder" oninput="setDirty();" value="@list.Rank" /></td>
@@ -239,8 +238,10 @@
                                                     @{
                                                         string genreid = $"genre.id.{@genre.Genreid}";
                                                     }
-                                                    <td style="display:none;"><input type="hidden" name="@genreid" value="@genre.Genreid" /></td>
-                                                    <td style="width:350px;">@genre.Genrename</td>
+                                                    <td style="width:350px;">
+                                                        @genre.Genrename
+                                                        <input type="hidden" name="@genreid" value="@genre.Genreid" />
+                                                    </td>
                                                     <td><button class="bg-transparent border-0 trash-icon link-danger" asp-page-handler="UnassignGenre" asp-route-id="@genre.Genreid" title="Unassign this genre" onclick="setLeaving();"></button></td>
                                                 </tr>
                                             }
@@ -262,36 +263,36 @@
         @{
             if (Model.Volumes != null && Model.Volumes.Length > 1)
             {
-                                <div class="border-thin">
-                                    <h5>Multiple records found for ISBN: @Model.Book.Isbn</h5>
-                                    <p>Select one, and click the Assign button below</p>
-                                    <table id="tblVolumes" class="table table-sm table-borderless text-dark birl_background">
-                                        @{
+                <div class="border-thin">
+                    <h5>Multiple records found for ISBN: @Model.Book.Isbn</h5>
+                    <p>Select one, and click the Assign button below</p>
+                    <table id="tblVolumes" class="table table-sm table-borderless text-dark birl_background">
+                        @{
                             bool IsOdd = true;
                             int vol = 0;
                             foreach (var volume in Model.Volumes)
                             {
                                 string rowStyle = IsOdd ? "table-primary" : "table-secondary";
                                 string radioid = $"vol{vol}";
-                                                                <tr class="@rowStyle">
-                                                                    <td><input type="radio" id="@radioid" asp-for="SelectedVolume" value="@vol" style="cursor:pointer" /></td>
-                                                                    <td>@volume.Title</td>
-                                                                    <td>@volume.Published</td>
-                                                                    <td>@string.Join("; ", @volume.Authors)</td>
-                                                                    <td>@volume.Description</td>
-                                                                    <td>
-                                                                        <a href="@volume.PreviewLink" target="_blank" title="Preview Book" rel="noreferrer nofollow noopener external">
-                                                                            <img src="@volume.Thumbnail" style="border-style:inset;" />
-                                                                        </a>
-                                                                    </td>
-                                                                </tr>
+                                <tr class="@rowStyle">
+                                    <td><input type="radio" id="@radioid" asp-for="SelectedVolume" value="@vol" style="cursor:pointer" /></td>
+                                    <td>@volume.Title</td>
+                                    <td>@volume.Published</td>
+                                    <td>@string.Join("; ", @volume.Authors)</td>
+                                    <td>@volume.Description</td>
+                                    <td>
+                                        <a href="@volume.PreviewLink" target="_blank" title="Preview Book" rel="noreferrer nofollow noopener external">
+                                            <img src="@volume.Thumbnail" style="border-style:inset;" />
+                                        </a>
+                                    </td>
+                                </tr>
                                 IsOdd = !IsOdd;
                                 vol++;
                             }
-                                        }
-                                    </table>
-                                    <button id="assignVolume" asp-page-handler="AssignVolume" class="btn btn-primary btn-sm" onclick="setLeaving();" title="Assign selected volume">Assign</button>
-                                </div>
+                        }
+                    </table>
+                    <button id="assignVolume" asp-page-handler="AssignVolume" class="btn btn-primary btn-sm" onclick="setLeaving();" title="Assign selected volume">Assign</button>
+                </div>
             }
         }
         <div class="border-thin">
@@ -306,14 +307,14 @@
     @{
         if (!string.IsNullOrEmpty(Model.msgInfo))
         {
-                            <div id="InfoToast" class="toast show fade message" data-bs-autohide="false">
-                                <div class="toast-header">
-                                    <img src="~/images/google.png" alt="Google Logo" style="height:32px; margin-right:5px;">
-                                    <strong class="me-auto">Google Information</strong>
-                                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-                                </div>
-                                <div class="toast-body" style="white-space:pre-line;">@Model.msgInfo</div>
-                            </div>
+            <div id="InfoToast" class="toast show fade message" data-bs-autohide="false">
+                <div class="toast-header">
+                    <img src="~/images/google.png" alt="Google Logo" style="height:32px; margin-right:5px;">
+                    <strong class="me-auto">Google Information</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body" style="white-space:pre-line;">@Model.msgInfo</div>
+            </div>
         }
     }
 </div>
