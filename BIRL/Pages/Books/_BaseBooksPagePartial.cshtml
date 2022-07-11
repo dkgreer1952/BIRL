@@ -140,6 +140,7 @@
                                                         <a asp-page="/Authors/Edit" asp-all-route-data="dAuthor" target="_blank" title="Edit Author">@author.Authorname</a>
                                                         <input type="hidden" asp-for="AssignedAuthors[a].Authorid" value="@author.Authorid" />
                                                         <input type="hidden" asp-for="AssignedAuthors[a].Authorname" value="@author.Authorname" />
+                                                        <input type="hidden" asp-for="AssignedAuthors[a].Ownerid" value="@author.Ownerid" />
                                                     </td>
                                                     <td><button class="bg-transparent border-0 trash-icon link-danger" asp-page-handler="UnassignAuthor" asp-route-id="@author.Authorid" title="Unassign this author" onclick="setLeaving();"></button></td>
                                                 </tr>
