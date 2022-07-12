@@ -157,7 +157,7 @@ public class TitleSearchModel : BasePageModel
                     Items.Add(new SearchResult
                     {
                         Title = book.Title,
-                        ISBN = book.ISBN,
+                        ISBN = book.Isbns != null ? string.Join("; ", book.Isbns) : string.Empty,
                         Author = Authors,
                         Description = book.Description,
                         Thumbnail_URL = book.Thumbnail,
@@ -210,7 +210,7 @@ public class TitleSearchModel : BasePageModel
                     Items.Add(new SearchResult
                     {
                         Title = book.Title,
-                        ISBN = book.ISBN,
+                        ISBN = book.Isbns != null ? string.Join("; ", book.Isbns) : string.Empty,
                         Author = Authors,
                         Description = book.Description,
                         Thumbnail_URL = book.Thumbnail,

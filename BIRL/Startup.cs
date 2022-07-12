@@ -1,6 +1,5 @@
 global using BIRL.Models;
 global using Microsoft.EntityFrameworkCore;
-global using Microsoft.Extensions.Configuration;
 
 // Site security references to investigate
 // https://stackoverflow.com/questions/48113243/asp-net-core-authorize-ad-groups-through-web-config
@@ -34,7 +33,6 @@ public class AppSettings
     public int DataOwnerExpiration { get; set; }
     public BIRL_Authentication Authentication { get; set; }
     public BIRL_Google Google { get; set; }
-    public int SessionExpireMins { get; set; }
     public int AuthorsFetchSize { get; set; }
     public int ListsToReport { get; set; }
 }
@@ -61,11 +59,6 @@ public class Startup
 
         services.AddRazorPages();
 
-        services.AddSession(options =>
-        options.IdleTimeout = TimeSpan.FromMinutes(Configuration.GetSection("AppSettings").Get<AppSettings>().SessionExpireMins)
-        );
-        services.AddMemoryCache();
-
     }
 
     // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -84,7 +77,6 @@ public class Startup
             app.UseHsts();
         }
 
-        app.UseSession();
         app.UseHttpsRedirection();
         app.UseStaticFiles();
         app.UseStatusCodePagesWithReExecute("/errors/{0}");
