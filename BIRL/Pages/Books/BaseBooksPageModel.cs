@@ -392,26 +392,19 @@ public class BaseBooksPageModel : BasePageModel
     {
         if (!string.IsNullOrWhiteSpace(Book.Isbn))
         {
-            if (ISBN.IsValid(Book.Isbn, out string ISBNError))
-            {
-                Volumes = BookService.SearchISBN(_settings.Google.ApplicationName, _settings.Google.APIKey, ISBN.StripISBN(Book.Isbn), out ISBNError);
+            Volumes = BookService.SearchISBN(_settings.Google.ApplicationName, _settings.Google.APIKey, ISBN.StripISBN(Book.Isbn), out string ISBNError);
 
-                if (!string.IsNullOrEmpty(ISBNError))
-                {
-                    ModelState.AddModelError("Book.Isbn", ISBNError);
-                }
-                else if (Volumes != null)
-                {
-                    if (Volumes.Length == 1)
-                    {
-                        SelectedVolume = 0;
-                        await OnPostAssignVolumeAsync();
-                    }
-                }
-            }
-            else
+            if (!string.IsNullOrEmpty(ISBNError))
             {
                 ModelState.AddModelError("Book.Isbn", ISBNError);
+            }
+            else if (Volumes != null)
+            {
+                if (Volumes.Length == 1)
+                {
+                    SelectedVolume = 0;
+                    await OnPostAssignVolumeAsync();
+                }
             }
         }
 
@@ -424,9 +417,9 @@ public class BaseBooksPageModel : BasePageModel
 
         BookInfo volume = null;
 
-        if (Volumes!= null && SelectedVolume != null && SelectedVolume < Volumes.Length)
+        if (Volumes != null && SelectedVolume != null && SelectedVolume < Volumes.Length)
         {
-            
+
             volume = Volumes[(int)SelectedVolume];
 
             if (string.IsNullOrEmpty(Book.Title.Trim()) || Book.Title.Equals("Searching for Title"))
@@ -579,7 +572,7 @@ public class BaseBooksPageModel : BasePageModel
                 isEBook = volume.IsEBook.ToString();
             }
 
-            string Authors = volume.Authors != null ? string.Join(", ", volume.Authors): string.Empty;
+            string Authors = volume.Authors != null ? string.Join(", ", volume.Authors) : string.Empty;
             string Genres = volume.Genres != null ? string.Join(", ", volume.Genres) : string.Empty;
 
             msgInfo = $"Title: {volume.Title}\r\nAuthor(s): {Authors}\r\nGenre(s): {Genres}\r\nEBook: {isEBook}";
