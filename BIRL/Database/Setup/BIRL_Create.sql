@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, July 3, 2022
+prompt Created by keith on Saturday, July 16, 2022
 set define off
 spool BIRL_Create.log
 
@@ -266,7 +266,7 @@ prompt
 create table GENRES
 (
   genreid    NUMBER(10) not null,
-  genrename  VARCHAR2(25) not null,
+  genrename  VARCHAR2(35) not null,
   ownerid    NVARCHAR2(256) not null,
   createdate DATE,
   moddate    DATE
@@ -283,7 +283,7 @@ tablespace USERS
     maxextents unlimited
   );
 create unique index UK_GENRE on GENRES (UPPER(GENRENAME), OWNERID)
-  tablespace INDX
+  tablespace USERS
   pctfree 10
   initrans 2
   maxtrans 255
@@ -308,9 +308,6 @@ alter table GENRES
     minextents 1
     maxextents unlimited
   );
-alter table GENRES
-  add constraint CHK_GENRE
-  check (regexp_like(genrename, '^[a-zA-Z][0-9a-zA-Z\ ]+'));
 grant select, insert, update, delete, alter on GENRES to BIRL_RW_ROLE;
 grant select, insert, update, delete on GENRES to KATHY;
 grant select, insert, update, delete on GENRES to KEITH;
@@ -412,9 +409,6 @@ alter table LISTS
     minextents 1
     maxextents unlimited
   );
-alter table LISTS
-  add constraint CHK_LISTS
-  check (regexp_like(listname, '^[a-zA-Z][0-9a-zA-Z]+$'));
 grant select, insert, update, delete, alter on LISTS to BIRL_RW_ROLE;
 grant select, insert, update, delete on LISTS to KATHY;
 grant select, insert, update, delete on LISTS to KEITH;

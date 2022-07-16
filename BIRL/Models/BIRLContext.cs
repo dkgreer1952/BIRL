@@ -679,7 +679,7 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Genrename)
                 .IsRequired()
-                .HasMaxLength(25)
+                .HasMaxLength(35)
                 .IsUnicode(false)
                 .ValueGeneratedOnAdd()
                 .HasColumnName("GENRENAME");
