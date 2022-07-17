@@ -12,6 +12,7 @@ public class ColumnSort
     public string DescSort { get; set; }
 }
 
+[BindProperties]
 public class IndexModel : BasePageModel
 {
     public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
@@ -19,7 +20,8 @@ public class IndexModel : BasePageModel
     {
     }
 
-    public List<string> Cols = new()
+    #region Properties
+    private readonly string[] Cols = 
     {
         "DEFAULT",
         "BOOKID",
@@ -34,31 +36,16 @@ public class IndexModel : BasePageModel
         "ACQUIRED",
         "READ"
     };
-
-    public List<ColumnSort> SortList;
-    public List<Filter> FilterList;
-
-    [BindProperty(SupportsGet = true)]
+    public List<ColumnSort> SortList { get; set; }
+    public List<Filter> FilterList { get; set; }
     public bool chkDescriptions { get; set; }
-
-    [BindProperty(SupportsGet = true)]
     public string showOptions { get; set; }
-
-    [BindProperty(SupportsGet = true)]
     public string showFilterExamples { get; set; }
-
-    [BindProperty(SupportsGet = true)]
     public string Banner { get; set; }
-
-    [BindProperty(SupportsGet = true)]
     public string RowNum { get; set; }
-
-    [BindProperty(SupportsGet = true)]
     public string ScrollPos { get; set; }
-
-    [BindProperty(SupportsGet = true)]
     public string FormOwner { get; set; }
-
+    #endregion
 
     //Initial load
     public async Task<IActionResult> OnGetAsync()
@@ -151,49 +138,9 @@ public class IndexModel : BasePageModel
         return Page();
     }
 
-    protected void InitForm()
-    {
-        FilterList = new List<Filter>();
-        SortList = new List<ColumnSort>();
-
-
-        //Reload the content from the form values submitted
-        foreach (var key in Request.Form.Keys)
-        {
-            if (key.StartsWith("filter.filterid"))
-            {
-                int filterid = int.Parse(Request.Form[key]);
-                string filterdescription = Request.Form[$"filter.description.{filterid}"].ToString().Trim();
-                string filterquery = Request.Form[$"filter.query.{filterid}"].ToString().Trim();
-
-                FilterList.Add(new Filter
-                {
-                    Filterid = filterid,
-                    Description = filterdescription,
-                    Query = filterquery
-                });
-            }
-            else if (key.StartsWith("sort.name"))
-            {
-                string sortname = Request.Form[key];
-                string sortasc = Request.Form[$"sort.{sortname}.asc"];
-                string sortdesc = Request.Form[$"sort.{sortname}.desc"];
-
-                SortList.Add(new ColumnSort
-                {
-                    ColumnName = sortname,
-                    AscSort = sortasc,
-                    DescSort = sortdesc
-                });
-            }
-        }
-    }
-
     #region Handlers
     public async Task<IActionResult> OnPostSaveAsync()
     {
-        InitForm();
-
         //Make sure we don't have any duplicate filter descriptions before proceeding
 
         TextInfo textInfo = new CultureInfo("en-US", false).TextInfo;
@@ -229,7 +176,7 @@ public class IndexModel : BasePageModel
             {
                 _context.Filters.Add(new Filter
                 {
-                    Filterid = filter.Filterid + 1,
+                    Filterid = filter.Filterid + 1, //Entity Framework will not tolerate an id value of 0
                     Description = filter.Description,
                     Query = filter.Query,
                     Ownerid = FormOwner
@@ -320,8 +267,6 @@ public class IndexModel : BasePageModel
     }
     public void OnPostAddRow(int iRow)
     {
-        InitForm();
-
         //Rows are zero-based.  Insert a row below this one
 
         if (iRow == -1)
@@ -354,38 +299,40 @@ public class IndexModel : BasePageModel
                 filter.Filterid = i++;
             }
         }
+
+        ModelState.Clear();
     }
     public void OnPostDelRow(int iRow)
     {
-        InitForm();
-
         //Rows are zero-based.  Delete this row
         FilterList.RemoveAt(iRow);
+
+        ModelState.Clear();
 
     }
     public void OnPostRowUp(int iRow)
     {
-        InitForm();
-
         //Rows are zero-based.  Move this row up
         FilterList[iRow].Filterid = iRow - 1;
         FilterList[iRow - 1].Filterid = iRow;
 
         FilterList.Sort((a, b) => a.Filterid.CompareTo(b.Filterid));
+
+        ModelState.Clear();
     }
     public void OnPostRowDown(int iRow)
     {
-        InitForm();
-
         //Rows are zero-based.  Move this row down
         FilterList[iRow].Filterid = iRow + 1;
         FilterList[iRow + 1].Filterid = iRow;
 
         FilterList.Sort((a, b) => a.Filterid.CompareTo(b.Filterid));
+
+        ModelState.Clear();
     }
     public void OnPostToggleOptions()
     {
-        InitForm();
+        ModelState.Clear();
     }
     #endregion
 }
