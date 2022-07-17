@@ -283,7 +283,7 @@ tablespace USERS
     maxextents unlimited
   );
 create unique index UK_GENRE on GENRES (UPPER(GENRENAME), OWNERID)
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
