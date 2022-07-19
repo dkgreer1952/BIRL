@@ -53,7 +53,7 @@ public class BasePageModel : PageModel
             }
         }
 
-        await  base.OnPageHandlerExecutionAsync(context, next);
+        await base.OnPageHandlerExecutionAsync(context, next);
     }
 
     public string ErrorMsg;
@@ -130,7 +130,7 @@ public class BasePageModel : PageModel
         {
             msgBanner = qryBanner.FirstOrDefault();
         }
-        catch(DbException ex)
+        catch (DbException ex)
         {
             ErrorMsg = ex.Message;
         }
@@ -141,11 +141,36 @@ public class BasePageModel : PageModel
         IsDirty = true;
     }
 
-    public string SortIndicator(string order, string asc, string desc)
+    public enum SortType
     {
-        if (order == asc) return "colasc";
-        else if (order == desc) return "coldesc";
-        else return string.Empty;
+        Generic,
+        Alpha,
+        Numeric
+    }
+
+    public string SortIndicator(SortType type, string order, string asc, string desc)
+    {
+        string style;
+
+        if (type == SortType.Alpha)
+        {
+            if (order == asc) style = "up-alpha";
+            else if (order == desc) style = "down-alpha";
+            else style = string.Empty;
+        }
+        else if (type == SortType.Numeric)
+        {
+            if (order == asc) style = "up-numeric";
+            else if (order == desc) style = "down-numeric";
+            else style = string.Empty;
+        }
+        else
+        {
+            if (order == asc) style = "up";
+            else if (order == desc) style = "down";
+            else style = string.Empty;
+        }
+        return style;
     }
 
 }
