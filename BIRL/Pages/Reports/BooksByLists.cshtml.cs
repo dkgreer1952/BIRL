@@ -36,6 +36,8 @@ public class BooksByListsModel : BasePageModel
     [BindProperty(SupportsGet = true)]
     public string sortOrder { get; set; }
 
+    [BindProperty(SupportsGet = true)]
+    public int NumLists { get; set; } = 1;
     public string BookIDSort { get; set; } = ColSort.BookID_Asc_Sort;
     public string TitleSort { get; set; } = ColSort.Title_Asc_Sort;
     public string AuthorSort { get; set; } = ColSort.Author_Asc_Sort;
@@ -48,8 +50,6 @@ public class BooksByListsModel : BasePageModel
 
     public int numBooks { get; set; }
 
-    [BindProperty(SupportsGet = true)]
-    public int NumLists { get; set; } = 1;
 
     public BooksByListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
@@ -83,7 +83,7 @@ public class BooksByListsModel : BasePageModel
         {
             qryReport = qryReport.Where(i => i.Read == null);
         }
-        else if(ReadType == HaveReadType.Yes)
+        else if (ReadType == HaveReadType.Yes)
         {
             qryReport = qryReport.Where(i => i.Read != null);
         }
@@ -131,12 +131,12 @@ public class BooksByListsModel : BasePageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
         return await OnGetAsync();
     }
 
-    public async Task<IActionResult> OnPostExport()
+    public async Task<IActionResult> OnPostExportAsync()
     {
         await OnGetAsync(); //Get the data
 
