@@ -594,7 +594,20 @@ public class BooksModel : BasePageModel
             c.ConfigKey.Equals("BOOKS"))
             .FirstOrDefault();
 
-        filter.ConfigValue = SelectedFilter;
+        if (filter == null)
+        {
+            _context.Birlconfigs.Add(new()
+            {
+                Configcategory = "FILTER",
+                ConfigKey = "BOOKS",
+                Ownerid = ConfigOwner,
+                ConfigValue = SelectedFilter
+            });
+        }
+        else
+        {
+            filter.ConfigValue = SelectedFilter;
+        }
 
         await _context.SaveChangesAsync();
 
