@@ -119,9 +119,10 @@ input[type="submit"]:hover, input[type="submit"]:focus, input[type="submit"]:act
     padding-right: 3px;
 }
 
-.link-primary {
+span.link-span {
     cursor: pointer;
     background: none;
+    color: inherit;
     border: none;
     white-space: pre-line;
     word-wrap: break-word;
@@ -129,6 +130,10 @@ input[type="submit"]:hover, input[type="submit"]:focus, input[type="submit"]:act
     vertical-align: top;
     display: block;
 }
+
+    span.link-span:hover {
+        color: cornflowerblue;
+    }
 
 .border-top {
     border-top: 1px solid #e5e5e5;
@@ -282,6 +287,8 @@ table a {
 
 .trash-icon {
     color: red;
+    background: none;
+    border: none;
 }
 
     .trash-icon:hover {
