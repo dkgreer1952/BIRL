@@ -32,6 +32,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <_ContentIncludedByDefault Remove="wwwroot\css\spacelab.css" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Areas\Identity\Pages\Admin\" />
     <Folder Include="wwwroot\Public\" />
   </ItemGroup>
