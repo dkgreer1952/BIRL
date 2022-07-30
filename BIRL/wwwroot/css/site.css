@@ -1,7 +1,14 @@
 ﻿/* Please see documentation at https://docs.microsoft.com/aspnet/core/client-side/bundling-and-minification
 for details on configuring this project to bundle and minify static web assets. */
 
-@import url(spacelab.css);
+@import url(pulse.css);
+
+/* This is to ensure proper rendering of Font Awesome icons */
+.icon::before {
+    display: inline-block;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+}
 
 nav.navbar {
     z-index: 3;
@@ -89,25 +96,22 @@ input[type="submit"]:hover, input[type="submit"]:focus, input[type="submit"]:act
 }
 
 .btn-save::before {
+    font: var(--fa-font-solid);
     content: "\f1c0";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
     font-size: larger;
     padding-right: 3px;
 }
 
 .btn-delete::before {
+    font: var(--fa-font-solid);
     content: "\f2ed";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
     font-size: larger;
     padding-right: 3px;
 }
 
 .btn-cancel:before {
+    font: var(--fa-font-solid);
     content: "\f0e2";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
     font-size: larger;
     padding-right: 3px;
 }
@@ -223,45 +227,39 @@ table a {
 }
 
 /* Ascending / Descending indicators */
-.up:after {
+.up::after {
+    font: var(--fa-font-solid);
     content: "\f062";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
     padding-left: 3px;
 }
 
-.down:after {
+.down::after {
+    font: var(--fa-font-solid);
     content: "\f063";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
     padding-left: 3px;
 }
 
-.up-alpha:after {
+.up-alpha::after {
+    font: var(--fa-font-solid);
     content: "\f15e";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
     padding-left: 3px;
 }
 
-.down-alpha:after {
+.down-alpha::after {
+    font: var(--fa-font-solid);
     content: "\f881";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
     padding-left: 3px;
 }
 
 .up-numeric:after {
+    font: var(--fa-font-solid);
     content: "\f163";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
     padding-left: 3px;
 }
 
-.down-numeric:after {
+.down-numeric::after {
+    font: var(--fa-font-solid);
     content: "\f886";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
     padding-left: 3px;
 }
 
@@ -272,6 +270,11 @@ table a {
     margin:0;
     padding:0;
 }
+
+    .btn-wiki::before {
+        font: var(--fa-font-brands);
+        content: "\f266";
+    }
 
     .btn-wiki:hover {
         -o-transform: scale(1.2);
@@ -287,14 +290,13 @@ table a {
     border: none;
 }
 
-    .trash-icon:hover {
-        color: red;
-        font-weight: bold;
+    .trash-icon::before {
+        font: var(--fa-font-solid);
+        content: "\f2ed";
     }
 
-    .trash-icon::after {
-        content: "\f2ed";
-        font-family: "Font Awesome 6 Free";
+    .trash-icon:hover {
+        color: darkred;
     }
 
 .border-thin {
@@ -424,8 +426,7 @@ label.custom-checkbox {
 
     /* Place a check in the box in the current text color*/
     label.custom-checkbox input[type="checkbox"]:checked + span::before {
-        font-family: "Font Awesome 6 Free";
-        font-weight: 900;
+        font: var(--fa-font-solid);
         content: '\f00c';
     }
 
