@@ -372,7 +372,11 @@
                                     @book.Lists[0].Rank
                                 }
                             </td>
-                            <td><a class="trash-icon" asp-page="./Delete" asp-all-route-data="dBook" target="_blank" title="Delete book"></a></td>
+                            <td>
+                                <div class="clearfix">
+                                    <a class="btn-trash float-end text-danger" asp-page="./Delete" asp-all-route-data="dBook" target="_blank" title="Delete book"></a>
+                                </div>
+                            </td>
                         </tr>
                         IsOdd = !IsOdd;
                     }
