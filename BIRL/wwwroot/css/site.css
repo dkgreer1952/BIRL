@@ -286,6 +286,7 @@ table a {
 
 .btn-trash {
     cursor: pointer;
+    color: var(--bs-danger);
     background: none;
     border: none;
     margin: 0;
@@ -299,6 +300,7 @@ table a {
     }
 
     .btn-trash:hover {
+        color: var(--bs-danger);
         -o-transform: scale(1.2);
         -moz-transform: scale(1.2);
         -webkit-transform: scale(1.2);
