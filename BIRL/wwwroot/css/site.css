@@ -267,8 +267,8 @@ table a {
     cursor: pointer;
     background: none;
     border: none;
-    margin:0;
-    padding:0;
+    margin: 0;
+    padding: 0;
 }
 
     .btn-wiki::before {
@@ -451,9 +451,13 @@ label.custom-checkbox {
         margin-bottom: auto;
     }*/
 
-.ExcelButton:hover {
-    filter: brightness(80%);
+.ExcelButton {
+    filter: brightness(85%);
 }
+
+    .ExcelButton:hover {
+        filter: brightness(100%);
+    }
 
 
 /* Customized search box*/
