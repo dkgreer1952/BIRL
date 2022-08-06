@@ -39,407 +39,405 @@ html {
 body {
     padding-top: 60px;
     padding-bottom: 20px;
-    font-family: Verdana, Arial, sans-serif !important;
+    --bs-body-font-family: Verdana, var(--bs-font-sans-serif);
+    --bs-body-bg: var(--birl-bg-theme);
 }
 
-/* Set some basic padding to keep content from hitting the edges */
-.body-content {
-    padding-left: 15px;
-    padding-right: 15px;
-}
-
-/* For applying borders to table cells for diagnostic purposes */
-.diag-borders, .diag-borders {
-    border-style: solid;
-    border-width: thin;
-}
-
-th {
-    white-space: nowrap;
-}
-
-/* Set widths on the form inputs since otherwise they're 100% wide */
-input[type="text"],
-input[type="password"],
-input[type="email"],
-input[type="tel"],
-input[type="select"] {
-    /*max-width: 280px;*/
-}
-
-textarea {
-    cursor: auto;
-}
-
-    textarea:read-only {
-        background-color: #eeeeee !important;
+    /* Set some basic padding to keep content from hitting the edges */
+    .body-content {
+        padding-left: 15px;
+        padding-right: 15px;
     }
 
-    textarea:focus {
-        outline: none;
+    /* For applying borders to table cells for diagnostic purposes */
+    .diag-borders, .diag-borders {
+        border-style: solid;
+        border-width: thin;
     }
 
-input[type="submit"]:hover, input[type="submit"]:focus, input[type="submit"]:active {
-    -o-transform: scale(1.1);
-    -moz-transform: scale(1.1);
-    -webkit-transform: scale(1.1);
-    -ms-transform: scale(1.1);
-    transform: scale(1.1);
-}
-
-.btn:hover {
-    -o-transform: scale(1.1);
-    -moz-transform: scale(1.1);
-    -webkit-transform: scale(1.1);
-    -ms-transform: scale(1.1);
-    transform: scale(1.1);
-}
-
-.btn-save::before {
-    font: var(--fa-font-solid);
-    content: "\f1c0";
-    font-size: larger;
-    padding-right: 3px;
-}
-
-.btn-delete::before {
-    font: var(--fa-font-solid);
-    content: "\f2ed";
-    font-size: larger;
-    padding-right: 3px;
-}
-
-.btn-cancel:before {
-    font: var(--fa-font-solid);
-    content: "\f0e2";
-    font-size: larger;
-    padding-right: 3px;
-}
-
-span.link-span {
-    cursor: pointer;
-    background: none;
-    color: inherit;
-    border: none;
-    white-space: pre-line;
-    word-wrap: break-word;
-    text-align: left;
-    vertical-align: top;
-}
-
-    span.link-span:hover {
-        color: var(--thumb-theme);
+    th {
+        white-space: nowrap;
     }
 
-.border-top {
-    border-top: 1px solid #e5e5e5;
-}
-
-.border-bottom {
-    border-bottom: 1px solid #e5e5e5;
-}
-
-.box-shadow {
-    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
-}
-
-button.accept-policy {
-    font-size: 1rem;
-    line-height: inherit;
-}
-
-.center {
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.birl_background {
-    background: var(--birl-bg-theme);
-}
-
-/* Add a bottom border to each adjacent table within the bordered div, except the last table */
-.book-info {
-    width: 100%;
-    border-bottom: solid thin;
-}
-
-    .book-info:last-child {
-        border-bottom: none;
+    /* Set widths on the form inputs since otherwise they're 100% wide */
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="select"] {
+        /*max-width: 280px;*/
     }
 
-/* Hide specified elements for anything smaller than desktop */
-@media (max-width: 1199.98px) {
-    .hide-xl {
-        display: none;
-        width: 0;
-        height: 0;
-        opacity: 0;
-        visibility: collapse;
-    }
-}
-
-/* Hide specified elements for tablets in portrait and smaller */
-@media (max-width: 991.98px) {
-    .hide-lg {
-        display: none;
-        width: 0;
-        height: 0;
-        opacity: 0;
-        visibility: collapse;
-    }
-}
-
-/* Hide elements for smartphones in landscape and smaller */
-@media (max-width: 767.98px) {
-    .hide-md {
-        display: none;
-        width: 0;
-        height: 0;
-        opacity: 0;
-        visibility: collapse;
-    }
-}
-
-/* Hide elements for smartphones in portrait */
-@media (max-width:575.98px) {
-    .hide-sm {
-        display: none;
-        width: 0;
-        height: 0;
-        opacity: 0;
-        visibility: collapse;
-    }
-}
-
-/* Toast messages */
-.message {
-    position: fixed;
-    right: 0;
-    top: 60px;
-    width: 300px;
-    padding: 5px;
-    z-index: 2; /*Overlay the navbar*/
-}
-
-/* No underlines on links within tables */
-table a {
-    text-decoration: none;
-}
-
-/* Ascending / Descending indicators */
-.up::after {
-    font: var(--fa-font-solid);
-    content: "\f062";
-    padding-left: 3px;
-}
-
-.down::after {
-    font: var(--fa-font-solid);
-    content: "\f063";
-    padding-left: 3px;
-}
-
-.up-alpha::after {
-    font: var(--fa-font-solid);
-    content: "\f15e";
-    padding-left: 3px;
-}
-
-.down-alpha::after {
-    font: var(--fa-font-solid);
-    content: "\f881";
-    padding-left: 3px;
-}
-
-.up-numeric:after {
-    font: var(--fa-font-solid);
-    content: "\f163";
-    padding-left: 3px;
-}
-
-.down-numeric::after {
-    font: var(--fa-font-solid);
-    content: "\f886";
-    padding-left: 3px;
-}
-
-.btn-wiki {
-    cursor: pointer;
-    background: none;
-    border: none;
-    margin: 0;
-    padding: 0;
-}
-
-    .btn-wiki::before {
-        font: var(--fa-font-brands);
-        content: "\f266";
+    textarea {
+        cursor: auto;
     }
 
-    .btn-wiki:hover {
-        -o-transform: scale(1.2);
-        -moz-transform: scale(1.2);
-        -webkit-transform: scale(1.2);
-        -ms-transform: scale(1.2);
-        transform: scale(1.2);
+        textarea:read-only {
+            background-color: #eeeeee !important;
+        }
+
+        textarea:focus {
+            outline: none;
+        }
+
+    input[type="submit"]:hover, input[type="submit"]:focus, input[type="submit"]:active {
+        -o-transform: scale(1.1);
+        -moz-transform: scale(1.1);
+        -webkit-transform: scale(1.1);
+        -ms-transform: scale(1.1);
+        transform: scale(1.1);
     }
 
-.btn-trash {
-    cursor: pointer;
-    background: none;
-    border: none;
-    margin: 0;
-    padding: 0;
-    display: inline-block; /* Enable the animation in hover since this class is used in an <a> element */
-}
+    .btn:hover {
+        -o-transform: scale(1.1);
+        -moz-transform: scale(1.1);
+        -webkit-transform: scale(1.1);
+        -ms-transform: scale(1.1);
+        transform: scale(1.1);
+    }
 
-    .btn-trash::before {
+    .btn-save::before {
+        font: var(--fa-font-solid);
+        content: "\f1c0";
+        font-size: larger;
+        padding-right: 3px;
+    }
+
+    .btn-delete::before {
         font: var(--fa-font-solid);
         content: "\f2ed";
-        color: var(--bs-danger);
+        font-size: larger;
+        padding-right: 3px;
     }
 
-    .btn-trash:hover {
-        -o-transform: scale(1.2);
-        -moz-transform: scale(1.2);
-        -webkit-transform: scale(1.2);
-        -ms-transform: scale(1.2);
-        transform: scale(1.2);
+    .btn-cancel:before {
+        font: var(--fa-font-solid);
+        content: "\f0e2";
+        font-size: larger;
+        padding-right: 3px;
     }
 
-.border-thin {
-    /*https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow*/
-    /*https://developer.mozilla.org/en-US/docs/Web/CSS/color_value*/
-    /*box-shadow:-.5px -.5px 0 .5px gray, inset -1px -1px 0 0 gray;*/
-    border: solid;
-    border-width: thin;
-    margin-left: -1px;
-    margin-top: -1px;
-}
+    span.link-span {
+        cursor: pointer;
+        background: none;
+        color: inherit;
+        border: none;
+        white-space: pre-line;
+        word-wrap: break-word;
+        text-align: left;
+        vertical-align: top;
+    }
 
-div.center {
-    margin-left: auto;
-    margin-right: auto;
-}
+        span.link-span:hover {
+            color: var(--bs-link-hover-color);
+        }
 
-.left-style {
-    text-align: right;
-    vertical-align: middle;
-    padding-right: 5px;
-}
+    .border-top {
+        border-top: 1px solid #e5e5e5;
+    }
 
-.top-border {
-    border-top-width: 2px;
-    border-top-style: solid;
-}
+    .border-bottom {
+        border-bottom: 1px solid #e5e5e5;
+    }
 
-.bottom-border {
-    border-bottom-width: 2px;
-    border-bottom-style: solid;
-}
+    .box-shadow {
+        box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+    }
 
-.left-border {
-    border-left-width: 2px;
-    border-left-style: solid;
-}
+    button.accept-policy {
+        font-size: 1rem;
+        line-height: inherit;
+    }
 
-.right-border {
-    border-right-width: 2px;
-    border-right-style: solid;
-}
+    .center {
+        margin-left: auto;
+        margin-right: auto;
+    }
 
-.margin-lr-0 {
-    margin-left: 0;
-    margin-right: 0;
-    padding: 0;
-}
+    /* Add a bottom border to each adjacent table within the bordered div, except the last table */
+    .book-info {
+        width: 100%;
+        border-bottom: solid thin;
+    }
 
-.imgmargin {
-    float: right;
-    vertical-align: middle;
-}
+        .book-info:last-child {
+            border-bottom: none;
+        }
 
-table caption {
-    caption-side: top;
-    background: inherit;
-    color: inherit;
-    font-weight: bold;
-    margin-left: 5px;
-}
+    /* Hide specified elements for anything smaller than desktop */
+    @media (max-width: 1199.98px) {
+        .hide-xl {
+            display: none;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            visibility: collapse;
+        }
+    }
 
-.fixed-headers {
-    position: fixed;
-    top: 50px;
-    width: 100%;
-    height: auto;
-    overflow: auto;
-    padding: 5px;
-    z-index: 2;
-}
+    /* Hide specified elements for tablets in portrait and smaller */
+    @media (max-width: 991.98px) {
+        .hide-lg {
+            display: none;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            visibility: collapse;
+        }
+    }
 
-@media (min-width: 768px) {
+    /* Hide elements for smartphones in landscape and smaller */
+    @media (max-width: 767.98px) {
+        .hide-md {
+            display: none;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            visibility: collapse;
+        }
+    }
+
+    /* Hide elements for smartphones in portrait */
+    @media (max-width:575.98px) {
+        .hide-sm {
+            display: none;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            visibility: collapse;
+        }
+    }
+
+    /* Toast messages */
+    .message {
+        position: fixed;
+        right: 0;
+        top: 60px;
+        width: 300px;
+        padding: 5px;
+        z-index: 2; /*Overlay the navbar*/
+    }
+
+    /* No underlines on links within tables */
+    table a {
+        text-decoration: none;
+    }
+
+    /* Ascending / Descending indicators */
+    .up::after {
+        font: var(--fa-font-solid);
+        content: "\f062";
+        padding-left: 3px;
+    }
+
+    .down::after {
+        font: var(--fa-font-solid);
+        content: "\f063";
+        padding-left: 3px;
+    }
+
+    .up-alpha::after {
+        font: var(--fa-font-solid);
+        content: "\f15e";
+        padding-left: 3px;
+    }
+
+    .down-alpha::after {
+        font: var(--fa-font-solid);
+        content: "\f881";
+        padding-left: 3px;
+    }
+
+    .up-numeric:after {
+        font: var(--fa-font-solid);
+        content: "\f163";
+        padding-left: 3px;
+    }
+
+    .down-numeric::after {
+        font: var(--fa-font-solid);
+        content: "\f886";
+        padding-left: 3px;
+    }
+
+    .btn-wiki {
+        cursor: pointer;
+        background: none;
+        border: none;
+        margin: 0;
+        padding: 0;
+    }
+
+        .btn-wiki::before {
+            font: var(--fa-font-brands);
+            content: "\f266";
+        }
+
+        .btn-wiki:hover {
+            -o-transform: scale(1.2);
+            -moz-transform: scale(1.2);
+            -webkit-transform: scale(1.2);
+            -ms-transform: scale(1.2);
+            transform: scale(1.2);
+        }
+
+    .btn-trash {
+        cursor: pointer;
+        background: none;
+        border: none;
+        margin: 0;
+        padding: 0;
+        display: inline-block; /* Enable the animation in hover since this class is used in an <a> element */
+    }
+
+        .btn-trash::before {
+            font: var(--fa-font-solid);
+            content: "\f2ed";
+            color: var(--bs-danger);
+        }
+
+        .btn-trash:hover {
+            -o-transform: scale(1.2);
+            -moz-transform: scale(1.2);
+            -webkit-transform: scale(1.2);
+            -ms-transform: scale(1.2);
+            transform: scale(1.2);
+        }
+
+    .border-thin {
+        /*https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow*/
+        /*https://developer.mozilla.org/en-US/docs/Web/CSS/color_value*/
+        /*box-shadow:-.5px -.5px 0 .5px gray, inset -1px -1px 0 0 gray;*/
+        border: solid;
+        border-width: thin;
+        margin-left: -1px;
+        margin-top: -1px;
+    }
+
+    div.center {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .left-style {
+        text-align: right;
+        vertical-align: middle;
+        padding-right: 5px;
+    }
+
+    .top-border {
+        border-top-width: 2px;
+        border-top-style: solid;
+    }
+
+    .bottom-border {
+        border-bottom-width: 2px;
+        border-bottom-style: solid;
+    }
+
+    .left-border {
+        border-left-width: 2px;
+        border-left-style: solid;
+    }
+
+    .right-border {
+        border-right-width: 2px;
+        border-right-style: solid;
+    }
+
+    .margin-lr-0 {
+        margin-left: 0;
+        margin-right: 0;
+        padding: 0;
+    }
+
+    .imgmargin {
+        float: right;
+        vertical-align: middle;
+    }
+
+    table caption {
+        caption-side: top;
+        background: inherit;
+        color: inherit;
+        font-weight: bold;
+        margin-left: 5px;
+    }
+
     .fixed-headers {
         position: fixed;
-        top: 58px;
+        top: 50px;
         width: 100%;
         height: auto;
         overflow: auto;
         padding: 5px;
         z-index: 2;
+        background: var(--birl-bg-theme);
     }
-}
 
-.form-floating {
-    overflow: hidden;
-    padding: 5px;
-}
+    @media (min-width: 768px) {
+        .fixed-headers {
+            position: fixed;
+            top: 58px;
+            width: 100%;
+            height: auto;
+            overflow: auto;
+            padding: 5px;
+            z-index: 2;
+        }
+    }
 
-label.label-bold {
-    font-weight: bolder;
-    font-size: smaller;
-}
+    .form-floating {
+        overflow: hidden;
+        padding: 5px;
+    }
 
-/* Styled checkbox */
-label.custom-checkbox {
-    cursor: pointer;
-    margin-right: 5px;
-    margin-top: 5px;
-    white-space: nowrap;
-}
+    label.label-bold {
+        font-weight: bolder;
+        font-size: smaller;
+    }
 
-    label.custom-checkbox input[type="checkbox"] {
-        position: absolute; /* Remove the default checkbox */
-        opacity: 0;
+    /* Styled checkbox */
+    label.custom-checkbox {
         cursor: pointer;
-        height: 0;
-        width: 0;
+        margin-right: 5px;
+        margin-top: 5px;
+        white-space: nowrap;
     }
 
-    label.custom-checkbox span {
-        line-height: 20px;
-    }
-
-        /* Display a grey box */
-        label.custom-checkbox span::before {
-            margin-right: 4px;
-            padding-left: 1px;
-            width: 18px;
-            height: 18px;
-            border: 2px solid grey; /*2px solid grey;*/
-            border-radius: 5px;
-            line-height: 15px;
-            content: '';
-            float: left;
+        label.custom-checkbox input[type="checkbox"] {
+            position: absolute; /* Remove the default checkbox */
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
         }
 
-    /* Place a check in the box in the current text color*/
-    label.custom-checkbox input[type="checkbox"]:checked + span::before {
-        font: var(--fa-font-solid);
-        content: '\f00c';
-    }
+        label.custom-checkbox span {
+            line-height: 20px;
+        }
 
-/* Old styles for standard check box */
-/*input[type=checkbox] {
+            /* Display a grey box */
+            label.custom-checkbox span::before {
+                margin-right: 4px;
+                padding-left: 1px;
+                width: 18px;
+                height: 18px;
+                border: 2px solid grey; /*2px solid grey;*/
+                border-radius: 5px;
+                line-height: 15px;
+                content: '';
+                float: left;
+            }
+
+        /* Place a check in the box in the current text color*/
+        label.custom-checkbox input[type="checkbox"]:checked + span::before {
+            font: var(--fa-font-solid);
+            content: '\f00c';
+        }
+
+    /* Old styles for standard check box */
+    /*input[type=checkbox] {
     cursor: pointer;
     margin-top:auto;
     margin-bottom:auto;
@@ -452,149 +450,149 @@ label.custom-checkbox {
         margin-bottom: auto;
     }*/
 
-.ExcelButton {
-    filter: brightness(85%);
-}
-
-    .ExcelButton:hover {
-        filter: brightness(100%);
+    .ExcelButton {
+        filter: brightness(85%);
     }
 
+        .ExcelButton:hover {
+            filter: brightness(100%);
+        }
 
-/* Customized search box*/
-.search {
-    width: 100%;
-    position: relative;
-    display: flex;
-}
 
-/* Use increased specificity to override Bootstrap's border-radius in the form-control class
-    and avoid the need for !important */
-input[type="search"].searchTerm {
-    border-radius: 5px 0 0 5px;
-}
-
-.searchButton {
-    text-align: center;
-    color: wheat;
-    border-radius: 0 5px 5px 0;
-    cursor: pointer;
-    font-size: 15px;
-    padding: 2px;
-}
-
-    .searchButton:hover {
-        color: white;
-    }
-
-    .searchButton:disabled {
-        color: grey;
-        background-color: lightgrey !important;
-        cursor: default;
-    }
-
-/* Tooltip color customizations */
-
-.theme-tooltip {
-    --bs-tooltip-bg: var(--thumb-theme);
-}
-
-.banner {
-    height: 35px;
-    overflow: hidden;
-}
-
-    .banner span {
-        font-size: 1.5em;
-        color: red;
-        position: absolute;
+    /* Customized search box*/
+    .search {
         width: 100%;
-        height: 100%;
-        margin: 0;
-        line-height: 20px;
+        position: relative;
+        display: flex;
+    }
+
+    /* Use increased specificity to override Bootstrap's border-radius in the form-control class
+    and avoid the need for !important */
+    input[type="search"].searchTerm {
+        border-radius: 5px 0 0 5px;
+    }
+
+    .searchButton {
         text-align: center;
-        /* Starting position */
-        -moz-transform: translateX(100%);
-        -webkit-transform: translateX(100%);
-        transform: translateX(100%);
-        /* Apply animation to this element */
-        -moz-animation: banner 15s linear infinite;
-        -webkit-animation: banner 15s linear infinite;
-        animation: banner 15s linear infinite;
+        color: wheat;
+        border-radius: 0 5px 5px 0;
+        cursor: pointer;
+        font-size: 15px;
+        padding: 2px;
     }
 
-/* Move it (define the animation) */
-@-moz-keyframes banner {
-    0% {
-        -moz-transform: translateX(100%);
+        .searchButton:hover {
+            color: white;
+        }
+
+        .searchButton:disabled {
+            color: grey;
+            background-color: lightgrey !important;
+            cursor: default;
+        }
+
+    /* Tooltip color customizations */
+
+    .theme-tooltip {
+        --bs-tooltip-bg: var(--thumb-theme);
     }
 
-    100% {
-        -moz-transform: translateX(-100%);
-    }
-}
-
-@-webkit-keyframes banner {
-    0% {
-        -webkit-transform: translateX(100%);
+    .banner {
+        height: 35px;
+        overflow: hidden;
     }
 
-    100% {
-        -webkit-transform: translateX(-100%);
+        .banner span {
+            font-size: 1.5em;
+            color: red;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            line-height: 20px;
+            text-align: center;
+            /* Starting position */
+            -moz-transform: translateX(100%);
+            -webkit-transform: translateX(100%);
+            transform: translateX(100%);
+            /* Apply animation to this element */
+            -moz-animation: banner 15s linear infinite;
+            -webkit-animation: banner 15s linear infinite;
+            animation: banner 15s linear infinite;
+        }
+
+    /* Move it (define the animation) */
+    @-moz-keyframes banner {
+        0% {
+            -moz-transform: translateX(100%);
+        }
+
+        100% {
+            -moz-transform: translateX(-100%);
+        }
     }
-}
 
-@keyframes banner {
-    0% {
-        -moz-transform: translateX(100%);
-        -webkit-transform: translateX(100%);
-        transform: translateX(100%);
+    @-webkit-keyframes banner {
+        0% {
+            -webkit-transform: translateX(100%);
+        }
+
+        100% {
+            -webkit-transform: translateX(-100%);
+        }
     }
 
-    100% {
-        -moz-transform: translateX(-100%);
-        -webkit-transform: translateX(-100%);
-        transform: translateX(-100%);
+    @keyframes banner {
+        0% {
+            -moz-transform: translateX(100%);
+            -webkit-transform: translateX(100%);
+            transform: translateX(100%);
+        }
+
+        100% {
+            -moz-transform: translateX(-100%);
+            -webkit-transform: translateX(-100%);
+            transform: translateX(-100%);
+        }
     }
-}
 
-/* Absolute Center Wait Spinner */
-.loading {
-    position: fixed;
-    display: block;
-    z-index: 1031;
-    height: 2em;
-    width: 2em;
-    overflow: show;
-    margin: auto;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-}
-
-    /* Transparent Overlay */
-    .loading:before {
-        content: '';
-        display: block;
+    /* Absolute Center Wait Spinner */
+    .loading {
         position: fixed;
+        display: block;
+        z-index: 1031;
+        height: 2em;
+        width: 2em;
+        overflow: show;
+        margin: auto;
         top: 0;
         left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0,0,0,0.3);
+        bottom: 0;
+        right: 0;
     }
 
-.loading {
-    font: 0/0 a;
-    color: transparent;
-    text-shadow: none;
-    background-color: transparent;
-    border: 0;
-}
+        /* Transparent Overlay */
+        .loading:before {
+            content: '';
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.3);
+        }
 
-/* Plain gray spinning dots */
-/*        .loading:after {
+    .loading {
+        font: 0/0 a;
+        color: transparent;
+        text-shadow: none;
+        background-color: transparent;
+        border: 0;
+    }
+
+    /* Plain gray spinning dots */
+    /*        .loading:after {
             content: '';
             display: block;
             font-size: 10px;
@@ -611,8 +609,8 @@ input[type="search"].searchTerm {
             box-shadow: rgba(0, 0, 0, 0.75) 1.5em 0 0 0, rgba(0, 0, 0, 0.75) 1.1em 1.1em 0 0, rgba(0, 0, 0, 0.75) 0 1.5em 0 0, rgba(0, 0, 0, 0.75) -1.1em 1.1em 0 0, rgba(0, 0, 0, 0.75) -1.5em 0 0 0, rgba(0, 0, 0, 0.75) -1.1em -1.1em 0 0, rgba(0, 0, 0, 0.75) 0 -1.5em 0 0, rgba(0, 0, 0, 0.75) 1.1em -1.1em 0 0;
         }
 */
-/* Color wheel spinner */
-/*        .loading:after {
+    /* Color wheel spinner */
+    /*        .loading:after {
             content: '';
             display: block;
             font-size: 10px;
@@ -632,104 +630,104 @@ input[type="search"].searchTerm {
             animation: spinner 2s infinite linear;
         }
 */
-/* Animation */
-@-webkit-keyframes spinner {
-    0% {
-        -webkit-transform: rotate(0deg);
-        -moz-transform: rotate(0deg);
-        -ms-transform: rotate(0deg);
-        -o-transform: rotate(0deg);
-        transform: rotate(0deg);
+    /* Animation */
+    @-webkit-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
     }
 
-    100% {
-        -webkit-transform: rotate(360deg);
-        -moz-transform: rotate(360deg);
-        -ms-transform: rotate(360deg);
-        -o-transform: rotate(360deg);
-        transform: rotate(360deg);
-    }
-}
+    @-moz-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
 
-@-moz-keyframes spinner {
-    0% {
-        -webkit-transform: rotate(0deg);
-        -moz-transform: rotate(0deg);
-        -ms-transform: rotate(0deg);
-        -o-transform: rotate(0deg);
-        transform: rotate(0deg);
-    }
-
-    100% {
-        -webkit-transform: rotate(360deg);
-        -moz-transform: rotate(360deg);
-        -ms-transform: rotate(360deg);
-        -o-transform: rotate(360deg);
-        transform: rotate(360deg);
-    }
-}
-
-@-o-keyframes spinner {
-    0% {
-        -webkit-transform: rotate(0deg);
-        -moz-transform: rotate(0deg);
-        -ms-transform: rotate(0deg);
-        -o-transform: rotate(0deg);
-        transform: rotate(0deg);
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
     }
 
-    100% {
-        -webkit-transform: rotate(360deg);
-        -moz-transform: rotate(360deg);
-        -ms-transform: rotate(360deg);
-        -o-transform: rotate(360deg);
-        transform: rotate(360deg);
+    @-o-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
     }
-}
 
-@keyframes spinner {
-    0% {
-        -webkit-transform: rotate(0deg);
-        -moz-transform: rotate(0deg);
-        -ms-transform: rotate(0deg);
-        -o-transform: rotate(0deg);
-        transform: rotate(0deg);
+    @keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
     }
 
-    100% {
-        -webkit-transform: rotate(360deg);
-        -moz-transform: rotate(360deg);
-        -ms-transform: rotate(360deg);
-        -o-transform: rotate(360deg);
-        transform: rotate(360deg);
+    /* End Wait Spinner*/
+
+    /* Customize the scroll bar */
+    /* width */
+    ::-webkit-scrollbar {
+        width: 20px;
+        cursor: pointer;
     }
-}
 
-/* End Wait Spinner*/
-
-/* Customize the scroll bar */
-/* width */
-::-webkit-scrollbar {
-    width: 20px;
-    cursor: pointer;
-}
-
-/* Track */
-::-webkit-scrollbar-track {
-    box-shadow: inset 0 0 5px grey;
-    border-radius: 10px;
-    background: var(--birl-bg-theme);
-}
-
-/* Handle */
-/* Colors from bootstrap btn-secondary background-color*/
-::-webkit-scrollbar-thumb {
-    background: var(--thumb-theme);
-    border-radius: 10px;
-}
-
-    /* Handle on hover */
-    ::-webkit-scrollbar-thumb:hover {
-        background-color: var(--thumb-hover-theme);
+    /* Track */
+    ::-webkit-scrollbar-track {
+        box-shadow: inset 0 0 5px grey;
+        border-radius: 10px;
+        background: var(--birl-bg-theme);
     }
-/* End custom scroll bar styles*/
+
+    /* Handle */
+    /* Colors from bootstrap btn-secondary background-color*/
+    ::-webkit-scrollbar-thumb {
+        background: var(--thumb-theme);
+        border-radius: 10px;
+    }
+
+        /* Handle on hover */
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: var(--thumb-hover-theme);
+        }
+    /* End custom scroll bar styles*/
