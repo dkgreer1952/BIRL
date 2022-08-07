@@ -137,7 +137,6 @@
             <table ID="tblBookList" class="text-dark center table table-sm">
                 @{
                 int IsOdd = 0;
-                string[] rowStyle = { "table-primary", "table-secondary" };
                 if (Model.booklists != null)
                 {
                     var dBooklist = new Dictionary<string, string> {
@@ -160,7 +159,7 @@
                         dBook["OwnerId"] = booklist.OwnerId;
                         dBook["Listid"] = booklist.ListId.ToString();
 
-                                <tr class="@rowStyle[IsOdd]">
+                                <tr class="@BasePageModel.rowStyle[IsOdd]">
                                     <td>
                                         <a asp-page="./Edit" asp-all-route-data="dBooklist" target="_blank" title="Edit">@booklist.ListId</a>
                                     </td>
