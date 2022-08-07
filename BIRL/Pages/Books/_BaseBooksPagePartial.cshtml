@@ -303,12 +303,12 @@
                         <p>Select one, and click the Assign button below</p>
                         <table id="tblVolumes" class="table table-sm table-borderless text-dark">
                             @{
-                                bool IsOdd = true;
+                                int IsOdd = 0;
+                                string[] rowStyle = { "table-primary", "table-secondary" };
                                 int vol = 0;
                                 foreach (var volume in Model.Volumes)
                                 {
-                                    string rowStyle = IsOdd ? "table-primary" : "table-secondary";
-                                    <tr class="@rowStyle">
+                                    <tr class="@rowStyle[IsOdd]">
                                         <td><input type="radio" asp-for="SelectedVolume" value="@vol" style="cursor:pointer" /></td>
                                         <td>@volume.Title</td>
                                         <td>@volume.Published</td>
@@ -320,7 +320,7 @@
                                             </a>
                                         </td>
                                     </tr>
-                                    IsOdd = !IsOdd;
+                                    IsOdd ^= 1;
                                     vol++;
                                 }
                             }

@@ -121,7 +121,8 @@
         <partial name="_BasePagePartial" />
         <table id="tblReport" class="table table-sm the-table text-primary">
             @{
-            bool IsOdd = true;
+            int IsOdd = 0;
+            string[] rowStyle = { "table-primary", "table-secondary" };
             if (Model.Items != null)
             {
                 var dAuthor = new Dictionary<string, string>
@@ -135,15 +136,13 @@
                     dAuthor["AuthorID"] = item.Authorid.ToString();
                     dAuthor["OwnerId"] = item.Ownerid;
 
-                    string rowStyle = IsOdd ? "table-primary" : "table-secondary";
-
-                    <tr class="@rowStyle">
+                    <tr class="@rowStyle[IsOdd]">
                         <td>@item.Authorname</td>
                         <td><a asp-page="/Books/Index" asp-all-route-data="dAuthor" target="_blank" title="View these books">@item.Numbooks</a></td>
                         <td>@item.Numacquired</td>
                         <td>@item.Numread</td>
                     </tr>
-                    IsOdd = !IsOdd;
+                    IsOdd ^= 1;
                 }
             }
         }
