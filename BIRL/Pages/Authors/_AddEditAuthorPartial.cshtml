@@ -10,29 +10,48 @@
         {
             <input type="hidden" asp-for="@Model.Author.Createdate" value="@Model.Author?.Createdate">
             <input type="hidden" asp-for="@Model.Author.Moddate" value="@Model.Author?.Moddate">
-            <div class="text-primary hide-sm">
-                Created: @Model.Author?.Createdate?.ToString("g") Modified: @Model.Author?.Moddate?.ToString("g")
+            <div class="clearfix">
+                <span style="font-size: smaller; float: right;">
+                    Modified: @Model.Author?.Moddate?.ToString("g")<br>Created: @Model.Author?.Createdate?.ToString("g")
+                </span>
             </div>
             <div class="row">
+                @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
+                {
+                    <div class="col">
+                        <div class="form-floating">
+
+                            <input asp-for="Author.Ownerid" readonly="readonly" class="text-muted @elementclass" style="width:150px;" />
+                            <label asp-for="Author.Ownerid" class="@labelclass"></label>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <input type="hidden" asp-for="Author.Ownerid" />
+                }
                 <div class="col">
                     <div class="form-floating">
                         <input asp-for="Author.Authorid" readonly="readonly" class="text-muted @elementclass" style="width:100px;" />
                         <label asp-for="Author.Authorid" class="@labelclass"></label>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="form-floating">
-                        @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
-                        {
-                            <input asp-for="Author.Ownerid" readonly="readonly" class="text-muted @elementclass" style="width:150px;" />
+            </div>
+        }
+        else
+        {
+            <div class="col">
+                <div class="form-floating">
+                    @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
+                    {
+                        <input asp-for="Author.Ownerid" readonly="readonly" class="text-muted @elementclass" style="width:150px;" />
 
-                            <label asp-for="Author.Ownerid" class="@labelclass"></label>
-                        }
-                        else
-                        {
-                            <input type="hidden" asp-for="Author.Ownerid" />
-                        }
-                    </div>
+                        <label asp-for="Author.Ownerid" class="@labelclass"></label>
+                    }
+                    else
+                    {
+                        <input type="hidden" asp-for="Author.Ownerid" />
+                    }
                 </div>
             </div>
         }

@@ -9,6 +9,7 @@ public class AddModel : BooklistBasePageModel
 
     public void OnGet()
     {
+        booklist.Ownerid = ConfigOwner;
     }
     public async Task<IActionResult> OnPostAsync()
     {
@@ -16,8 +17,6 @@ public class AddModel : BooklistBasePageModel
         {
             return Page();
         }
-
-        booklist.Ownerid = ConfigOwner;
 
         var qryBooklists = from l in _context.Lists
                            where l.Listname.Equals(booklist.Listname) && l.Ownerid.Equals(booklist.Ownerid)

@@ -66,7 +66,6 @@ public class BaseBooksPageModel : BasePageModel
     public List<Booklist> AssignedLists { get; set; }
     public List<string> NewAuthors { get; set; }
     public string Mode { get; set; }
-    public string Message { get; set; }
 
     [DateValidator(ErrorMessage = "Invalid date")]
     [Display(Name = "Acquired")]

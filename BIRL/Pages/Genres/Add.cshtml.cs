@@ -10,6 +10,7 @@ public class AddModel : BasePageModel
     public Genre genre { get; set; }
     public void OnGet()
     {
+        genre.Ownerid = ConfigOwner;
     }
 
     public async Task<IActionResult> OnPostAsync()
@@ -18,8 +19,6 @@ public class AddModel : BasePageModel
         {
             return Page();
         }
-
-        genre.Ownerid = ConfigOwner;
 
         var qryGenres = from g in _context.Genres
                         where g.Genrename.Equals(genre.Genrename) && g.Ownerid.Equals(genre.Ownerid)
