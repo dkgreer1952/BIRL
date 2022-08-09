@@ -114,7 +114,7 @@
     </style>
 
 }
-    <div class="fixed-headers border-primary">
+    <div class="fixed-headers">
         <div class="row mb-1 the-table">
             <div class="col-sm">
                 <h3 class="text-center text-primary">Books By Lists Report</h3>
@@ -122,7 +122,7 @@
                     <span class="badge badge-info rounded-pill bg-info px-3" style="font-size: medium; ">@Model.numBooks Books </span>
                 </div>
             </div>
-            <div class="col-sm">
+            <div class="col-sm py-1">
                 <form method="post" id="theForm">
                     <div class="text-primary">
                         <label style="white-space: nowrap;">
@@ -139,8 +139,8 @@
                             <span>Lists:</span>
                             <input asp-for="NumLists" autofocus min="0" tabindex="1" class="form-control form-control-sm rounded" style="width:4em; display:inline;" />
                         </label>
-                        <button type="submit" class="btn btn-primary btn-sm btn-cancel rounded"
-                            title="Refresh page"></button>
+                        <button type="submit" class="btn btn-primary btn-sm rounded ms-1"
+                            title="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
                         <input type="image" asp-page-handler="Export" tabindex="4" class="ExcelButton float-end hide-sm" src="~/images/Excel.ico" style="height:32px; vertical-align:middle;" title="Export to Excel" />
                     </div>
                 </form>
@@ -219,29 +219,29 @@
                     dBook["BookID"] = item.Bookid.ToString();
                     dBook["OwnerId"] = item.Ownerid;
 
-                    <tr class="@BasePageModel.rowStyle[IsOdd]">
-                        <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target="_blank" title="Edit">@item.Bookid</a></td>
-                        <td>@item.Title</td>
-                        <td>
-                            @{
+                        <tr class="@BasePageModel.rowStyle[IsOdd]">
+                            <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target="_blank" title="Edit">@item.Bookid</a></td>
+                            <td>@item.Title</td>
+                            <td>
+                                @{
                                 if (item.Authorname != null)
                                 {
                                     string[] arAuthors = item.Authorname.Split(';', StringSplitOptions.TrimEntries);
 
                                     foreach (string author in arAuthors)
                                     {
-                                        <div>
-                                            @author
-                                        </div>
+                                                <div>
+                                                    @author
+                                                </div>
                                     }
                                 }
-                            }
-                        </td>
-                        <td class="hide-sm">@item.Firstpublished</td>
-                        <td>@item.Numlists</td>
-                        <td class="hide-md">@Html.DisplayFor(m => @item.Acquired)</td>
-                        <td class="hide-md">@Html.DisplayFor(m =>@item.Read)</td>
-                    </tr>
+                                }
+                            </td>
+                            <td class="hide-sm">@item.Firstpublished</td>
+                            <td>@item.Numlists</td>
+                            <td class="hide-md">@Html.DisplayFor(m => @item.Acquired)</td>
+                            <td class="hide-md">@Html.DisplayFor(m =>@item.Read)</td>
+                        </tr>
 
                     IsOdd ^= 1;
                 }
