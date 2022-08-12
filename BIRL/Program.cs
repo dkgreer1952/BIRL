@@ -22,7 +22,7 @@ public class Program
             catch (Exception ex)
             {
                 var logger = services.GetRequiredService<ILogger<Program>>();
-                logger.LogError(ex, $"Database error: {ex.Message}");
+                logger.LogError(ex, "Database error: {Message}", ex.Message);
             }
         }
 

@@ -61,7 +61,6 @@ public class AuthorsModel : BasePageModel
 
     public async Task<IActionResult> OnPost()
     {
-
         return await OnGetAsync();
     }
     public async Task<IActionResult> OnGetAsync()
