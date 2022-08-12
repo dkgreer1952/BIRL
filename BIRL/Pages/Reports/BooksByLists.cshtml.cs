@@ -27,6 +27,7 @@ public class BooksByListsModel : BasePageModel
         public const string Read_Desc_Sort = "Read_Desc_Sort";
     }
 
+    #region Properties
     [BindProperty(SupportsGet = true)]
     public HaveReadType HaveType { get; set; }
 
@@ -49,7 +50,7 @@ public class BooksByListsModel : BasePageModel
     public BirlBook[] Items;
 
     public int numBooks { get; set; }
-
+    #endregion
 
     public BooksByListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {

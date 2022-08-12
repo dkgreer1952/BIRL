@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 using BIRL.Pages.Reports;
-using BIRL_Lib;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BIRL.Pages.Books;
@@ -261,6 +260,7 @@ public class BooksModel : BasePageModel
         public const string Rank_Desc_Sort = "Rank_Desc_Sort";
     }
 
+    #region Properties
     public string BookIDSort { get; set; } = ColSort.BookID_Desc_Sort;
     public string TitleSort { get; set; } = ColSort.Title_Asc_Sort;
     public string AuthorSort { get; set; } = ColSort.Author_Asc_Sort;
@@ -307,6 +307,7 @@ public class BooksModel : BasePageModel
     public string Search { get; set; }
 
     public bool chkDescriptions { get; set; }
+    #endregion
     public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
     }
