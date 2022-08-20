@@ -53,6 +53,9 @@ public class Startup
             options.UseOracle(Configuration.GetConnectionString("BIRLContext"))
         );
 
+        services.AddMvc().AddSessionStateTempDataProvider();
+        services.AddSession();
+
 #if DEBUG
         services.AddDatabaseDeveloperPageExceptionFilter();
 #endif
@@ -79,6 +82,7 @@ public class Startup
 
         app.UseHttpsRedirection();
         app.UseStaticFiles();
+        app.UseSession();
         app.UseStatusCodePagesWithReExecute("/errors/{0}");
         app.UseRouting();
 

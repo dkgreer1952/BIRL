@@ -128,7 +128,9 @@
                             <input asp-for="NumLists" autofocus min="0" tabindex="1" class="form-control form-control-sm rounded" style="width:4em; display:inline;" />
                         </label>
                         <button type="submit" class="btn btn-primary btn-sm rounded ms-1"
-                            title="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                            title="Search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
                         <input type="image" asp-page-handler="Export" tabindex="4" class="ExcelButton float-end hide-sm" src="~/images/Excel.ico" style="height:32px; vertical-align:middle;" title="Export to Excel" />
                     </div>
                 </form>
@@ -191,9 +193,8 @@
 </div>
 <div class="scroll-area">
     <partial name="_BasePagePartial" />
-    <table id="tblReport" class="table table-sm the-table text-primary">
+    <table id="tblReport" class="table table-sm table-primary table-striped the-table">
         @{
-            int IsOdd = 0;
             if (Model.Items != null)
             {
                 var dBook = new Dictionary<string, string>
@@ -207,31 +208,29 @@
                     dBook["BookID"] = item.Bookid.ToString();
                     dBook["OwnerId"] = item.Ownerid;
 
-                        <tr class="@BasePageModel.rowStyle[IsOdd]">
-                            <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target="_blank" title="Edit">@item.Bookid</a></td>
-                            <td>@item.Title</td>
-                            <td>
-                                @{
+                    <tr>
+                        <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target="_blank" title="Edit">@item.Bookid</a></td>
+                        <td>@item.Title</td>
+                        <td>
+                            @{
                                 if (item.Authorname != null)
                                 {
                                     string[] arAuthors = item.Authorname.Split(';', StringSplitOptions.TrimEntries);
 
                                     foreach (string author in arAuthors)
                                     {
-                                                <div>
-                                                    @author
-                                                </div>
+                                        <div>
+                                            @author
+                                        </div>
                                     }
                                 }
-                                }
-                            </td>
-                            <td class="hide-sm">@item.Firstpublished</td>
-                            <td>@item.Numlists</td>
-                            <td class="hide-md">@Html.DisplayFor(m => @item.Acquired)</td>
-                            <td class="hide-md">@Html.DisplayFor(m =>@item.Read)</td>
-                        </tr>
-
-                    IsOdd ^= 1;
+                            }
+                        </td>
+                        <td class="hide-sm">@item.Firstpublished</td>
+                        <td>@item.Numlists</td>
+                        <td class="hide-md">@Html.DisplayFor(m => @item.Acquired)</td>
+                        <td class="hide-md">@Html.DisplayFor(m =>@item.Read)</td>
+                    </tr>
                 }
             }
         }
@@ -245,15 +244,15 @@
         var bcDataOwnerChanged = new BroadcastChannel('DataOwnerChanged');
         var bcBookListRefresh = new BroadcastChannel('BookList_Refresh');
 
-        bcBooksRefresh.onmessage = function() {
+        bcBooksRefresh.onmessage = function () {
             location.reload();
         };
 
-        bcDataOwnerChanged.onmessage = function() {
+        bcDataOwnerChanged.onmessage = function () {
             location.reload();
         };
 
-        bcBookListRefresh.onmessage = function() {
+        bcBookListRefresh.onmessage = function () {
             location.reload();
         };
 

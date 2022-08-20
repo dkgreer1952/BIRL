@@ -141,10 +141,10 @@
                 </form>
             </div>
             <div style="overflow: hidden;" class="hide-sm">
-                <table id="tblLog" class="table table-sm table-borderless the-table  fixed_headers text-dark">
+                <table id="tblLog" class="table table-sm table-primary table-striped table-borderless the-table fixed_headers">
                     <caption>Activity Log</caption>
                     <thead>
-                        <tr class="text-primary">
+                        <tr>
                             <th>ID</th>
                             <th>Date</th>
                             <th>Entry</th>
@@ -154,19 +154,17 @@
                     </thead>
                     <tbody>
                         @{
-                            int IsOdd = 0;
                             if (Model.TheLog != null)
                             {
                                 foreach (var item in Model.TheLog)
                                 {
-                                    <tr class="@BasePageModel.rowStyle[IsOdd]">
+                                    <tr>
                                         <td><a asp-page="./EditLog" asp-route-Id="@item.Id">@item.Id</a></td>
                                         <td>@Html.DisplayFor(m => @item.LogDate)</td>
                                         <td>@item.Entry</td>
                                         <td>@item.Status</td>
                                         <td>@Html.DisplayFor(m => @item.Moddate)</td>
                                     </tr>
-                                    IsOdd ^= 1;
                                 }
                             }
                         }
