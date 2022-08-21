@@ -35,6 +35,7 @@ public class AppSettings
     public BIRL_Google Google { get; set; }
     public int AuthorsFetchSize { get; set; }
     public int ListsToReport { get; set; }
+    public int SessionCacheTimeoutMins { get; set; }
 }
 
 public class Startup
@@ -54,7 +55,9 @@ public class Startup
         );
 
         services.AddMvc().AddSessionStateTempDataProvider();
-        services.AddSession();
+        services.AddSession(options =>
+            options.IdleTimeout = TimeSpan.FromMinutes(Configuration.GetSection("AppSettings").Get<AppSettings>().SessionCacheTimeoutMins)
+        );
 
 #if DEBUG
         services.AddDatabaseDeveloperPageExceptionFilter();
