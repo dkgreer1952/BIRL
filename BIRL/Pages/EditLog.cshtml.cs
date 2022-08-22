@@ -56,12 +56,12 @@ public class EditLogModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/Index");
+        return LocalRedirect("~/");
     }
 
-    public RedirectToPageResult OnPostCancel()
+    public LocalRedirectResult OnPostCancel()
     {
-        return RedirectToPage("/Index");
+        return LocalRedirect("~/");
     }
 
     public async Task<IActionResult> OnPostDeleteAsync()
@@ -95,7 +95,7 @@ public class EditLogModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/Index");
+        return LocalRedirect("~/");
 
     }
 
