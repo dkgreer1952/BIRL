@@ -224,16 +224,15 @@
     <partial name="_LookUpsPartial" />
 
     <script>
+        var bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
 
-        var bcAuthorsRefresh = new BroadcastChannel('Authors_Refresh');
-        var bcDataOwnerChanged = new BroadcastChannel('DataOwnerChanged');
-
-        bcAuthorsRefresh.onmessage = function () {
-            location.reload();
-        };
-
-        bcDataOwnerChanged.onmessage = function () {
-            location.reload();
+        bcDataChanged.onmessage = (messageEvent) => {
+            const data = messageEvent.data
+            switch (data.type) {
+                case '@DataItems.DataOwner' :
+                case '@DataItems.Author': location.reload(); break;
+                default:
+            }
         };
 
         function CheckBoxClicked() {

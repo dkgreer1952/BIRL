@@ -116,16 +116,15 @@
 @section Scripts {
 
     <script>
+        var bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
 
-        var bcDataOwnerChanged = new BroadcastChannel('DataOwnerChanged');
-        var bcBooksRefresh = new BroadcastChannel('Books_Refresh');
-
-        bcDataOwnerChanged.onmessage = function() {
-            location.reload();
-        };
-
-        bcBooksRefresh.onmessage = function() {
-            location.reload();
+        bcDataChanged.onmessage = (messageEvent) => {
+            const data = messageEvent.data
+            switch (data.type) {
+                case '@DataItems.DataOwner':
+                case '@DataItems.Book': location.reload(); break;
+                default:
+            }
         };
 
         function SubmitForm() {
