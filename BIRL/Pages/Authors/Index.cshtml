@@ -227,12 +227,13 @@
         var bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
 
         bcDataChanged.onmessage = (messageEvent) => {
-            const data = messageEvent.data
+            const data = messageEvent.data;
             switch (data.type) {
-                case '@DataItems.DataOwner' :
+                case '@DataItems.DataOwner':
+                case '@DataItems.Book':
                 case '@DataItems.Author': location.reload(); break;
                 default:
-            }
+            };
         };
 
         function CheckBoxClicked() {
