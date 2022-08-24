@@ -227,17 +227,21 @@ public class BaseBooksPageModel : BasePageModel
 
         await Task.WhenAll(AssignedAuthorsTask, AssignedListsTask, AssignedGenresTask);
     }
-    private async Task RefreshAssignments()
+    private async Task<AssignedAuthorsList> RefreshAssignedAuthors()
     {
-        for (int i=0; i < AssignedAuthors.Count; i++)
+        for (int i = 0; i < AssignedAuthors.Count; i++)
         {
             var refAuthor = await _context.Authors.FindAsync(AssignedAuthors[i].Authorid, AssignedAuthors[i].Ownerid);
-            if( refAuthor != null)
+            if (refAuthor != null)
             {
                 AssignedAuthors[i].Authorname = refAuthor.Authorname;
             }
         }
 
+        return new AssignedAuthorsList();
+    }
+    private async Task<AssignedListsList> RefreshAssignedLists()
+    {
         for (int i = 0; i < AssignedLists.Count; i++)
         {
             var refList = await _context.Lists.FindAsync(AssignedLists[i].Listid, AssignedLists[i].Ownerid);
@@ -248,6 +252,10 @@ public class BaseBooksPageModel : BasePageModel
             }
         }
 
+        return new AssignedListsList();
+    }
+    private async Task<AssignedGenresList> RefreshAssignedGenres()
+    {
         for (int i = 0; i < AssignedGenres.Count; i++)
         {
             var refGenre = await _context.Genres.FindAsync(AssignedGenres[i].Genreid, AssignedGenres[i].Ownerid);
@@ -257,6 +265,17 @@ public class BaseBooksPageModel : BasePageModel
             }
         }
 
+        return new AssignedGenresList();
+    }
+    private async Task RefreshAssignments()
+    {
+        //On Oracle, process these in parallel...
+
+        Task<AssignedAuthorsList> AssignedAuthorsTask = RefreshAssignedAuthors();
+        Task<AssignedListsList> AssignedListsTask = RefreshAssignedLists();
+        Task<AssignedGenresList> AssignedGenresTask = RefreshAssignedGenres();
+
+        await Task.WhenAll(AssignedAuthorsTask, AssignedListsTask, AssignedGenresTask);
     }
     protected string ProcessTitle(in string title)
     {
