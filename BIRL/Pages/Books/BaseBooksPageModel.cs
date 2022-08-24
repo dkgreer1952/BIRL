@@ -227,6 +227,37 @@ public class BaseBooksPageModel : BasePageModel
 
         await Task.WhenAll(AssignedAuthorsTask, AssignedListsTask, AssignedGenresTask);
     }
+    private async Task RefreshAssignments()
+    {
+        for (int i=0; i < AssignedAuthors.Count; i++)
+        {
+            var refAuthor = await _context.Authors.FindAsync(AssignedAuthors[i].Authorid, AssignedAuthors[i].Ownerid);
+            if( refAuthor != null)
+            {
+                AssignedAuthors[i].Authorname = refAuthor.Authorname;
+            }
+        }
+
+        for (int i = 0; i < AssignedLists.Count; i++)
+        {
+            var refList = await _context.Lists.FindAsync(AssignedLists[i].Listid, AssignedLists[i].Ownerid);
+            if (refList != null)
+            {
+                AssignedLists[i].ListName = refList.Listname;
+                AssignedLists[i].Description = refList.Description;
+            }
+        }
+
+        for (int i = 0; i < AssignedGenres.Count; i++)
+        {
+            var refGenre = await _context.Genres.FindAsync(AssignedGenres[i].Genreid, AssignedGenres[i].Ownerid);
+            if (refGenre != null)
+            {
+                AssignedGenres[i].Genrename = refGenre.Genrename;
+            }
+        }
+
+    }
     protected string ProcessTitle(in string title)
     {
         return Regex.Replace(Regex.Replace(StringOps.CompactWhitespace(title), @"[`‘’]", "'"), @"[“”]", "\"");
@@ -571,6 +602,7 @@ public class BaseBooksPageModel : BasePageModel
     }
     public async Task<IActionResult> OnPostRefresh()
     {
+        await RefreshAssignments();
         await LoadDropListsAsync();
         return Page();
     }
