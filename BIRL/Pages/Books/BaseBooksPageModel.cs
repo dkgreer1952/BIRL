@@ -214,7 +214,7 @@ public class BaseBooksPageModel : BasePageModel
         return new AssignedGenresList();
 
     }
-    protected async Task GetAssignments()
+    protected async Task GetAssignmentsAsync()
     {
         //The parallel, asynchronous code below isn't supported on SQL Server.
         //It will throw an InvalidOperation fault.  It does however seem to
@@ -227,7 +227,7 @@ public class BaseBooksPageModel : BasePageModel
 
         await Task.WhenAll(AssignedAuthorsTask, AssignedListsTask, AssignedGenresTask);
     }
-    private async Task<AssignedAuthorsList> RefreshAssignedAuthors()
+    private async Task<AssignedAuthorsList> RefreshAssignedAuthorsAsync()
     {
         for (int i = 0; i < AssignedAuthors.Count; i++)
         {
@@ -240,7 +240,7 @@ public class BaseBooksPageModel : BasePageModel
 
         return new AssignedAuthorsList();
     }
-    private async Task<AssignedListsList> RefreshAssignedLists()
+    private async Task<AssignedListsList> RefreshAssignedListsAsync()
     {
         for (int i = 0; i < AssignedLists.Count; i++)
         {
@@ -254,7 +254,7 @@ public class BaseBooksPageModel : BasePageModel
 
         return new AssignedListsList();
     }
-    private async Task<AssignedGenresList> RefreshAssignedGenres()
+    private async Task<AssignedGenresList> RefreshAssignedGenresAsync()
     {
         for (int i = 0; i < AssignedGenres.Count; i++)
         {
@@ -267,13 +267,13 @@ public class BaseBooksPageModel : BasePageModel
 
         return new AssignedGenresList();
     }
-    private async Task RefreshAssignments()
+    private async Task RefreshAssignmentsAsync()
     {
         //On Oracle, process these in parallel...
 
-        Task<AssignedAuthorsList> AssignedAuthorsTask = RefreshAssignedAuthors();
-        Task<AssignedListsList> AssignedListsTask = RefreshAssignedLists();
-        Task<AssignedGenresList> AssignedGenresTask = RefreshAssignedGenres();
+        Task<AssignedAuthorsList> AssignedAuthorsTask = RefreshAssignedAuthorsAsync();
+        Task<AssignedListsList> AssignedListsTask = RefreshAssignedListsAsync();
+        Task<AssignedGenresList> AssignedGenresTask = RefreshAssignedGenresAsync();
 
         await Task.WhenAll(AssignedAuthorsTask, AssignedListsTask, AssignedGenresTask);
     }
@@ -621,7 +621,7 @@ public class BaseBooksPageModel : BasePageModel
     }
     public async Task<IActionResult> OnPostRefresh()
     {
-        await RefreshAssignments();
+        await RefreshAssignmentsAsync();
         await LoadDropListsAsync();
         return Page();
     }
