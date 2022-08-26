@@ -229,12 +229,18 @@ public class BaseBooksPageModel : BasePageModel
     }
     private async Task<AssignedAuthorsList> RefreshAssignedAuthorsAsync()
     {
+        Author refAuthor;
+
         for (int i = 0; i < AssignedAuthors.Count; i++)
         {
-            var refAuthor = await _context.Authors.FindAsync(AssignedAuthors[i].Authorid, AssignedAuthors[i].Ownerid);
+            refAuthor = await _context.Authors.FindAsync(AssignedAuthors[i].Authorid, AssignedAuthors[i].Ownerid);
             if (refAuthor != null)
             {
                 AssignedAuthors[i].Authorname = refAuthor.Authorname;
+            }
+            else
+            {
+                AssignedAuthors.RemoveAt(i);
             }
         }
 
@@ -242,13 +248,19 @@ public class BaseBooksPageModel : BasePageModel
     }
     private async Task<AssignedListsList> RefreshAssignedListsAsync()
     {
+        List refList;
+
         for (int i = 0; i < AssignedLists.Count; i++)
         {
-            var refList = await _context.Lists.FindAsync(AssignedLists[i].Listid, AssignedLists[i].Ownerid);
+            refList = await _context.Lists.FindAsync(AssignedLists[i].Listid, AssignedLists[i].Ownerid);
             if (refList != null)
             {
                 AssignedLists[i].ListName = refList.Listname;
                 AssignedLists[i].Description = refList.Description;
+            }
+            else
+            {
+                AssignedLists.RemoveAt(i);
             }
         }
 
@@ -256,12 +268,18 @@ public class BaseBooksPageModel : BasePageModel
     }
     private async Task<AssignedGenresList> RefreshAssignedGenresAsync()
     {
+        Genre refGenre;
+
         for (int i = 0; i < AssignedGenres.Count; i++)
         {
-            var refGenre = await _context.Genres.FindAsync(AssignedGenres[i].Genreid, AssignedGenres[i].Ownerid);
+            refGenre = await _context.Genres.FindAsync(AssignedGenres[i].Genreid, AssignedGenres[i].Ownerid);
             if (refGenre != null)
             {
                 AssignedGenres[i].Genrename = refGenre.Genrename;
+            }
+            else
+            {
+                AssignedGenres.RemoveAt(i);
             }
         }
 
