@@ -137,13 +137,16 @@
             <div class="float-end">
                 <form method="post" id="formSearch">
                     <div class="me-3 float-start">
+                    @if (Model.Listid == 0)
+                    {
                         <div class="search mt-2 mb-1">
                             <input type="search" asp-for="Search" placeholder="Book Search" spellcheck="false" autofocus class="form-control form-control-sm searchTerm" style="width: 200px; display: inline;" />
                             <button class="searchButton bg-primary" asp-page-handler="Search" title="Find"><i class="fa-solid fa-search"></i></button>
-                            <input asp-page-handler="Export" type="image" class="ExcelButton hide-sm" ID="btnExcelExport" src="~/images/Excel.ico" style="height:32px; margin-left:10px;" title="Export to Excel" />
-                            <input type="hidden" asp-for="sortOrder" />
                         </div>
-                    </div>
+                    }
+                </div>
+                <input asp-page-handler="Export" type="image" class="ExcelButton hide-sm mt-2" ID="btnExcelExport" src="~/images/Excel.ico" style="height:32px; margin-left:10px;" title="Export to Excel" />
+                <input type="hidden" asp-for="sortOrder" />
                 </form>
             </div>
             <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
@@ -178,7 +181,7 @@
 
             <tr>
                 @{
-                    string rankclass = Model.Listid.Equals(0) ? "rank" : string.Empty;
+                    string rankclass = Model.Listid == 0 ? "rank" : string.Empty;
                 }
                 @{
                     d1["sortOrder"] = @Model.BookIDSort;
