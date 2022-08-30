@@ -359,7 +359,7 @@ public class BooksModel : BasePageModel
         Regex BooklistIntersect = new(@$"\bbooklist\b\s+\bintersect\b\s*\(\s*[{AllowedCharacters}]+(?:\s*,\s*[{AllowedCharacters}]+)+?\)", RegexOptions.IgnoreCase);
         Regex BooklistIn = new(@$"\bbooklist\b\s+\bin\b\s*\(\s*[{AllowedCharacters}]+(?:\s*,\s*[{AllowedCharacters}]+)*?\)", RegexOptions.IgnoreCase);
         Regex BooklistNotIn = new(@$"\bbooklist\b\s+\bnot\b\s+\bin\b\s*\(\s*[{AllowedCharacters}]+(?:\s*,\s*[{AllowedCharacters}]+)*?\)", RegexOptions.IgnoreCase);
-        
+
         Regex GenreIntersect = new(@$"\bgenre\b\s+\bintersect\b\s*\(\s*[{AllowedCharacters}]+(?:\s*,\s*[{AllowedCharacters}]+)+?\)", RegexOptions.IgnoreCase);
         Regex GenreIn = new(@$"\bgenre\b\s+\bin\b\s*\(\s*[{AllowedCharacters}]+(?:\s*,\s*[{AllowedCharacters}]+)*?\)", RegexOptions.IgnoreCase);
         Regex GenreNotIn = new(@$"\bgenre\b\s+\bnot\b\s+\bin\b\s*\(\s*[{AllowedCharacters}]+(?:\s*,\s*[{AllowedCharacters}]+)*?\)", RegexOptions.IgnoreCase);
@@ -676,6 +676,10 @@ public class BooksModel : BasePageModel
             //If we have some text in the search box...
             if (!string.IsNullOrEmpty(Search))
             {
+                //In case a search was originated on a page previously used to display the books on a book list,
+                //force the list id back to 0 to remove the Rank column and preclude subsequent errors.
+
+                Listid = 0;
                 StringBuilder sbFilter = new();
 
                 char[] separators = new char[] { '|', ';' };
@@ -780,7 +784,7 @@ public class BooksModel : BasePageModel
                     return Page();
                 }
             }
-            else if(!YearAcquired.Equals(0))
+            else if (!YearAcquired.Equals(0))
             {
                 if (Physical)
                 {
@@ -908,7 +912,7 @@ public class BooksModel : BasePageModel
 
             chkDescriptions = ToolTipOption?.ConfigValue != null && ToolTipOption.ConfigValue.Equals("X");
         }
-        catch(DbException ex)
+        catch (DbException ex)
         {
             ReportError(ex.Message);
             return Page();
