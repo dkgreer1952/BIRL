@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Saturday, July 16, 2022
+prompt Created by keith on Thursday, September 1, 2022
 set define off
 spool BIRL_Create.log
 
@@ -157,10 +157,10 @@ create table BOOKS
   edition        VARCHAR2(20),
   firstpublished VARCHAR2(20),
   published      VARCHAR2(20),
-  hardcover      VARCHAR2(10),
-  paperback      VARCHAR2(10),
-  kindle         VARCHAR2(10),
-  nook           VARCHAR2(10),
+  hardcover      CHAR(1),
+  paperback      CHAR(1),
+  kindle         CHAR(1),
+  nook           CHAR(1),
   acquired       DATE,
   read           DATE,
   isbn           VARCHAR2(30),
@@ -204,7 +204,7 @@ alter table BOOKS
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 256K
     next 1M
     minextents 1
     maxextents unlimited

@@ -210,7 +210,6 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Born)
                 .HasMaxLength(25)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("BORN");
 
             entity.Property(e => e.Createdate)
@@ -220,13 +219,11 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Description)
                 .HasColumnType("NCLOB")
-                .ValueGeneratedOnAdd()
                 .HasColumnName("DESCRIPTION");
 
             entity.Property(e => e.Died)
                 .HasMaxLength(25)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("DIED");
 
             entity.Property(e => e.Moddate)
@@ -282,9 +279,10 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("GENRE");
 
             entity.Property(e => e.Hardcover)
-                .HasMaxLength(10)
+                .HasMaxLength(1)
                 .IsUnicode(false)
-                .HasColumnName("HARDCOVER");
+                .HasColumnName("HARDCOVER")
+                .IsFixedLength();
 
             entity.Property(e => e.Isbn)
                 .HasMaxLength(30)
@@ -292,31 +290,35 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("ISBN");
 
             entity.Property(e => e.Kindle)
-                .HasMaxLength(10)
+                .HasMaxLength(1)
                 .IsUnicode(false)
-                .HasColumnName("KINDLE");
+                .HasColumnName("KINDLE")
+                .IsFixedLength();
 
             entity.Property(e => e.Moddate)
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
 
             entity.Property(e => e.Nook)
-                .HasMaxLength(10)
+                .HasMaxLength(1)
                 .IsUnicode(false)
-                .HasColumnName("NOOK");
+                .HasColumnName("NOOK")
+                .IsFixedLength();
 
             entity.Property(e => e.Numlists)
                 .HasColumnType("NUMBER")
                 .HasColumnName("NUMLISTS");
 
             entity.Property(e => e.Ownerid)
+                .IsRequired()
                 .HasMaxLength(256)
                 .HasColumnName("OWNERID");
 
             entity.Property(e => e.Paperback)
-                .HasMaxLength(10)
+                .HasMaxLength(1)
                 .IsUnicode(false)
-                .HasColumnName("PAPERBACK");
+                .HasColumnName("PAPERBACK")
+                .IsFixedLength();
 
             entity.Property(e => e.PreviewUrl)
                 .HasMaxLength(1024)
@@ -338,6 +340,7 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("THUMBNAIL_URL");
 
             entity.Property(e => e.Title)
+                .IsRequired()
                 .HasMaxLength(255)
                 .HasColumnName("TITLE");
         });
@@ -416,7 +419,6 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Createdate)
                 .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
                 .HasColumnName("CREATEDATE");
 
             entity.Property(e => e.Description)
@@ -434,9 +436,10 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("FIRSTPUBLISHED");
 
             entity.Property(e => e.Hardcover)
-                .HasMaxLength(10)
+                .HasMaxLength(1)
                 .IsUnicode(false)
-                .HasColumnName("HARDCOVER");
+                .HasColumnName("HARDCOVER")
+                .IsFixedLength();
 
             entity.Property(e => e.Isbn)
                 .HasMaxLength(30)
@@ -444,24 +447,26 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("ISBN");
 
             entity.Property(e => e.Kindle)
-                .HasMaxLength(10)
+                .HasMaxLength(1)
                 .IsUnicode(false)
-                .HasColumnName("KINDLE");
+                .HasColumnName("KINDLE")
+                .IsFixedLength();
 
             entity.Property(e => e.Moddate)
                 .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
                 .HasColumnName("MODDATE");
 
             entity.Property(e => e.Nook)
-                .HasMaxLength(10)
+                .HasMaxLength(1)
                 .IsUnicode(false)
-                .HasColumnName("NOOK");
+                .HasColumnName("NOOK")
+                .IsFixedLength();
 
             entity.Property(e => e.Paperback)
-                .HasMaxLength(10)
+                .HasMaxLength(1)
                 .IsUnicode(false)
-                .HasColumnName("PAPERBACK");
+                .HasColumnName("PAPERBACK")
+                .IsFixedLength();
 
             entity.Property(e => e.PreviewUrl)
                 .HasMaxLength(1024)
@@ -485,7 +490,6 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Title)
                 .IsRequired()
                 .HasMaxLength(255)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("TITLE");
         });
 
@@ -621,7 +625,6 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Filterid)
                 .HasPrecision(10)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("FILTERID");
 
             entity.Property(e => e.Ownerid)
@@ -639,7 +642,6 @@ public partial class BIRLContext : DbContext
                 .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("DESCRIPTION");
 
             entity.Property(e => e.Moddate)
@@ -651,7 +653,6 @@ public partial class BIRLContext : DbContext
                 .IsRequired()
                 .HasMaxLength(2048)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("QUERY");
         });
 
@@ -731,6 +732,7 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Listurl)
                 .HasMaxLength(255)
                 .IsUnicode(false)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("LISTURL");
 
             entity.Property(e => e.Moddate)
