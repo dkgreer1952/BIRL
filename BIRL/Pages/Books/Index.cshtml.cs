@@ -226,11 +226,14 @@ public static class BIRLBooksView
 
     }
 }
-public class BooksModel : BasePageModel
+public partial class BooksModel : BasePageModel
 {
     private string Sort;
     private string Filter;
     public string PageTitle = "Books";
+
+    [GeneratedRegex(@"\([^\)]*\)")]
+    private static partial Regex RegexSearchParens();
 
     static public class ColSort
     {
@@ -364,7 +367,7 @@ public class BooksModel : BasePageModel
         Regex GenreIn = new(@$"\bgenre\b\s+\bin\b\s*\(\s*[{AllowedCharacters}]+(?:\s*,\s*[{AllowedCharacters}]+)*?\)", RegexOptions.IgnoreCase);
         Regex GenreNotIn = new(@$"\bgenre\b\s+\bnot\b\s+\bin\b\s*\(\s*[{AllowedCharacters}]+(?:\s*,\s*[{AllowedCharacters}]+)*?\)", RegexOptions.IgnoreCase);
 
-        Regex searchParens = new(@"\([^\)]*\)");
+        Regex searchParens = RegexSearchParens();
 
         if (BooklistIntersect.IsMatch(filter))
         {
