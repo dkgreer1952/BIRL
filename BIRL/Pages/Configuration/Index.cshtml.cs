@@ -29,6 +29,7 @@ public class IndexModel : BasePageModel
         "GENRE",
         "TITLE",
         "PUBLISHED",
+        "LISTS",
         "HARDCOVER",
         "PAPERBACK",
         "KINDLE",
