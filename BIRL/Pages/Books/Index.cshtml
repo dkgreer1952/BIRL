@@ -138,26 +138,26 @@
     </style>
 }
 
-    <div class="fixed-headers w-100">
-        <div class="clearfix">
-            <div class="float-end">
-                <form method="post" id="formSearch">
-                    <div class="me-3 float-start">
-                        <div class="search mt-2 mb-1">
-                            <input type="search" asp-for="Search" placeholder="Book Search" spellcheck="false" autofocus class="form-control form-control-sm searchTerm" style="width: 200px; display: inline;" />
-                            <button class="searchButton bg-primary" asp-page-handler="Search" title="Find"><i class="fa-solid fa-search"></i></button>
-                        </div>
+<div class="fixed-headers w-100">
+    <div class="clearfix">
+        <div class="float-end">
+            <form method="post" id="formSearch">
+                <div class="me-3 float-start">
+                    <div class="search mt-2 mb-1">
+                        <input type="search" asp-for="Search" placeholder="Book Search" spellcheck="false" autofocus class="form-control form-control-sm searchTerm" style="width: 200px; display: inline;" />
+                        <button class="searchButton bg-primary" asp-page-handler="Search" title="Find"><i class="fa-solid fa-search"></i></button>
                     </div>
-                    <input asp-page-handler="Export" type="image" class="ExcelButton hide-sm mt-2" ID="btnExcelExport" src="~/images/Excel.ico" style="height:32px; margin-left:10px;" title="Export to Excel" />
-                    <input type="hidden" asp-for="sortOrder" />
-                </form>
-            </div>
-            <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
-            <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
+                </div>
+                <input asp-page-handler="Export" type="image" class="ExcelButton hide-sm mt-2" ID="btnExcelExport" src="~/images/Excel.ico" style="height:32px; margin-left:10px;" title="Export to Excel" />
+                <input type="hidden" asp-for="sortOrder" />
+            </form>
         </div>
-        <div class="clearfix text-center">
-            <span class="badge bg-info rounded-pill mt-1 float-end hide-sm">@Model.NumBooks Books</span>
-            @{
+        <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
+        <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
+    </div>
+    <div class="clearfix text-center">
+        <span class="badge bg-info rounded-pill mt-1 float-end hide-sm">@Model.NumBooks Books</span>
+        @{
             if (!string.IsNullOrEmpty(Model.FilterDescription))
             {
                 <span class="badge bg-info rounded-pill mt-1">@Model.FilterDescription</span>
@@ -279,25 +279,17 @@
                     var dBook = new Dictionary<string, string>
             {
             {"BookID", ""},
-            {"OwnerId", "" }
-            };
-
-                    var dAuthor = new Dictionary<string, string>
-            {
-            {"AuthorID", "" },
-            {"OwnerId", "" }
-            };
-
-                    var dGenre = new Dictionary<string, string>
-            {
-            {"Genreid", "" },
-            {"OwnerId", "" }
+            {"OwnerId", "" },
+            {"AuthorID", ""},
+            {"Genreid", ""}
             };
 
                     foreach (var book in Model.books)
                     {
                         dBook["BookID"] = book.Bookid.ToString();
                         dBook["OwnerId"] = book.Ownerid;
+                        dBook["AuthorID"] = "";
+                        dBook["Genreid"] = "";
 
                         <tr>
                             <td>
@@ -328,11 +320,12 @@
                                 {
                                     foreach (var author in book.Authors)
                                     {
-                                        dAuthor["AuthorID"] = author.AuthorID.ToString();
-                                        dAuthor["OwnerId"] = author.Owner;
+                                        dBook["BookID"] = "";
+                                        dBook["AuthorID"] = author.AuthorID.ToString();
+                                        dBook["Genreid"] = "";
                                         <div class="clearfix">
                                             <span class="btn-wiki float-end" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia"></span>
-                                            <a asp-page="./Index" asp-all-route-data="dAuthor" target="_blank" title="Books by this author">@author.AuthorName</a>
+                                            <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books by this author">@author.AuthorName</a>
                                         </div>
                                     }
                                 }
@@ -342,10 +335,11 @@
                                 {
                                     foreach (var genre in book.Genres)
                                     {
-                                        dGenre["Genreid"] = genre.GenreID.ToString();
-                                        dGenre["OwnerId"] = genre.Owner;
+                                        dBook["BookID"] = "";
+                                        dBook["AuthorID"] = "";
+                                        dBook["Genreid"] = genre.GenreID.ToString();
                                         <div>
-                                            <a asp-page="./Index" asp-all-route-data="dGenre" target="_blank" title="Books with this genre">@genre.GenreName</a>
+                                            <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books with this genre">@genre.GenreName</a>
                                         </div>
                                     }
                                 }
@@ -380,6 +374,11 @@
                                     @book.Lists[0].Rank
                                 }
                             </td>
+                            @{
+                                dBook["BookID"] = book.Bookid.ToString();
+                                dBook["AuthorID"] = "";
+                                dBook["Genreid"] = "";
+                            }
                             <td><a class="btn-trash" asp-page="./Delete" asp-all-route-data="dBook" target="_blank" title="Delete book"></a></td>
                         </tr>
                     }
