@@ -367,7 +367,7 @@ table caption {
 
 .fixed-headers {
     position: fixed;
-    top: 44px;
+    top: 3.6rem;
     width: 100%;
     height: auto;
     overflow: auto;
@@ -378,7 +378,7 @@ table caption {
 
 @media (min-width: 768px) {
     .fixed-headers {
-        top: 54px;
+        top: 3.5rem;
     }
 }
 
