@@ -6,6 +6,10 @@
 @section styles {
     <style>
 
+        .offcanvas {
+            --bs-offcanvas-bg: var(--birl-bg-theme);
+        }
+
         /* Rank column is hidden by default.  It is shown only when Booklist is passed */
         th.rank, td.rank {
             display: none;
@@ -155,6 +159,8 @@
         <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
         <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
     </div>
+    <a data-bs-toggle="offcanvas" href="#filterMenu" aria-controls="filterMenu" style="float:left">Filters ></a>
+
     <div class="clearfix text-center">
         <span class="badge bg-info rounded-pill mt-1 float-end hide-sm">@Model.NumBooks Books</span>
         @{
@@ -164,12 +170,7 @@
             }
             else
             {
-                <form method="post" id="formFilter" asp-page-handler="Filter">
-                    <span class="text-dark hide-sm">Filter: </span>
-                    <select asp-for="SelectedFilter" asp-items="Model.Filters" onchange="FilterSelected();" style="display:inline; width:300px;" class="form-control form-control-sm rounded">
-                        <option value="">None</option>
-                    </select>
-                </form>
+                <span class="text-dark hide-sm">Filter: @Model.CurrentFilter</span>
             }
         }
     </div>
@@ -386,6 +387,57 @@
             }
         </tbody>
     </table>
+</div>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="filterMenu" aria-labelledby="filterMenuLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="offcanvasExampleLabel">Filters</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form method="post">
+            @{
+                var dFilter = new Dictionary<string, string>
+            {
+            {"GroupId", "0"},
+            {"FilterId", "0"}
+            };
+            }
+            <div class="accordion" id="accordionPanelsStayOpen">
+                @foreach (var group in Model.groupsFilters)
+                {
+                    string idHeading = "heading" + group.GroupId.ToString();
+                    string idCollapse = "collapse" + group.GroupId.ToString();
+                    string collapseTarget = "#" + idCollapse;
+
+                    dFilter["GroupId"] = group.GroupId.ToString();
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id=@idHeading>
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target=@collapseTarget aria-expanded="false" aria-controls=@idCollapse>
+                                @group.Name
+                            </button>
+                        </h2>
+                        <div id=@idCollapse class="accordion-collapse collapse" aria-labelledby=@idHeading>
+                            <div class="accordion-body">
+                                <ul>
+                                    @if (group.GroupId == 1)
+                                    {
+                                        dFilter["FilterId"] = "0";
+                                        <li><button class="btn" asp-page-handler="Filter" asp-all-route-data="dFilter">None</button></li>
+                                    }
+                                    @foreach (var filter in group.Filters)
+                                    {
+                                        dFilter["FilterId"] = filter.Filterid.ToString();
+                                        <li><button class="btn" asp-page-handler="Filter" asp-all-route-data="dFilter">@filter.Description</button></li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </form>
+    </div>
 </div>
 @section Scripts {
     <partial name="_LookUpsPartial" />

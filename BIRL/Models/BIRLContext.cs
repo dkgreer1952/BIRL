@@ -28,6 +28,7 @@ public partial class BIRLContext : DbContext
     public virtual DbSet<Booksauthorslink> Booksauthorslinks { get; set; }
     public virtual DbSet<Booksgenrelink> Booksgenrelinks { get; set; }
     public virtual DbSet<Bookslistslink> Bookslistslinks { get; set; }
+    public virtual DbSet<FilterGroup> FilterGroups { get; set; }
     public virtual DbSet<Filter> Filters { get; set; }
     public virtual DbSet<Genre> Genres { get; set; }
     public virtual DbSet<List> Lists { get; set; }
@@ -617,41 +618,63 @@ public partial class BIRLContext : DbContext
 
         modelBuilder.Entity<Filter>(entity =>
         {
-            entity.HasKey(e => new { e.Filterid, e.Ownerid });
+            entity.HasKey(e => new { e.Filterid, e.Groupid, e.Ownerid });
 
             entity.ToTable("FILTERS");
 
             entity.Property(e => e.Filterid)
                 .HasPrecision(10)
                 .HasColumnName("FILTERID");
-
+            entity.Property(e => e.Groupid)
+                .HasPrecision(10)
+                .HasColumnName("GROUPID");
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("OWNERID");
-
             entity.Property(e => e.Createdate)
                 .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
                 .HasColumnName("CREATEDATE");
-
             entity.Property(e => e.Description)
-                .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false)
                 .HasColumnName("DESCRIPTION");
-
             entity.Property(e => e.Moddate)
                 .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
                 .HasColumnName("MODDATE");
-
+            entity.Property(e => e.Orderid)
+                .HasPrecision(10)
+                .HasColumnName("ORDERID");
             entity.Property(e => e.Query)
-                .IsRequired()
                 .HasMaxLength(2048)
                 .IsUnicode(false)
                 .HasColumnName("QUERY");
+
+            entity.HasOne(d => d.FilterGroup).WithMany(p => p.Filters)
+                .HasForeignKey(d => new { d.Groupid, d.Ownerid })
+                .HasConstraintName("FK_FILTERS_GROUPS");
+        });
+
+        modelBuilder.Entity<FilterGroup>(entity =>
+        {
+            entity.HasKey(e => new { e.Groupid, e.Ownerid });
+
+            entity.ToTable("FILTER_GROUPS");
+
+            entity.Property(e => e.Groupid)
+                .HasPrecision(10)
+                .HasColumnName("GROUPID");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .IsUnicode(false)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.GroupName)
+                .HasMaxLength(50)
+                .IsUnicode(false)
+                .HasColumnName("GROUP_NAME");
+            entity.Property(e => e.Orderid)
+                .HasPrecision(10)
+                .HasColumnName("ORDERID");
         });
 
         modelBuilder.Entity<Genre>(entity =>

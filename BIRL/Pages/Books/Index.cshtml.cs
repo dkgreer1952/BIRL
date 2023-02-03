@@ -9,6 +9,15 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BIRL.Pages.Books;
 
+public class GroupsFilters
+{
+    public int GroupId { get; set; }
+    public int OrderId { get; set; }
+    public string Name { get; set; }
+    public string OwnerId { get; set; }
+    public List<Filter> Filters { get; set; }
+}
+
 public class AuthorBooks
 {
     public AuthorBooks() { }
@@ -303,8 +312,6 @@ public partial class BooksModel : BasePageModel
     public int NumBooks { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public string SelectedFilter { get; set; }
-    public SelectList Filters { get; set; }
     public string FilterDescription { get; set; }
 
     public BookEx[] books;
@@ -334,6 +341,13 @@ public partial class BooksModel : BasePageModel
     public string Search { get; set; }
 
     public bool chkDescriptions { get; set; }
+
+    public List<GroupsFilters> groupsFilters { get; set; }
+
+    public string CurrentFilter { get; set; }
+
+    private string Query;
+
     #endregion
     public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
@@ -581,9 +595,9 @@ public partial class BooksModel : BasePageModel
             {
                 header = FilterDescription;
             }
-            else if (!string.IsNullOrEmpty(SelectedFilter))
+            else if (!string.IsNullOrEmpty(CurrentFilter))
             {
-                header = SelectedFilter;
+                header = CurrentFilter;
             }
 
             if (Listid == 0)
@@ -604,13 +618,16 @@ public partial class BooksModel : BasePageModel
     {
         return await OnGetAsync();
     }
-    public async Task<IActionResult> OnPostFilterAsync()
+    public async Task<IActionResult> OnPostFilterAsync(int GroupId, int FilterId)
     {
+        string ConfigValue = FilterId == 0 ? null : $"{GroupId}/{FilterId}";
+
         var filter = _context.Birlconfigs
             .Where(c => c.Configcategory.Equals("FILTER") &&
             c.Ownerid.Equals(ConfigOwner) &&
             c.ConfigKey.Equals("BOOKS"))
             .FirstOrDefault();
+
 
         if (filter == null)
         {
@@ -619,12 +636,12 @@ public partial class BooksModel : BasePageModel
                 Configcategory = "FILTER",
                 ConfigKey = "BOOKS",
                 Ownerid = ConfigOwner,
-                ConfigValue = SelectedFilter
+                ConfigValue = ConfigValue
             });
         }
         else
         {
-            filter.ConfigValue = SelectedFilter;
+            filter.ConfigValue = ConfigValue;
         }
 
         await _context.SaveChangesAsync();
@@ -671,22 +688,53 @@ public partial class BooksModel : BasePageModel
                 }
             }
 
-            var qryFilters = from f in _context.Filters
-                             where f.Ownerid.Equals(ConfigOwner)
-                             orderby f.Filterid
-                             select f.Description;
+            //Filtering
 
-            Filters = new SelectList(await qryFilters.AsNoTracking().ToListAsync());
+            IQueryable<GroupsFilters> qryGroups = from g in _context.FilterGroups
+                                                  where g.Ownerid == OwnerId
+                                                  orderby g.Orderid
+                                                  select new GroupsFilters
+                                                  {
+                                                      GroupId = g.Groupid,
+                                                      OrderId = g.Orderid,
+                                                      Name = g.GroupName,
+                                                      OwnerId = g.Ownerid
+                                                  };
 
-            //Locate the currently active filter
+            groupsFilters = qryGroups.ToList();
 
-            var qryFilter = from f in _context.Birlconfigs
-                            where f.Configcategory.Equals("FILTER") && f.ConfigKey.Equals("BOOKS")
-                            && f.Ownerid.Equals(ConfigOwner)
-                            select f.ConfigValue;
+            IQueryable<Filter> qryFilters = from f in _context.Filters
+                                            where f.Ownerid == OwnerId
+                                            orderby f.Orderid
+                                            select f;
 
-            //And set it as selected
-            SelectedFilter = qryFilter.AsNoTracking().FirstOrDefault();
+            foreach (var group in groupsFilters)
+            {
+                group.Filters = qryFilters.Where(f => f.Groupid == group.GroupId).ToList();
+            }
+
+            var configFilter = _context.Birlconfigs.Where(f => f.Configcategory == "FILTER" && f.ConfigKey == "BOOKS" && f.Ownerid == OwnerId).FirstOrDefault().ConfigValue;
+
+            if (!string.IsNullOrEmpty(configFilter))
+            {
+                string[] configValues = configFilter.Split('/', StringSplitOptions.TrimEntries);
+
+                if (configValues.Length == 2 && int.TryParse(configValues[0], out int groupId) && int.TryParse(configValues[1], out int filterId))
+                {
+
+                    string groupName = _context.FilterGroups.Where(g => g.Groupid == groupId && g.Ownerid == OwnerId).First().GroupName;
+                    var filter = _context.Filters.Where(f => f.Filterid == filterId && f.Groupid == groupId && f.Ownerid == OwnerId).First();
+                    string filterName = filter.Description;
+                    Query = filter.Query;
+
+                    CurrentFilter = $"{groupName}/{filterName}";
+                }
+            }
+            else
+            {
+                Query = string.Empty;
+                CurrentFilter = "None";
+            }
 
             //Handle filtering
 
@@ -820,11 +868,7 @@ public partial class BooksModel : BasePageModel
             {
                 FilterDescription = "";
 
-                Filter filter;
-                if ((filter = GetDefaultFilter()) != null)
-                {
-                    Filter = BuildFilter(filter.Query);
-                }
+                Filter = BuildFilter(Query);
 
                 if (!DataOwner.Equals("All"))
                 {
