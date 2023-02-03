@@ -1,5 +1,5 @@
-prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Thursday, September 1, 2022
+prompt PL/SQL Developer Export User Objects for user BIRL@PDBDEV2
+prompt Created by keith on Friday, February 3, 2023
 set define off
 spool BIRL_Create.log
 
@@ -91,7 +91,7 @@ alter table AUTHORS
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 192K
     next 1M
     minextents 1
     maxextents unlimited
@@ -204,7 +204,7 @@ alter table BOOKS
   maxtrans 255
   storage
   (
-    initial 256K
+    initial 384K
     next 1M
     minextents 1
     maxextents unlimited
@@ -244,7 +244,7 @@ alter table BOOKSAUTHORSLINK
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 320K
     next 1M
     minextents 1
     maxextents unlimited
@@ -459,7 +459,7 @@ alter table BOOKSLISTSLINK
   references BOOKS (BOOKID, OWNERID) on delete cascade;
 grant select, insert, update, delete, alter on BOOKSLISTSLINK to BIRL_RW_ROLE;
 grant select, insert, update, delete on BOOKSLISTSLINK to KATHY;
-grant select, insert, update, delete on BOOKSLISTSLINK to KEITH;
+grant select, insert, update, delete, alter on BOOKSLISTSLINK to KEITH;
 
 prompt
 prompt Creating table ERR_LOG
@@ -499,12 +499,54 @@ alter table ERR_LOG
   );
 
 prompt
+prompt Creating table FILTER_GROUPS
+prompt ============================
+prompt
+create table FILTER_GROUPS
+(
+  groupid    NUMBER(10) not null,
+  sort_order NUMBER(10) not null,
+  group_name VARCHAR2(50) not null,
+  ownerid    VARCHAR2(256) not null,
+  createdate DATE,
+  moddate    DATE
+)
+tablespace USERS
+  pctfree 10
+  initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+alter table FILTER_GROUPS
+  add constraint PK_FILTER_GROUPS primary key (GROUPID, OWNERID)
+  using index 
+  tablespace INDX
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+grant select, insert, update, delete, alter on FILTER_GROUPS to BIRL_RW_ROLE;
+
+prompt
 prompt Creating table FILTERS
 prompt ======================
 prompt
 create table FILTERS
 (
   filterid    NUMBER(10) not null,
+  groupid     NUMBER(10) not null,
+  sort_order  NUMBER(10) not null,
   description VARCHAR2(50) not null,
   query       VARCHAR2(2048) not null,
   ownerid     VARCHAR2(256) not null,
@@ -523,7 +565,7 @@ tablespace USERS
     maxextents unlimited
   );
 alter table FILTERS
-  add constraint PK_FILTERS primary key (FILTERID, OWNERID)
+  add constraint PK_FILTERS primary key (FILTERID, GROUPID, OWNERID)
   using index 
   tablespace USERS
   pctfree 10
@@ -536,9 +578,10 @@ alter table FILTERS
     minextents 1
     maxextents unlimited
   );
+alter table FILTERS
+  add constraint FK_FILTERS_GROUPS foreign key (GROUPID, OWNERID)
+  references FILTER_GROUPS (GROUPID, OWNERID) on delete cascade;
 grant select, insert, update, delete, alter on FILTERS to BIRL_RW_ROLE;
-grant select, insert, update, delete on FILTERS to KATHY;
-grant select, insert, update, delete on FILTERS to KEITH;
 
 prompt
 prompt Creating view BIRL_BOOKS
@@ -688,7 +731,7 @@ create or replace trigger TRG_EDITBOOKID
   on BOOKS
   for each row
 declare
-  -- local variables here
+  --variables
 begin
   :new.createdate := :old.createdate;
   :new.moddate := sysdate;
@@ -712,6 +755,76 @@ begin
   :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDITCONFIG;
+/
+
+prompt
+prompt Creating trigger TRG_EDIT_FILTERS
+prompt =================================
+prompt
+create or replace trigger TRG_EDIT_FILTERS
+  before update
+  on FILTERS 
+  for each row
+declare
+  -- local variables here
+begin
+  :new.createdate := :old.createdate;
+  :new.moddate := sysdate;
+end TRG_EDIT_FILTERS;
+/
+
+prompt
+prompt Creating trigger TRG_EDIT_FILTER_GROUP
+prompt ======================================
+prompt
+create or replace trigger TRG_EDIT_FILTER_GROUP
+  before update
+  on FILTER_GROUPS 
+  for each row
+declare
+  -- local variables here
+begin
+  :new.createdate := :old.createdate;
+  :new.moddate := sysdate;
+end TRG_EDIT_FILTER_GROUP;
+/
+
+prompt
+prompt Creating trigger TRG_FILTERS
+prompt ============================
+prompt
+create or replace trigger TRG_FILTERS
+  before insert
+  on FILTERS 
+  for each row
+declare
+  new_id number(10) null;
+begin
+  select (select max(filterid)+1 from filters where ownerid = :new.ownerid and groupid=:new.groupid) into new_id from dual;
+  select decode(new_id, null, 1, new_id) into :new.filterid from dual;
+  :new.createdate := sysdate;
+  :new.moddate := sysdate;
+  :new.Ownerid := UPPER(:new.ownerid);
+end TRG_FILTERS;
+/
+
+prompt
+prompt Creating trigger TRG_FILTER_GROUP
+prompt =================================
+prompt
+create or replace trigger TRG_FILTER_GROUP
+  before insert
+  on FILTER_GROUPS 
+  for each row
+declare
+  new_id number(10) null;
+begin
+  select (select max(groupid)+1 from filter_groups where ownerid = :new.ownerid) into new_id from dual;
+  select decode (new_id, null, 1, new_id) into :new.groupid from dual;
+  :new.createdate := sysdate;
+  :new.moddate := sysdate;
+  :new.Ownerid := UPPER(:new.ownerid);
+end TRG_FILTER_GROUP;
 /
 
 prompt
@@ -780,24 +893,6 @@ end TRG_INSERTCONFIG;
 /
 
 prompt
-prompt Creating trigger TRG_INSERTFILTER
-prompt =================================
-prompt
-create or replace trigger TRG_INSERTFILTER
-  before insert
-  on FILTERS
-  for each row
-declare
-  -- local variables here
-
-begin
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
-  :new.Ownerid := UPPER(:new.Ownerid);
-end TRG_INSERTFILTER;
-/
-
-prompt
 prompt Creating trigger TRG_INSERTGENRE
 prompt ================================
 prompt
@@ -863,7 +958,7 @@ prompt ===============================
 prompt
 create or replace trigger TRG_INSERT_LOG
   before insert
-  on ACTIVITY_LOG
+  on ACTIVITY_LOG 
   for each row
 declare
   new_id number(10) null;
@@ -891,23 +986,6 @@ begin
     :new.rank := null;
     end if;
 end TRG_UPDATEBOOKSLISTSLNK;
-/
-
-prompt
-prompt Creating trigger TRG_UPDATEFILTER
-prompt =================================
-prompt
-create or replace trigger TRG_UPDATEFILTER
-  before update
-  on FILTERS
-  for each row
-declare
-  -- local variables here
-
-begin
-  :new.createdate := :old.createdate;
-  :new.moddate := sysdate;
-end TRG_UPDATEFILTER;
 /
 
 prompt
@@ -953,12 +1031,12 @@ prompt ===============================
 prompt
 create or replace trigger TRG_UPDATE_LOG
   before update
-  on ACTIVITY_LOG
+  on ACTIVITY_LOG 
   for each row
 declare
-
+  
 begin
-  select sysdate into :new.moddate from dual;
+  select  sysdate into :new.moddate from dual;
 end TRG_UPDATE_LOG;
 /
 
