@@ -12,7 +12,7 @@ namespace BIRL.Pages.Books;
 public class GroupsFilters
 {
     public int GroupId { get; set; }
-    public int OrderId { get; set; }
+    public int SortOrder { get; set; }
     public string Name { get; set; }
     public string OwnerId { get; set; }
     public List<Filter> Filters { get; set; }
@@ -352,19 +352,6 @@ public partial class BooksModel : BasePageModel
     public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
     }
-    private Filter GetDefaultFilter()
-    {
-
-        var qryDesc = from c in _context.Birlconfigs
-                      from f in _context.Filters
-                      where f.Description.Equals(c.ConfigValue)
-                      && f.Ownerid.Equals(ConfigOwner)
-                      && c.Ownerid.Equals(ConfigOwner)
-                      && c.Configcategory.Equals("FILTER") && c.ConfigKey.Equals("BOOKS")
-                      select f;
-
-        return qryDesc.AsNoTracking().FirstOrDefault();
-    }
 
     private string GetSort(string Column, string SortDir)
     {
@@ -692,11 +679,11 @@ public partial class BooksModel : BasePageModel
 
             IQueryable<GroupsFilters> qryGroups = from g in _context.FilterGroups
                                                   where g.Ownerid == OwnerId
-                                                  orderby g.Orderid
+                                                  orderby g.SortOrder
                                                   select new GroupsFilters
                                                   {
                                                       GroupId = g.Groupid,
-                                                      OrderId = g.Orderid,
+                                                      SortOrder = g.SortOrder,
                                                       Name = g.GroupName,
                                                       OwnerId = g.Ownerid
                                                   };
@@ -705,7 +692,7 @@ public partial class BooksModel : BasePageModel
 
             IQueryable<Filter> qryFilters = from f in _context.Filters
                                             where f.Ownerid == OwnerId
-                                            orderby f.Orderid
+                                            orderby f.SortOrder
                                             select f;
 
             foreach (var group in groupsFilters)

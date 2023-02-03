@@ -1,4 +1,7 @@
-﻿namespace BIRL.Models;
+﻿using System;
+using System.Collections.Generic;
+
+namespace BIRL.Models;
 
 public partial class Filter
 {
@@ -6,17 +9,17 @@ public partial class Filter
 
     public int Groupid { get; set; }
 
-    public int Orderid { get; set; }
+    public int SortOrder { get; set; }
 
-    public string Description { get; set; } = null!;
+    public string Description { get; set; }
 
-    public string Query { get; set; } = null!;
+    public string Query { get; set; }
 
-    public string Ownerid { get; set; } = null!;
+    public string Ownerid { get; set; }
 
     public DateTime? Createdate { get; set; }
 
     public DateTime? Moddate { get; set; }
 
-    public virtual FilterGroup FilterGroup { get; set; } = null!;
+    public virtual FilterGroup FilterGroup { get; set; }
 }

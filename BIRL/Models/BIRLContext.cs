@@ -636,19 +636,21 @@ public partial class BIRLContext : DbContext
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
             entity.Property(e => e.Description)
+                .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false)
                 .HasColumnName("DESCRIPTION");
             entity.Property(e => e.Moddate)
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
-            entity.Property(e => e.Orderid)
-                .HasPrecision(10)
-                .HasColumnName("ORDERID");
             entity.Property(e => e.Query)
+                .IsRequired()
                 .HasMaxLength(2048)
                 .IsUnicode(false)
                 .HasColumnName("QUERY");
+            entity.Property(e => e.SortOrder)
+                .HasPrecision(10)
+                .HasColumnName("SORT_ORDER");
 
             entity.HasOne(d => d.FilterGroup).WithMany(p => p.Filters)
                 .HasForeignKey(d => new { d.Groupid, d.Ownerid })
@@ -669,12 +671,13 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("OWNERID");
             entity.Property(e => e.GroupName)
+                .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false)
                 .HasColumnName("GROUP_NAME");
-            entity.Property(e => e.Orderid)
+            entity.Property(e => e.SortOrder)
                 .HasPrecision(10)
-                .HasColumnName("ORDERID");
+                .HasColumnName("SORT_ORDER");
         });
 
         modelBuilder.Entity<Genre>(entity =>

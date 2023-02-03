@@ -1,0 +1,29 @@
+﻿@page
+@model BIRL.Pages.Configuration.GroupsModel
+@{
+    ViewData["Title"] = "Filter Groups";
+}
+<div class="p-2">
+    <h1>Filter Groups for @Model.FormOwner</h1>
+    <form method="post">
+        <input asp-for="FormOwner" type="hidden" />
+        <table>
+            <tr>
+                <th>Sort Order</th>
+                <th>Name</th>
+            </tr>
+            @{
+                int i = 0;
+            }
+            @foreach (FilterGroup group in Model.FilterGroups)
+            {
+                string state = i == 0 ? "disabled" : "";
+                <tr>
+                    <td><input @state asp-for="@Model.FilterGroups[i].SortOrder" value="@Model.FilterGroups[i].SortOrder" /></td>
+                    <td><input @state asp-for="@Model.FilterGroups[i].GroupName" value="@Model.FilterGroups[i].GroupName" /></td>
+                </tr>
+                i++;
+            }
+        </table>
+    </form>
+</div>

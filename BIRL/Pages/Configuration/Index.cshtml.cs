@@ -5,13 +5,6 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Configuration;
 
-public class ColumnSort
-{
-    public string ColumnName { get; set; }
-    public string AscSort { get; set; }
-    public string DescSort { get; set; }
-}
-
 [BindProperties]
 public class IndexModel : BasePageModel
 {
@@ -21,28 +14,9 @@ public class IndexModel : BasePageModel
     }
 
     #region Properties
-    private readonly string[] Cols = 
-    {
-        "DEFAULT",
-        "BOOKID",
-        "AUTHOR",
-        "GENRE",
-        "TITLE",
-        "PUBLISHED",
-        "LISTS",
-        "HARDCOVER",
-        "PAPERBACK",
-        "KINDLE",
-        "NOOK",
-        "ACQUIRED",
-        "READ"
-    };
-    public List<ColumnSort> SortList { get; set; }
     public List<Filter> FilterList { get; set; }
-    public bool chkDescriptions { get; set; }
     public string showOptions { get; set; }
     public string showFilterExamples { get; set; }
-    public string Banner { get; set; }
     public string RowNum { get; set; }
     public string ScrollPos { get; set; }
     public string FormOwner { get; set; }
@@ -73,23 +47,6 @@ public class IndexModel : BasePageModel
                 });
         }
 
-        //Sorts
-
-        SortList = new List<ColumnSort>();
-
-        foreach (var col in Cols)
-        {
-            var qryAsc = qrySort.Where(s => s.Sortdir.Equals("ASC") && s.ConfigKey.Equals(col));
-            var qryDesc = qrySort.Where(s => s.Sortdir.Equals("DESC") && s.ConfigKey.Equals(col));
-
-            SortList.Add(new ColumnSort
-            {
-                ColumnName = col,
-                AscSort = qryAsc.First().ConfigValue,
-                DescSort = qryDesc.First().ConfigValue
-            });
-        }
-
         //Filters
 
         var qryFilters = from f in _context.Filters
@@ -109,32 +66,6 @@ public class IndexModel : BasePageModel
             });
         }
 
-        //Options
-        var qryDescriptions = from o in _context.Birlconfigs
-                              where o.Configcategory.Equals("OPTION")
-                              && o.Ownerid.Equals(FormOwner)
-                              && o.ConfigKey.Equals("TOOLTIPS")
-                              select o.ConfigValue;
-
-        chkDescriptions = false;
-
-        string Options = qryDescriptions.FirstOrDefault();
-
-        if (!string.IsNullOrEmpty(Options))
-        {
-            chkDescriptions = Options.Equals("X");
-        }
-
-        var qryBanner = from o in _context.Birlconfigs
-                        where o.Configcategory.Equals("OPTION")
-                        && o.Ownerid.Equals("ALL")
-                        && o.ConfigKey.Equals("BANNER")
-                        select o.ConfigValue;
-
-        showOptions = "false";
-        showFilterExamples = "false";
-
-        Banner = qryBanner.FirstOrDefault();
 
         return Page();
     }
@@ -184,52 +115,6 @@ public class IndexModel : BasePageModel
                 });
             }
 
-            //Update the column sort values
-
-            var qrySort = from s in _context.Birlconfigs
-                          where s.Ownerid.Equals(FormOwner)
-                          && s.Configcategory.Equals("SORT")
-                          orderby s.ConfigKey
-                          select s;
-
-
-            foreach (var col in Cols)
-            {
-                var query = SortList.Find(a => a.ColumnName.Equals(col));
-
-                var qryCol = qrySort.Where(c => c.ConfigKey.Equals(col) && c.Sortdir.Equals("ASC"));
-                qryCol.First().ConfigValue = query.AscSort;
-
-                qryCol = qrySort.Where(c => c.ConfigKey.Equals(col) && c.Sortdir.Equals("DESC"));
-                qryCol.First().ConfigValue = query.DescSort;
-            }
-
-            //Save the options
-
-            var qryToolTips = from o in _context.Birlconfigs
-                              where o.Configcategory.Equals("OPTION")
-                              && o.ConfigKey.Equals("TOOLTIPS")
-                              && o.Ownerid.Equals(FormOwner)
-                              select o;
-
-            var ToolTips = qryToolTips.FirstOrDefault();
-
-            if (ToolTips != null)
-            {
-                ToolTips.ConfigValue = chkDescriptions ? "X" : null;
-            }
-
-            var qryBanner = from o in _context.Birlconfigs
-                            where o.Configcategory.Equals("OPTION")
-                            && o.ConfigKey.Equals("BANNER")
-                            select o;
-
-            var BannerRec = qryBanner.FirstOrDefault();
-
-            if (BannerRec != null)
-            {
-                BannerRec.ConfigValue = Banner;
-            }
 
             await _context.SaveChangesAsync();
         }
