@@ -1,0 +1,12 @@
+﻿@page "{OwnerId}/{GroupId:int}"
+@model BIRL.Pages.Configuration.DeleteGroupModel
+@{
+    ViewData["Title"] = "Delete Group";
+}
+<div>
+    <h3>Delete: @Model.Group.GroupName Placeholder Page</h3>
+    <form method="post">
+        <input type="hidden" asp-for="@Model.Ownerid" value="@Model.Ownerid">
+        <input type="hidden" asp-for="@Model.Groupid" value="@Model.Groupid">
+    </form>
+</div>

@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 using BIRL.Pages.Reports;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BIRL.Pages.Books;
 
@@ -526,7 +525,6 @@ public partial class BooksModel : BasePageModel
 
         return result;
     }
-
     public async Task<IActionResult> OnPostAsync()
     {
         return await OnGetAsync();
@@ -679,7 +677,7 @@ public partial class BooksModel : BasePageModel
 
             IQueryable<GroupsFilters> qryGroups = from g in _context.FilterGroups
                                                   where g.Ownerid == OwnerId
-                                                  orderby g.SortOrder
+                                                  orderby g.SortOrder, g.GroupName
                                                   select new GroupsFilters
                                                   {
                                                       GroupId = g.Groupid,
@@ -692,7 +690,7 @@ public partial class BooksModel : BasePageModel
 
             IQueryable<Filter> qryFilters = from f in _context.Filters
                                             where f.Ownerid == OwnerId
-                                            orderby f.SortOrder
+                                            orderby f.SortOrder, f.Description
                                             select f;
 
             foreach (var group in groupsFilters)
@@ -700,7 +698,9 @@ public partial class BooksModel : BasePageModel
                 group.Filters = qryFilters.Where(f => f.Groupid == group.GroupId).ToList();
             }
 
-            var configFilter = _context.Birlconfigs.Where(f => f.Configcategory == "FILTER" && f.ConfigKey == "BOOKS" && f.Ownerid == OwnerId).FirstOrDefault().ConfigValue;
+            var config = _context.Birlconfigs.Where(f => f.Configcategory == "FILTER" && f.ConfigKey == "BOOKS" && f.Ownerid == OwnerId).FirstOrDefault();
+
+            var configFilter = config?.ConfigValue;
 
             if (!string.IsNullOrEmpty(configFilter))
             {
@@ -851,9 +851,9 @@ public partial class BooksModel : BasePageModel
                     FilterDescription = PageTitle;
                 }
             }
-            else //No filter parameter passed.  Look up the default from the config table
+            else //No filter parameter passed.  Apply the user-selected filter
             {
-                FilterDescription = "";
+                //FilterDescription = "";
 
                 Filter = BuildFilter(Query);
 

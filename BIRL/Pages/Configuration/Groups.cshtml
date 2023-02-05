@@ -3,27 +3,104 @@
 @{
     ViewData["Title"] = "Filter Groups";
 }
+@section styles {
+    <style>
+        .plus::after {
+            content: "\f067";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            height: 16px;
+            color: var(--bs-success);
+        }
+
+        a:hover {
+            text-decoration: none;
+        }
+
+        .border-shadow {
+            /*https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow*/
+            /*https://developer.mozilla.org/en-US/docs/Web/CSS/color_value*/
+            /*box-shadow:-.5px -.5px 0 .5px gray, inset -1px -1px 0 0 gray;*/
+            box-shadow: 10px 10px 5px #888;
+        }
+
+        .rounded-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 2px solid;
+            border-radius: 10px;
+            -moz-border-radius: 10px;
+            padding: 5px;
+        }
+
+    </style>
+}
+
 <div class="p-2">
-    <h1>Filter Groups for @Model.FormOwner</h1>
+    <partial name="_BasePagePartial" />
     <form method="post">
-        <input asp-for="FormOwner" type="hidden" />
-        <table>
-            <tr>
-                <th>Sort Order</th>
-                <th>Name</th>
-            </tr>
-            @{
-                int i = 0;
-            }
-            @foreach (FilterGroup group in Model.FilterGroups)
-            {
-                string state = i == 0 ? "disabled" : "";
+        <input type="checkbox" asp-for="@Model.IsDirty" checked="@Model.IsDirty" style="display:none;" />
+        <div class="fixed-headers mt-1">
+            <partial name="_BasePagePartial" />
+            <button id="btnConfigSave" asp-page-handler="Save" onclick="setLeaving();" class="btn btn-primary btn-sm btn-save rounded">Save</button>
+            <span onclick="Cancel();" tabindex="6" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
+            <input asp-for="FormOwner" type="hidden" />
+        </div>
+        <div style="width:30%; position: relative; top: 3rem;" class="center">
+            <h1>Filter Groups for @Model.FormOwner</h1>
+            <table style="width:100%;" class="rounded-table border-shadow">
                 <tr>
-                    <td><input @state asp-for="@Model.FilterGroups[i].SortOrder" value="@Model.FilterGroups[i].SortOrder" /></td>
-                    <td><input @state asp-for="@Model.FilterGroups[i].GroupName" value="@Model.FilterGroups[i].GroupName" /></td>
+                    <th style="width:20%">Sort Order</th>
+                    <th>Name</th>
+                    <th style="width:3rem"></th>
+                    <th style ="width:2rem"><button class="btn plus" asp-page-handler="AddGroup" title="Add Group" onclick="setLeaving();"></button></th>
                 </tr>
-                i++;
-            }
-        </table>
+                @{
+                    int i = 0;
+                    var dGroup = new Dictionary<string, string>
+                {
+                {"Ownerid", ""},
+                {"GroupId", "0"}
+                };
+                }
+                @foreach (FilterGroup group in Model.Groups)
+                {
+                    dGroup["Ownerid"] = group.Ownerid;
+                    dGroup["GroupId"] = group.Groupid.ToString();
+                    <tr>
+                        <input type="hidden" asp-for="@Model.Groups[i].Groupid" value="@Model.Groups[i].Groupid">
+                        <input type="hidden" asp-for="@Model.Groups[i].Ownerid" value="@Model.Groups[i].Ownerid">
+                        @if (i == 0)
+                        {
+                            <td></td>
+                            <td>
+                                @Model.Groups[i].GroupName
+                                <input type="hidden" asp-for="@Model.Groups[i].SortOrder" value="@Model.Groups[i].SortOrder">
+                                <input type="hidden" asp-for="@Model.Groups[i].GroupName" value="@Model.Groups[i].GroupName">
+                            </td>
+                            <td><a asp-page="./EditGroup" asp-all-route-data=dGroup target="_blank" title="Edit filters"><i class="fa-solid fa-pencil"></i></a></td>
+                            <td></td>
+                        }
+                        else
+                        {
+                            <td><input style="width:4rem;" oninput="setDirty();" asp-for="@Model.Groups[i].SortOrder" value="@Model.Groups[i].SortOrder" class="form-control form-control-sm rounded" /></td>
+                            <td><input asp-for="@Model.Groups[i].GroupName" value="@Model.Groups[i].GroupName" class="form-control form-control-sm rounded" /></td>
+                            <td><a asp-page="./EditGroup" asp-all-route-data=dGroup target="_blank" title="Edit filters"><i class="fa-solid fa-pencil"></i></a></td>
+                            <td><a class="btn-trash" asp-page="./DeleteGroup" asp-all-route-data="dGroup" target="_blank" title="Delete group"></a></td>
+                        }
+                    </tr>
+                    i++;
+                }
+            </table>
+        </div>
     </form>
 </div>
+@section Scripts {
+    <script>
+
+        function Cancel() {
+            window.close();
+        };
+
+    </script>
+}

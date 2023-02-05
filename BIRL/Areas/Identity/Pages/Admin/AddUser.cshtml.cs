@@ -93,6 +93,14 @@ public class AddUserModel : PageModel
                     });
                 }
 
+                _context.FilterGroups.Add(new FilterGroup
+                {
+                    Groupid = 1,
+                    SortOrder = 1,
+                    GroupName = "Default",
+                    Ownerid = user.NormalizedUserName
+                });
+
                 //Add a set of genres to kick start the user
 
                 foreach (var genre in _context.Genres.Where(g => g.Ownerid.Equals("TEMPLATE")))

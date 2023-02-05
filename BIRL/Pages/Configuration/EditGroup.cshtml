@@ -1,0 +1,98 @@
+﻿@page "{OwnerId}/{GroupId:int}"
+@model BIRL.Pages.Configuration.EditGroupModel
+@{
+    ViewData["Title"] = "Edit Group";
+}
+@section styles {
+    <style>
+        .plus::after {
+            content: "\f067";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            height: 16px;
+            color: var(--bs-success);
+        }
+
+        a:hover {
+            text-decoration: none;
+        }
+
+        .border-shadow {
+            /*https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow*/
+            /*https://developer.mozilla.org/en-US/docs/Web/CSS/color_value*/
+            /*box-shadow:-.5px -.5px 0 .5px gray, inset -1px -1px 0 0 gray;*/
+            box-shadow: 10px 10px 5px #888;
+        }
+
+        .rounded-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 2px solid;
+            border-radius: 10px;
+            -moz-border-radius: 10px;
+            padding: 5px;
+        }
+
+    </style>
+}
+
+<div class="p-2">
+    <partial name="_BasePagePartial" />
+    <form method="post">
+        <input type="checkbox" asp-for="@Model.IsDirty" checked="@Model.IsDirty" style="display:none;" />
+        <input type="hidden" asp-for="@Model.GroupId2" />
+        <input type="hidden" asp-for="@Model.Ownerid2"  />
+        <input type="hidden" asp-for="@Model.GroupName" />
+        <div class="fixed-headers mt-1">
+            <partial name="_BasePagePartial" />
+            <button id="btnConfigSave" asp-page-handler="Save" onclick="setLeaving();" class="btn btn-primary btn-sm btn-save rounded">Save</button>
+            <span onclick="Cancel();" tabindex="6" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
+        </div>
+        <div style="width:65%; position: relative; top: 3rem;" class="center">
+            <div class="py-2">
+                <span class="me-1">Editing group:</span><h5 class="d-inline">@Model.GroupName</h5>
+            </div>
+            <table style="width:100%;" class="rounded-table border-shadow">
+                <tr>
+                    <th>Sort Order</th>
+                    <th>Description</th>
+                    <th>Query</th>
+                    <th style="width:2rem"><button class="btn plus" asp-page-handler="AddFilter" title="Add Filter" onclick="setLeaving();"></button></th>
+                </tr>
+                @{
+                    int i = 0;
+                    var dGroup = new Dictionary<string, string>
+                {
+                {"Ownerid", ""},
+                {"GroupId", "0"}
+                };
+                }
+                @if (Model.Filters != null)
+                {
+                    @foreach (Filter filter in Model.Filters)
+                    {
+                        <tr style="vertical-align:top">
+                            <input type="hidden" asp-for="@Model.Filters[i].Ownerid" value="@Model.Filters[i].Ownerid">
+                            <input type="hidden" asp-for="@Model.Filters[i].Filterid" value="@Model.Filters[i].Filterid">
+                            <input type="hidden" asp-for="@Model.Filters[i].Groupid" value="@Model.Filters[i].Groupid">
+                            <td><input oninput="setDirty();" style="width:4rem;" asp-for="@Model.Filters[i].SortOrder" value="@Model.Filters[i].SortOrder" class="form-control form-control-sm rounded"></td>
+                            <td><input oninput="setDirty();" style="width:25rem;" asp-for="@Model.Filters[i].Description" value="@Model.Filters[i].Description" class="form-control form-control-sm rounded" /></td>
+                            <td><textarea oninput="setDirty();" style="width:35rem;" asp-for="@Model.Filters[i].Query" value="@Model.Filters[i].Query" class="form-control form-control-sm rounded"></textarea></td>
+                            <td><button class="btn-trash" asp-page-handler="DeleteFilter" asp-route-id="@Model.Filters[i].Filterid" title="Delete Filter" onclick="setLeaving();"></button></td>
+                        </tr>
+                        i++;
+                    }
+                }
+            </table>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script>
+
+        function Cancel() {
+            window.close();
+        };
+
+    </script>
+}

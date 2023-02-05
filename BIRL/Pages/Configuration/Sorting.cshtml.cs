@@ -1,10 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 using Oracle.ManagedDataAccess.Client;
-using System.Globalization;
-using System.Text;
 
 namespace BIRL.Pages.Configuration;
 public class ColumnSort
@@ -14,6 +8,7 @@ public class ColumnSort
     public string DescSort { get; set; }
 }
 
+[BindProperties]
 public class SortingModel : BasePageModel
 {
     private readonly string[] Cols =
