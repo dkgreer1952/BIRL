@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Configuration
 {
@@ -21,6 +22,20 @@ namespace BIRL.Pages.Configuration
 
             Group = _context.FilterGroups.Where(g => g.Ownerid == OwnerId && g.Groupid == GroupId).FirstOrDefault();
 
+        }
+
+        public async Task<IActionResult> OnPostAsync()
+        {
+            Group = await _context.FilterGroups.Where(g => g.Ownerid == Ownerid && g.Groupid == Groupid).FirstOrDefaultAsync();
+
+            if (Group != null )
+            {
+                _context.FilterGroups.Remove(Group);
+
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Configuration, Action = "Deleted" });
         }
     }
 }

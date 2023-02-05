@@ -1,4 +1,7 @@
-﻿namespace BIRL.Models;
+﻿using System;
+using System.Collections.Generic;
+
+namespace BIRL.Models;
 
 public partial class Filter
 {

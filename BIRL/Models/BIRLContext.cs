@@ -670,11 +670,19 @@ public partial class BIRLContext : DbContext
                 .HasMaxLength(256)
                 .IsUnicode(false)
                 .HasColumnName("OWNERID");
+            entity.Property(e => e.Createdate)
+                .ValueGeneratedOnAdd()
+                .HasColumnType("DATE")
+                .HasColumnName("CREATEDATE");
             entity.Property(e => e.GroupName)
                 .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false)
                 .HasColumnName("GROUP_NAME");
+            entity.Property(e => e.Moddate)
+                .ValueGeneratedOnAdd()
+                .HasColumnType("DATE")
+                .HasColumnName("MODDATE");
             entity.Property(e => e.SortOrder)
                 .HasPrecision(10)
                 .HasColumnName("SORT_ORDER");

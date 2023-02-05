@@ -117,7 +117,7 @@ public class GroupsModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Configuration, Action = "Updated" });
+        return LocalRedirect("~/Configuration/Groups");
     }
 
     public void OnPostAddGroup()
