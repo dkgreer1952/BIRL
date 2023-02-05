@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBDEV2
-prompt Created by keith on Friday, February 3, 2023
+prompt Created by keith on Sunday, February 5, 2023
 set define off
 spool BIRL_Create.log
 
@@ -584,6 +584,29 @@ alter table FILTERS
 grant select, insert, update, delete, alter on FILTERS to BIRL_RW_ROLE;
 
 prompt
+prompt Creating table FILTERS_RECYCLE
+prompt ==============================
+prompt
+create table FILTERS_RECYCLE
+(
+  description VARCHAR2(50) not null,
+  query       VARCHAR2(2048) not null,
+  ownerid     VARCHAR2(256) not null,
+  createdate  DATE
+)
+tablespace USERS
+  pctfree 10
+  initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+
+prompt
 prompt Creating view BIRL_BOOKS
 prompt ========================
 prompt
@@ -701,6 +724,30 @@ begin
   :new.title := REPLACE(:new.title, '’', '''');
   :new.title := REPLACE(:new.title, '‘', '''');
 end TRG_BOOKID;
+/
+
+prompt
+prompt Creating trigger TRG_DELETE_FILTER
+prompt ==================================
+prompt
+create or replace trigger TRG_DELETE_FILTER
+  before delete
+  on FILTERS 
+  for each row
+declare
+  -- local variables here
+begin
+insert into filters_recycle
+( description,
+  query,
+  ownerid,
+  createdate )
+VALUES
+(
+  :old.description,
+  :old.query,
+  :old.ownerid,
+  sysdate );end TRG_DELETE_FILTER;
 /
 
 prompt
