@@ -62,17 +62,17 @@ namespace BIRL.Pages.Configuration
                     }
                     else
                     {
-                        _context.Filters.Add( filter );
+                        _context.Filters.Add(filter);
                     }
                 }
 
                 var qryIds = from f in Filters
-                              select f.Filterid;
+                             select f.Filterid;
 
                 var FilterIds = qryIds.ToList();
 
                 var qryFiltersToDelete = from f in _context.Filters
-                                         where f.Ownerid == Ownerid2 && f.Groupid == GroupId2 
+                                         where f.Ownerid == Ownerid2 && f.Groupid == GroupId2
                                          && !FilterIds.Contains(f.Filterid)
                                          select f;
 
@@ -118,29 +118,48 @@ namespace BIRL.Pages.Configuration
         public void OnPostDeleteFilter(int id)
         {
             var filter = Filters.Find(f => f.Ownerid == Ownerid2 && f.Groupid == GroupId2 && f.Filterid == id);
+
+            var config = _context.Birlconfigs.Where(f => f.Configcategory == "FILTER" && f.ConfigKey == "BOOKS" && f.Ownerid == Ownerid2).FirstOrDefault();
+
+            var configFilter = config?.ConfigValue;
+
+            if (!string.IsNullOrEmpty(configFilter))
+            {
+                string[] configValues = configFilter.Split('/', StringSplitOptions.TrimEntries);
+
+                if (configValues.Length == 2 && int.TryParse(configValues[0], out int groupId) && int.TryParse(configValues[1], out int filterId))
+                {
+                    if(groupId == GroupId2 && filterId == id)
+                    {
+                        //This is the active filter.  Warn the user and abort.
+                        ReportError("Cannot delete the currently active filter.");
+                        return;
+                    }
+                }
+            }
+
             if (filter != null)
             {
                 Filters.Remove(filter);
             }
 
-           SetDirty();
+            SetDirty();
+
+            ModelState.Clear();
         }
 
         public void OnPostAddFilter()
         {
-            var ownerFilters = _context.Filters.Where(f => f.Ownerid == Ownerid2 && f.Groupid == GroupId2);
-
-            int newId = ownerFilters.Any() ? ownerFilters.Max(b => b.Filterid) + 1 : 1;
-
-            Filters.Add(new()
+            Filters.Insert(0,new()
             {
                 Groupid = GroupId2,
-                Filterid = newId,
                 Ownerid = Ownerid2,
                 SortOrder = 50
             });
 
             SetDirty();
+
+            ModelState.Clear();
         }
     }
 }

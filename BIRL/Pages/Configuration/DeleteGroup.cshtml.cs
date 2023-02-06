@@ -1,7 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using System.Text.RegularExpressions;
-
 namespace BIRL.Pages.Configuration
 {
     [BindProperties]

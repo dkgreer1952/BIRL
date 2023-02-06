@@ -122,13 +122,9 @@ public class GroupsModel : BasePageModel
 
     public void OnPostAddGroup()
     {
-        var ownerGroups = _context.FilterGroups.Where(f => f.Ownerid == FormOwner);
 
-        int newId = ownerGroups.Any() ? ownerGroups.Max(b => b.Groupid) + 1 : 1;
-
-        Groups.Add(new()
+        Groups.Insert(1, new()
         {
-            Groupid = newId,
             Ownerid = FormOwner,
             SortOrder = 50
         });
