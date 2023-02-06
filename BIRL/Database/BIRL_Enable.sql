@@ -20,6 +20,8 @@ alter table bookslistslink enable constraint fk_book_list;
 alter table bookslistslink enable constraint pk_listslink;
 --
 alter table filters enable constraint pk_filters;
+alter table filter_groups enable constraint pk_filter_groups;
+alter table filters enable constraint fk_filters_groups;
 --
 alter table birlconfig enable constraint pk_config;
 --
@@ -32,5 +34,6 @@ alter table bookslistslink enable all triggers;
 alter table genres enable all triggers;
 alter table lists enable all triggers;
 alter table filters enable all triggers;
+alter table filter_groups enable all triggers;
 alter table birlconfig enable all triggers;
 
