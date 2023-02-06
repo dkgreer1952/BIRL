@@ -5,34 +5,6 @@
 }
 @section styles {
     <style>
-        .plus::after {
-            content: "\f067";
-            font-family: "Font Awesome 6 Free";
-            font-weight: 900;
-            height: 16px;
-            color: var(--bs-success);
-        }
-
-        a:hover {
-            text-decoration: none;
-        }
-
-        .border-shadow {
-            /*https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow*/
-            /*https://developer.mozilla.org/en-US/docs/Web/CSS/color_value*/
-            /*box-shadow:-.5px -.5px 0 .5px gray, inset -1px -1px 0 0 gray;*/
-            box-shadow: 10px 10px 5px #888;
-        }
-
-        .rounded-table {
-            border-collapse: separate;
-            border-spacing: 0;
-            border: 2px solid;
-            border-radius: 10px;
-            -moz-border-radius: 10px;
-            padding: 5px;
-        }
-
     </style>
 }
 
@@ -46,7 +18,7 @@
             <span onclick="Cancel();" tabindex="6" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Done</span>
             <input asp-for="FormOwner" type="hidden" />
         </div>
-        <div style="width:30%; position: relative; top: 3rem;" class="center">
+        <div style="max-width:450px; width:100%; position: relative; top: 3rem;" class="center">
             <h1>Filter Groups for @Model.FormOwner</h1>
             <table style="width:100%;" class="rounded-table border-shadow">
                 <tr>
