@@ -9,7 +9,9 @@
 
 <div style="max-width:400px;" class="center">
     <div class="clearfix">
-        <span style="font-size: smaller; white-space:nowrap; float: right; margin-right:5px;">Modified: @Model.genre?.Moddate?.ToString("g")<br />Created: @Model.genre?.Createdate?.ToString("g")</span>
+        <span style="font-size: smaller; white-space:nowrap; float: right; margin-right:5px;">
+            Created: @Model.genre?.Createdate?.ToString("g")<br />Modified: @Model.genre?.Moddate?.ToString("g")
+        </span>
     </div>
     <form method="post">
         <input type="checkbox" asp-for="@Model.IsDirty" checked="@Model.IsDirty" style="display:none;" />

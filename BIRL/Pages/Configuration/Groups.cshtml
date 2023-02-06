@@ -25,7 +25,7 @@
                     <th style="width:20%">Sort Order</th>
                     <th>Name</th>
                     <th style="width:3rem"></th>
-                    <th style ="width:2rem"><button class="btn plus" asp-page-handler="AddGroup" title="Add Group" onclick="setLeaving();"></button></th>
+                    <th style ="width:2rem"><button class="plus" asp-page-handler="AddGroup" title="Add Group" onclick="setLeaving();"></button></th>
                 </tr>
                 @{
                     int i = 0;
@@ -50,7 +50,7 @@
                                 <input type="hidden" asp-for="@Model.Groups[i].SortOrder" value="@Model.Groups[i].SortOrder">
                                 <input type="hidden" asp-for="@Model.Groups[i].GroupName" value="@Model.Groups[i].GroupName">
                             </td>
-                            <td><a asp-page="./EditGroup" asp-all-route-data=dGroup target="_blank" title="Edit filters"><i class="fa-solid fa-pencil"></i></a></td>
+                            <td><a class="pencil ms-2" asp-page="./EditGroup" asp-all-route-data=dGroup target="_blank" title="Edit filters"></a></td>
                             <td></td>
                         }
                         else
@@ -61,7 +61,7 @@
                             <td><input asp-for="@Model.Groups[i].GroupName" value="@Model.Groups[i].GroupName" class="form-control form-control-sm rounded" /></td>
                             if (isSaved)
                             {
-                                <td><a asp-page="./EditGroup" asp-all-route-data=dGroup target="_blank" title="Edit filters"><i class="fa-solid fa-pencil"></i></a></td>
+                                <td><a class="pencil ms-2" asp-page="./EditGroup" asp-all-route-data=dGroup target="_blank" title="Edit filters"></a></td>
                             }
                             else
                             {

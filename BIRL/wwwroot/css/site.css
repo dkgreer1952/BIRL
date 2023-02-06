@@ -84,13 +84,6 @@ input[type="select"] {
     padding: 5px;
 }
 
-.plus::after {
-    content: "\f067";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
-    height: 16px;
-    color: var(--bs-success);
-}
 
 textarea {
     cursor: auto;
@@ -328,6 +321,57 @@ table a {
         -ms-transform: scale(1.2);
         transform: scale(1.2);
     }
+
+.plus {
+    cursor: pointer;
+    background: none;
+    border: none;
+    margin: 0;
+    padding: 0;
+    display: inline-block;
+}
+
+    .plus::before {
+        content: "\f067";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        height: 16px;
+        color: var(--bs-success);
+    }
+
+    .plus:hover {
+        -o-transform: scale(1.2);
+        -moz-transform: scale(1.2);
+        -webkit-transform: scale(1.2);
+        -ms-transform: scale(1.2);
+        transform: scale(1.2);
+    }
+
+.pencil {
+    cursor: pointer;
+    background: none;
+    border: none;
+    margin: 0;
+    padding: 0;
+    display: inline-block;
+}
+
+    .pencil::before {
+        content: "\f303";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        height: 16px;
+        color: var(--bs-info);
+    }
+
+    .pencil:hover {
+        -o-transform: scale(1.2);
+        -moz-transform: scale(1.2);
+        -webkit-transform: scale(1.2);
+        -ms-transform: scale(1.2);
+        transform: scale(1.2);
+    }
+
 
 .border-thin {
     /*https://developer.mozilla.org/en-US/docs/Web/CSS/box-shadow*/
