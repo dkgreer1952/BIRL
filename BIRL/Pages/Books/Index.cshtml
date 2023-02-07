@@ -10,6 +10,10 @@
             --bs-offcanvas-bg: var(--birl-bg-theme);
         }
 
+        li .btn {
+            text-align:left;
+        }
+
         /* Rank column is hidden by default.  It is shown only when Booklist is passed */
         th.rank, td.rank {
             display: none;
@@ -136,7 +140,7 @@
 
         .scroll-area {
             position: relative;
-            top: 7rem;
+            top: 6.0rem;
         }
 
     </style>
@@ -159,9 +163,9 @@
         <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
         <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
     </div>
-    <a data-bs-toggle="offcanvas" href="#filterMenu" aria-controls="filterMenu" style="float:left">Filters ></a>
 
     <div class="clearfix text-center">
+        <a style="text-decoration:none; float:left;" data-bs-toggle="offcanvas" href="#filterMenu" aria-controls="filterMenu">Filters&gt;</a>
         <span class="badge bg-info rounded-pill mt-1 float-end hide-sm">@Model.NumBooks Books</span>
         @{
             if (!string.IsNullOrEmpty(Model.FilterDescription))
@@ -428,7 +432,7 @@
                                     @foreach (var filter in group.Filters)
                                     {
                                         dFilter["FilterId"] = filter.Filterid.ToString();
-                                        <li><button class="btn" style="text-align:left;" asp-page-handler="Filter" asp-all-route-data="dFilter">@filter.Description</button></li>
+                                        <li><button class="btn" asp-page-handler="Filter" asp-all-route-data="dFilter">@filter.Description</button></li>
                                     }
                                 </ul>
                             </div>
