@@ -31,7 +31,9 @@ namespace BIRL.Pages.Configuration
                 await _context.SaveChangesAsync();
             }
 
-            return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Configuration, Action = "Deleted" });
+            //return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Configuration, Action = "Deleted" });
+
+            return LocalRedirect("~/Configuration/Groups");
         }
     }
 }

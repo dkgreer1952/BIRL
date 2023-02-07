@@ -5,7 +5,13 @@
 }
 @section styles {
     <style>
+        th {
+            border-bottom: 3px solid;
+        }
 
+        tr:last-child th {
+            border-bottom: none;
+        }
     </style>
 }
 
@@ -13,75 +19,76 @@
     <input type="checkbox" asp-for="@Model.IsDirty" checked="@Model.IsDirty" style="display:none;" />
     <div class="fixed-headers mt-1">
         <partial name="_BasePagePartial" />
+        <a asp-page="./SortHelp" target="_blank" style="cursor:help;" title="Sorting help" class="btn-link border-0  bg-transparent float-end"><i class="fa-solid fa-question-circle fa-2x"></i></a>
         <button id="btnConfigSave" asp-page-handler="Save" onclick="setLeaving();" class="btn btn-primary btn-sm btn-save rounded">Save</button>
         <span onclick="Cancel();" tabindex="6" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
         <input asp-for="FormOwner" type="hidden" />
     </div>
     <div style="width:95%; position: relative; top: 3rem;" class="center">
-    <table style="width:100%;" class="rounded-table border-shadow">
-        <thead>
-            <tr>
-                <th style="border-bottom:3px solid;"></th>
-                <th style="width:45%; border-bottom:3px solid;"><h5 class="text-primary">Column Sort Options</h5></th>
-                <th style="width:45%; text-align:right; border-bottom:3px solid;"><a asp-page="./SortHelp" target="_blank" style="cursor:help;" title="Sorting help" class="btn-link border-0  bg-transparent"><i class="fa-solid fa-question-circle fa-2x"></i></a></th>
-            </tr>
-            <tr>
-                <th></th>
-                <th>Ascending</th>
-                <th>Descending</th>
-            </tr>
-        </thead>
-        <tbody>
-            @{
-                int id = 0;
-            }
-            @if (Model.SortList != null)
-                @foreach (var sort in Model.SortList)
+        <table style="width:100%;" class="rounded-table border-shadow">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th style="width:45%;"><h5 class="text-primary">Column Sort Options</h5></th>
+                    <th style="width:45%;"></th>
+                </tr>
+                <tr>
+                    <th></th>
+                    <th>Ascending</th>
+                    <th>Descending</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int id = 0;
+                }
+                @if (Model.SortList != null)
+                    @foreach (var sort in Model.SortList)
+                    {
+                        <tr>
+                            <td class="left-style">
+                                @sort.ColumnName:
+                                <input type="hidden" asp-for="SortList[id].ColumnName" value="@sort.ColumnName" />
+                            </td>
+                            <td>
+                                <textarea asp-for="SortList[id].AscSort" tabindex="2" spellcheck="false" maxlength="2048" oninput="setDirty();" class="form-control form-control-sm rounded">@sort.AscSort</textarea>
+                            </td>
+                            <td>
+                                @if (sort.ColumnName != "DEFAULT")
+                                {
+                                    <textarea asp-for="SortList[id].DescSort" tabindex="3" spellcheck="false" maxlength="2048" oninput="setDirty();" class="form-control form-control-sm rounded">@sort.DescSort</textarea>
+                                }
+                            </td>
+                        </tr>
+                        id++;
+                    }
+                <tr>
+                    <td></td>
+                    <td><h5>Other Options</h5></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="left-style"></td>
+                    <td>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" asp-for="chkDescriptions" onclick="setDirty();" />
+                            <span>Include popup descriptions on titles</span>
+                        </label>
+                    </td>
+                    <td></td>
+                </tr>
+                @if (User.IsInRole(Constants.AdministratorsRole))
                 {
                     <tr>
-                        <td class="left-style">
-                            @sort.ColumnName:
-                            <input type="hidden" asp-for="SortList[id].ColumnName" value="@sort.ColumnName" />
-                        </td>
-                        <td>
-                            <textarea asp-for="SortList[id].AscSort" tabindex="2" spellcheck="false" maxlength="2048" oninput="setDirty();" class="form-control form-control-sm rounded">@sort.AscSort</textarea>
-                        </td>
-                        <td>
-                            @if (sort.ColumnName != "DEFAULT")
-                            {
-                                <textarea asp-for="SortList[id].DescSort" tabindex="3" spellcheck="false" maxlength="2048" oninput="setDirty();" class="form-control form-control-sm rounded">@sort.DescSort</textarea>
-                            }
+                        <td class="left-style">Banner:</td>
+                        <td colspan="2">
+                            <input asp-for="Banner" tabindex="28" oninput="setDirty();" maxlength="2048" class="form-control form-control-sm rounded" />
                         </td>
                     </tr>
-                    id++;
                 }
-            <tr>
-                <td></td>
-                <td><h5>Other Options</h5></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td class="left-style"></td>
-                <td>
-                    <label class="custom-checkbox">
-                        <input type="checkbox" asp-for="chkDescriptions" onclick="setDirty();" />
-                        <span>Include popup descriptions on titles</span>
-                    </label>
-                </td>
-                <td></td>
-            </tr>
-            @if (User.IsInRole(Constants.AdministratorsRole))
-            {
-                <tr>
-                    <td class="left-style">Banner:</td>
-                    <td colspan="2">
-                        <input asp-for="Banner" tabindex="28" oninput="setDirty();" maxlength="2048" class="form-control form-control-sm rounded" />
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+            </tbody>
+        </table>
+    </div>
 </form>
 @section Scripts {
     <script>

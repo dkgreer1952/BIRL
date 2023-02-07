@@ -1,7 +1,7 @@
 ﻿@page "{OwnerId}/{GroupId:int}"
 @model BIRL.Pages.Configuration.EditGroupModel
 @{
-    ViewData["Title"] = "Edit Group";
+    ViewData["Title"] = Model.PageTitle;
 }
 @section styles {
     <style>
@@ -9,15 +9,18 @@
     </style>
 }
 
-<div class="p-2">
+<div>
     <partial name="_BasePagePartial" />
     <form method="post">
+        <input type="hidden" asp-for="@Model.PageTitle" />
         <input type="checkbox" asp-for="@Model.IsDirty" checked="@Model.IsDirty" style="display:none;" />
         <input type="hidden" asp-for="@Model.GroupId2" />
         <input type="hidden" asp-for="@Model.Ownerid2"  />
         <input type="hidden" asp-for="@Model.GroupName" />
         <div class="fixed-headers mt-1">
             <partial name="_BasePagePartial" />
+            <a asp-page="./FilterHelp" target="_blank" style="cursor:help;" title="Filter help" class="btn-link border-0  bg-transparent float-end"><i class="fa-solid fa-question-circle fa-2x"></i></a>
+
             <button id="btnConfigSave" asp-page-handler="Save" onclick="setLeaving();" class="btn btn-primary btn-sm btn-save rounded">Save</button>
             <span onclick="Cancel();" tabindex="6" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
         </div>

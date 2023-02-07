@@ -15,6 +15,7 @@ namespace BIRL.Pages.Configuration
         public int GroupId2 { get; set; }
         public string GroupName { get; set; }
         public List<Filter> Filters { get; set; }
+        public string PageTitle { get; set; }
 
         public async Task<IActionResult> OnGetAsync(string Ownerid, int GroupId)
         {
@@ -24,6 +25,8 @@ namespace BIRL.Pages.Configuration
             if (group != null)
             {
                 GroupName = group.GroupName;
+
+                PageTitle = $"Filter Group: {GroupName}";
             }
             else
             {

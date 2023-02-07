@@ -20,6 +20,7 @@
         }
 
         .btn-group .btn {
+            display:block;
             text-align:left;
             text-indent: -1em;
         }
@@ -474,7 +475,8 @@
                 case '@DataItems.DataOwner':
                 case '@DataItems.Book':
                 case '@DataItems.Author':
-                case '@DataItems.Genre': location.reload(); break;
+                case '@DataItems.Genre': 
+                case '@DataItems.Configuration' : location.reload(); break;
                 default:
             };
         };
