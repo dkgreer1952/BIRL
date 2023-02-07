@@ -50,7 +50,9 @@
                             <input type="hidden" asp-for="@Model.Filters[i].Groupid" value="@Model.Filters[i].Groupid">
                             <td><input oninput="setDirty();" asp-for="@Model.Filters[i].SortOrder" value="@Model.Filters[i].SortOrder" class="form-control form-control-sm rounded"></td>
                             <td><input oninput="setDirty();"  asp-for="@Model.Filters[i].Description" value="@Model.Filters[i].Description" class="form-control form-control-sm rounded" /></td>
+                            <span asp-validation-for="@Model.Filters[i].Description" class="text-danger"></span>
                             <td><textarea oninput="setDirty();"  asp-for="@Model.Filters[i].Query" value="@Model.Filters[i].Query" class="form-control form-control-sm rounded"></textarea></td>
+                            <span asp-validation-for="@Model.Filters[i].Query" class="text-danger"></span>
                             <td><button class="btn-trash ms-2" asp-page-handler="DeleteFilter" asp-route-id="@Model.Filters[i].Filterid" title="Delete Filter" onclick="setLeaving();"></button></td>
                         </tr>
                         i++;
@@ -68,4 +70,6 @@
         };
 
     </script>
+
+    <partial name="_ValidationScriptsPartial" />
 }

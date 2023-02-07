@@ -59,6 +59,7 @@
                             bool isSaved = Model.Groups[i].Createdate != null;
                             <td><input style="width:4rem;" oninput="setDirty();" asp-for="@Model.Groups[i].SortOrder" value="@Model.Groups[i].SortOrder" class="form-control form-control-sm rounded" /></td>
                             <td><input asp-for="@Model.Groups[i].GroupName" value="@Model.Groups[i].GroupName" class="form-control form-control-sm rounded" /></td>
+                            <span asp-validation-for="@Model.Groups[i].GroupName" class="text-danger"></span>
                             if (isSaved)
                             {
                                 <td><a class="pencil ms-2" asp-page="./EditGroup" asp-all-route-data=dGroup target="_blank" title="Edit filters"></a></td>
@@ -91,6 +92,6 @@
                 default:
             };
         };
-
     </script>
+    <partial name="_ValidationScriptsPartial" />
 }

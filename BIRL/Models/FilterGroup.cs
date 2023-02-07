@@ -1,4 +1,6 @@
-﻿namespace BIRL.Models;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace BIRL.Models;
 
 public partial class FilterGroup
 {
@@ -6,6 +8,8 @@ public partial class FilterGroup
 
     public int SortOrder { get; set; }
 
+    [Required]
+    [MaxLength(50)]
     public string GroupName { get; set; }
 
     public string Ownerid { get; set; }

@@ -10,8 +10,18 @@
             --bs-offcanvas-bg: var(--birl-bg-theme);
         }
 
-        li .btn {
+        .btn-group {
+            display:block;
+        }
+
+        .btn-group .btn:before {
+            content:"· ";
+            font-size:large;
+        }
+
+        .btn-group .btn {
             text-align:left;
+            text-indent: -1em;
         }
 
         /* Rank column is hidden by default.  It is shown only when Booklist is passed */
@@ -423,18 +433,18 @@
                         </h2>
                         <div id=@idCollapse class="accordion-collapse collapse" aria-labelledby=@idHeading>
                             <div class="accordion-body">
-                                <ul>
+                                <div class="btn-group">
                                     @if (group.GroupId == 1)
                                     {
                                         dFilter["FilterId"] = "0";
-                                        <li><button class="btn" asp-page-handler="Filter" asp-all-route-data="dFilter">None</button></li>
+                                        <button class="btn" asp-page-handler="Filter" asp-all-route-data="dFilter">None</button>
                                     }
                                     @foreach (var filter in group.Filters)
                                     {
                                         dFilter["FilterId"] = filter.Filterid.ToString();
-                                        <li><button class="btn" asp-page-handler="Filter" asp-all-route-data="dFilter">@filter.Description</button></li>
+                                        <button class="btn" asp-page-handler="Filter" asp-all-route-data="dFilter">@filter.Description</button>
                                     }
-                                </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
