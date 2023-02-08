@@ -343,9 +343,68 @@ public partial class BooksModel : BasePageModel
 
     public List<GroupsFilters> groupsFilters { get; set; }
 
-    public string CurrentFilter { get; set; }
+    private string ConfigFilter
+    {
+        get
+        {
+            var f = _context.Birlconfigs.Where(c => c.Ownerid == ConfigOwner && c.Configcategory == "FILTER" && c.ConfigKey == "BOOKS").FirstOrDefault();
 
-    private string Query;
+            return f?.ConfigValue;
+        }
+
+        set
+        {
+            var f = _context.Birlconfigs.Where(c => c.Ownerid == ConfigOwner && c.Configcategory == "FILTER" && c.ConfigKey == "BOOKS").FirstOrDefault();
+
+            if (f != null)
+            {
+                f.ConfigValue = value;
+            }
+            else
+            {
+                _context.Birlconfigs.Add(new()
+                {
+                    Configcategory = "FILTER",
+                    ConfigKey = "BOOKS",
+                    Ownerid = ConfigOwner,
+                    ConfigValue = value
+                });
+            }
+
+            _context.SaveChanges();
+        }
+    }
+    public (string GroupName, string FilterName, string Query) CurrentFilter
+    {
+        get
+        {
+            string groupName = "Default";
+            string filterName = "None";
+            string filterQuery = string.Empty;
+
+            if (ConfigFilter != null)
+            {
+                string[] configValues = ConfigFilter.Split('/', StringSplitOptions.TrimEntries);
+
+                if (configValues != null && configValues.Length == 2 && int.TryParse(configValues[0], out int groupId) && int.TryParse(configValues[1], out int filterId))
+                {
+                    var group = _context.FilterGroups.Where(g => g.Groupid == groupId && g.Ownerid == OwnerId).FirstOrDefault();
+                    if (group != null)
+                    {
+                        groupName = group.GroupName;
+                    }
+                    var filter = _context.Filters.Where(f => f.Filterid == filterId && f.Groupid == groupId && f.Ownerid == OwnerId).FirstOrDefault();
+                    if (filter != null)
+                    {
+                        filterName = filter.Description;
+                        filterQuery = filter.Query;
+                    }
+
+                }
+            }
+            return (groupName, filterName, filterQuery);
+        }
+    }
 
     #endregion
     public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
@@ -580,10 +639,7 @@ public partial class BooksModel : BasePageModel
             {
                 header = FilterDescription;
             }
-            else if (!string.IsNullOrEmpty(CurrentFilter))
-            {
-                header = CurrentFilter;
-            }
+            else header = CurrentFilter.FilterName;
 
             if (Listid == 0)
             {
@@ -605,31 +661,7 @@ public partial class BooksModel : BasePageModel
     }
     public async Task<IActionResult> OnPostFilterAsync(int GroupId, int FilterId)
     {
-        string ConfigValue = FilterId == 0 ? null : $"{GroupId}/{FilterId}";
-
-        var filter = _context.Birlconfigs
-            .Where(c => c.Configcategory.Equals("FILTER") &&
-            c.Ownerid.Equals(ConfigOwner) &&
-            c.ConfigKey.Equals("BOOKS"))
-            .FirstOrDefault();
-
-
-        if (filter == null)
-        {
-            _context.Birlconfigs.Add(new()
-            {
-                Configcategory = "FILTER",
-                ConfigKey = "BOOKS",
-                Ownerid = ConfigOwner,
-                ConfigValue = ConfigValue
-            });
-        }
-        else
-        {
-            filter.ConfigValue = ConfigValue;
-        }
-
-        await _context.SaveChangesAsync();
+        await Task.Run(() => ConfigFilter = FilterId == 0 ? null : $"{GroupId}/{FilterId}");
 
         return LocalRedirect("~/Books/Index"); //Employ PRG pattern to avoid form resubmit on refresh
     }
@@ -673,8 +705,8 @@ public partial class BooksModel : BasePageModel
                 }
             }
 
-            //Filtering
 
+            //Handle filtering
             IQueryable<GroupsFilters> qryGroups = from g in _context.FilterGroups
                                                   where g.Ownerid == OwnerId
                                                   orderby g.SortOrder, g.GroupName
@@ -698,32 +730,6 @@ public partial class BooksModel : BasePageModel
                 group.Filters = qryFilters.Where(f => f.Groupid == group.GroupId).ToList();
             }
 
-            var config = _context.Birlconfigs.Where(f => f.Configcategory == "FILTER" && f.ConfigKey == "BOOKS" && f.Ownerid == OwnerId).FirstOrDefault();
-
-            var configFilter = config?.ConfigValue;
-
-            if (!string.IsNullOrEmpty(configFilter))
-            {
-                string[] configValues = configFilter.Split('/', StringSplitOptions.TrimEntries);
-
-                if (configValues.Length == 2 && int.TryParse(configValues[0], out int groupId) && int.TryParse(configValues[1], out int filterId))
-                {
-
-                    string groupName = _context.FilterGroups.Where(g => g.Groupid == groupId && g.Ownerid == OwnerId).First().GroupName;
-                    var filter = _context.Filters.Where(f => f.Filterid == filterId && f.Groupid == groupId && f.Ownerid == OwnerId).First();
-                    string filterName = filter.Description;
-                    Query = filter.Query;
-
-                    CurrentFilter = $"{groupName}/{filterName}";
-                }
-            }
-            else
-            {
-                Query = string.Empty;
-                CurrentFilter = "None";
-            }
-
-            //Handle filtering
 
             //If we have some text in the search box...
             if (!string.IsNullOrEmpty(Search))
@@ -853,9 +859,7 @@ public partial class BooksModel : BasePageModel
             }
             else //No filter parameter passed.  Apply the user-selected filter
             {
-                //FilterDescription = "";
-
-                Filter = BuildFilter(Query);
+                Filter = BuildFilter(CurrentFilter.Query);
 
                 if (!DataOwner.Equals("All"))
                 {
