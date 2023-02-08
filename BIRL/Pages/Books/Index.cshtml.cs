@@ -236,34 +236,6 @@ public static class BIRLBooksView
 }
 public partial class BooksModel : BasePageModel
 {
-    private string Sort;
-    private string Filter;
-    public string PageTitle = "Books";
-
-    [GeneratedRegex(@"\([^\)]*\)")]
-    private static partial Regex RegexSearchParens();
-
-    const string AllowedCharacters = @"'\-/&\s\d\w"; // in the pattern strings below
-
-    [GeneratedRegex($"\\bbooklist\\b\\s+\\bintersect\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)+?\\)", RegexOptions.IgnoreCase, "en-US")]
-    private static partial Regex RegexBooklistIntersect();
-
-    [GeneratedRegex($"\\bbooklist\\b\\s+\\bin\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)*?\\)", RegexOptions.IgnoreCase, "en-US")]
-    private static partial Regex RegexBooklistIn();
-
-    [GeneratedRegex($"\\bbooklist\\b\\s+\\bnot\\b\\s+\\bin\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)*?\\)", RegexOptions.IgnoreCase, "en-US")]
-    private static partial Regex RegexBooklistNotIn();
-
-    [GeneratedRegex($"\\bgenre\\b\\s+\\bintersect\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)+?\\)", RegexOptions.IgnoreCase, "en-US")]
-    private static partial Regex RegexGenreIntersect();
-
-    [GeneratedRegex($"\\bgenre\\b\\s+\\bin\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)*?\\)", RegexOptions.IgnoreCase, "en-US")]
-    private static partial Regex RegexGenreIn();
-
-    [GeneratedRegex($"\\bgenre\\b\\s+\\bnot\\b\\s+\\bin\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)*?\\)", RegexOptions.IgnoreCase, "en-US")]
-    private static partial Regex RegexGenreNotIn();
-
-
     static public class ColSort
     {
         public const string BookID_Asc_Sort = "BookID_Asc_Sort";
@@ -293,8 +265,35 @@ public partial class BooksModel : BasePageModel
         public const string Rank_Asc_Sort = "Rank_Asc_Sort";
         public const string Rank_Desc_Sort = "Rank_Desc_Sort";
     }
-
     #region Properties
+
+    private string Sort;
+    private string Filter;
+    public string PageTitle = "Books";
+
+    [GeneratedRegex(@"\([^\)]*\)")]
+    private static partial Regex RegexSearchParens();
+
+    const string AllowedCharacters = @"'\-/&\s\d\w"; // in the pattern strings below
+
+    [GeneratedRegex($"\\bbooklist\\b\\s+\\bintersect\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)+?\\)", RegexOptions.IgnoreCase, "en-US")]
+    private static partial Regex RegexBooklistIntersect();
+
+    [GeneratedRegex($"\\bbooklist\\b\\s+\\bin\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)*?\\)", RegexOptions.IgnoreCase, "en-US")]
+    private static partial Regex RegexBooklistIn();
+
+    [GeneratedRegex($"\\bbooklist\\b\\s+\\bnot\\b\\s+\\bin\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)*?\\)", RegexOptions.IgnoreCase, "en-US")]
+    private static partial Regex RegexBooklistNotIn();
+
+    [GeneratedRegex($"\\bgenre\\b\\s+\\bintersect\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)+?\\)", RegexOptions.IgnoreCase, "en-US")]
+    private static partial Regex RegexGenreIntersect();
+
+    [GeneratedRegex($"\\bgenre\\b\\s+\\bin\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)*?\\)", RegexOptions.IgnoreCase, "en-US")]
+    private static partial Regex RegexGenreIn();
+
+    [GeneratedRegex($"\\bgenre\\b\\s+\\bnot\\b\\s+\\bin\\b\\s*\\(\\s*[{AllowedCharacters}]+(?:\\s*,\\s*[{AllowedCharacters}]+)*?\\)", RegexOptions.IgnoreCase, "en-US")]
+    private static partial Regex RegexGenreNotIn();
+
     public string BookIDSort { get; set; } = ColSort.BookID_Desc_Sort;
     public string TitleSort { get; set; } = ColSort.Title_Asc_Sort;
     public string AuthorSort { get; set; } = ColSort.Author_Asc_Sort;
@@ -423,7 +422,6 @@ public partial class BooksModel : BasePageModel
 
         return qrySort.FirstOrDefault();
     }
-
     private string BuildFilter(string filter)
     {
         string result = filter;
@@ -583,10 +581,6 @@ public partial class BooksModel : BasePageModel
         }
 
         return result;
-    }
-    public async Task<IActionResult> OnPostAsync()
-    {
-        return await OnGetAsync();
     }
     public async Task<IActionResult> OnPostExportAsync()
     {
@@ -1033,6 +1027,10 @@ public partial class BooksModel : BasePageModel
         //                                    select b;
 
         //bookList = qryBooks.ToList();
+    }
+    public async Task<IActionResult> OnPostAsync()
+    {
+        return await OnGetAsync();
     }
 
 }
