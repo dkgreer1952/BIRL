@@ -1,10 +1,10 @@
 truncate table authors;
---truncate table birlconfig;
+truncate table birlconfig;
 truncate table books;
 truncate table booksauthorslink;
 truncate table booksgenrelink;
 truncate table bookslistslink;
---truncate table filters;
---truncate table filter_groups;
+truncate table filters;
+truncate table filter_groups;
 truncate table genres;
 truncate table lists;
