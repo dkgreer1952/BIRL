@@ -79,68 +79,6 @@ public class AddUserModel : PageModel
 
             if (result.Succeeded)
             {
-                //Create a set of templated configuration records in BIRLCONFIG for this user
-
-                foreach (var config in _context.Birlconfigs.Where(c => c.Ownerid.Equals("TEMPLATE")))
-                {
-                    _context.Birlconfigs.Add(new Birlconfig
-                    {
-                        Configcategory = config.Configcategory,
-                        ConfigKey = config.ConfigKey,
-                        ConfigValue = config.ConfigValue,
-                        Sortdir = config.Sortdir,
-                        Ownerid = user.NormalizedUserName
-                    });
-                }
-
-                _context.FilterGroups.Add(new FilterGroup
-                {
-                    Groupid = 1,
-                    SortOrder = 1,
-                    GroupName = "Default",
-                    Ownerid = user.NormalizedUserName
-                });
-
-                //Add a set of genres to kick start the user
-
-                foreach (var genre in _context.Genres.Where(g => g.Ownerid.Equals("TEMPLATE")))
-                {
-                    _context.Genres.Add(new Genre
-                    {
-                        Genreid = genre.Genreid,
-                        Genrename = genre.Genrename,
-                        Ownerid = user.NormalizedUserName
-                    });
-                }
-
-                //Add a set of booklists
-
-                foreach (var list in _context.Lists.Where(l => l.Ownerid.Equals("TEMPLATE")))
-                {
-                    _context.Lists.Add(new List
-                    {
-                        Listid = list.Listid,
-                        Listname = list.Listname,
-                        Description = list.Description,
-                        Listurl = list.Listurl,
-                        Ownerid = user.NormalizedUserName
-                    });
-                }
-
-                try
-                {
-                    _context.SaveChanges();
-                }
-                catch (DbException ex)
-                {
-                    ModelState.AddModelError(string.Empty, ex.Message);
-                    return Page();
-                }
-
-            }
-
-            if (result.Succeeded)
-            {
                 var emailcode = await _userManager.GenerateChangeEmailTokenAsync(user, Email);
                 result = await _userManager.ChangeEmailAsync(user, Email, emailcode);
             }
@@ -172,6 +110,93 @@ public class AddUserModel : PageModel
                 }
 
                 return Page();
+            }
+
+            //Here if user successsfully created. 
+
+            //Attempt to add user reference data from template records.  Ignore errors from collisions
+            //with any pre-existing data.
+
+            foreach (var config in _context.Birlconfigs.Where(c => c.Ownerid.Equals("TEMPLATE")))
+            {
+                _context.Birlconfigs.Add(new Birlconfig
+                {
+                    Configcategory = config.Configcategory,
+                    ConfigKey = config.ConfigKey,
+                    ConfigValue = config.ConfigValue,
+                    Sortdir = config.Sortdir,
+                    Ownerid = user.NormalizedUserName
+                });
+            }
+
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (Exception)
+            {
+                ModelState.Clear();
+            }
+
+            _context.FilterGroups.Add(new FilterGroup
+            {
+                Groupid = 1,
+                SortOrder = 1,
+                GroupName = "Default",
+                Ownerid = user.NormalizedUserName
+            });
+
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (Exception)
+            {
+                ModelState.Clear();
+            }
+
+            //Add a set of genres to kick start the user
+
+            foreach (var genre in _context.Genres.Where(g => g.Ownerid.Equals("TEMPLATE")))
+            {
+                _context.Genres.Add(new Genre
+                {
+                    Genreid = genre.Genreid,
+                    Genrename = genre.Genrename,
+                    Ownerid = user.NormalizedUserName
+                });
+            }
+
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (Exception)
+            {
+                ModelState.Clear();
+            }
+
+            //Add a set of booklists
+
+            foreach (var list in _context.Lists.Where(l => l.Ownerid.Equals("TEMPLATE")))
+            {
+                _context.Lists.Add(new List
+                {
+                    Listid = list.Listid,
+                    Listname = list.Listname,
+                    Description = list.Description,
+                    Listurl = list.Listurl,
+                    Ownerid = user.NormalizedUserName
+                });
+            }
+
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (Exception)
+            {
+                ModelState.Clear();
             }
         }
         else

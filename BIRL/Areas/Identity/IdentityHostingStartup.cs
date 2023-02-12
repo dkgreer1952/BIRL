@@ -16,7 +16,7 @@ public class IdentityHostingStartup : IHostingStartup
 
             services.AddDbContext<BIRLSecurityContext>(options =>
                 options.UseOracle(
-                    context.Configuration.GetConnectionString("BIRLContext")));
+                    context.Configuration.GetConnectionString("BIRL_IDContext")));
 
             services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
                 .AddRoles<IdentityRole>()

@@ -5,7 +5,7 @@ FIRST:  Remove Sql Server Packages, and replace with Oracle
 
 Install-Package Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore
 Add-Migration CreateIdentitySchema
-Update-Database
+Update-Database -Context BIRLSecurityContext
 
 To scaffold the application tables & views:
 
