@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Monday, February 6, 2023
+prompt Created by keith on Monday, February 13, 2023
 set define off
 spool Custom_Views.log
 
@@ -13,6 +13,57 @@ select extract (year from b.acquired) as year, b.ownerid, count(b.acquired) as n
     where b.acquired is not null
     group by extract (year from b.acquired), ownerid
     order by year;
+
+prompt
+prompt Creating view TITLESAUTHORSANDLISTS
+prompt ===================================
+prompt
+create or replace force view titlesauthorsandlists as
+select BOOKID,TITLE,AUTHORNAME,genre,edition,
+hardcover, paperback, kindle, nook,
+READ,ACQUIRED,
+FIRSTPUBLISHED, PUBLISHED, ISBN,
+description, comments,
+createdate, moddate, NumLists, Age, OwnerId,
+ABR,ABRL,ALABC,ATONB,B4UDIE,BAN,BBC,BBTA,BCC,BCNYT,BGB,BMM,BMMO,BN,BNC,BOB,BOTC,BPLOH,BTCTW,COA,CP,ELP,
+            EML,EMLO,FRA,GCA,GFSF,GTO,HC,HMR,HPB,IMBP,JOR,LH,LJMI,LOA,LOF,MBP,MKCRL,MLB,MLBNIE,MLNB,MLNR,
+            MLP,MLR,NBA,NBCC,NM,NP,NPR,NRBN,NYT,OBCL,OCBR,OMNLH,OCLCCFH,OCLCTN,OP,OVSI,PP,PW,
+            RDBRS,RPH,RRFCR,TBETF,TBETN,TCNAT,TG,TGAR,TGBOAT,TGOBN,TNLRP,TNO,TLBD,TWP,UTLC,WOB
+from
+(
+/*use the following for filtering*/
+Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
+t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+(select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
+decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
+   From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
+ Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
+ And t.OwnerId = BOOKSLISTSLINK.Ownerid(+)
+ and t.OwnerId = 'kathy'
+)
+ pivot(max(onlist) for listid  in('ABR' as ABR, 'ABRL' as ABRL, 'ALABC' as ALABC, 'ATONB' as ATONB, 'B4UDIE' as B4UDIE, 'BAN' as BAN, 'BBC' AS BBC, 'BBTA' as BBTA,
+ 'BCC' as BCC, 'BCNYT' as BCNYT, 'BGB' as BGB, 'BMM' as BMM, 'BMMO' as BMMO,'BN' as BN, 'BNC' as BNC, 'BOB' as BOB, 'BOTC' as BOTC, 'BPLOH' as BPLOH,
+ 'BTCTW' as BTCTW, 'COA' as COA, 'CP' as CP, 'ELP' as ELP, 'EML' as EML, 'EMLO' as EMLO, 'FRA' as FRA, 'GCA' as GCA, 'GFSF' as GFSF, 'GTO' as GTO, 'HC' as HC,
+ 'HMR' as HMR, 'HPB' as HPB, 'IMBP' as IMBP,'JOR' as JOR, 'LH' as LH, 'LJMI' as LJMI, 'LOA' as LOA, 'LOF' as LOF, 'MBP' as MBP, 'MKCRL' as MKCRL,
+ 'MLB' AS MLB, 'MLBNiE' as MLBNiE, 'MLNB' as MLNB, 'MLNR' as MLNR, 'MLP' as MLP, 'MLR' as MLR, 'NBA' as NBA, 'NBCC' as NBCC,'NM' as NM, 'NP' as NP,
+ 'NPR' as NPR, 'NRBN' as NRBN, 'NYT' as NYT, 'OBCL' as OBCL, 'OCBR' as OCBR,'OCLCCFH' as OCLCCFH, 'OCLCTN' as OCLCTN, 'OLCB' as OLCB, 'OMNLH' as OMNLH,'OMRCN' as OMRCN,
+ 'OMRHF' as OMRHF, 'OMRPWN' as OMRPWN, 'ONETH' as ONETH, 'OTHER' as OTHER, 'OTSBC' as OTSBC, 'OP' as OP, 'OVSI' as OVSI, 'PP' as PP, 'PW' as PW,'RDBRS' as RDBRS,
+ 'RPH' as RPH, 'RRFCR' as RRFCR, 'TBETF' as TBETF, 'TBETN' as TBETN,'TCNAT' as TCNAT,'TG' as TG, 'TGAR' as TGAR,'TGBOAT' AS TGBOAT,'TGOBN' as TGOBN, 'TIME' as TIME, 'TLBD' as TLBD,
+ 'TNLRP' as TNLRP, 'TNO' as TNO, 'TWP' as TWP, 'UTLC' as UTLC, 'WOB' as WOB))
+ order by authorname, title;
+grant select on TITLESAUTHORSANDLISTS to KATHY;
+
+
+prompt
+prompt Creating view BN_HAVENOT
+prompt ========================
+prompt
+create or replace force view bn_havenot as
+select "BOOKID","TITLE","AUTHORNAME","ACQUIRED","PUBLISHED","ABRL","ALABC","B4UDIE","BAN","BBC","BBTA","BCC","BCNYT","BGB","BMM","BN","BNC","BOB","BOTC","BPLOH","BTCTW","CP","ELP","EML","EMLO","FRA","GCA","GFSF","GTO","HC","HMR","HPB","JOR","LH","LJMI","LOA","LOF","MBP","MKCRL","MLB","MLBNIE","MLNB","MLNR","MLP","MLR","NBA","NM","NP","NPR","NRBN","NYT","OBCL","OCLCTN","OLCB","OMRCN","OMRHF","OMRPWN","ONETH","OTHER","OTSBC","PP","RPH","TG","TGAR","TGOBN","TIME","TNLRP","TNO","WOB" from TITLESAUTHORSANDLISTS t
+where t.BN='X' and t.ACQUIRED is null
+order by t.authorname, t.title;
+grant select on BN_HAVENOT to KATHY;
+
 
 prompt
 prompt Creating view BOOKS_ON_LISTS
@@ -125,10 +176,10 @@ prompt Creating view GROUPSFILTERS
 prompt ===========================
 prompt
 create or replace force view groupsfilters as
-select g.group_name, f.description, f.query, g.ownerid from filters f, filter_groups g
+select g.group_name, f.sort_order, f.description, f.query, g.ownerid from filters f, filter_groups g
 where f.ownerid=g.ownerid
 and f.groupid=g.groupid
-order by g.ownerid, g.sort_order, f.sort_order;
+order by g.ownerid, g.sort_order, f.sort_order, f.description;
 
 prompt
 prompt Creating view KINDLE_BOOKS
@@ -292,46 +343,6 @@ Select t.TITLE,
     On AUTHORS.AUTHORID = BOOKSAUTHORSLINK.AUTHORID
  Order By authors.authorname, t.TITLE;
 grant select on PUBLISHED_HAVE to KATHY;
-
-
-prompt
-prompt Creating view TITLESAUTHORSANDLISTS
-prompt ===================================
-prompt
-create or replace force view titlesauthorsandlists as
-select BOOKID,TITLE,AUTHORNAME,genre,edition,
-hardcover, paperback, kindle, nook,
-READ,ACQUIRED,
-FIRSTPUBLISHED, PUBLISHED, ISBN,
-description, comments,
-createdate, moddate, NumLists, Age, OwnerId,
-ABR,ABRL,ALABC,ATONB,B4UDIE,BAN,BBC,BBTA,BCC,BCNYT,BGB,BMM,BMMO,BN,BNC,BOB,BOTC,BPLOH,BTCTW,COA,CP,ELP,
-            EML,EMLO,FRA,GCA,GFSF,GTO,HC,HMR,HPB,IMBP,JOR,LH,LJMI,LOA,LOF,MBP,MKCRL,MLB,MLBNIE,MLNB,MLNR,
-            MLP,MLR,NBA,NBCC,NM,NP,NPR,NRBN,NYT,OBCL,OCBR,OMNLH,OCLCCFH,OCLCTN,OP,OVSI,PP,PW,
-            RDBRS,RPH,RRFCR,TBETF,TBETN,TCNAT,TG,TGAR,TGBOAT,TGOBN,TNLRP,TNO,TLBD,TWP,UTLC,WOB
-from
-(
-/*use the following for filtering*/
-Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
-(select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
-decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
-   From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
- Where t.BOOKID = BOOKSLISTSLINK.BOOKID(+)
- And t.OwnerId = BOOKSLISTSLINK.Ownerid(+)
- and t.OwnerId = 'kathy'
-)
- pivot(max(onlist) for listid  in('ABR' as ABR, 'ABRL' as ABRL, 'ALABC' as ALABC, 'ATONB' as ATONB, 'B4UDIE' as B4UDIE, 'BAN' as BAN, 'BBC' AS BBC, 'BBTA' as BBTA,
- 'BCC' as BCC, 'BCNYT' as BCNYT, 'BGB' as BGB, 'BMM' as BMM, 'BMMO' as BMMO,'BN' as BN, 'BNC' as BNC, 'BOB' as BOB, 'BOTC' as BOTC, 'BPLOH' as BPLOH,
- 'BTCTW' as BTCTW, 'COA' as COA, 'CP' as CP, 'ELP' as ELP, 'EML' as EML, 'EMLO' as EMLO, 'FRA' as FRA, 'GCA' as GCA, 'GFSF' as GFSF, 'GTO' as GTO, 'HC' as HC,
- 'HMR' as HMR, 'HPB' as HPB, 'IMBP' as IMBP,'JOR' as JOR, 'LH' as LH, 'LJMI' as LJMI, 'LOA' as LOA, 'LOF' as LOF, 'MBP' as MBP, 'MKCRL' as MKCRL,
- 'MLB' AS MLB, 'MLBNiE' as MLBNiE, 'MLNB' as MLNB, 'MLNR' as MLNR, 'MLP' as MLP, 'MLR' as MLR, 'NBA' as NBA, 'NBCC' as NBCC,'NM' as NM, 'NP' as NP,
- 'NPR' as NPR, 'NRBN' as NRBN, 'NYT' as NYT, 'OBCL' as OBCL, 'OCBR' as OCBR,'OCLCCFH' as OCLCCFH, 'OCLCTN' as OCLCTN, 'OLCB' as OLCB, 'OMNLH' as OMNLH,'OMRCN' as OMRCN,
- 'OMRHF' as OMRHF, 'OMRPWN' as OMRPWN, 'ONETH' as ONETH, 'OTHER' as OTHER, 'OTSBC' as OTSBC, 'OP' as OP, 'OVSI' as OVSI, 'PP' as PP, 'PW' as PW,'RDBRS' as RDBRS,
- 'RPH' as RPH, 'RRFCR' as RRFCR, 'TBETF' as TBETF, 'TBETN' as TBETN,'TCNAT' as TCNAT,'TG' as TG, 'TGAR' as TGAR,'TGBOAT' AS TGBOAT,'TGOBN' as TGOBN, 'TIME' as TIME, 'TLBD' as TLBD,
- 'TNLRP' as TNLRP, 'TNO' as TNO, 'TWP' as TWP, 'UTLC' as UTLC, 'WOB' as WOB))
- order by authorname, title;
-grant select on TITLESAUTHORSANDLISTS to KATHY;
 
 
 prompt
