@@ -8,15 +8,6 @@ using BIRL.Pages.Reports;
 
 namespace BIRL.Pages.Books;
 
-public class GroupsFilters
-{
-    public int GroupId { get; set; }
-    public int SortOrder { get; set; }
-    public string Name { get; set; }
-    public string OwnerId { get; set; }
-    public List<Filter> Filters { get; set; }
-}
-
 public class AuthorBooks
 {
     public AuthorBooks() { }
@@ -340,7 +331,7 @@ public partial class BooksModel : BasePageModel
 
     public bool chkDescriptions { get; set; }
 
-    public List<GroupsFilters> groupsFilters { get; set; }
+    public List<FilterGroup> groupsFilters { get; set; }
 
     private string ConfigFilter
     {
@@ -701,31 +692,15 @@ public partial class BooksModel : BasePageModel
 
 
             //Handle filtering
-            IQueryable<GroupsFilters> qryGroups = from g in _context.FilterGroups
-                                                  where g.Ownerid == OwnerId
-                                                  orderby g.SortOrder, g.GroupName
-                                                  select new GroupsFilters
-                                                  {
-                                                      GroupId = g.Groupid,
-                                                      SortOrder = g.SortOrder,
-                                                      Name = g.GroupName,
-                                                      OwnerId = g.Ownerid
-                                                  };
 
-            groupsFilters = qryGroups.ToList();
+            //Fetch all the filters for this user to display in the slide-out menu
+            groupsFilters = _context.FilterGroups
+                .Include(f => f.Filters.OrderBy(f => f.SortOrder).ThenBy(f => f.Description))
+                .Where(g => g.Ownerid == OwnerId)
+                .OrderBy( g => g.SortOrder).ThenBy(g => g.GroupName)
+                .ToList();
 
-            IQueryable<Filter> qryFilters = from f in _context.Filters
-                                            where f.Ownerid == OwnerId
-                                            orderby f.SortOrder, f.Description
-                                            select f;
-
-            foreach (var group in groupsFilters)
-            {
-                group.Filters = qryFilters.Where(f => f.Groupid == group.GroupId).ToList();
-            }
-
-
-            //If we have some text in the search box...
+            //Check filter parameters in the following priority order...
             if (!string.IsNullOrEmpty(Search))
             {
                 //In case a search was originated on a page previously used to display the books on a book list,
@@ -816,7 +791,7 @@ public partial class BooksModel : BasePageModel
                     return Page();
                 }
             }
-            else if (!Listid.Equals(0))
+            else if (Listid != 0)
             {
                 //Verify that this booklist is still in the LISTS table
 
@@ -836,7 +811,7 @@ public partial class BooksModel : BasePageModel
                     return Page();
                 }
             }
-            else if (!YearAcquired.Equals(0))
+            else if (YearAcquired != 0)
             {
                 if (Physical)
                 {
