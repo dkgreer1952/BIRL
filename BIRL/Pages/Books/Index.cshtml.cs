@@ -337,7 +337,7 @@ public partial class BooksModel : BasePageModel
     {
         get
         {
-            var f = _context.Birlconfigs.Where(c => c.Ownerid == ConfigOwner && c.Configcategory == "FILTER" && c.ConfigKey == "BOOKS").FirstOrDefault();
+            var f = _context.Birlconfigs.AsNoTracking().Where(c => c.Ownerid == ConfigOwner && c.Configcategory == "FILTER" && c.ConfigKey == "BOOKS").FirstOrDefault();
 
             return f?.ConfigValue;
         }
@@ -378,12 +378,12 @@ public partial class BooksModel : BasePageModel
 
                 if (configValues != null && configValues.Length == 2 && int.TryParse(configValues[0], out int groupId) && int.TryParse(configValues[1], out int filterId))
                 {
-                    var group = _context.FilterGroups.Where(g => g.Groupid == groupId && g.Ownerid == OwnerId).FirstOrDefault();
+                    var group = _context.FilterGroups.AsNoTracking().Where(g => g.Groupid == groupId && g.Ownerid == OwnerId).FirstOrDefault();
                     if (group != null)
                     {
                         groupName = group.GroupName;
                     }
-                    var filter = _context.Filters.Where(f => f.Filterid == filterId && f.Groupid == groupId && f.Ownerid == OwnerId).FirstOrDefault();
+                    var filter = _context.Filters.AsNoTracking().Where(f => f.Filterid == filterId && f.Groupid == groupId && f.Ownerid == OwnerId).FirstOrDefault();
                     if (filter != null)
                     {
                         filterName = filter.Description;
@@ -694,7 +694,7 @@ public partial class BooksModel : BasePageModel
             //Handle filtering
 
             //Fetch all the filters for this user to display in the slide-out menu
-            groupsFilters = _context.FilterGroups
+            groupsFilters = _context.FilterGroups.AsNoTracking()
                 .Include(f => f.Filters.OrderBy(f => f.SortOrder).ThenBy(f => f.Description))
                 .Where(g => g.Ownerid == OwnerId)
                 .OrderBy( g => g.SortOrder).ThenBy(g => g.GroupName)
