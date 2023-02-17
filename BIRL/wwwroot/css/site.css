@@ -16,6 +16,19 @@ nav.navbar {
     word-break: break-word;
 }
 
+.dropdown-menu {
+    background-color: var(--bs-primary);
+}
+
+.dropdown-item {
+    color: var(--bs-navbar-color);
+}
+
+    .dropdown-item:hover {
+        background-color: var(--bs-navbar-active-color);
+        color: var(--bs-primary);
+    }
+
 html {
     font-size: 12px;
     position: relative;
@@ -68,7 +81,7 @@ th {
     padding: 0rem 0rem;
     height: auto;
     width: inherit;
-    background-color:white;
+    background-color: white;
     opacity: 1;
 }
 
@@ -474,6 +487,10 @@ label.label-bold {
 }
 
 /* Styled checkbox */
+.form-check-input {
+    cursor:pointer;
+}
+
 .checkbox-lg .form-check-input {
     top: .8rem;
     transform: scale(1.4);
@@ -482,7 +499,7 @@ label.label-bold {
 
 .checkbox-lg .form-check-label {
     cursor: pointer;
-    white-space:nowrap;
+    white-space: nowrap;
 }
 
 .ExcelButton {
