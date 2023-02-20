@@ -63,13 +63,11 @@
                 <span class="me-1">Editing group:</span><h5 class="d-inline">@Model.GroupName</h5>
             </div>
             <div>
-                @{
-                    int g = 0;
-                    foreach (var group in Model.Groups)
+                @{ //Preserve Groups list across posts
+                    for (int g = 0; g < Model.Groups.Count; g++)
                     {
-                        <input type="hidden" asp-for="@Model.Groups[g].Groupid" >
-                        <input type="hidden" asp-for="@Model.Groups[g].GroupName">
-                        g++;
+                        <input type="hidden" asp-for="@Model.Groups[g].Groupid" value="@Model.Groups[g].Groupid">
+                        <input type="hidden" asp-for="@Model.Groups[g].GroupName" value="@Model.Groups[g].GroupName">
                     }
                 }
             </div>
@@ -96,7 +94,7 @@
                         <tr style="vertical-align:top">
                             <input type="hidden" asp-for="@Model.Filters[i].Ownerid" value="@Model.Filters[i].Ownerid">
                             <input type="hidden" asp-for="@Model.Filters[i].Filterid" value="@Model.Filters[i].Filterid">
-                            <td><select asp-for="@Model.Filters[i].Groupid" asp-items="@Model.Filters[i].GroupSelect" class="form-select form-select-sm"></select></td>
+                            <td><select asp-for="@Model.Filters[i].Groupid" asp-items="@Model.Filters[i].GroupSelect" onchange="setDirty();" class="form-select form-select-sm"></select></td>
                             <td><input oninput="setDirty();" asp-for="@Model.Filters[i].SortOrder" value="@Model.Filters[i].SortOrder" class="form-control form-control-sm rounded"></td>
                             <td><input oninput="setDirty();" asp-for="@Model.Filters[i].Description" value="@Model.Filters[i].Description" class="form-control form-control-sm rounded" /></td>
                             <span asp-validation-for="@Model.Filters[i].Description" class="text-danger"></span>
