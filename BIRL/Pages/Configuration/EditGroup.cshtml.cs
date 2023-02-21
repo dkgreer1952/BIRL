@@ -4,23 +4,6 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Configuration;
 
-public class FilterEx : Filter
-{
-    public FilterEx() { }
-
-    public FilterEx(Filter filter)
-    {
-        Filterid = filter.Filterid;
-        Groupid = filter.Groupid;
-        SortOrder = filter.SortOrder;
-        Description = filter.Description;
-        Query = filter.Query;
-        Ownerid = filter.Ownerid;
-        Createdate = filter.Createdate;
-        Moddate = filter.Moddate;
-    }
-    public SelectList GroupSelect { get; set; }
-}
 
 internal class MaxFilterId
 {

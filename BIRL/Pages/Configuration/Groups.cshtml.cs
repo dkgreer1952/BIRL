@@ -1,6 +1,43 @@
+using BIRL.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Oracle.ManagedDataAccess.Client;
+using static NuGet.Packaging.PackagingConstants;
 
 namespace BIRL.Pages.Configuration;
+
+public class GroupEx : FilterGroup
+{
+    public GroupEx() : base()
+    {
+    }
+
+    public GroupEx(FilterGroup group) : base()
+    {
+        Groupid = group.Groupid;
+        GroupName = group.GroupName;
+        SortOrder = group.SortOrder;
+        Ownerid = group.Ownerid;
+    }
+    public int NextFilterId { get; set; }
+
+    public List<FilterEx> LstFilterEx { get; set; }
+}
+
+public class FilterEx : Filter
+{
+    public FilterEx() { }
+
+    public FilterEx(Filter filter)
+    {
+        Filterid = filter.Filterid;
+        Groupid = filter.Groupid;
+        SortOrder = filter.SortOrder;
+        Description = filter.Description;
+        Query = filter.Query;
+        Ownerid = filter.Ownerid;
+    }
+    public SelectList GroupSelect { get; set; }
+}
 
 [BindProperties]
 public class GroupsModel : BasePageModel
@@ -10,7 +47,7 @@ public class GroupsModel : BasePageModel
     {
     }
 
-    public List<FilterGroup> Groups { get; set; }
+    public List<GroupEx> Groups { get; set; }
     public string FormOwner { get; set; }
 
     public async Task<IActionResult> OnGetAsync()
@@ -37,52 +74,117 @@ public class GroupsModel : BasePageModel
                 });
         }
 
-        Groups = await _context.FilterGroups.Where(g => g.Ownerid == FormOwner)
+        Groups = new();
+
+        var groups = await _context.FilterGroups.Where(g => g.Ownerid == FormOwner)
             .OrderBy(g => g.SortOrder)
             .ThenBy(g => g.GroupName).ToListAsync();
+
+        IQueryable<Filter> qryFilters = from f in _context.Filters
+                                        where f.Ownerid == FormOwner
+                                        select f;
+
+        foreach (var group in groups)
+        {
+            GroupEx groupEx = new(group);
+
+            Groups.Add(groupEx);
+
+            var qry = qryFilters.Where(f => f.Groupid == group.Groupid);
+
+            groupEx.NextFilterId = qry.Any() ? qry.Select(f => f.Filterid).Max() + 1 : 1;
+
+            //Load the Filters for this group
+
+            var lstFilters = qry.OrderBy(f => f.SortOrder).ThenBy(f => f.Description).ToList();
+
+            groupEx.LstFilterEx = new();
+
+            foreach (var filter in lstFilters)
+            {
+                FilterEx filterEx = new(filter)
+                {
+                    GroupSelect = new(Groups, nameof(FilterGroup.Groupid), nameof(FilterGroup.GroupName))
+                };
+
+                groupEx.LstFilterEx.Add(filterEx);
+            }
+        }
 
         return Page();
     }
 
     public async Task<IActionResult> OnPostSaveAsync()
     {
-        IQueryable<FilterGroup> qryGroups = from g in _context.FilterGroups
-                                            where g.Ownerid == FormOwner
-                                            select g;
+        var qryGroup = from g in _context.FilterGroups
+                       where g.Ownerid == FormOwner
+                       select g;
         try
         {
-            foreach (FilterGroup group in Groups)
+            foreach (var thegroup in Groups)
             {
-                var dbGroup = qryGroups.Where(g => g.Groupid == group.Groupid).FirstOrDefault();
+                var dbGroup = qryGroup.Where(g => g.Groupid == thegroup.Groupid).FirstOrDefault();
+
                 if (dbGroup != null)
                 {
-                    dbGroup.SortOrder = group.SortOrder;
-                    dbGroup.GroupName = group.GroupName;
+                    dbGroup.SortOrder = thegroup.SortOrder;
+                    dbGroup.GroupName = thegroup.GroupName;
                 }
                 else
                 {
-                    _context.FilterGroups.Add(new()
+                    //New group
+                    _context.FilterGroups.Add(thegroup);
+                }
+
+                IQueryable<Filter> qryFilter = from f in _context.Filters
+                                               where f.Ownerid == FormOwner
+                                               select f;
+
+                if (thegroup.LstFilterEx != null)
+                {
+                    foreach (var filter in thegroup.LstFilterEx)
                     {
-                        Groupid = group.Groupid,
-                        GroupName = group.GroupName,
-                        SortOrder = group.SortOrder,
-                        Ownerid = group.Ownerid
-                    });
+                        var dbFilter = qryFilter.Where(f =>
+                            f.Groupid == filter.Groupid &&
+                            f.Filterid == filter.Filterid).FirstOrDefault();
+
+                        if (dbFilter != null) //Found it.  Update fields
+                        {
+                            dbFilter.SortOrder = filter.SortOrder;
+                            dbFilter.Description = filter.Description;
+                            dbFilter.Query = filter.Query;
+                        }
+                        else //Filter not found
+                        {
+                            //Add it
+
+                            filter.Filterid = Groups.Find(g => g.Groupid == filter.Groupid).NextFilterId++;
+
+                            _context.Filters.Add(filter);
+
+                        }
+                    }
+                }
+
+                //Updates and Adds complete.  Now check if there are any filters in the database
+                //That are not in the Filters list, and delete them.
+
+                if (thegroup.LstFilterEx != null)
+                {
+                    var qryIds = from f in thegroup.LstFilterEx
+                                 where f.Groupid == thegroup.Groupid
+                                 select f.Filterid;
+
+                    var FilterIds = qryIds.ToList();
+
+                    var qryFiltersToDelete = from f in _context.Filters
+                                             where f.Ownerid == FormOwner && f.Groupid == thegroup.Groupid
+                                             && !FilterIds.Contains(f.Filterid)
+                                             select f;
+
+                    _context.Filters.RemoveRange(qryFiltersToDelete);
                 }
             }
-
-            var qryIds = from f in Groups
-                         select f.Groupid;
-
-            var GroupIds = qryIds.ToList();
-
-            var qryGroupsToDelete = from f in _context.FilterGroups
-                                     where f.Ownerid == FormOwner
-                                     && !GroupIds.Contains(f.Groupid)
-                                     select f;
-
-            _context.FilterGroups.RemoveRange(qryGroupsToDelete);
-
 
             await _context.SaveChangesAsync();
         }
@@ -117,19 +219,105 @@ public class GroupsModel : BasePageModel
             return Page();
         }
 
-        return LocalRedirect("~/Configuration/Groups");
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Configuration, Action = "Updated" }); ;
     }
 
     public void OnPostAddGroup()
     {
+        int nextId = _context.FilterGroups.Where(g => g.Ownerid == FormOwner).Select(g => g.Groupid).Max() + 1;
 
-        Groups.Insert(1, new()
+        Groups.Insert(0, new()
         {
+            Groupid= nextId,
             Ownerid = FormOwner,
             SortOrder = 50
         });
 
         SetDirty();
 
+        RebuildGroupSelects();
+
     }
+
+    private void RebuildGroupSelects()
+    {
+        foreach (var group in Groups)
+        {
+            if (group.LstFilterEx != null)
+            {
+                foreach (var filter in group.LstFilterEx)
+                {
+                    filter.GroupSelect = new(Groups, nameof(FilterGroup.Groupid), nameof(FilterGroup.GroupName));
+                }
+            }
+        }
+    }
+    public void OnPostDeleteFilter(int GroupId, int FilterId)
+    {
+        var config = _context.Birlconfigs.Where(f => f.Configcategory == "FILTER" && f.ConfigKey == "BOOKS" && f.Ownerid == FormOwner).FirstOrDefault();
+
+        var configFilter = config?.ConfigValue;
+
+        if (!string.IsNullOrEmpty(configFilter))
+        {
+            string[] configValues = configFilter.Split('/', StringSplitOptions.TrimEntries);
+
+            if (configValues.Length == 2 && int.TryParse(configValues[0], out int groupId) && int.TryParse(configValues[1], out int filterId))
+            {
+                if (groupId == GroupId && filterId == FilterId)
+                {
+                    //This is the active filter.  Warn the user and abort.
+                    ReportError("Cannot delete the currently active filter.");
+
+                    RebuildGroupSelects();
+
+                    return;
+                }
+            }
+        }
+
+        var group = Groups.Find(g => g.Groupid == GroupId);
+
+        if (group != null)
+        {
+            var filter = group.LstFilterEx.Find(f => f.Filterid == FilterId);
+
+            if (filter != null)
+            {
+                group.LstFilterEx.Remove(filter);
+            }
+
+        }
+
+        RebuildGroupSelects();
+
+        SetDirty();
+
+        ModelState.Clear();
+    }
+
+    public void OnPostAddFilter(int groupId)
+    {
+        var theGroup = Groups.Find(g => g.Groupid == groupId);
+
+        if (theGroup != null)
+        {
+            theGroup.LstFilterEx ??= new();
+
+            theGroup.LstFilterEx.Insert(0, new()
+            {
+                Groupid = groupId,
+                Ownerid = FormOwner,
+                SortOrder = 50
+            });
+
+            RebuildGroupSelects();
+
+            SetDirty();
+        }
+
+
+        ModelState.Clear();
+    }
+
 }
