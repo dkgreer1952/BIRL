@@ -155,6 +155,15 @@
             bcDataChanged.postMessage({ type: '@DataItems.Configuration' });
         });
 
+        bcDataChanged.onmessage = (messageEvent) => {
+            const data = messageEvent.data;
+            switch (data.type) {
+                case '@DataItems.FilterGroup': location.reload(); break;
+                default:
+            };
+        };
+
+
     </script>
     <partial name="_ValidationScriptsPartial" />
 }
