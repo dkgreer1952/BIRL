@@ -1,7 +1,5 @@
-using BIRL.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Oracle.ManagedDataAccess.Client;
-using static NuGet.Packaging.PackagingConstants;
 
 namespace BIRL.Pages.Configuration;
 
@@ -144,24 +142,28 @@ public class GroupsModel : BasePageModel
                 {
                     foreach (var filter in thegroup.LstFilterEx)
                     {
-                        var dbFilter = qryFilter.Where(f =>
-                            f.Groupid == thegroup.Groupid &&
-                            f.Filterid == filter.Filterid).FirstOrDefault();
-
-                        if (dbFilter != null) //Found it.  Update fields
+                        if (filter.Groupid == thegroup.Groupid)
                         {
-                            dbFilter.SortOrder = filter.SortOrder;
-                            dbFilter.Description = filter.Description;
-                            dbFilter.Query = filter.Query;
-                        }
-                        else
-                        {
-                            filter.Filterid = Groups.Find(g => g.Groupid == thegroup.Groupid).NextFilterId++;
+                            //Filter is being updated or added to the current group
 
-                            _context.Filters.Add(filter);
-                        }
+                            var dbFilter = qryFilter.Where(f =>
+                                f.Groupid == thegroup.Groupid &&
+                                f.Filterid == filter.Filterid).FirstOrDefault();
 
-                        if (filter.Groupid != thegroup.Groupid) //Filter is being moved
+                            if (dbFilter != null) //Found it.  Update fields
+                            {
+                                dbFilter.SortOrder = filter.SortOrder;
+                                dbFilter.Description = filter.Description;
+                                dbFilter.Query = filter.Query;
+                            }
+                            else
+                            {
+                                filter.Filterid = thegroup.NextFilterId++;
+
+                                _context.Filters.Add(filter);
+                            }
+                        }
+                        else //Filter is being moved to a different group
                         {
                             //Add it to new group
 
@@ -174,7 +176,7 @@ public class GroupsModel : BasePageModel
                 }
 
                 //Updates and Adds complete.  Now check if there are any filters in the database
-                //That are not in the Filters list, and delete them.
+                //that are NOT in the filters list for this group, and delete them.
 
                 if (thegroup.LstFilterEx != null)
                 {
@@ -185,15 +187,26 @@ public class GroupsModel : BasePageModel
                     var FilterIds = qryIds.ToList();
 
                     var qryFiltersToDelete = from f in _context.Filters
-                                             where f.Ownerid == FormOwner && f.Groupid == thegroup.Groupid
+                                             where f.Ownerid == FormOwner 
+                                             && f.Groupid == thegroup.Groupid
                                              && !FilterIds.Contains(f.Filterid)
                                              select f;
 
                     _context.Filters.RemoveRange(qryFiltersToDelete);
                 }
+                else
+                {
+                    var qryFiltersToDelete = from f in _context.Filters
+                                             where f.Ownerid == FormOwner
+                                             && f.Groupid == thegroup.Groupid
+                                             select f;
+
+                    _context.Filters.RemoveRange(qryFiltersToDelete);
+
+                }
             }
 
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(); //Commit everything to the database
         }
         catch (DbUpdateException ex)
         {
@@ -233,7 +246,7 @@ public class GroupsModel : BasePageModel
     {
         int nextId = _context.FilterGroups.Where(g => g.Ownerid == FormOwner).Select(g => g.Groupid).Max() + 1;
 
-        Groups.Insert(0, new()
+        Groups.Add(new()
         {
             Groupid= nextId,
             Ownerid = FormOwner,
@@ -305,6 +318,8 @@ public class GroupsModel : BasePageModel
 
     public void OnPostAddFilter(int groupId)
     {
+        //groupId will always be 1 as filters are always initially inserted into the default group
+
         var theGroup = Groups.Find(g => g.Groupid == groupId);
 
         if (theGroup != null)
