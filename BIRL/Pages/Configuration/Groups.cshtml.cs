@@ -145,7 +145,7 @@ public class GroupsModel : BasePageModel
                     foreach (var filter in thegroup.LstFilterEx)
                     {
                         var dbFilter = qryFilter.Where(f =>
-                            f.Groupid == filter.Groupid &&
+                            f.Groupid == thegroup.Groupid &&
                             f.Filterid == filter.Filterid).FirstOrDefault();
 
                         if (dbFilter != null) //Found it.  Update fields
@@ -154,9 +154,16 @@ public class GroupsModel : BasePageModel
                             dbFilter.Description = filter.Description;
                             dbFilter.Query = filter.Query;
                         }
-                        else //Filter not found
+                        else
                         {
-                            //Add it
+                            filter.Filterid = Groups.Find(g => g.Groupid == thegroup.Groupid).NextFilterId++;
+
+                            _context.Filters.Add(filter);
+                        }
+
+                        if (filter.Groupid != thegroup.Groupid) //Filter is being moved
+                        {
+                            //Add it to new group
 
                             filter.Filterid = Groups.Find(g => g.Groupid == filter.Groupid).NextFilterId++;
 

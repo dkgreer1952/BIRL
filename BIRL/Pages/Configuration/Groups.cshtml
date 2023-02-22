@@ -50,7 +50,7 @@
 <div>
     <form method="post">
         <input type="checkbox" asp-for="@Model.IsDirty" checked="@Model.IsDirty" style="display:none;" />
-        <div class="fixed-headers mt-1">
+        <div class="fixed-headers">
             <partial name="_BasePagePartial" />
             <a asp-page="./GroupHelp" target="_blank" style="cursor:help;" title="Group help" class="btn-link border-0  bg-transparent float-end"><i class="fa-solid fa-question-circle fa-2x"></i></a>
             <button id="btnConfigSave" asp-page-handler="Save" onclick="setLeaving();" class="btn btn-primary btn-sm btn-save rounded">Save</button>
@@ -58,7 +58,8 @@
             <input asp-for="FormOwner" type="hidden" />
         </div>
         <div style="top:2rem; position:relative; margin:10px;">
-            <button class="btn btn-sm btn-success m-1" asp-page-handler="AddGroup" >Add Group</button>
+            <button class="btn btn-sm btn-success m-1" asp-page-handler="AddGroup" onclick="setLeaving();">Add Group</button>
+            <button class="btn btn-sm btn-success m-1" asp-page-handler="AddFilter" asp-route-groupId="1" onclick="setLeaving();">Add Filter</button>
             @{
                 var dGroup = new Dictionary<string, string>
             {
@@ -104,7 +105,6 @@
                                 <th>Sort Order</th>
                                 <th>Description</th>
                                 <th>Query</th>
-                                <th><button style="width:2rem" class="plus" asp-page-handler="AddFilter" asp-route-groupId="@Model.Groups[g].Groupid" title="Add Filter" onclick="setLeaving();"></button></th>
                             </tr>
                             @{
                                 var dFilter = new Dictionary<string, string>
