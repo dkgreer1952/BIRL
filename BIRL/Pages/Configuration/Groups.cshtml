@@ -58,8 +58,8 @@
             <input asp-for="FormOwner" type="hidden" />
         </div>
         <div style="top:2rem; position:relative; margin:10px;">
-            <button class="btn btn-sm btn-success m-1" asp-page-handler="AddGroup" onclick="setLeaving();">Add Group</button>
-            <button class="btn btn-sm btn-success m-1" asp-page-handler="AddFilter" asp-route-groupId="1" onclick="setLeaving();">Add Filter</button>
+            <button class="btn btn-sm btn-success m-1 rounded" asp-page-handler="AddGroup" onclick="setLeaving();">Add Group</button>
+            <button class="btn btn-sm btn-success m-1 rounded" asp-page-handler="AddFilter" asp-route-groupId="1" onclick="setLeaving();">Add Filter</button>
             @{
                 var dGroup = new Dictionary<string, string>
             {
