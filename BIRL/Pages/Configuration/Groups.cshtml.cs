@@ -246,7 +246,7 @@ public class GroupsModel : BasePageModel
     {
         int nextId = _context.FilterGroups.Where(g => g.Ownerid == FormOwner).Select(g => g.Groupid).Max() + 1;
 
-        Groups.Add(new()
+        Groups.Insert(0, new()
         {
             Groupid= nextId,
             Ownerid = FormOwner,
@@ -256,6 +256,8 @@ public class GroupsModel : BasePageModel
         SetDirty();
 
         RebuildGroupSelects();
+
+        ModelState.Clear();
 
     }
 
