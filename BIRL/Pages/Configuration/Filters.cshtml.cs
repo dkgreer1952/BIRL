@@ -38,9 +38,9 @@ public class FilterEx : Filter
 }
 
 [BindProperties]
-public class GroupsModel : BasePageModel
+public class FiltersModel : BasePageModel
 {
-    public GroupsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
+    public FiltersModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
     : base(context, configuration, authorizationService)
     {
     }
@@ -74,11 +74,11 @@ public class GroupsModel : BasePageModel
 
         Groups = new();
 
-        var groups = await _context.FilterGroups.Where(g => g.Ownerid == FormOwner)
+        var groups = await _context.FilterGroups.AsNoTracking().Where(g => g.Ownerid == FormOwner)
             .OrderBy(g => g.SortOrder)
             .ThenBy(g => g.GroupName).ToListAsync();
 
-        IQueryable<Filter> qryFilters = from f in _context.Filters
+        IQueryable<Filter> qryFilters = from f in _context.Filters.AsNoTracking()
                                         where f.Ownerid == FormOwner
                                         select f;
 
@@ -187,7 +187,7 @@ public class GroupsModel : BasePageModel
                     var FilterIds = qryIds.ToList();
 
                     var qryFiltersToDelete = from f in _context.Filters
-                                             where f.Ownerid == FormOwner 
+                                             where f.Ownerid == FormOwner
                                              && f.Groupid == thegroup.Groupid
                                              && !FilterIds.Contains(f.Filterid)
                                              select f;
@@ -212,18 +212,7 @@ public class GroupsModel : BasePageModel
         {
             if (ex.GetBaseException() is OracleException exInner)
             {
-                if (exInner.Number == 1)
-                {
-                    ReportError("This filter description already exists.", exInner.Message);
-                }
-                else if (exInner.Number == 1407)
-                {
-                    ReportError("Filter description and query must not be empty.", exInner.Message);
-                }
-                else
-                {
-                    ReportError(ex.Message, exInner.Message);
-                }
+                ReportError(ex.Message, exInner.Message);
             }
             else
             {
@@ -248,7 +237,7 @@ public class GroupsModel : BasePageModel
 
         Groups.Insert(0, new()
         {
-            Groupid= nextId,
+            Groupid = nextId,
             Ownerid = FormOwner,
             SortOrder = 50
         });
@@ -260,7 +249,6 @@ public class GroupsModel : BasePageModel
         ModelState.Clear();
 
     }
-
     private void RebuildGroupSelects()
     {
         foreach (var group in Groups)
@@ -317,7 +305,6 @@ public class GroupsModel : BasePageModel
 
         ModelState.Clear();
     }
-
     public void OnPostAddFilter(int groupId)
     {
         //groupId will always be 1 as filters are always initially inserted into the default group
@@ -340,8 +327,8 @@ public class GroupsModel : BasePageModel
             SetDirty();
         }
 
-
         ModelState.Clear();
+
     }
 
 }
