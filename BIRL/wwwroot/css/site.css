@@ -35,6 +35,10 @@ nav.navbar {
         color: var(--bs-primary);
     }
 
+.accordion {
+    --bs-accordion-bg: hsl(var(--hue), var(--saturation), calc(var(--light) + 40%));
+}
+
 html {
     font-size: 12px;
     position: relative;
