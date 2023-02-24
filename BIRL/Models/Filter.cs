@@ -7,7 +7,8 @@ public partial class Filter
     public int Filterid { get; set; }
 
     public int Groupid { get; set; }
-
+    
+    [Display(Name = "Order")]
     public int SortOrder { get; set; }
 
     [Required]
