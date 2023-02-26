@@ -108,28 +108,28 @@
             }
     </style>
 }
-    <partial name="_BasePagePartial" />
-    <div>
-        <form method="post" id="formTitleSearch">
-            <div style="width: 300px;" class="center mt-2">
-                <div class="border-thin p-2 rounded">
-                    <div class="search mb-1">
-                        <input asp-for="Title" type="search" onfocus="TitleSearch();" placeholder="Title keywords" tabindex="1" class="form-control form-control-sm searchTerm" />
-                        <button class="searchButton bg-primary" asp-page-handler="Title" title="Find"><i class="fa-solid fa-search"></i></button>
-                    </div>
-                    <div>
-                        <input asp-for="Author" onfocus="TitleSearch();" placeholder="Optional author last name" tabindex="2" class="form-control form-control-sm rounded" />
-                    </div>
+<partial name="_BasePagePartial" />
+<div>
+    <form method="post" id="formTitleSearch">
+        <div style="width: 300px;" class="center mt-2">
+            <div class="border-thin p-2 rounded">
+                <div class="input-group input-group-sm flex-nowrap mb-1">
+                    <input asp-for="Title" type="search" onfocus="TitleSearch();" placeholder="Title keywords" tabindex="1" class="form-control" />
+                    <button class="btn searchButton" asp-page-handler="Title" title="Find"><i class="fa-solid fa-search"></i></button>
                 </div>
-                <h5>or</h5>
-                <div class="search mt-2 border-thin rounded p-2">
-                    <input asp-for="ISBN" type="search" onfocus="ISBNSearch();" tabindex="3" placeholder="ISBN" class="form-control form-control-sm  searchTerm" />
-                    <button class="searchButton bg-primary" asp-page-handler="ISBN" title="Find"><i class="fa-solid fa-search"></i></button>
+                <div>
+                    <input asp-for="Author" onfocus="TitleSearch();" placeholder="Optional author last name" tabindex="2" class="form-control form-control-sm rounded" />
                 </div>
             </div>
-            <div style="overflow: hidden;">
-                <table id="tblBooks" class="table table-sm table-primary table-striped table-borderless the-table fixed_headers">
-                    @{
+            <h5>or</h5>
+            <div class="input-group input-group-sm flex-nowrap mt-2 border-thin rounded p-2">
+                <input asp-for="ISBN" type="search" onfocus="ISBNSearch();" tabindex="3" placeholder="ISBN" class="form-control" />
+                <button class="btn searchButton" asp-page-handler="ISBN" title="Find"><i class="fa-solid fa-search"></i></button>
+            </div>
+        </div>
+        <div style="overflow: hidden;">
+            <table id="tblBooks" class="table table-sm table-primary table-striped table-borderless the-table fixed_headers">
+                @{
                     var d1 = new Dictionary<string, string> {
                 {"sortOrder", ""},
                 {"Title", Model.Title},
