@@ -238,7 +238,8 @@ public class FiltersModel : BasePageModel
         {
             Groupid = nextId,
             Ownerid = FormOwner,
-            SortOrder = 50
+            SortOrder = 50,
+            LstFilterEx = new()
         });
 
         SetDirty();
