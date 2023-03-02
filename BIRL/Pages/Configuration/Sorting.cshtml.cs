@@ -39,29 +39,14 @@ public class SortingModel : BasePageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        FormOwner = ConfigOwner;
+        //If you're not an Administrator, you can only edit your own sorting values
+        FormOwner = User.IsInRole(Constants.AdministratorsRole) ? ConfigOwner : User.Identity.Name.ToUpper();
 
         var qrySort = from s in _context.Birlconfigs
                       where s.Ownerid.Equals(FormOwner)
                       && s.Configcategory.Equals("SORT")
                       orderby s.ConfigKey
                       select s;
-
-        var configRec = qrySort.AsNoTracking().FirstOrDefault();
-
-        var isAuthorized = await AuthorizationService.AuthorizeAsync(
-                                        User, configRec,
-                                        BIRLOperations.Update);
-        if (!isAuthorized.Succeeded)
-        {
-            return RedirectToPage("/Errors/Forbid",
-                new
-                {
-                    Message = "Set Data Owner to your ID before attempting to access Configuration"
-                });
-        }
-
-        //Sorts
 
         SortList = new List<ColumnSort>();
 
@@ -73,8 +58,8 @@ public class SortingModel : BasePageModel
             SortList.Add(new ColumnSort
             {
                 ColumnName = col,
-                AscSort = qryAsc.First().ConfigValue,
-                DescSort = qryDesc.First().ConfigValue
+                AscSort = (await qryAsc.FirstAsync()).ConfigValue,
+                DescSort = (await qryDesc.FirstAsync()).ConfigValue
             });
         }
 
@@ -87,7 +72,7 @@ public class SortingModel : BasePageModel
 
         chkDescriptions = false;
 
-        string Options = qryDescriptions.FirstOrDefault();
+        string Options = await qryDescriptions.FirstOrDefaultAsync();
 
         if (!string.IsNullOrEmpty(Options))
         {
@@ -100,7 +85,7 @@ public class SortingModel : BasePageModel
                         && o.ConfigKey.Equals("BANNER")
                         select o.ConfigValue;
 
-        Banner = qryBanner.FirstOrDefault();
+        Banner = await qryBanner.FirstOrDefaultAsync();
 
 
         return Page();
