@@ -25,6 +25,7 @@ alter table filters enable constraint fk_filters_groups;
 alter table activity_log enable constraint pk_log;
 --
 alter table birlconfig enable constraint pk_config;
+alter table birlconfig enable constraint ck_sortdir;
 --
 alter table books enable all triggers;
 alter table authors enable all triggers;
@@ -38,4 +39,5 @@ alter table filters enable all triggers;
 alter table filter_groups enable all triggers;
 alter table birlconfig enable all triggers;
 alter table activity_log enable all triggers;
+alter table err_log enable all triggers;
 

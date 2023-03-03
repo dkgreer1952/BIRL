@@ -9,6 +9,7 @@ alter table lists disable all triggers;
 alter table filters disable all triggers;
 alter table filter_groups disable all triggers;
 alter table activity_log disable all triggers;
+alter table err_log disable all triggers;
 
 alter table birlconfig disable all triggers;
 --
@@ -40,6 +41,7 @@ alter table activity_log disable constraint pk_log;
 alter table filter_groups disable constraint pk_filter_groups;
 --
 alter table birlconfig disable constraint pk_config;
+alter table birlconfig disable constraint ck_sortdir;
 
 
 

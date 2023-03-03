@@ -9,3 +9,4 @@ truncate table filter_groups;
 truncate table genres;
 truncate table lists;
 truncate table activity_log;
+truncate table err_log;
