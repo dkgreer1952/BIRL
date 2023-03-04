@@ -64,13 +64,15 @@ public class FiltersModel : BasePageModel
                                         orderby f.SortOrder, f.Description
                                         select f;
 
+        var filters = await qryFilters.ToListAsync();
+
         foreach (var group in groups)
         {
-            var qry = qryFilters.Where(f => f.Groupid == group.Groupid);
+            var groupFilters = filters.Where(f => f.Groupid == group.Groupid);
 
             GroupEx groupEx = new(group)
             {
-                NextFilterId = qry.Any() ? qry.Select(f => f.Filterid).Max() + 1 : 1,
+                NextFilterId = groupFilters.Any() ? groupFilters.Select(f => f.Filterid).Max() + 1 : 1,
                 LstFilterEx = new()
             };
 
@@ -78,7 +80,7 @@ public class FiltersModel : BasePageModel
 
             //Load the Filters for this group
 
-            foreach (var filter in qry)
+            foreach (var filter in groupFilters)
             {
                 FilterEx filterEx = new(filter)
                 {
