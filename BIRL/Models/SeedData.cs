@@ -20,14 +20,6 @@ public static class SeedData
             context.Birlconfigs.AddRange(
                 new Birlconfig
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "TOOLTIPS",
-                    ConfigValue = "X",
-                    Ownerid = TemplateOwner,
-                    Sortdir = "NA"
-                },
-                new Birlconfig
-                {
                     Configcategory = SortCat,
                     ConfigKey = "DEFAULT",
                     ConfigValue = "AUTHORNAME, TITLE, FIRSTPUBLISHED",

@@ -26,7 +26,7 @@ public class OptionsModel : BasePageModel
                               && o.Ownerid.Equals(FormOwner)
                               select o;
 
-        var ShowDescriptions = await qryOptions.Where(o => o.ConfigKey == "TOOLTIPS").FirstOrDefaultAsync();
+        var ShowDescriptions = await qryOptions.Where(o => o.ConfigKey == "DESCPOPUP").FirstOrDefaultAsync();
 
         chkDescriptions = ShowDescriptions != null && ShowDescriptions.ConfigValue == "X";
 
@@ -57,7 +57,7 @@ public class OptionsModel : BasePageModel
                               && o.Ownerid.Equals(FormOwner)
                               select o;
 
-            var ShowDescriptions = qryOptions.Where(o => o.ConfigKey == "TOOLTIPS").FirstOrDefault();
+            var ShowDescriptions = qryOptions.Where(o => o.ConfigKey == "DESCPOPUP").FirstOrDefault();
 
             if (ShowDescriptions != null)
             {
@@ -68,7 +68,7 @@ public class OptionsModel : BasePageModel
                 _context.Birlconfigs.Add(new()
                 {
                     Configcategory = "OPTION",
-                    ConfigKey = "TOOLTIPS",
+                    ConfigKey = "DESCPOPUP",
                     ConfigValue = chkDescriptions ? "X" : null,
                     Ownerid = FormOwner,
                     Sortdir = "NA"
