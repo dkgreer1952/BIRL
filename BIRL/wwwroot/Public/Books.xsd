@@ -54,6 +54,8 @@
 			<xs:sequence minOccurs="0" maxOccurs="unbounded">
 				<xs:element name="Genre" type="xs:string"/>
 			</xs:sequence>
+			<xs:element name="Thumbnail" type="xs:anyURI" minOccurs="0"/>
+			<xs:element name="Preview" type="xs:anyURI" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
 </xs:schema>
