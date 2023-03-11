@@ -16,7 +16,7 @@ namespace BIRL.Pages.Reports
         public BooksWithoutModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
         {
         }
-        public void OnGet()
+        public async Task<IActionResult> OnGetAsync()
         {
             IQueryable<Book> qry = from b in _context.Books.AsNoTracking()
                                    where b.Ownerid == DataOwner
@@ -31,7 +31,9 @@ namespace BIRL.Pages.Reports
                 _ => throw new ArgumentException("Invalid type", nameof(refDataType))
             };
 
-            Books = qry.ToList();
+            Books = await qry.ToListAsync();
+
+            return Page();
 
         }
     }
