@@ -1,5 +1,5 @@
-prompt PL/SQL Developer Export User Objects for user BIRL@PDBDEV2
-prompt Created by keith on Sunday, February 5, 2023
+prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
+prompt Created by keith on Sunday, March 12, 2023
 set define off
 spool BIRL_Create.log
 
@@ -91,7 +91,7 @@ alter table AUTHORS
   maxtrans 255
   storage
   (
-    initial 192K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -204,7 +204,7 @@ alter table BOOKS
   maxtrans 255
   storage
   (
-    initial 384K
+    initial 256K
     next 1M
     minextents 1
     maxextents unlimited
@@ -244,7 +244,7 @@ alter table BOOKSAUTHORSLINK
   maxtrans 255
   storage
   (
-    initial 320K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -459,7 +459,7 @@ alter table BOOKSLISTSLINK
   references BOOKS (BOOKID, OWNERID) on delete cascade;
 grant select, insert, update, delete, alter on BOOKSLISTSLINK to BIRL_RW_ROLE;
 grant select, insert, update, delete on BOOKSLISTSLINK to KATHY;
-grant select, insert, update, delete, alter on BOOKSLISTSLINK to KEITH;
+grant select, insert, update, delete on BOOKSLISTSLINK to KEITH;
 
 prompt
 prompt Creating table ERR_LOG
@@ -607,6 +607,46 @@ tablespace USERS
   );
 
 prompt
+prompt Creating table SORT
+prompt ===================
+prompt
+create table SORT
+(
+  sortcol    VARCHAR2(25) not null,
+  sortdir    VARCHAR2(5) not null,
+  orderby    VARCHAR2(2048) not null,
+  ownerid    NVARCHAR2(256) not null,
+  createdate DATE,
+  moddate    DATE
+)
+tablespace USERS
+  pctfree 10
+  initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+alter table SORT
+  add constraint PK_SORT primary key (SORTCOL, SORTDIR, OWNERID)
+  using index 
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+grant select, insert, update, delete, alter on SORT to BIRL_RW_ROLE;
+
+prompt
 prompt Creating view BIRL_BOOKS
 prompt ========================
 prompt
@@ -732,7 +772,7 @@ prompt ==================================
 prompt
 create or replace trigger TRG_DELETE_FILTER
   before delete
-  on FILTERS 
+  on FILTERS
   for each row
 declare
   -- local variables here
@@ -778,7 +818,7 @@ create or replace trigger TRG_EDITBOOKID
   on BOOKS
   for each row
 declare
-  --variables
+  -- local variables here
 begin
   :new.createdate := :old.createdate;
   :new.moddate := sysdate;
@@ -805,12 +845,28 @@ end TRG_EDITCONFIG;
 /
 
 prompt
+prompt Creating trigger TRG_EDITSORT
+prompt =============================
+prompt
+create or replace trigger TRG_EDITSORT
+  before update
+  on SORT
+  for each row
+declare
+  -- local variables here
+begin
+  :new.createdate := :old.createdate;
+  :new.moddate := sysdate;
+end TRG_EDITSORT;
+/
+
+prompt
 prompt Creating trigger TRG_EDIT_FILTERS
 prompt =================================
 prompt
 create or replace trigger TRG_EDIT_FILTERS
   before update
-  on FILTERS 
+  on FILTERS
   for each row
 declare
   -- local variables here
@@ -826,7 +882,7 @@ prompt ======================================
 prompt
 create or replace trigger TRG_EDIT_FILTER_GROUP
   before update
-  on FILTER_GROUPS 
+  on FILTER_GROUPS
   for each row
 declare
   -- local variables here
@@ -842,7 +898,7 @@ prompt ============================
 prompt
 create or replace trigger TRG_FILTERS
   before insert
-  on FILTERS 
+  on FILTERS
   for each row
 declare
   new_id number(10) null;
@@ -861,7 +917,7 @@ prompt =================================
 prompt
 create or replace trigger TRG_FILTER_GROUP
   before insert
-  on FILTER_GROUPS 
+  on FILTER_GROUPS
   for each row
 declare
   new_id number(10) null;
@@ -983,6 +1039,23 @@ end TRG_INSERTLIST;
 /
 
 prompt
+prompt Creating trigger TRG_INSERTSORT
+prompt ===============================
+prompt
+create or replace trigger TRG_INSERTSORT
+  before insert
+  on SORT
+  for each row
+declare
+  -- local variables here
+begin
+  :new.createdate := sysdate;
+  :new.moddate := sysdate;
+  :new.Ownerid := UPPER(:new.Ownerid);
+end TRG_INSERTSORT;
+/
+
+prompt
 prompt Creating trigger TRG_INSERT_ERR
 prompt ===============================
 prompt
@@ -1005,7 +1078,7 @@ prompt ===============================
 prompt
 create or replace trigger TRG_INSERT_LOG
   before insert
-  on ACTIVITY_LOG 
+  on ACTIVITY_LOG
   for each row
 declare
   new_id number(10) null;
@@ -1078,12 +1151,12 @@ prompt ===============================
 prompt
 create or replace trigger TRG_UPDATE_LOG
   before update
-  on ACTIVITY_LOG 
+  on ACTIVITY_LOG
   for each row
 declare
-  
+
 begin
-  select  sysdate into :new.moddate from dual;
+  select sysdate into :new.moddate from dual;
 end TRG_UPDATE_LOG;
 /
 

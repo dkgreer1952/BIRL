@@ -405,13 +405,12 @@ public partial class BooksModel : BasePageModel
 
     private string GetSort(string Column, string SortDir)
     {
-        //Look up the sort query for this column from the BIRLCONFIG table
-        var qrySort = from c in _context.Birlconfigs
+        //Look up the sort query for this column from the SORT table
+        var qrySort = from c in _context.Sorts
                       where c.Ownerid.Equals(ConfigOwner)
-                      && c.Configcategory.Equals("SORT")
                       && c.Sortdir.Equals(SortDir)
-                      && c.ConfigKey.Equals(Column)
-                      select c.ConfigValue;
+                      && c.Sortcol.Equals(Column)
+                      select c.Orderby;
 
         return qrySort.FirstOrDefault();
     }

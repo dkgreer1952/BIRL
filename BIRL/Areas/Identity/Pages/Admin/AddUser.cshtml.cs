@@ -116,25 +116,15 @@ public class AddUserModel : PageModel
             //Attempt to add user reference data from template records.  Ignore errors from collisions
             //with any pre-existing data.
 
-            foreach (var config in _context.Birlconfigs.Where(c => c.Ownerid.Equals("TEMPLATE")))
+            foreach (var sort in _context.Sorts.Where(c => c.Ownerid.Equals("TEMPLATE")))
             {
-                _context.Birlconfigs.Add(new Birlconfig
+                _context.Sorts.Add(new Sort
                 {
-                    Configcategory = config.Configcategory,
-                    ConfigKey = config.ConfigKey,
-                    ConfigValue = config.ConfigValue,
-                    Sortdir = config.Sortdir,
+                    Sortcol = sort.Sortcol,
+                    Orderby = sort.Orderby,
+                    Sortdir = sort.Sortdir,
                     Ownerid = user.NormalizedUserName
                 });
-            }
-
-            try
-            {
-                _context.SaveChanges();
-            }
-            catch (Exception)
-            {
-                ModelState.Clear();
             }
 
             _context.FilterGroups.Add(new FilterGroup
@@ -143,6 +133,14 @@ public class AddUserModel : PageModel
                 SortOrder = 1,
                 GroupName = "Default",
                 Ownerid = user.NormalizedUserName
+            });
+
+            _context.Birlconfigs.Add(new Birlconfig
+            {
+                Configcategory = "FILTER",
+                ConfigKey = "BOOKS",
+                Ownerid = user.NormalizedUserName,
+                Sortdir = "NA"
             });
 
             try

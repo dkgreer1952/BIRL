@@ -83,6 +83,7 @@ public class DeleteUserModel : PageModel
                     _context.Filters.RemoveRange(_context.Filters.Where(o => o.Ownerid.Equals(Owner)));
                     _context.Birlconfigs.RemoveRange(_context.Birlconfigs.Where(o => o.Ownerid.Equals(Owner)));
                     _context.FilterGroups.RemoveRange(_context.FilterGroups.Where(o => o.Ownerid.Equals(Owner)));
+                    _context.Sorts.RemoveRange(_context.Sorts.Where(o => o.Ownerid.Equals(Owner)));
 
                     //...and the user's data
                     _context.Books.RemoveRange(_context.Books.Where(o => o.Ownerid.Equals(Owner)));

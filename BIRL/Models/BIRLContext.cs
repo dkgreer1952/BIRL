@@ -30,6 +30,7 @@ public partial class BIRLContext : DbContext
     public virtual DbSet<Bookslistslink> Bookslistslinks { get; set; }
     public virtual DbSet<FilterGroup> FilterGroups { get; set; }
     public virtual DbSet<Filter> Filters { get; set; }
+    public virtual DbSet<Sort> Sorts { get; set; }
     public virtual DbSet<Genre> Genres { get; set; }
     public virtual DbSet<List> Lists { get; set; }
 
@@ -771,6 +772,36 @@ public partial class BIRLContext : DbContext
                 .HasColumnType("DATE")
                 .ValueGeneratedOnAdd()
                 .HasColumnName("MODDATE");
+        });
+
+        modelBuilder.Entity<Sort>(entity =>
+        {
+            entity.HasKey(e => new { e.Sortcol, e.Sortdir, e.Ownerid });
+
+            entity.ToTable("SORT");
+
+            entity.Property(e => e.Sortcol)
+                .HasMaxLength(25)
+                .IsUnicode(false)
+                .HasColumnName("SORTCOL");
+            entity.Property(e => e.Sortdir)
+                .HasMaxLength(5)
+                .IsUnicode(false)
+                .HasColumnName("SORTDIR");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.Createdate)
+                .HasColumnType("DATE")
+                .HasColumnName("CREATEDATE");
+            entity.Property(e => e.Moddate)
+                .HasColumnType("DATE")
+                .HasColumnName("MODDATE");
+            entity.Property(e => e.Orderby)
+                .IsRequired()
+                .HasMaxLength(2048)
+                .IsUnicode(false)
+                .HasColumnName("ORDERBY");
         });
 
         OnModelCreatingPartial(modelBuilder);
