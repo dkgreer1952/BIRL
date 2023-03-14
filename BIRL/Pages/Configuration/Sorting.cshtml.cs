@@ -1,12 +1,6 @@
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Configuration;
-public class ColumnSort
-{
-    public string ColumnName { get; set; }
-    public string AscSort { get; set; }
-    public string DescSort { get; set; }
-}
 
 public static class SortCol
 {
@@ -34,28 +28,11 @@ public static class SortDir
 [BindProperties]
 public class SortingModel : BasePageModel
 {
-    private readonly string[] Cols =
-    {
-        SortCol.Default,
-        SortCol.BookId,
-        SortCol.Author,
-        SortCol.Genre,
-        SortCol.Title,
-        SortCol.Published,
-        SortCol.Lists,
-        SortCol.Hardcover,
-        SortCol.Paperback,
-        SortCol.Kindle,
-        SortCol.Nook,
-        SortCol.Acquired,
-        SortCol.Read
-    };
-
     public SortingModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
         : base(context, configuration, authorizationService)
     {
     }
-    public List<ColumnSort> SortList { get; set; }
+    public List<Sort> SortList { get; set; }
     public string FormOwner { get; set; }
     public async Task<IActionResult> OnGetAsync()
     {
@@ -64,22 +41,10 @@ public class SortingModel : BasePageModel
 
         var qrySort = from s in _context.Sorts
                       where s.Ownerid.Equals(FormOwner)
-                      orderby s.Sortcol , s.Sortdir
+                      orderby s.Colorder, s.Sortcol
                       select s;
 
-        var sorts = await qrySort.ToListAsync();
-
-        SortList = new();
-
-        foreach (var col in Cols)
-        {
-            SortList.Add(new ColumnSort
-            {
-                ColumnName = col,
-                AscSort = sorts.Where(s => s.Sortdir.Equals(SortDir.Asc) && s.Sortcol.Equals(col)).First().Orderby,
-                DescSort = sorts.Where(s => s.Sortdir.Equals(SortDir.Desc) && s.Sortcol.Equals(col)).First().Orderby
-            });
-        }
+        SortList = await qrySort.ToListAsync();
 
         return Page();
 
@@ -91,21 +56,20 @@ public class SortingModel : BasePageModel
         {
             //Update the column sort values
 
-            var qrySort = from s in _context.Sorts
+            IQueryable<Sort> qrySort = from s in _context.Sorts
                           where s.Ownerid.Equals(FormOwner)
-                          orderby s.Sortcol, s.Sortdir
+                          orderby s.Colorder, s.Sortcol
                           select s;
 
 
-            foreach (var col in Cols)
+            foreach (var sort in SortList)
             {
-                var query = SortList.Find(a => a.ColumnName.Equals(col));
-
-                var qryCol = qrySort.Where(c => c.Sortcol.Equals(col) && c.Sortdir.Equals(SortDir.Asc));
-                qryCol.First().Orderby = query.AscSort;
-
-                qryCol = qrySort.Where(c => c.Sortcol.Equals(col) && c.Sortdir.Equals(SortDir.Desc));
-                qryCol.First().Orderby = query.DescSort;
+                var dbSort = qrySort.Where(s => s.Sortcol == sort.Sortcol).FirstOrDefault();
+                if(dbSort != null)
+                {
+                    dbSort.AscOrder = sort.AscOrder;
+                    dbSort.DescOrder = sort.DescOrder;
+                }
             }
 
             await _context.SaveChangesAsync();

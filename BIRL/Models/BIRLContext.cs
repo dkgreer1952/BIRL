@@ -776,7 +776,7 @@ public partial class BIRLContext : DbContext
 
         modelBuilder.Entity<Sort>(entity =>
         {
-            entity.HasKey(e => new { e.Sortcol, e.Sortdir, e.Ownerid });
+            entity.HasKey(e => new { e.Sortcol, e.Ownerid });
 
             entity.ToTable("SORT");
 
@@ -784,24 +784,28 @@ public partial class BIRLContext : DbContext
                 .HasMaxLength(25)
                 .IsUnicode(false)
                 .HasColumnName("SORTCOL");
-            entity.Property(e => e.Sortdir)
-                .HasMaxLength(5)
-                .IsUnicode(false)
-                .HasColumnName("SORTDIR");
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
                 .HasColumnName("OWNERID");
-            entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
-                .HasColumnName("CREATEDATE");
-            entity.Property(e => e.Moddate)
-                .HasColumnType("DATE")
-                .HasColumnName("MODDATE");
-            entity.Property(e => e.Orderby)
+            entity.Property(e => e.AscOrder)
                 .IsRequired()
                 .HasMaxLength(2048)
                 .IsUnicode(false)
-                .HasColumnName("ORDERBY");
+                .HasColumnName("ASC_ORDER");
+            entity.Property(e => e.Colorder)
+                .HasPrecision(10)
+                .HasColumnName("COLORDER");
+            entity.Property(e => e.Createdate)
+                .HasColumnType("DATE")
+                .HasColumnName("CREATEDATE");
+            entity.Property(e => e.DescOrder)
+                .IsRequired()
+                .HasMaxLength(2048)
+                .IsUnicode(false)
+                .HasColumnName("DESC_ORDER");
+            entity.Property(e => e.Moddate)
+                .HasColumnType("DATE")
+                .HasColumnName("MODDATE");
         });
 
         OnModelCreatingPartial(modelBuilder);

@@ -108,8 +108,9 @@ public class RegisterModel : PageModel
                         _context.Sorts.Add(new Sort
                         {
                             Sortcol = sort.Sortcol,
-                            Orderby = sort.Orderby,
-                            Sortdir = sort.Sortdir,
+                            AscOrder = sort.AscOrder,
+                            DescOrder = sort.DescOrder,
+                            Colorder = sort.Colorder,
                             Ownerid = user.NormalizedUserName
                         });
                     }

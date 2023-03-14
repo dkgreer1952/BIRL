@@ -5,9 +5,11 @@ public partial class Sort
 {
     public string Sortcol { get; set; }
 
-    public string Sortdir { get; set; }
+    public string AscOrder { get; set; }
 
-    public string Orderby { get; set; }
+    public string DescOrder { get; set; }
+
+    public int? Colorder { get; set; }
 
     public string Ownerid { get; set; }
 

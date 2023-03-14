@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, March 12, 2023
+prompt Created by keith on Monday, March 13, 2023
 set define off
 spool BIRL_Create.log
 
@@ -613,8 +613,9 @@ prompt
 create table SORT
 (
   sortcol    VARCHAR2(25) not null,
-  sortdir    VARCHAR2(5) not null,
-  orderby    VARCHAR2(2048) not null,
+  asc_order  VARCHAR2(2048) not null,
+  desc_order VARCHAR2(2048) not null,
+  colorder   NUMBER(10),
   ownerid    NVARCHAR2(256) not null,
   createdate DATE,
   moddate    DATE
@@ -631,7 +632,7 @@ tablespace USERS
     maxextents unlimited
   );
 alter table SORT
-  add constraint PK_SORT primary key (SORTCOL, SORTDIR, OWNERID)
+  add constraint PK_SORT primary key (SORTCOL, OWNERID)
   using index 
   tablespace USERS
   pctfree 10

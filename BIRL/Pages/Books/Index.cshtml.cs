@@ -403,16 +403,22 @@ public partial class BooksModel : BasePageModel
     {
     }
 
-    private string GetSort(string Column, string SortDir)
+    private string GetSort(string Column, string Dir)
     {
         //Look up the sort query for this column from the SORT table
         var qrySort = from c in _context.Sorts
                       where c.Ownerid.Equals(ConfigOwner)
-                      && c.Sortdir.Equals(SortDir)
                       && c.Sortcol.Equals(Column)
-                      select c.Orderby;
+                      select c;
 
-        return qrySort.FirstOrDefault();
+        var sort = qrySort.FirstOrDefault() ?? throw new ArgumentException("No Sort record found for column", Column);
+        
+        return Dir switch
+        {
+            "ASC" => qrySort.FirstOrDefault().AscOrder,
+            "DESC" => qrySort.FirstOrDefault().DescOrder,
+            _ => throw new ArgumentException("Invalid sort direction", Dir)
+        };
     }
     private string BuildFilter(string filter)
     {
