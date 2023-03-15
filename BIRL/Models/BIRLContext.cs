@@ -23,7 +23,7 @@ public partial class BIRLContext : DbContext
     public virtual DbSet<BirlBook> BirlBooks { get; set; }
     public virtual DbSet<BirlBooksByAuthor> BirlBooksByAuthors { get; set; }
     public virtual DbSet<BirlTitlesandauthor> BirlTitlesandauthors { get; set; }
-    public virtual DbSet<Birlconfig> Birlconfigs { get; set; }
+    public virtual DbSet<Option> Options { get; set; }
     public virtual DbSet<Book> Books { get; set; }
     public virtual DbSet<Booksauthorslink> Booksauthorslinks { get; set; }
     public virtual DbSet<Booksgenrelink> Booksgenrelinks { get; set; }
@@ -351,48 +351,35 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("TITLE");
         });
 
-        modelBuilder.Entity<Birlconfig>(entity =>
+        modelBuilder.Entity<Option>(entity =>
         {
-            entity.HasKey(e => new { e.Configcategory, e.ConfigKey, e.Ownerid, e.Sortdir })
-                .HasName("PK_CONFIG");
+            entity.HasKey(e => new { e.Configcategory, e.ConfigKey, e.Ownerid });
 
-            entity.ToTable("BIRLCONFIG");
+            entity.ToTable("OPTIONS");
 
             entity.Property(e => e.Configcategory)
                 .HasMaxLength(25)
                 .IsUnicode(false)
                 .HasColumnName("CONFIGCATEGORY");
-
             entity.Property(e => e.ConfigKey)
                 .HasMaxLength(25)
                 .IsUnicode(false)
                 .HasColumnName("CONFIG_KEY");
-
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
-                .IsUnicode(false)
                 .ValueGeneratedOnAdd()
                 .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Sortdir)
-                .HasMaxLength(4)
-                .IsUnicode(false)
-                .HasColumnName("SORTDIR")
-                .HasDefaultValueSql("'NA' ");
-
             entity.Property(e => e.ConfigValue)
                 .HasMaxLength(2048)
                 .IsUnicode(false)
                 .HasColumnName("CONFIG_VALUE");
-
             entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
                 .ValueGeneratedOnAdd()
+                .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
-
             entity.Property(e => e.Moddate)
-                .HasColumnType("DATE")
                 .ValueGeneratedOnAdd()
+                .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
         });
 

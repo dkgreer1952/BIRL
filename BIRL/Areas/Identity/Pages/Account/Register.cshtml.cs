@@ -123,12 +123,11 @@ public class RegisterModel : PageModel
                         Ownerid = user.NormalizedUserName
                     });
 
-                    _context.Birlconfigs.Add(new Birlconfig
+                    _context.Options.Add(new Option
                     {
                         Configcategory = "FILTER",
                         ConfigKey = "BOOKS",
-                        Ownerid = user.NormalizedUserName,
-                        Sortdir = "NA"
+                        Ownerid = user.NormalizedUserName
                     });
 
                     try

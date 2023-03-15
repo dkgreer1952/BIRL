@@ -363,14 +363,14 @@ public partial class BooksModel : BasePageModel
     {
         get
         {
-            var f = _context.Birlconfigs.AsNoTracking().Where(c => c.Ownerid == ConfigOwner && c.Configcategory == "FILTER" && c.ConfigKey == "BOOKS").FirstOrDefault();
+            var f = _context.Options.AsNoTracking().Where(c => c.Ownerid == ConfigOwner && c.Configcategory == "FILTER" && c.ConfigKey == "BOOKS").FirstOrDefault();
 
             return f?.ConfigValue;
         }
 
         set
         {
-            var f = _context.Birlconfigs.Where(c => c.Ownerid == ConfigOwner && c.Configcategory == "FILTER" && c.ConfigKey == "BOOKS").FirstOrDefault();
+            var f = _context.Options.Where(c => c.Ownerid == ConfigOwner && c.Configcategory == "FILTER" && c.ConfigKey == "BOOKS").FirstOrDefault();
 
             if (f != null)
             {
@@ -378,7 +378,7 @@ public partial class BooksModel : BasePageModel
             }
             else
             {
-                _context.Birlconfigs.Add(new()
+                _context.Options.Add(new Option
                 {
                     Configcategory = "FILTER",
                     ConfigKey = "BOOKS",
@@ -689,7 +689,7 @@ public partial class BooksModel : BasePageModel
         }
 
         //Verify that this is a valid registered user
-        var qryDataOwner = from o in _context.Birlconfigs
+        var qryDataOwner = from o in _context.Options
                            where o.Ownerid.Equals(OwnerId)
                            select o;
 
@@ -941,7 +941,7 @@ public partial class BooksModel : BasePageModel
 
             //Set any options
 
-            IQueryable<Birlconfig> qryOption = from o in _context.Birlconfigs
+            IQueryable<Option> qryOption = from o in _context.Options
                                                where o.Ownerid.Equals(ConfigOwner)
                                                && o.Configcategory.Equals("OPTION")
                                                select o;

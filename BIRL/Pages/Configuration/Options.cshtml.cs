@@ -21,7 +21,7 @@ public class OptionsModel : BasePageModel
         FormOwner = User.IsInRole(Constants.AdministratorsRole) ? ConfigOwner : User.Identity.Name.ToUpper();
 
         //Options
-        IQueryable<Birlconfig> qryOptions = from o in _context.Birlconfigs
+        IQueryable<Option> qryOptions = from o in _context.Options
                               where o.Configcategory.Equals("OPTION")
                               && o.Ownerid.Equals(FormOwner)
                               select o;
@@ -34,7 +34,7 @@ public class OptionsModel : BasePageModel
 
         chkQueries = ShowQueries != null && ShowQueries.ConfigValue == "X";
 
-        var qryBanner = from o in _context.Birlconfigs
+        var qryBanner = from o in _context.Options
                         where o.Configcategory.Equals("OPTION")
                         && o.Ownerid.Equals("ALL")
                         && o.ConfigKey.Equals("BANNER")
@@ -52,7 +52,7 @@ public class OptionsModel : BasePageModel
         {
             //Save the options
 
-            IQueryable<Birlconfig> qryOptions = from o in _context.Birlconfigs
+            IQueryable<Option> qryOptions = from o in _context.Options
                               where o.Configcategory.Equals("OPTION")
                               && o.Ownerid.Equals(FormOwner)
                               select o;
@@ -65,13 +65,12 @@ public class OptionsModel : BasePageModel
             }
             else
             {
-                _context.Birlconfigs.Add(new()
+                _context.Options.Add(new Option
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "DESCPOPUP",
                     ConfigValue = chkDescriptions ? "X" : null,
-                    Ownerid = FormOwner,
-                    Sortdir = "NA"
+                    Ownerid = FormOwner
                 });
             }
 
@@ -83,17 +82,16 @@ public class OptionsModel : BasePageModel
             }
             else
             {
-                _context.Birlconfigs.Add(new()
+                _context.Options.Add(new Option
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "QUERYPOPUP",
                     ConfigValue = chkQueries ? "X" : null,
-                    Ownerid = FormOwner,
-                    Sortdir = "NA"
+                    Ownerid = FormOwner
                 });
             }
 
-            var qryBanner = from o in _context.Birlconfigs
+            var qryBanner = from o in _context.Options
                             where o.Configcategory.Equals("OPTION")
                             && o.ConfigKey.Equals("BANNER")
                             select o;

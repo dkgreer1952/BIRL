@@ -81,7 +81,7 @@ public class DeleteUserModel : PageModel
                 {
                     //Now delete the user's BIRL configuration records...
                     _context.Filters.RemoveRange(_context.Filters.Where(o => o.Ownerid.Equals(Owner)));
-                    _context.Birlconfigs.RemoveRange(_context.Birlconfigs.Where(o => o.Ownerid.Equals(Owner)));
+                    _context.Options.RemoveRange(_context.Options.Where(o => o.Ownerid.Equals(Owner)));
                     _context.FilterGroups.RemoveRange(_context.FilterGroups.Where(o => o.Ownerid.Equals(Owner)));
                     _context.Sorts.RemoveRange(_context.Sorts.Where(o => o.Ownerid.Equals(Owner)));
 

@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Monday, March 13, 2023
+prompt Created by keith on Wednesday, March 15, 2023
 set define off
 spool BIRL_Create.log
 
@@ -99,52 +99,6 @@ alter table AUTHORS
 grant select, insert, update, delete, alter on AUTHORS to BIRL_RW_ROLE;
 grant select, insert, update, delete on AUTHORS to KATHY;
 grant select, insert, update, delete on AUTHORS to KEITH;
-
-prompt
-prompt Creating table BIRLCONFIG
-prompt =========================
-prompt
-create table BIRLCONFIG
-(
-  configcategory VARCHAR2(25) not null,
-  config_key     VARCHAR2(25) not null,
-  config_value   VARCHAR2(2048),
-  ownerid        VARCHAR2(256) not null,
-  sortdir        VARCHAR2(4) default 'NA' not null,
-  createdate     DATE,
-  moddate        DATE
-)
-tablespace USERS
-  pctfree 10
-  initrans 1
-  maxtrans 255
-  storage
-  (
-    initial 64K
-    next 1M
-    minextents 1
-    maxextents unlimited
-  );
-alter table BIRLCONFIG
-  add constraint PK_CONFIG primary key (CONFIGCATEGORY, CONFIG_KEY, OWNERID, SORTDIR)
-  using index 
-  tablespace USERS
-  pctfree 10
-  initrans 2
-  maxtrans 255
-  storage
-  (
-    initial 64K
-    next 1M
-    minextents 1
-    maxextents unlimited
-  );
-alter table BIRLCONFIG
-  add constraint CK_SORTDIR
-  check (SORTDIR in ('ASC', 'DESC', 'NA'));
-grant select, insert, update, delete, alter on BIRLCONFIG to BIRL_RW_ROLE;
-grant select, insert, update, delete on BIRLCONFIG to KATHY;
-grant select, insert, update, delete on BIRLCONFIG to KEITH;
 
 prompt
 prompt Creating table BOOKS
@@ -607,6 +561,46 @@ tablespace USERS
   );
 
 prompt
+prompt Creating table OPTIONS
+prompt ======================
+prompt
+create table OPTIONS
+(
+  configcategory VARCHAR2(25) not null,
+  config_key     VARCHAR2(25) not null,
+  config_value   VARCHAR2(2048),
+  ownerid        NVARCHAR2(256) not null,
+  createdate     DATE,
+  moddate        DATE
+)
+tablespace USERS
+  pctfree 10
+  initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+alter table OPTIONS
+  add constraint PK_OPTIONS primary key (CONFIGCATEGORY, CONFIG_KEY, OWNERID)
+  using index 
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+grant select, insert, update, delete, alter on OPTIONS to BIRL_RW_ROLE;
+
+prompt
 prompt Creating table SORT
 prompt ===================
 prompt
@@ -830,19 +824,19 @@ end TRG_EDITBOOKID;
 /
 
 prompt
-prompt Creating trigger TRG_EDITCONFIG
+prompt Creating trigger TRG_EDITOPTION
 prompt ===============================
 prompt
-create or replace trigger TRG_EDITCONFIG
+create or replace trigger TRG_EDITOPTION
   before update
-  on BIRLCONFIG
+  on OPTIONS
   for each row
 declare
   -- local variables here
 begin
   :new.createdate := :old.createdate;
   :new.moddate := sysdate;
-end TRG_EDITCONFIG;
+end TRG_EDITOPTION;
 /
 
 prompt
@@ -981,22 +975,6 @@ end TRG_INSERTBOOKSLISTSLNK;
 /
 
 prompt
-prompt Creating trigger TRG_INSERTCONFIG
-prompt =================================
-prompt
-create or replace trigger TRG_INSERTCONFIG
-  before insert
-  on BIRLCONFIG
-  for each row
-
-begin
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
-  :new.Ownerid := UPPER(:new.Ownerid);
-end TRG_INSERTCONFIG;
-/
-
-prompt
 prompt Creating trigger TRG_INSERTGENRE
 prompt ================================
 prompt
@@ -1088,6 +1066,23 @@ begin
   select decode(new_id, null, 1, new_id) into :new.id from dual;
   select decode(:new.log_date, null, sysdate, :new.log_date) into :new.log_date from dual;
 end TRG_INSERT_LOG;
+/
+
+prompt
+prompt Creating trigger TRG_OPTION
+prompt ===========================
+prompt
+create or replace trigger TRG_OPTION
+  before insert
+  on OPTIONS
+  for each row
+declare
+
+begin
+  :new.createdate := sysdate;
+  :new.moddate := sysdate;
+  :new.Ownerid := UPPER(:new.Ownerid);
+end TRG_OPTION;
 /
 
 prompt
