@@ -38,11 +38,9 @@ public class SortingModel : BasePageModel
                           orderby s.Colorder, s.Sortcol
                           select s;
 
-
             foreach (var sort in SortList)
             {
-                var dbSort = qrySort.Where(s => s.Sortcol == sort.Sortcol).FirstOrDefault();
-                if(dbSort != null)
+                if(qrySort.Where(s => s.Sortcol == sort.Sortcol).FirstOrDefault() is Sort dbSort)
                 {
                     dbSort.AscOrder = sort.AscOrder;
                     dbSort.DescOrder = sort.DescOrder;
@@ -55,18 +53,7 @@ public class SortingModel : BasePageModel
         {
             if (ex.GetBaseException() is OracleException exInner)
             {
-                if (exInner.Number == 1)
-                {
-                    ReportError("This filter description already exists.", exInner.Message);
-                }
-                else if (exInner.Number == 1407)
-                {
-                    ReportError("Filter description and query must not be empty.", exInner.Message);
-                }
-                else
-                {
-                    ReportError(ex.Message, exInner.Message);
-                }
+                ReportError(ex.Message, exInner.Message);
             }
             else
             {
