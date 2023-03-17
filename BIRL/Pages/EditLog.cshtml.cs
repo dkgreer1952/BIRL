@@ -14,9 +14,7 @@ public class EditLogModel : BasePageModel
             return Forbid();
         }
 
-        TheEntry = await _context.ActivityLogs.FindAsync(Id);
-
-        if (TheEntry == null)
+        if (await _context.ActivityLogs.FindAsync(Id) is null)
         {
             ReportError($"Entry with id: {Id} was not found!");
             return Page();

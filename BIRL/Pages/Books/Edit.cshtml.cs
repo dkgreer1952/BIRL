@@ -33,8 +33,8 @@ public class EditModel : BaseBooksPageModel
         chkKindle = !string.IsNullOrEmpty(Book.Kindle) && Book.Kindle.Equals("X");
         chkNook = !string.IsNullOrEmpty(Book.Nook) && Book.Nook.Equals("X");
 
-        AcquiredStr = Book?.Acquired == null ? string.Empty : ((DateTime)Book.Acquired).ToString("MM/dd/yyyy");
-        ReadStr = Book?.Read == null ? string.Empty : ((DateTime)Book.Read).ToString("MM/dd/yyyy");
+        AcquiredStr = Book?.Acquired is null ? string.Empty : ((DateTime)Book.Acquired).ToString("MM/dd/yyyy");
+        ReadStr = Book?.Read is null ? string.Empty : ((DateTime)Book.Read).ToString("MM/dd/yyyy");
 
         //Must load the assignments first...
         await GetAssignmentsAsync();
@@ -99,9 +99,7 @@ public class EditModel : BaseBooksPageModel
 
             foreach (var author in AssignedAuthors)
             {
-                var FindAuthor = OriginalAuthors.Find(a => a.Authorid.Equals(author.Authorid));
-
-                if (FindAuthor == null)
+                if (OriginalAuthors.Find(a => a.Authorid.Equals(author.Authorid)) is null)
                 {
                     _context.Booksauthorslinks.Add(new Booksauthorslink
                     {
@@ -138,9 +136,11 @@ public class EditModel : BaseBooksPageModel
 
             foreach (var list in AssignedLists)
             {
-                var FindList = OrigLists.Find(l => l.Listid.Equals(list.Listid));
-
-                if (FindList == null)
+                if (OrigLists.Find(l => l.Listid.Equals(list.Listid)) is Bookslistslink FindList)
+                {
+                    FindList.Rank = list.Rank;
+                }
+                else
                 {
                     _context.Bookslistslinks.Add(new Bookslistslink
                     {
@@ -149,10 +149,6 @@ public class EditModel : BaseBooksPageModel
                         Rank = list.Rank,
                         Ownerid = Book.Ownerid
                     });
-                }
-                else if (FindList.Rank != list.Rank) //Found an existing list link.  Check the Rank to see if it's changed
-                {
-                    FindList.Rank = list.Rank;
                 }
             }
 
@@ -182,9 +178,7 @@ public class EditModel : BaseBooksPageModel
 
             foreach (var assignedgenre in AssignedGenres)
             {
-                var FindGenre = OrigGenres.Find(g => g.Genreid.Equals(assignedgenre.Genreid));
-
-                if (FindGenre == null)
+                if (OrigGenres.Find(g => g.Genreid.Equals(assignedgenre.Genreid)) is null)
                 {
                     _context.Booksgenrelinks.Add(new Booksgenrelink
                     {
