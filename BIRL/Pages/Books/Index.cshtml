@@ -11,19 +11,19 @@
         }
 
         .btn-group {
-            display:block;
+            display: block;
         }
 
-        .btn-group .btn:before {
-            content:"· ";
-            font-size:large;
-        }
+            .btn-group .btn:before {
+                content: "· ";
+                font-size: large;
+            }
 
-        .btn-group .btn {
-            display:block;
-            text-align:left;
-            text-indent: -1em;
-        }
+            .btn-group .btn {
+                display: block;
+                text-align: left;
+                text-indent: -1em;
+            }
 
         /* Rank column is hidden by default.  It is shown only when Booklist is passed */
         th.rank, td.rank {
@@ -163,7 +163,7 @@
             <form method="post" id="formSearch">
                 <div class="me-3 float-start">
                     <div class="input-group input-group-sm flex-nowrap mt-2 mb-1">
-                        <input type="search" asp-for="Search"  spellcheck="false" autofocus class="form-control" style="flex: 0 200px;" />
+                        <input type="search" asp-for="Search" spellcheck="false" autofocus class="form-control" style="flex: 0 200px;" />
                         <button class="btn searchButton" asp-page-handler="Search" title="Find"><i class="fa-solid fa-search"></i></button>
                     </div>
                 </div>
@@ -290,7 +290,7 @@
     <table class="table table-sm table-primary table-striped book_headers">
         <tbody>
             @{
-                if (Model.books != null)
+                if (Model.books is not null)
                 {
                     var dBook = new Dictionary<string, string>
             {
@@ -314,7 +314,7 @@
                             <td>
                                 @{
                                     string lastName = string.Empty;
-                                    if (book.Authors != null && book.Authors.Count > 0)
+                                    if (book.Authors is not null && book.Authors.Count > 0)
                                     {
                                         int comma = book.Authors[0].AuthorName.IndexOf(',');
                                         lastName = comma != -1 ? book.Authors[0].AuthorName.Substring(0, comma) : book.Authors[0].AuthorName;
@@ -332,32 +332,26 @@
 
                             </td>
                             <td>
-                                @if (book.Authors != null)
+                                @foreach (var author in book.Authors)
                                 {
-                                    foreach (var author in book.Authors)
-                                    {
-                                        dBook["BookID"] = "";
-                                        dBook["AuthorID"] = author.AuthorID.ToString();
-                                        dBook["Genreid"] = "";
-                                        <div class="clearfix">
-                                            <span class="btn-wiki float-end" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia"></span>
-                                            <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books by this author">@author.AuthorName</a>
-                                        </div>
-                                    }
+                                    dBook["BookID"] = "";
+                                    dBook["AuthorID"] = author.AuthorID.ToString();
+                                    dBook["Genreid"] = "";
+                                    <div class="clearfix">
+                                        <span class="btn-wiki float-end" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia"></span>
+                                        <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books by this author">@author.AuthorName</a>
+                                    </div>
                                 }
                             </td>
                             <td class="hide-md">
-                                @if (book.Genres != null)
+                                @foreach (var genre in book.Genres)
                                 {
-                                    foreach (var genre in book.Genres)
-                                    {
-                                        dBook["BookID"] = "";
-                                        dBook["AuthorID"] = "";
-                                        dBook["Genreid"] = genre.GenreID.ToString();
-                                        <div>
-                                            <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books with this genre">@genre.GenreName</a>
-                                        </div>
-                                    }
+                                    dBook["BookID"] = "";
+                                    dBook["AuthorID"] = "";
+                                    dBook["Genreid"] = genre.GenreID.ToString();
+                                    <div>
+                                        <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books with this genre">@genre.GenreName</a>
+                                    </div>
                                 }
                             </td>
                             <td class="hide-md">
@@ -443,7 +437,7 @@
                                     @foreach (var filter in group.Filters)
                                     {
                                         dFilter["FilterId"] = filter.Filterid.ToString();
-                                        if(Model.chkQueries)
+                                        if (Model.chkQueries)
                                         {
                                             <button class="btn" asp-page-handler="Filter" asp-all-route-data="dFilter" title="@filter.Query" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true" data-bs-custom-class="theme-tooltip">@filter.Description</button>
                                         }
@@ -482,8 +476,8 @@
                 case '@DataItems.DataOwner':
                 case '@DataItems.Book':
                 case '@DataItems.Author':
-                case '@DataItems.Genre': 
-                case '@DataItems.Configuration' : location.reload(); break;
+                case '@DataItems.Genre':
+                case '@DataItems.Configuration': location.reload(); break;
                 default:
             };
         };

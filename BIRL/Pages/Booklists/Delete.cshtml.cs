@@ -17,9 +17,7 @@ public class DeleteModel : BasePageModel
             return Page();
         }
 
-        booklist = await _context.Lists.FindAsync(Listid, OwnerId);
-
-        if (booklist == null)
+        if ((booklist = await _context.Lists.FindAsync(Listid, OwnerId)) is null)
         {
             ReportError($"Booklist with Listid: {Listid} was deleted by another process.");
             return Page();

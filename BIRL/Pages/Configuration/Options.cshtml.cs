@@ -1,8 +1,8 @@
 
-using NPOI.SS.Formula.Functions;
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Configuration;
+
 
 [BindProperties]
 public class OptionsModel : BasePageModel
@@ -22,23 +22,23 @@ public class OptionsModel : BasePageModel
 
         //Options
         IQueryable<Option> qryOptions = from o in _context.Options
-                              where o.Configcategory.Equals("OPTION")
-                              && o.Ownerid.Equals(FormOwner)
-                              select o;
+                                        where o.Configcategory.Equals("OPTION")
+                                        && o.Ownerid.Equals(FormOwner)
+                                        select o;
 
         var ShowDescriptions = await qryOptions.Where(o => o.ConfigKey == "DESCPOPUP").FirstOrDefaultAsync();
 
-        chkDescriptions = ShowDescriptions != null && ShowDescriptions.ConfigValue == "X";
+        chkDescriptions = ShowDescriptions is not null && ShowDescriptions.ConfigValue == "X";
 
         var ShowQueries = await qryOptions.Where(o => o.ConfigKey == "QUERYPOPUP").FirstOrDefaultAsync();
 
-        chkQueries = ShowQueries != null && ShowQueries.ConfigValue == "X";
+        chkQueries = ShowQueries is not null && ShowQueries.ConfigValue == "X";
 
         var qryBanner = from o in _context.Options
-                        where o.Configcategory.Equals("OPTION")
-                        && o.Ownerid.Equals("ALL")
-                        && o.ConfigKey.Equals("BANNER")
-                        select o.ConfigValue;
+                                       where o.Configcategory.Equals("OPTION")
+                                       && o.ConfigKey.Equals("BANNER")
+                                       && o.Ownerid.Equals("ALL")
+                                       select o.ConfigValue;
 
         Banner = await qryBanner.FirstOrDefaultAsync();
 
@@ -53,13 +53,11 @@ public class OptionsModel : BasePageModel
             //Save the options
 
             IQueryable<Option> qryOptions = from o in _context.Options
-                              where o.Configcategory.Equals("OPTION")
-                              && o.Ownerid.Equals(FormOwner)
-                              select o;
+                                            where o.Configcategory.Equals("OPTION")
+                                            && o.Ownerid.Equals(FormOwner)
+                                            select o;
 
-            var ShowDescriptions = qryOptions.Where(o => o.ConfigKey == "DESCPOPUP").FirstOrDefault();
-
-            if (ShowDescriptions != null)
+            if (qryOptions.Where(o => o.ConfigKey == "DESCPOPUP").FirstOrDefault() is Option ShowDescriptions)
             {
                 ShowDescriptions.ConfigValue = chkDescriptions ? "X" : null;
             }
@@ -74,9 +72,7 @@ public class OptionsModel : BasePageModel
                 });
             }
 
-            var ShowQueries = qryOptions.Where(o => o.ConfigKey == "QUERYPOPUP").FirstOrDefault();
-
-            if (ShowQueries != null)
+            if (qryOptions.Where(o => o.ConfigKey == "QUERYPOPUP").FirstOrDefault() is Option ShowQueries)
             {
                 ShowQueries.ConfigValue = chkQueries ? "X" : null;
             }
@@ -94,13 +90,22 @@ public class OptionsModel : BasePageModel
             var qryBanner = from o in _context.Options
                             where o.Configcategory.Equals("OPTION")
                             && o.ConfigKey.Equals("BANNER")
+                            && o.Ownerid.Equals("ALL")
                             select o;
 
-            var BannerRec = qryBanner.FirstOrDefault();
-
-            if (BannerRec != null)
+            if (qryBanner.FirstOrDefault() is Option BannerRec)
             {
                 BannerRec.ConfigValue = Banner;
+            }
+            else
+            {
+                _context.Options.Add(new Option
+                {
+                    Configcategory = "OPTION",
+                    ConfigKey = "BANNER",
+                    ConfigValue = Banner,
+                    Ownerid = "ALL"
+                });
             }
 
             await _context.SaveChangesAsync();

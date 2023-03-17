@@ -246,7 +246,7 @@ public static class Export
             cell = row.CreateCell((int)ColHash[ColumnNames.Acquired]);
             cell.CellStyle = dateStyle;
 
-            if (book.Acquired != null)
+            if (book.Acquired is not null)
             {
                 cell.SetCellValue((DateTime)book.Acquired);
             }
@@ -254,7 +254,7 @@ public static class Export
             cell = row.CreateCell((int)ColHash[ColumnNames.Read]);
             cell.CellStyle = dateStyle;
 
-            if (book.Read != null)
+            if (book.Read is not null)
             {
                 cell.SetCellValue((DateTime)book.Read);
             }
@@ -498,7 +498,7 @@ public static class Export
             cell = row.CreateCell((int)ColHash[ColumnNames.Acquired]);
             cell.CellStyle = dateStyle;
 
-            if (book.Acquired != null)
+            if (book.Acquired is not null)
             {
                 cell.SetCellValue((DateTime)book.Acquired);
             }
@@ -506,7 +506,7 @@ public static class Export
             cell = row.CreateCell((int)ColHash[ColumnNames.Read]);
             cell.CellStyle = dateStyle;
 
-            if (book.Read != null)
+            if (book.Read is not null)
             {
                 cell.SetCellValue((DateTime)book.Read);
             }
@@ -671,14 +671,14 @@ public static class Export
             cell.CellStyle = VertStyle;
 
             cell = row.CreateCell((int)ColHash[ColumnNames.Acquired]);
-            if (book.Acquired != null)
+            if (book.Acquired is not null)
             {
                 cell.SetCellValue((DateTime)book.Acquired);
             }
             cell.CellStyle = dateStyle;
 
             cell = row.CreateCell((int)ColHash[ColumnNames.Read]);
-            if (book.Read != null)
+            if (book.Read is not null)
             {
                 cell.SetCellValue((DateTime)book.Read);
             }
@@ -691,7 +691,7 @@ public static class Export
                 cell = row.CreateCell((int)ColHash[list.List.Listname]);
                 cell.CellStyle = centerStyle;
 
-                if (list.Rank == null)
+                if (list.Rank is null)
                 {
                     cell.SetCellValue("X");
                 }
@@ -891,14 +891,14 @@ public static class Export
                 newBook.AppendChild(Nook);
             }
 
-            if (book.Acquired != null)
+            if (book.Acquired is not null)
             {
                 XmlNode Acquired = returnXml.CreateNode("element", "Acquired", "");
                 Acquired.InnerText = XmlConvert.ToString((DateTime)book.Acquired, "yyyy-MM-dd");
                 newBook.AppendChild(Acquired);
             }
 
-            if (book.Read != null)
+            if (book.Read is not null)
             {
                 XmlNode Read = returnXml.CreateNode("element", "Read", "");
                 Read.InnerText = XmlConvert.ToString((DateTime)book.Read, "yyyy-MM-dd");
@@ -934,7 +934,7 @@ public static class Export
                 BookList.AppendChild(ListID);
                 ListID.InnerText = list.Listname;
 
-                if (list.Rank != null)
+                if (list.Rank is not null)
                 {
                     XmlNode Rank = returnXml.CreateNode("element", "Rank", "");
                     BookList.AppendChild(Rank);

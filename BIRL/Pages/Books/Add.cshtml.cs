@@ -45,10 +45,7 @@ public class AddModel : BaseBooksPageModel
         if (!string.IsNullOrWhiteSpace(AcquiredStr)) Book.Acquired = DateTime.Parse(AcquiredStr);
         if (!string.IsNullOrWhiteSpace(ReadStr)) Book.Read = DateTime.Parse(ReadStr);
 
-        if (Book.Isbn != null)
-        {
-            Book.Isbn = Book.Isbn.Trim();
-        }
+        Book.Isbn = Book.Isbn?.Trim();
 
         try
         {
