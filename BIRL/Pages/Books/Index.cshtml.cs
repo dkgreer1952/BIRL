@@ -250,7 +250,7 @@ internal static class SortDir
     public static readonly string Desc = "DESC";
 }
 
-internal class OptionBookFilter
+public class OptionBookFilter
 {
     public int GroupId { get; set; }
     public int FilterId { get; set; }
