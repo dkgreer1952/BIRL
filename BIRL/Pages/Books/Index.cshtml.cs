@@ -4,7 +4,6 @@ using System.Data.Common;
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
-using BIRL.Pages.Configuration;
 using BIRL.Pages.Reports;
 
 namespace BIRL.Pages.Books;
@@ -353,13 +352,44 @@ public partial class BooksModel : BasePageModel
 
     [BindProperty(SupportsGet = true)]
     public string Search { get; set; }
+    private bool ShowDescriptions
+    {
 
+        get
+        {
+            IQueryable<Option> qryOption = from o in _context.Options
+                                           where o.Ownerid.Equals(ConfigOwner)
+                                           && o.Configcategory.Equals("OPTION")
+                                           && o.ConfigKey.Equals("DESCPOPUP")
+                                           select o;
+
+            var DescOption = qryOption.FirstOrDefault();
+
+            return DescOption?.ConfigValue is not null && DescOption.ConfigValue.Equals("X");
+        }
+    }
     public bool chkDescriptions { get; set; }
+    private bool ShowQueries
+    {
+
+        get
+        {
+            IQueryable<Option> qryOption = from o in _context.Options
+                                           where o.Ownerid.Equals(ConfigOwner)
+                                           && o.Configcategory.Equals("OPTION")
+                                           && o.ConfigKey.Equals("QUERYPOPUP")
+                                           select o;
+
+            var QueryOption = qryOption.FirstOrDefault();
+
+            return QueryOption?.ConfigValue is not null && QueryOption.ConfigValue.Equals("X");
+        }
+    }
     public bool chkQueries { get; set; }
 
     public List<FilterGroup> groupsFilters { get; set; }
 
-    private string ConfigFilter
+    private string OptionFilter
     {
         get
         {
@@ -386,35 +416,33 @@ public partial class BooksModel : BasePageModel
             _context.SaveChanges();
         }
     }
-    public (string GroupName, string FilterName, string Query) CurrentFilter
+    private (string GroupName, string FilterName, string Query) GetCurrentFilter
     {
         get
         {
-            string groupName = "Default";
+            string groupName = string.Empty;
             string filterName = "None";
             string filterQuery = string.Empty;
 
-            if (ConfigFilter is not null)
+            string[] configValues = OptionFilter?.Split('/', StringSplitOptions.TrimEntries);
+
+            if (configValues is not null && configValues.Length == 2 && int.TryParse(configValues[0], out int groupId) && int.TryParse(configValues[1], out int filterId))
             {
-                string[] configValues = ConfigFilter.Split('/', StringSplitOptions.TrimEntries);
-
-                if (configValues is not null && configValues.Length == 2 && int.TryParse(configValues[0], out int groupId) && int.TryParse(configValues[1], out int filterId))
+                if (_context.FilterGroups.AsNoTracking().Where(g => g.Groupid == groupId && g.Ownerid == OwnerId).FirstOrDefault() is FilterGroup group)
                 {
-                    if (_context.FilterGroups.AsNoTracking().Where(g => g.Groupid == groupId && g.Ownerid == OwnerId).FirstOrDefault() is FilterGroup group)
-                    {
-                        groupName = group.GroupName;
-                    }
-                    if (_context.Filters.AsNoTracking().Where(f => f.Filterid == filterId && f.Groupid == groupId && f.Ownerid == OwnerId).FirstOrDefault() is Filter filter)
-                    {
-                        filterName = filter.Description;
-                        filterQuery = filter.Query;
-                    }
-
+                    groupName = group.GroupName+"/";
                 }
+                if (_context.Filters.AsNoTracking().Where(f => f.Filterid == filterId && f.Groupid == groupId && f.Ownerid == OwnerId).FirstOrDefault() is Filter filter)
+                {
+                    filterName = filter.Description;
+                    filterQuery = filter.Query;
+                }
+
             }
             return (groupName, filterName, filterQuery);
         }
     }
+    public (string GroupName, string FilterName, string Query) CurrentFilter { get; set; }
 
     #endregion
     public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
@@ -430,7 +458,7 @@ public partial class BooksModel : BasePageModel
                       select c;
 
         var sort = qrySort.FirstOrDefault() ?? throw new ArgumentException("No Sort record found for column", Column);
-        
+
         return Dir switch
         {
             "ASC" => qrySort.FirstOrDefault().AscOrder,
@@ -643,13 +671,7 @@ public partial class BooksModel : BasePageModel
                 }
             }
 
-            string header = "Books List";
-
-            if (!string.IsNullOrEmpty(FilterDescription))
-            {
-                header = FilterDescription;
-            }
-            else header = CurrentFilter.FilterName;
+            string header = !string.IsNullOrEmpty(FilterDescription) ? FilterDescription : CurrentFilter.FilterName;
 
             if (Listid == 0)
             {
@@ -669,9 +691,9 @@ public partial class BooksModel : BasePageModel
     {
         return await OnGetAsync();
     }
-    public async Task<IActionResult> OnPostFilterAsync(int GroupId, int FilterId)
+    public IActionResult OnPostFilter(int GroupId, int FilterId)
     {
-        await Task.Run(() => ConfigFilter = FilterId == 0 ? null : $"{GroupId}/{FilterId}");
+        OptionFilter = FilterId == 0 ? null : $"{GroupId}/{FilterId}";
 
         return LocalRedirect("~/Books/Index"); //Employ PRG pattern to avoid form resubmit on refresh
     }
@@ -851,7 +873,7 @@ public partial class BooksModel : BasePageModel
             }
             else //No filter parameter passed.  Apply the user-selected filter
             {
-                Filter = BuildFilter(CurrentFilter.Query);
+                Filter = BuildFilter((CurrentFilter = GetCurrentFilter).Query);
 
                 if (!DataOwner.Equals("All"))
                 {
@@ -927,18 +949,9 @@ public partial class BooksModel : BasePageModel
 
             //Set any options
 
-            IQueryable<Option> qryOption = from o in _context.Options
-                                               where o.Ownerid.Equals(ConfigOwner)
-                                               && o.Configcategory.Equals("OPTION")
-                                               select o;
+            chkDescriptions = ShowDescriptions;
 
-            var ToolTipOption = await qryOption.Where(o => o.ConfigKey == "DESCPOPUP").FirstOrDefaultAsync();
-
-            chkDescriptions = ToolTipOption?.ConfigValue is not null && ToolTipOption.ConfigValue.Equals("X");
-
-            var QueryPopupOption = await qryOption.Where(o => o.ConfigKey == "QUERYPOPUP").FirstOrDefaultAsync();
-
-            chkQueries = QueryPopupOption?.ConfigValue is not null && QueryPopupOption.ConfigValue.Equals("X");
+            chkQueries = ShowQueries;
         }
         catch (DbException ex)
         {
