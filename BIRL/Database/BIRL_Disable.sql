@@ -8,10 +8,10 @@ alter table genres disable all triggers;
 alter table lists disable all triggers;
 alter table filters disable all triggers;
 alter table filter_groups disable all triggers;
+alter table options disable all triggers;
+alter table sort disable all triggers;
 alter table activity_log disable all triggers;
 alter table err_log disable all triggers;
-
-alter table birlconfig disable all triggers;
 --
 alter table booksauthorslink disable constraint fk_book_author;
 alter table booksauthorslink disable constraint fk_author_book;
@@ -34,14 +34,16 @@ alter table genres disable constraint pk_genre;
 alter table lists disable constraint pk_listid;
 --
 alter table filters disable constraint pk_filters;
-alter table filters disable constraint fk_filters_groups;
+alter table filters disable constraint fk_filters_groups; 
 
 alter table activity_log disable constraint pk_log;
 --
 alter table filter_groups disable constraint pk_filter_groups;
 --
-alter table birlconfig disable constraint pk_config;
-alter table birlconfig disable constraint ck_sortdir;
+alter table options disable constraint pk_options;
+--
+alter table sort disable constraint pk_sort;
+
 
 
 
