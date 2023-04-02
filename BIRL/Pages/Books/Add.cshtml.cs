@@ -17,6 +17,14 @@ public class AddModel : BaseBooksPageModel
 
         await LoadDropListsAsync();
 
+        IQueryable<Option> qryOptions = from o in _context.Options
+                                        where o.Configcategory.Equals("OPTION")
+                                        && o.Ownerid.Equals(DataOwner)
+                                        select o;
+
+        var ShowBookCover = await qryOptions.Where(o => o.ConfigKey == "BOOKCOVER").FirstOrDefaultAsync();
+        chkBookCover = ShowBookCover is not null && ShowBookCover.ConfigValue == "X";
+
         return Page();
 
     }
