@@ -1,5 +1,4 @@
 truncate table authors;
-truncate table birlconfig;
 truncate table books;
 truncate table booksauthorslink;
 truncate table booksgenrelink;
