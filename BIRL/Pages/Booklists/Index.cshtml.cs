@@ -59,10 +59,6 @@ public class IndexModel : BasePageModel
         {
             qryListReport = qryListReport.Where(l => l.OwnerId.Equals(DataOwner));
         }
-        else
-        {
-            qryListReport = qryListReport.Where(l => !l.OwnerId.Equals("TEMPLATE"));
-        }
 
         if (!string.IsNullOrEmpty(sortOrder))
         {

@@ -112,84 +112,12 @@ public class AddUserModel : PageModel
             }
 
             //Here if user successsfully created. 
-
-            //Attempt to add user reference data from template records.  Ignore errors from collisions
+            //Attempt to add user reference data.  Ignore errors from collisions
             //with any pre-existing data.
 
-            foreach (var sort in _context.Sorts.Where(c => c.Ownerid.Equals("TEMPLATE")))
-            {
-                _context.Sorts.Add(new Sort
-                {
-                    Sortcol = sort.Sortcol,
-                    AscOrder = sort.AscOrder,
-                    DescOrder = sort.DescOrder,
-                    Colorder = sort.Colorder,
-                    Ownerid = user.NormalizedUserName
-                });
-            }
-
-            _context.FilterGroups.Add(new FilterGroup
-            {
-                Groupid = 1,
-                SortOrder = 1,
-                GroupName = "Default",
-                Ownerid = user.NormalizedUserName
-            });
-
-            _context.Options.Add(new Option
-            {
-                Configcategory = "FILTER",
-                ConfigKey = "BOOKS",
-                Ownerid = user.NormalizedUserName
-            });
-
             try
             {
-                _context.SaveChanges();
-            }
-            catch (Exception)
-            {
-                ModelState.Clear();
-            }
-
-            //Add a set of genres to kick start the user
-
-            foreach (var genre in _context.Genres.Where(g => g.Ownerid.Equals("TEMPLATE")))
-            {
-                _context.Genres.Add(new Genre
-                {
-                    Genreid = genre.Genreid,
-                    Genrename = genre.Genrename,
-                    Ownerid = user.NormalizedUserName
-                });
-            }
-
-            try
-            {
-                _context.SaveChanges();
-            }
-            catch (Exception)
-            {
-                ModelState.Clear();
-            }
-
-            //Add a set of booklists
-
-            foreach (var list in _context.Lists.Where(l => l.Ownerid.Equals("TEMPLATE")))
-            {
-                _context.Lists.Add(new List
-                {
-                    Listid = list.Listid,
-                    Listname = list.Listname,
-                    Description = list.Description,
-                    Listurl = list.Listurl,
-                    Ownerid = user.NormalizedUserName
-                });
-            }
-
-            try
-            {
-                _context.SaveChanges();
+                SeedUserData.Initialize(_context, user.NormalizedUserName).Wait();
             }
             catch (Exception)
             {
