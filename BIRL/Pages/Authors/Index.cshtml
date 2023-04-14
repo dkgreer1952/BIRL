@@ -20,17 +20,21 @@
 
         .scroll-area {
             position: relative;
-            top: 4rem;
+            top: 3.3rem;
             z-index: 1;
         }
 
-        @@media (min-width: 768px) {
-            .fixed {
-                top: 3.7rem;
-            }
-
+        @@media (min-width: 576px) {
             .scroll-area {
-                top: 4.5rem;
+                position: relative;
+                top: 3.5rem;
+                z-index: 1;
+            }
+        }
+
+        @@media (min-width: 768px) {
+            .scroll-area {
+                top: 4rem;
             }
         }
 
