@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel.DataAnnotations;
-using System.Data.Common;
 
 namespace BIRL.Pages;
 
@@ -31,9 +30,77 @@ public class BasePageModel : PageModel
     protected IAuthorizationService AuthorizationService { get; }
 
     private readonly string _cookie;
+    private readonly string _cookieBanner;
+    public string msgBanner
+    {
+        get
+        {
+            var cBanner = Request.Cookies[_cookieBanner];
 
-    [BindProperty]
-    public string msgBanner { get; set; }
+            if (cBanner is not null)
+                return cBanner;
+
+            var cookieOptions = new CookieOptions
+            {
+                Expires = DateTime.Now.AddMinutes(_settings.DataOwnerExpiration)
+            };
+
+            IQueryable<string> qryBanner = from b in _context.Options
+                                           where b.Configcategory.Equals("OPTION") &&
+                                           b.ConfigKey.Equals("BANNER")
+                                           select b.ConfigValue;
+
+            if (qryBanner.First() is string banner)
+            {
+                Response.Cookies.Append(_cookieBanner, banner, cookieOptions);
+                return banner;
+            }
+            else
+            {
+                Response.Cookies.Append(_cookieBanner, "", new CookieOptions { Expires = DateTime.Now.AddMinutes(-1) });
+                return null;
+            }
+        }
+        set
+        {
+            if (value is not null)
+            {
+                var cookieOptions = new CookieOptions
+                {
+                    Expires = DateTime.Now.AddMinutes(_settings.DataOwnerExpiration)
+                };
+
+                Response.Cookies.Append(_cookieBanner, value, cookieOptions);
+            }
+            else
+            {
+                Response.Cookies.Append(_cookieBanner, "", new CookieOptions { Expires = DateTime.Now.AddMinutes(-1) });
+            }
+
+            var qryBanner = from b in _context.Options
+                            where b.Configcategory.Equals("OPTION") &&
+                            b.ConfigKey.Equals("BANNER")
+                            select b;
+
+            if (qryBanner.FirstOrDefault() is Option o)
+            {
+                o.ConfigValue = value;
+            }
+            else
+            {
+                _context.Options.Add(new Option
+                {
+                    Configcategory = "OPTION",
+                    ConfigKey = "BANNER",
+                    ConfigValue = value,
+                    Ownerid = "ALL"
+                });
+            }
+
+            _context.SaveChanges();
+
+        }
+    }
 
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Data Owner:")]
@@ -54,6 +121,7 @@ public class BasePageModel : PageModel
         AuthorizationService = authorizationService;
 
         _cookie = "BIRL_DataOwner";
+        _cookieBanner = "Banner";
 
     }
 
@@ -66,7 +134,6 @@ public class BasePageModel : PageModel
             if (theMethod.StartsWith("OnGet"))
             {
                 SetDataOwner();
-                LoadBannerMessage();
             }
             else if (theMethod.StartsWith("OnPost"))
             {
@@ -136,24 +203,6 @@ public class BasePageModel : PageModel
         if (!string.IsNullOrEmpty(DataOwner))
         {
             ConfigOwner = DataOwner.Equals("All") ? User.Identity.Name.ToUpper() : DataOwner;
-        }
-    }
-
-    protected void LoadBannerMessage()
-    {
-        //Set the banner message, if present
-
-        IQueryable<string> qryBanner = from b in _context.Options
-                                       where b.Configcategory.Equals("OPTION") &&
-                                       b.ConfigKey.Equals("BANNER")
-                                       select b.ConfigValue;
-        try
-        {
-            msgBanner = qryBanner.FirstOrDefault();
-        }
-        catch (DbException ex)
-        {
-            ErrorMsg = ex.Message;
         }
     }
 
