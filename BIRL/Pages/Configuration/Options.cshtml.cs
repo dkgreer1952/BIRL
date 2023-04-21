@@ -107,9 +107,10 @@ public class OptionsModel : BasePageModel
                 });
             }
 
-            msgBanner = Banner;
-
             await _context.SaveChangesAsync();
+
+            msgBanner = Banner; //msgBanner.Set does its own Save
+
         }
         catch (DbUpdateException ex)
         {
