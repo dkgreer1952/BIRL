@@ -1,11 +1,12 @@
+using BIRL_Lib;
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Books;
 
 public class EditModel : BaseBooksPageModel
 {
-    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
-        : base(context, configuration, authorizationService)
+    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookServiceFactory  bookServiceFactory)
+        : base(context, configuration, authorizationService, bookServiceFactory)
     {
         Mode = "Edit";
     }

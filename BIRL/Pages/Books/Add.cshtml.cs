@@ -1,11 +1,12 @@
+using BIRL_Lib;
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Books;
 
 public class AddModel : BaseBooksPageModel
 {
-    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
-        : base(context, configuration, authorizationService)
+    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookServiceFactory bookServiceFactory)
+        : base(context, configuration, authorizationService, bookServiceFactory)
     {
     }
 
