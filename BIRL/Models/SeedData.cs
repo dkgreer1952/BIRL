@@ -8,6 +8,8 @@ public static class SeedData
     {
         using var context = new BIRLContext(serviceProvider.GetRequiredService<DbContextOptions<BIRLContext>>());
 
+        //Add code to preload data to the database here, and uncomment the reference in Program.cs
+
         await context.SaveChangesAsync();
     }
 }
