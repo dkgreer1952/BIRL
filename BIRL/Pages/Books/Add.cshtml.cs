@@ -5,7 +5,7 @@ namespace BIRL.Pages.Books;
 
 public class AddModel : BaseBooksPageModel
 {
-    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, BookService bookService)
+    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookService bookService)
         : base(context, configuration, authorizationService, bookService)
     {
     }
