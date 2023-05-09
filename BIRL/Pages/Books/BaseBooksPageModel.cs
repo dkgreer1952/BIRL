@@ -95,13 +95,6 @@ public partial class BaseBooksPageModel : BasePageModel
     #endregion
 
     #region Methods
-
-    [GeneratedRegex("[“”]")]
-    private static partial Regex MyRegex();
-
-    [GeneratedRegex("[`‘’]")]
-    private static partial Regex MyRegex1();
-
     private class UnassignedAuthorsList { }
     private class UnassignedListsList { }
     private class UnassignedGenresList { }
@@ -296,10 +289,6 @@ public partial class BaseBooksPageModel : BasePageModel
         Task<AssignedGenresList> AssignedGenresTask = RefreshAssignedGenresAsync();
 
         await Task.WhenAll(AssignedAuthorsTask, AssignedListsTask, AssignedGenresTask);
-    }
-    protected string ProcessTitle(in string title)
-    {
-        return MyRegex().Replace(MyRegex1().Replace(StringOps.CompactWhitespace(title), "'"), "\"");
     }
 
     #endregion
