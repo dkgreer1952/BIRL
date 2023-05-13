@@ -13,7 +13,7 @@ public partial class BaseAuthorsPageModel : BasePageModel
 
     [Display(Name = "Original Description")]
     public string OriginalDescription { get; set; }
-    public bool DeleteFootnotesClicked { get; set; }
+    public bool DeleteReferencesClicked { get; set; }
     public bool DescriptionChanged { get; set; }
 
     public string Mode;
@@ -33,9 +33,9 @@ public partial class BaseAuthorsPageModel : BasePageModel
     {
     }
 
-    private void DeleteFootnotes()
+    private void DeleteReferences()
     {
-        DeleteFootnotesClicked = true;
+        DeleteReferencesClicked = true;
 
         if (string.IsNullOrEmpty(Author.Description))
         {
@@ -55,9 +55,9 @@ public partial class BaseAuthorsPageModel : BasePageModel
 
     }
 
-    public void OnPostDeleteFootnotes()
+    public void OnPostDeleteReferences()
     {
-        DeleteFootnotes();
+        DeleteReferences();
 
         ModelState["Author.Description"].AttemptedValue = Author.Description; //Allow the TextArea to receive the update
     }
