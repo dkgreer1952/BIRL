@@ -125,7 +125,7 @@
                     </label>
                     <input asp-for="MinLists" autofocus min="0" tabindex="1" class="form-control form-control-sm rounded nospinner" style="width:4em; display:inline;" title="MinLists"/>
                     <input asp-for="MaxLists" autofocus min="0" tabindex="2" class="form-control form-control-sm rounded nospinner" style="width:4em; display:inline;" title="MaxLists"/>
-                    <button type="submit" class="btn btn-primary btn-sm rounded ms-1"
+                    <button type="submit" onclick="displayBusyIndicator();" class="btn btn-primary btn-sm rounded ms-1"
                             title="Search">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
