@@ -796,7 +796,7 @@ public partial class BooksModel : BasePageModel
                     searchBuilder.Replace("'", "''");
                     searchBuilder.Replace("%", "\\%");
 
-                    sbFilter.Append($"title like '%{searchBuilder.ToString().Trim()}%' or authorname like '%{searchBuilder.ToString().Trim()}%'");
+                    sbFilter.Append($"title like '%{searchBuilder.ToString().Trim()}%' escape '\\' or authorname like '%{searchBuilder.ToString().Trim()}%' escape '\\'");
                     i++;
                 }
 
