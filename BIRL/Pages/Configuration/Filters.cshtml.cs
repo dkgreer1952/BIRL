@@ -40,6 +40,7 @@ public class FilterEx : Filter
 }
 
 [BindProperties]
+[RequestFormLimits(ValueCountLimit =5000)]
 public class FiltersModel : BasePageModel
 {
     public FiltersModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
