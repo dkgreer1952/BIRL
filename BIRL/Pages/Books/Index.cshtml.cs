@@ -298,22 +298,22 @@ public partial class BooksModel : BasePageModel
     public string Sql;
 
 
-    [GeneratedRegex(@"^\s*booklist\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\)\s*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*booklist\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexBooklistIntersect();
 
-    [GeneratedRegex(@"^\s*booklist\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\)\s*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*booklist\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexBooklistIn();
 
-    [GeneratedRegex(@"^\s*booklist\s+not\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\)\s*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*booklist\s+not\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexBooklistNotIn();
 
-    [GeneratedRegex(@"^\s*genre\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\)\s*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*genre\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexGenreIntersect();
 
-    [GeneratedRegex(@"^\s*genre\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\)\s*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*genre\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexGenreIn();
 
-    [GeneratedRegex(@"^\s*genre\s+not\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\)\s*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*genre\s+not\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexGenreNotIn();
 
     public string BookIDSort { get; set; } = ColSort.BookID_Desc_Sort;
@@ -499,28 +499,28 @@ public partial class BooksModel : BasePageModel
 
         if (RegexBooklistIntersect().IsMatch(filter))
         {
-            var arBooklists = StringOps.ParseDelimited(filter);
+            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
             result.Append("bookid in\n(\n");
 
             int i = 0;
-            foreach (var booklist in arBooklists)
+            foreach (var booklist in DelimitedItems)
             {
                 result.Append($"(\nselect l.bookid from BOOKSLISTSLINK l\nwhere " +
                     $"l.listid=(select l2.listid from lists l2 where " +
                     $"l2.listname='{booklist}' and l2.ownerid='{OwnerId}')\n and l.ownerid='{OwnerId}'\n)");
                 i++;
-                if (i < arBooklists.Length)
+                if (i < DelimitedItems.Length)
                     result.Append("\nintersect\n");
             }
 
-            result.Append("\n)");
+            result.Append($"\n){Suffix}");
         }
         else if (RegexBooklistIn().IsMatch(filter))
         {
-            var arBooklists = StringOps.ParseDelimited(filter);
+            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
@@ -529,7 +529,7 @@ public partial class BooksModel : BasePageModel
                 "where l2.listname in\n(");
 
             int i = 0;
-            foreach (var bookList in arBooklists)
+            foreach (var bookList in DelimitedItems)
             {
                 if (i > 0)
                     result.Append(',');
@@ -537,11 +537,11 @@ public partial class BooksModel : BasePageModel
                 i++;
             }
 
-            result.Append($") and l2.OwnerId='{OwnerId}'\n) and l.ownerid='{OwnerId}'\n)");
+            result.Append($") and l2.OwnerId='{OwnerId}'\n) and l.ownerid='{OwnerId}'\n){Suffix}");
         }
         else if (RegexBooklistNotIn().IsMatch(filter))
         {
-            var arBooklists = StringOps.ParseDelimited(filter);
+            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
@@ -551,7 +551,7 @@ public partial class BooksModel : BasePageModel
                 $"and l2.listname in (");
 
             int i = 0;
-            foreach (var bookList in arBooklists)
+            foreach (var bookList in DelimitedItems)
             {
                 if (i > 0)
                     result.Append(',');
@@ -559,34 +559,34 @@ public partial class BooksModel : BasePageModel
                 i++;
             }
 
-            result.Append($")\n)\n)");
+            result.Append($")\n)\n){Suffix}");
 
         }
         else if (RegexGenreIntersect().IsMatch(filter))
         {
-            var arGenres = StringOps.ParseDelimited(filter);
+            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
             result.Append("bookid in \n(\n");
 
             int i = 0;
-            foreach (var genre in arGenres)
+            foreach (var genre in DelimitedItems)
             {
                 result.Append($"select distinct(gl.bookid) from BOOKSGENRELINK gl\n" +
                     $"where gl.genreid=(select g.genreid from genres g " +
                     $"where g.genrename='{genre.Replace("'", "''")}' and g.ownerid='{OwnerId}')");
                 i++;
-                if (i < arGenres.Length)
+                if (i < DelimitedItems.Length)
                     result.Append("\nintersect\n");
             }
 
-            result.Append("\n)");
+            result.Append($"\n)\n{Suffix}");
 
         }
         else if (RegexGenreIn().IsMatch(filter))
         {
-            var arGenres = StringOps.ParseDelimited(filter);
+            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
@@ -595,7 +595,7 @@ public partial class BooksModel : BasePageModel
                 "select g.genreid from genres g where g.genrename in (");
 
             int i = 0;
-            foreach (var genre in arGenres)
+            foreach (var genre in DelimitedItems)
             {
                 if (i > 0)
                     result.Append(',');
@@ -603,12 +603,12 @@ public partial class BooksModel : BasePageModel
                 i++;
             }
 
-            result.Append($") and g.OwnerId = '{OwnerId}'\n) and gl.Ownerid='{OwnerId}'\n)");
+            result.Append($") and g.OwnerId = '{OwnerId}'\n) and gl.Ownerid='{OwnerId}'\n){Suffix}");
 
         }
         else if (RegexGenreNotIn().IsMatch(filter))
         {
-            var arGenres = StringOps.ParseDelimited(filter);
+            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
@@ -619,14 +619,14 @@ public partial class BooksModel : BasePageModel
                 $"and g.genrename in (");
 
             int i = 0;
-            foreach (var genre in arGenres)
+            foreach (var genre in DelimitedItems)
             {
                 if (i > 0)
                     result.Append(',');
                 result.Append($"'{genre.Replace("'", "''")}'");
                 i++;
             }
-            result.Append($")))");
+            result.Append($")))\n{Suffix}");
 
         }
 
