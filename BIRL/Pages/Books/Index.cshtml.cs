@@ -499,7 +499,7 @@ public partial class BooksModel : BasePageModel
 
         if (RegexBooklistIntersect().IsMatch(filter))
         {
-            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
+            var (DelimitedItems, Suffix, _) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
@@ -508,9 +508,10 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var booklist in DelimitedItems)
             {
-                result.Append($"(\nselect l.bookid from BOOKSLISTSLINK l\nwhere " +
-                    $"l.listid=(select l2.listid from lists l2 where " +
-                    $"l2.listname='{booklist}' and l2.ownerid='{OwnerId}')\n and l.ownerid='{OwnerId}'\n)");
+                result.Append("(\nselect bookid from BOOKSLISTSLINK\nwhere " +
+                    "listid=(select listid from lists where " +
+                    $"listname='{booklist}' and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)\n" +
+                    "and ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n)");
                 i++;
                 if (i < DelimitedItems.Length)
                     result.Append("\nintersect\n");
@@ -520,13 +521,14 @@ public partial class BooksModel : BasePageModel
         }
         else if (RegexBooklistIn().IsMatch(filter))
         {
-            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
+            var (DelimitedItems, Suffix, RankQuery) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
-            result.Append("bookid in\n(\nselect distinct (l.bookid) from BOOKSLISTSLINK l\n" +
-                "where l.listid in\n(\nselect l2.listid from lists l2\n" +
-                "where l2.listname in\n(");
+            result.Append("bookid in\n(\nselect distinct (bookid) from BOOKSLISTSLINK\n" +
+                "where ownerid = BIRL_TITLESANDAUTHORS.OwnerId\n" +
+                "and listid in\n(\nselect listid from lists\n" +
+                "where listname in\n(");
 
             int i = 0;
             foreach (var bookList in DelimitedItems)
@@ -537,18 +539,25 @@ public partial class BooksModel : BasePageModel
                 i++;
             }
 
-            result.Append($") and l2.OwnerId='{OwnerId}'\n) and l.ownerid='{OwnerId}'\n){Suffix}");
+            result.Append(") and ownerid = BIRL_TITLESANDAUTHORS.OwnerId\n)");
+
+            if(!string.IsNullOrEmpty(RankQuery))
+            {
+                result.Append($" {RankQuery}\n");
+            }
+
+             result.Append($")\n{Suffix}");
         }
         else if (RegexBooklistNotIn().IsMatch(filter))
         {
-            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
+            var (DelimitedItems, Suffix, _) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
-            result.Append($"bookid in\n(\nselect b.bookid from BOOKS b where b.ownerid='{OwnerId}'\n" +
-                $"minus\nselect distinct(l.bookid) from bookslistslink l\nwhere l.ownerid='{OwnerId}' " +
-                $"and l.listid in\n(\nselect l2.listid from lists l2\nwhere l2.ownerid='{OwnerId}'\n" +
-                $"and l2.listname in (");
+            result.Append("bookid in\n(\nselect bookid from BOOKS where ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n" +
+                "minus\nselect distinct(bookid) from bookslistslink\nwhere ownerid=BIRL_TITLESANDAUTHORS.OwnerId " +
+                "and listid in\n(\nselect listid from lists\nwhere ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n" +
+                "and listname in (");
 
             int i = 0;
             foreach (var bookList in DelimitedItems)
@@ -564,7 +573,7 @@ public partial class BooksModel : BasePageModel
         }
         else if (RegexGenreIntersect().IsMatch(filter))
         {
-            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
+            var (DelimitedItems, Suffix, _) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
@@ -573,9 +582,9 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var genre in DelimitedItems)
             {
-                result.Append($"select distinct(gl.bookid) from BOOKSGENRELINK gl\n" +
-                    $"where gl.genreid=(select g.genreid from genres g " +
-                    $"where g.genrename='{genre.Replace("'", "''")}' and g.ownerid='{OwnerId}')");
+                result.Append($"select distinct(bookid) from BOOKSGENRELINK\n" +
+                    $"where genreid=(select genreid from genres " +
+                    $"where genrename='{genre.Replace("'", "''")}' and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)");
                 i++;
                 if (i < DelimitedItems.Length)
                     result.Append("\nintersect\n");
@@ -586,13 +595,13 @@ public partial class BooksModel : BasePageModel
         }
         else if (RegexGenreIn().IsMatch(filter))
         {
-            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
+            var (DelimitedItems, Suffix, _) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
             result.Append(
-                "bookid in\n(\nselect distinct(gl.bookid) from booksgenrelink gl\nwhere gl.genreid in\n(\n" +
-                "select g.genreid from genres g where g.genrename in (");
+                "bookid in\n(\nselect distinct(bookid) from booksgenrelink\nwhere genreid in\n(\n" +
+                "select genreid from genres where genrename in (");
 
             int i = 0;
             foreach (var genre in DelimitedItems)
@@ -603,20 +612,20 @@ public partial class BooksModel : BasePageModel
                 i++;
             }
 
-            result.Append($") and g.OwnerId = '{OwnerId}'\n) and gl.Ownerid='{OwnerId}'\n){Suffix}");
+            result.Append($") and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId\n) and Ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n){Suffix}");
 
         }
         else if (RegexGenreNotIn().IsMatch(filter))
         {
-            var (DelimitedItems, Suffix) = StringOps.ParseFilter(filter);
+            var (DelimitedItems, Suffix, _) = StringOps.ParseFilter(filter);
 
             result.Clear();
 
             result.Append(
-                $"bookid in\n(select b.bookid from books b where b.ownerid='{OwnerId}'\nminus\n" +
-                $"select distinct(gl.bookid) from booksgenrelink gl\rwhere gl.ownerid='{OwnerId}' " +
-                $"and gl.genreid in\n(select g.genreid from genres g where g.ownerid='{OwnerId}' " +
-                $"and g.genrename in (");
+                "bookid in\n(select bookid from books where ownerid=BIRL_TITLESANDAUTHORS.OwnerId\nminus\n" +
+                "select distinct(bookid) from booksgenrelink\nwhere ownerid=BIRL_TITLESANDAUTHORS.OwnerId " +
+                "and genreid in\n(select genreid from genres where ownerid=BIRL_TITLESANDAUTHORS.OwnerId " +
+                "and genrename in (");
 
             int i = 0;
             foreach (var genre in DelimitedItems)
