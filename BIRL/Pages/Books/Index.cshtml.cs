@@ -508,8 +508,8 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var booklist in DelimitedItems)
             {
-                result.Append("\tselect distinct(bookid) from BOOKSLISTSLINK\n\twhere " +
-                    "listid=(select listid from lists where " +
+                result.Append("\tselect bookid from BOOKSLISTSLINK\n" +
+                    "\twhere listid=(select listid from lists where " +
                     $"listname='{booklist}' and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)\n" +
                     "\tand ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n");
                 i++;
@@ -590,7 +590,7 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var genre in DelimitedItems)
             {
-                result.Append("\tselect distinct(bookid) from BOOKSGENRELINK\n" +
+                result.Append("\tselect bookid from BOOKSGENRELINK\n" +
                     $"\twhere genreid=(select genreid from genres " +
                     $"where genrename='{genre.Replace("'", "''")}' and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)\n" +
                     "\tand ownerid=BIRL_TITLESANDAUTHORS.OwnerId"
