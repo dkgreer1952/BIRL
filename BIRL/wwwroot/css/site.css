@@ -2,10 +2,19 @@
 for details on configuring this project to bundle and minify static web assets. */
 
 @import url(theme.css?v=JMXvN9mTeh2SYGf_fywxF7a-beX6f5riFcUOKLhDS08);
+
 :root {
     --thumb-theme: hsl(var(--hue), var(--saturation), var(--light));
     --birl-bg-theme: hsl(var(--hue), var(--saturation), calc(var(--light) + 45%));
     --thumb-hover-theme: hsl(var(--hue), var(--saturation), calc(var(--light) - 10%));
+}
+
+/* Show menu separator on tablets and larger */
+@media (min-width: 768px) {
+    .navbar .vertical-separator {
+        border-right:solid 2px;
+        border-right-color: var(--bs-light);
+    }
 }
 
 /* Remove the up/down spinner buttons from number inputs */
@@ -122,8 +131,8 @@ th {
     background-color: white;
 }
 
-    @media (max-width: 767.98px) {
-        .form-floating .form-control:not(:placeholder-shown) ~ label {
+@media (max-width: 767.98px) {
+    .form-floating .form-control:not(:placeholder-shown) ~ label {
         margin: calc(1rem - 1px) calc(0.75rem - 2px);
     }
 }
@@ -505,7 +514,7 @@ table caption {
 }
 
 [data-bs-theme=dark] .fixed-headers {
-    background:var(--bs-dark);
+    background: var(--bs-dark);
 }
 
 @media (min-width: 768px) {
@@ -521,7 +530,7 @@ table caption {
 
 /* Styled checkbox */
 .form-check-input {
-    cursor:pointer;
+    cursor: pointer;
 }
 
 .checkbox-lg .form-check-input {
