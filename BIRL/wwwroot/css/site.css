@@ -1,7 +1,7 @@
 ﻿/* Please see documentation at https://docs.microsoft.com/aspnet/core/client-side/bundling-and-minification
 for details on configuring this project to bundle and minify static web assets. */
 
-@import url(theme.css?v=JMXvN9mTeh2SYGf_fywxF7a-beX6f5riFcUOKLhDS08);
+@import url(theme.css?v=8AAED0E9-F34C-4C6F-BB4D-D236D4B73BAB);
 
 /* Show menu separator on tablets in landscape and larger */
 @media (min-width: 768px) {
