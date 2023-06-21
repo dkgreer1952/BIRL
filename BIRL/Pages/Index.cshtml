@@ -5,9 +5,6 @@
 }
 @section styles {
     <style>
-        th, td {
-            background-color: inherit !important;
-        }
 
         .the-table {
             --table-width: 1110px; /* Sum of column widths*/
@@ -74,55 +71,59 @@
                 vertical-align: top;
             }
 
-        thead th a, tbody td a {
-            color: inherit;
-        }
+            .fixed_headers th, .fixed_headers td {
+                background-color: inherit;
+            }
+
+            .fixed_headers thead th a, .fixed_headers tbody td a {
+                color: inherit;
+            }
     </style>
 
 }
 
-    <partial name="_BasePagePartial" />
-    <div class="text-center">
-        <h1 class="text-primary">Book Inventory and Reading List</h1>
-        <h4 class="text-info">Environment: @Model.Environment</h4>
-        <h4 class="text-info">Version: @Model.Version</h4>
-        @*<p>Learn about <a href="https://docs.microsoft.com/aspnet/core" target="_blank">building Web apps with ASP.NET Core</a>.</p>*@
-    </div>
-    <div>
-        <h3 class="text-center text-primary">Database Statistics</h3>
-        <table class="center" style="width:20em; border:2px solid;">
-            <thead>
-                <tr style="border-bottom:2px solid;">
-                    <th>Table</th>
-                    <th>Rows</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>BOOKS</td>
-                    <td>@Model.NumBooks</td>
-                </tr>
-                <tr>
-                    <td>AUTHORS</td>
-                    <td>@Model.NumAuthors</td>
-                </tr>
-                <tr>
-                    <td>LISTS</td>
-                    <td>@Model.NumLists</td>
-                </tr>
-                <tr>
-                    <td>GENRES</td>
-                    <td>@Model.NumGenres</td>
-                </tr>
-                <tr>
-                    <td>Percent Read:</td>
-                    <td>@Model.ReadPercentage</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-    <div class="mt-3">
-        @{
+<partial name="_BasePagePartial" />
+<div class="text-center">
+    <h1 class="text-primary">Book Inventory and Reading List</h1>
+    <h4 class="text-info">Environment: @Model.Environment</h4>
+    <h4 class="text-info">Version: @Model.Version</h4>
+    @*<p>Learn about <a href="https://docs.microsoft.com/aspnet/core" target="_blank">building Web apps with ASP.NET Core</a>.</p>*@
+</div>
+<div>
+    <h3 class="text-center text-primary">Database Statistics</h3>
+    <table class="center" style="width:20em; border:2px solid;">
+        <thead>
+            <tr style="border-bottom:2px solid;">
+                <th>Table</th>
+                <th>Rows</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>BOOKS</td>
+                <td>@Model.NumBooks</td>
+            </tr>
+            <tr>
+                <td>AUTHORS</td>
+                <td>@Model.NumAuthors</td>
+            </tr>
+            <tr>
+                <td>LISTS</td>
+                <td>@Model.NumLists</td>
+            </tr>
+            <tr>
+                <td>GENRES</td>
+                <td>@Model.NumGenres</td>
+            </tr>
+            <tr>
+                <td>Percent Read:</td>
+                <td>@Model.ReadPercentage</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div class="mt-3">
+    @{
         if (User.IsInRole(Constants.AdministratorsRole))
         {
             <div class="text-center">
@@ -191,7 +192,7 @@
             $('#theForm').submit();
         }
 
-        $(document).ready(function() {
+        $(document).ready(function () {
             bcDataChanged.postMessage({ type: '@DataItems.DataOwner' });
         });
 

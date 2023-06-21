@@ -5,9 +5,6 @@
 }
 @section styles {
     <style>
-        th, td {
-            background-color: inherit !important;
-        }
 
         #tblAuthors th {
             background: inherit;
@@ -62,20 +59,24 @@
                 vertical-align: top;
             }
 
+            .fixed_headers th, .fixed_headers td {
+                background-color: inherit;
+            }
+
     </style>
 }
 
-    <div>
-        <h1 class="text-center">Authors Without Books</h1>
+<div>
+    <h1 class="text-center">Authors Without Books</h1>
 
-        <table id="tblAuthors" class="table table-sm table-striped table-borderless the-table fixed_headers">
-            <thead>
-                <tr>
-                    <th>AuthorID</th>
-                    <th>Name</th>
-                </tr>
-            </thead>
-            <tbody>
+    <table id="tblAuthors" class="table table-sm table-striped table-borderless the-table fixed_headers">
+        <thead>
+            <tr>
+                <th>AuthorID</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody>
             @foreach (var author in Model.Authors)
             {
                 <tr>
