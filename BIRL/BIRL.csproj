@@ -37,22 +37,10 @@
     <EmbeddedResource Remove="wwwroot\lib\bootstrap\scss\**" />
     <None Remove="wwwroot\lib\bootstrap\scss\**" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Content Remove="wwwroot\css\cerulean.css" />
-    <Content Remove="wwwroot\css\pulse.css" />
-    <Content Remove="wwwroot\css\spacelab.css" />
-  </ItemGroup>
  
   <ItemGroup>
     <Folder Include="Areas\Identity\Pages\Admin\" />
     <Folder Include="wwwroot\Public\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="wwwroot\css\cerulean.css" />
-    <None Include="wwwroot\css\pulse.css" />
-    <None Include="wwwroot\css\spacelab.css" />
   </ItemGroup>
 
   <ItemGroup>
@@ -80,6 +68,9 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
     <Content Update="C:\Users\keith.HOME\.nuget\packages\dotnetcore.npoi\1.2.3\contentFiles\any\netstandard2.0\NOTICE.TXT">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Content>
+    <Content Update="wwwroot\css\pulse.css">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
