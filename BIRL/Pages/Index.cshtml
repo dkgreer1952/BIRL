@@ -15,7 +15,7 @@
             margin-left: auto;
             margin-right: auto;
             border-collapse: collapse;
-            border: 1px solid black;
+            border: 1px solid;
         }
 
         .fixed_headers {
@@ -31,7 +31,7 @@
             .fixed_headers thead tr {
                 display: block;
                 max-width: var(--table-width);
-                border-bottom: solid black 2px;
+                border-bottom: solid 2px;
             }
 
             .fixed_headers tbody {
@@ -71,13 +71,6 @@
                 vertical-align: top;
             }
 
-            .fixed_headers th, .fixed_headers td {
-                background-color: inherit;
-            }
-
-            .fixed_headers thead th a, .fixed_headers tbody td a {
-                color: inherit;
-            }
     </style>
 
 }
@@ -90,7 +83,7 @@
     @*<p>Learn about <a href="https://docs.microsoft.com/aspnet/core" target="_blank">building Web apps with ASP.NET Core</a>.</p>*@
 </div>
 <div>
-    <h3 class="text-center text-primary">Database Statistics</h3>
+    <h3 class="text-center">Database Statistics</h3>
     <table class="center" style="width:20em; border:2px solid;">
         <thead>
             <tr style="border-bottom:2px solid;">
@@ -153,7 +146,8 @@
                             <th>Date</th>
                             <th>Entry</th>
                             <th>Status</th>
-                            <th>Updated<a asp-page="./AddLog" style="float:right; font-size:large;" class="text-success" title="Add Entry">+</a></th>
+                            <th>Updated</th>
+                            <th><a asp-page="./AddLog"  class="text-success fs-3" title="Add Entry">+</a></th>
                         </tr>
                     </thead>
                     <tbody>
