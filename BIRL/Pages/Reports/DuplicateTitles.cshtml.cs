@@ -4,10 +4,9 @@ namespace BIRL.Pages.Reports;
 
 public class DuplicateTitleItem
 {
-    private string _authorname;
     public int Bookid { get; set; }
     public string Title { get; set; }
-    public string Authorname => _authorname;
+    public string Authorname { get; set; }
     public string Edition { get; set; }
     public string Firstpublished { get; set; }
 
@@ -15,13 +14,6 @@ public class DuplicateTitleItem
     public DateTime? Acquired { get; set; }
     public string Isbn { get; set; }
     public string Ownerid { get; set; }
-    public ICollection<Booksauthorslink> Authors
-    {
-        set
-        {
-            _authorname = string.Join("; ", value.Select(a => a.Author.Authorname));
-        }
-    }
 
 }
 
@@ -33,29 +25,28 @@ public class DuplicateTitlesModel : BasePageModel
     }
     public async Task<IActionResult> OnGetAsync()
     {
-        IQueryable<DuplicateTitleItem> qryItems = _context.Books
-                                                  .GroupBy(x => new { x.Title, x.Ownerid })
+        IQueryable<DuplicateTitleItem> qryItems = _context.BirlTitlesandauthors
+                                                  .GroupBy(x => new { x.Title, x.Ownerid, x.Authorname })
                                                   .Where(x => x.Count() > 1)
-                                                  .Select(x => new 
+                                                  .Select(x => new
                                                   {
                                                       x.Key.Title,
-                                                      x.Key.Ownerid
-                                                  }).Join(_context.Books
-                                                    .Include(a => a.Booksauthorslinks)
-                                                    .ThenInclude(a => a.Author),
+                                                      x.Key.Ownerid,
+                                                      x.Key.Authorname
+                                                  }).Join(_context.BirlTitlesandauthors,
                                                        x => x,
-                                                       b => new { b.Title, b.Ownerid },
-                                                      (x, b) => new DuplicateTitleItem 
-                                                      { 
-                                                          Bookid = b.Bookid, 
-                                                          Title = b.Title, 
-                                                          Ownerid = b.Ownerid,
-                                                          Edition = b.Edition,
-                                                          Firstpublished = b.Firstpublished,
-                                                          Acquired = b.Acquired,
-                                                          Isbn = b.Isbn,
-                                                          Authors = b.Booksauthorslinks
-                                                      }).OrderBy(b => b.Title);                                                     ;
+                                                       b => new { b.Title,  b.Ownerid, b.Authorname },
+                                                       (x, b) => new DuplicateTitleItem
+                                                       {
+                                                           Bookid = b.Bookid,
+                                                           Title = b.Title,
+                                                           Ownerid = b.Ownerid,
+                                                           Edition = b.Edition,
+                                                           Firstpublished = b.Firstpublished,
+                                                           Acquired = b.Acquired,
+                                                           Isbn = b.Isbn,
+                                                           Authorname = b.Authorname
+                                                       }).OrderBy(b => b.Title); ;
 
 
         if (!DataOwner.Equals("All"))
