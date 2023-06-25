@@ -25,28 +25,55 @@ public class DuplicateTitlesModel : BasePageModel
     }
     public async Task<IActionResult> OnGetAsync()
     {
-        IQueryable<DuplicateTitleItem> qryItems = _context.BirlTitlesandauthors
-                                                  .GroupBy(x => new { x.Title, x.Ownerid, x.Authorname })
-                                                  .Where(x => x.Count() > 1)
-                                                  .Select(x => new
-                                                  {
-                                                      x.Key.Title,
-                                                      x.Key.Ownerid,
-                                                      x.Key.Authorname
-                                                  }).Join(_context.BirlTitlesandauthors,
-                                                       x => x,
-                                                       b => new { b.Title,  b.Ownerid, b.Authorname },
-                                                       (x, b) => new DuplicateTitleItem
-                                                       {
-                                                           Bookid = b.Bookid,
-                                                           Title = b.Title,
-                                                           Ownerid = b.Ownerid,
-                                                           Edition = b.Edition,
-                                                           Firstpublished = b.Firstpublished,
-                                                           Acquired = b.Acquired,
-                                                           Isbn = b.Isbn,
-                                                           Authorname = b.Authorname
-                                                       }).OrderBy(b => b.Title); ;
+        //More readable join than the alternative below.  The generated DB SQL is identical.
+
+        //Find the records we want...
+        var qryGroup = _context.BirlTitlesandauthors
+            .GroupBy(x => new { x.Title, x.Ownerid, x.Authorname })
+            .Where(x => x.Count() > 1)
+            .Select(x => new { x.Key.Title, x.Key.Ownerid, x.Key.Authorname });
+
+        //...and join them to the table
+        IQueryable<DuplicateTitleItem> qryItems =
+            from grp in qryGroup.OrderBy(x => x.Title)
+            from row in _context.BirlTitlesandauthors
+            .Where(b => b.Title == grp.Title && b.Ownerid == grp.Ownerid && b.Authorname == grp.Authorname)
+            select new DuplicateTitleItem
+            {
+                Bookid = row.Bookid,
+                Title = row.Title,
+                Ownerid = row.Ownerid,
+                Edition = row.Edition,
+                Firstpublished = row.Firstpublished,
+                Acquired = row.Acquired,
+                Isbn = row.Isbn,
+                Authorname = row.Authorname
+            };
+
+        // Alternative implementation.  More obtuse IMO
+
+        //IQueryable< DuplicateTitleItem > qryItems = _context.BirlTitlesandauthors
+        //                                          .GroupBy(x => new { x.Title, x.Ownerid, x.Authorname })
+        //                                          .Where(x => x.Count() > 1)
+        //                                          .Select(x => new
+        //                                          {
+        //                                              x.Key.Title,
+        //                                              x.Key.Ownerid,
+        //                                              x.Key.Authorname
+        //                                          }).Join(_context.BirlTitlesandauthors,
+        //                                               x => x,
+        //                                               b => new { b.Title, b.Ownerid, b.Authorname },
+        //                                               (x, b) => new DuplicateTitleItem
+        //                                               {
+        //                                                   Bookid = b.Bookid,
+        //                                                   Title = b.Title,
+        //                                                   Ownerid = b.Ownerid,
+        //                                                   Edition = b.Edition,
+        //                                                   Firstpublished = b.Firstpublished,
+        //                                                   Acquired = b.Acquired,
+        //                                                   Isbn = b.Isbn,
+        //                                                   Authorname = b.Authorname
+        //                                               }).OrderBy(b => b.Title); ;
 
 
         if (!DataOwner.Equals("All"))
