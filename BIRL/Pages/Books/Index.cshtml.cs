@@ -9,6 +9,7 @@ using System.Text.Json;
 using BIRL_Lib;
 using Oracle.ManagedDataAccess.Client;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using NPOI.POIFS.Storage;
 
 namespace BIRL.Pages.Books;
 
@@ -464,6 +465,7 @@ public partial class BooksModel : BasePageModel
     #endregion
     public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
+        Query.cmdParams = new List<OracleParameter>();
     }
 
     private string GetSort(string Column, string Dir)
@@ -510,10 +512,12 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var booklist in DelimitedItems)
             {
+                Query.cmdParams.Add(new($":booklist_{i}", booklist));
+
                 result.Append("\tselect bookid from BOOKSLISTSLINK\n" +
-                    "\twhere listid=(select listid from lists where " +
-                    $"listname='{booklist}' and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)\n" +
-                    "\tand ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n");
+                     "\twhere listid=(select listid from lists where " +
+                     $"listname=:booklist_{i} and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)\n" +
+                     "\tand ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n");
                 i++;
                 if (i < DelimitedItems.Length)
                     result.Append("\tintersect\n");
@@ -538,9 +542,11 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var bookList in DelimitedItems)
             {
+                Query.cmdParams.Add(new($":booklist_{i}", bookList));
+
                 if (i > 0)
                     result.Append(',');
-                result.Append($"'{bookList}'");
+                result.Append($":booklist_{i}");
                 i++;
             }
 
@@ -572,9 +578,11 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var bookList in DelimitedItems)
             {
+                Query.cmdParams.Add(new($":booklist_{i}", bookList));
+
                 if (i > 0)
                     result.Append(',');
-                result.Append($"'{bookList}'");
+                result.Append($":booklist_{i}");
                 i++;
             }
 
@@ -592,9 +600,11 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var genre in DelimitedItems)
             {
+                Query.cmdParams.Add(new($":genreName_{i}", genre.Replace("'", "''")));
+
                 result.Append("\tselect bookid from BOOKSGENRELINK\n" +
                     $"\twhere genreid=(select genreid from genres " +
-                    $"where genrename='{genre.Replace("'", "''")}' and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)\n" +
+                    $"where genrename=:genreName_{i} and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)\n" +
                     "\tand ownerid=BIRL_TITLESANDAUTHORS.OwnerId"
                     );
                 i++;
@@ -623,9 +633,11 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var genre in DelimitedItems)
             {
+                Query.cmdParams.Add(new($":genreName_{i}", genre.Replace("'", "''")));
+
                 if (i > 0)
                     result.Append(',');
-                result.Append($"'{genre.Replace("'", "''")}'");
+                result.Append($":genreName_{i}");
                 i++;
             }
 
@@ -651,9 +663,11 @@ public partial class BooksModel : BasePageModel
             int i = 0;
             foreach (var genre in DelimitedItems)
             {
+                Query.cmdParams.Add(new($":genreName_{i}", genre.Replace("'", "''")));
+
                 if (i > 0)
                     result.Append(',');
-                result.Append($"'{genre.Replace("'", "''")}'");
+                result.Append($":genreName_{i}");
                 i++;
             }
             result.Append("))\n)");
@@ -819,14 +833,11 @@ public partial class BooksModel : BasePageModel
 
                     searchBuilder.Replace("'", "''");
 
-                    Query.cmdParams ??= new List<OracleParameter>();
                     Query.cmdParams.Add(new($":search_{i}", searchBuilder.ToString().Trim()));
 
                     sbFilter.Append($"instr(title, :search_{i}) > 0 or instr(authorname, :search_{i}) > 0");
                     i++;
                 }
-
-                Query.cmdParams ??= new List<OracleParameter>();
 
                 Query.cmdParams.Add(new(":OwnerId", DataOwner));
 
@@ -849,8 +860,6 @@ public partial class BooksModel : BasePageModel
 
                 if (_context.Authors.Find(AuthorID, OwnerId) is Author theAuthor)
                 {
-                    Query.cmdParams ??= new List<OracleParameter>();
-
                     Query.cmdParams.Add(new(":OwnerId", DataOwner));
                     Query.cmdParams.Add(new(":AuthorId", AuthorID));
 
@@ -876,8 +885,6 @@ public partial class BooksModel : BasePageModel
 
                 if (_context.Genres.Find(Genreid, OwnerId) is Genre theGenre)
                 {
-                    Query.cmdParams ??= new List<OracleParameter>();
-
                     Query.cmdParams.Add(new(":OwnerId", DataOwner));
                     Query.cmdParams.Add(new(":GenreId", Genreid));
 
@@ -904,8 +911,6 @@ public partial class BooksModel : BasePageModel
 
                 if (_context.Lists.Find(Listid, OwnerId) is List theList)
                 {
-                    Query.cmdParams ??= new List<OracleParameter>();
-
                     Query.cmdParams.Add(new(":OwnerId", DataOwner));
                     Query.cmdParams.Add(new(":ListId", Listid));
 
@@ -927,8 +932,6 @@ public partial class BooksModel : BasePageModel
             }
             else if (YearAcquired != 0)
             {
-                Query.cmdParams ??= new List<OracleParameter>();
-
                 Query.cmdParams.Add(new(":OwnerId", DataOwner));
                 Query.cmdParams.Add(new(":YearAcquired", YearAcquired));
 
@@ -957,13 +960,15 @@ public partial class BooksModel : BasePageModel
 
                 if (!DataOwner.Equals("All"))
                 {
+                    Query.cmdParams.Add(new(":OwnerId", OwnerId));
+
                     if (!string.IsNullOrEmpty(Query.cmd))
                     {
-                        Query.cmd += $"\r\nand OwnerId = '{OwnerId}'";
+                        Query.cmd += "\r\nand OwnerId = :OwnerId";
                     }
                     else
                     {
-                        Query.cmd = $"OwnerId = '{OwnerId}'";
+                        Query.cmd = "OwnerId = :OwnerId";
                     }
                 }
             }
@@ -1046,9 +1051,7 @@ public partial class BooksModel : BasePageModel
 
             var stopWatch = Stopwatch.StartNew();
 
-            Query.cmdParams ??= new List<OracleParameter>();
-
-            books = await BIRLBooksView.GetBooks(Sql, _context, Query.cmdParams.ToArray(), Listid );
+            books = await BIRLBooksView.GetBooks(Sql, _context, Query.cmdParams.ToArray(), Listid);
 
             stopWatch.Stop();
 
