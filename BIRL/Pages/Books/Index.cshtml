@@ -316,11 +316,9 @@
                         dBook["AuthorID"] = "";
                         dBook["Genreid"] = "";
 
+                        EditTarget.Clear();
+                        EditTarget.Append($"EditBookTab{book.Bookid.ToString()}");
                         <tr>
-                            @{
-                                EditTarget.Clear();
-                                EditTarget.Append($"EditBookTab{book.Bookid.ToString()}");
-                            }
                             <td>
                                 <a asp-page="./Edit" asp-all-route-data="dBook" target=@EditTarget.ToString() title="Edit">@book.Bookid</a>
                             </td>
