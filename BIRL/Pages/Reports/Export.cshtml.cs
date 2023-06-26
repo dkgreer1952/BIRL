@@ -6,6 +6,7 @@ using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using System.Collections;
 using NPOI.HSSF.UserModel;
+using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Reports;
 
@@ -1156,7 +1157,9 @@ public class ExportModel : BasePageModel
 
             try
             {
-                books = await BIRLBooksView.GetBooks($"OwnerId = '{DataOwner}' order by {Sort}", _context);
+                OracleParameter[] p = new OracleParameter[1];
+
+                books = await BIRLBooksView.GetBooks($"OwnerId = '{DataOwner}' order by {Sort}", _context, p);
 
                 IQueryable<ListBooks> qryLists = from l in _context.Bookslistslinks
                             .Include(lists => lists.List)

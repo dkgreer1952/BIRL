@@ -7,6 +7,8 @@ using System.Text.RegularExpressions;
 using BIRL.Pages.Reports;
 using System.Text.Json;
 using BIRL_Lib;
+using Oracle.ManagedDataAccess.Client;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace BIRL.Pages.Books;
 
@@ -149,13 +151,13 @@ public static class BIRLBooksView
 
         return sql;
     }
-    public static async Task<BookEx[]> GetBooks(string Sql, BIRLContext context, int Listid = 0)
+    public static async Task<BookEx[]> GetBooks(string Sql, BIRLContext context, OracleParameter[] p, int Listid = 0)
     {
         BookEx[] books = null;
 
         try
         {
-            var tempBooks = await context.BirlTitlesandauthors.FromSqlRaw(Sql).AsNoTracking().ToArrayAsync();
+            var tempBooks = await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).AsNoTracking().ToArrayAsync();
 
             //We're going to hit the database once for the links,
             //then query the resulting in-memory lists within the loop
@@ -293,7 +295,7 @@ public partial class BooksModel : BasePageModel
     #region Properties
 
     private string Sort;
-    private string Filter;
+    private (string cmd, List<OracleParameter> cmdParams) Query;
     public string PageTitle = "Books";
     public string Sql;
 
@@ -517,7 +519,7 @@ public partial class BooksModel : BasePageModel
                     result.Append("\tintersect\n");
             }
 
-            result.Append(")");
+            result.Append(')');
 
             if (!string.IsNullOrEmpty(Suffix))
                 result.Append($" {Suffix}");
@@ -544,12 +546,12 @@ public partial class BooksModel : BasePageModel
 
             result.Append(")\n\t\tand ownerid = BIRL_TITLESANDAUTHORS.OwnerId\n\t)");
 
-            if(!string.IsNullOrEmpty(RankQuery))
+            if (!string.IsNullOrEmpty(RankQuery))
             {
                 result.Append($" {RankQuery}\n");
             }
 
-             result.Append($"\n) {Suffix}");
+            result.Append($"\n) {Suffix}");
         }
         else if (RegexBooklistNotIn().IsMatch(filter))
         {
@@ -602,7 +604,7 @@ public partial class BooksModel : BasePageModel
 
             result.Append("\n)");
 
-            if(!string.IsNullOrEmpty(Suffix))
+            if (!string.IsNullOrEmpty(Suffix))
                 result.Append($" {Suffix}");
 
         }
@@ -817,17 +819,24 @@ public partial class BooksModel : BasePageModel
 
                     searchBuilder.Replace("'", "''");
 
-                    sbFilter.Append($"instr(title, '{searchBuilder.ToString().Trim()}') > 0 or instr(authorname, '{searchBuilder.ToString().Trim()}') > 0");
+                    Query.cmdParams ??= new List<OracleParameter>();
+                    Query.cmdParams.Add(new($":search_{i}", searchBuilder.ToString().Trim()));
+
+                    sbFilter.Append($"instr(title, :search_{i}) > 0 or instr(authorname, :search_{i}) > 0");
                     i++;
                 }
 
+                Query.cmdParams ??= new List<OracleParameter>();
+
+                Query.cmdParams.Add(new(":OwnerId", DataOwner));
+
                 if (!DataOwner.Equals("All"))
                 {
-                    Filter = $"({sbFilter}) and OwnerId = '{OwnerId}'";
+                    Query.cmd = $"({sbFilter}) and OwnerId = :OwnerId";
                 }
                 else
                 {
-                    Filter = sbFilter.ToString();
+                    Query.cmd = sbFilter.ToString();
                 }
 
                 PageTitle = $"Search: {Search}";
@@ -840,10 +849,15 @@ public partial class BooksModel : BasePageModel
 
                 if (_context.Authors.Find(AuthorID, OwnerId) is Author theAuthor)
                 {
-                    Filter = "BOOKID IN\n" +
-                        "(\n" + 
-                        $"\tselect bookid from booksauthorslink where authorid = {AuthorID}\n" +
-                        $"\tand OwnerId = BIRL_TITLESANDAUTHORS.OwnerId\n)\nand OwnerId = '{OwnerId}'";
+                    Query.cmdParams ??= new List<OracleParameter>();
+
+                    Query.cmdParams.Add(new(":OwnerId", DataOwner));
+                    Query.cmdParams.Add(new(":AuthorId", AuthorID));
+
+                    Query.cmd = "BOOKID IN\n" +
+                        "(\n" +
+                        "\tselect bookid from booksauthorslink where authorid = :AuthorId\n" +
+                        "\tand OwnerId = BIRL_TITLESANDAUTHORS.OwnerId\n)\nand OwnerId = :OwnerId";
 
                     PageTitle = $"Author: {theAuthor.Authorname}";
 
@@ -862,10 +876,15 @@ public partial class BooksModel : BasePageModel
 
                 if (_context.Genres.Find(Genreid, OwnerId) is Genre theGenre)
                 {
-                    Filter = $"BOOKID IN\n" +
+                    Query.cmdParams ??= new List<OracleParameter>();
+
+                    Query.cmdParams.Add(new(":OwnerId", DataOwner));
+                    Query.cmdParams.Add(new(":GenreId", Genreid));
+
+                    Query.cmd = $"BOOKID IN\n" +
                         "(\n" +
-                        $"\tselect bookid from booksgenrelink where genreid = {Genreid} and ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n" + 
-                        $") and ownerid='{OwnerId}'";
+                        "\tselect bookid from booksgenrelink where genreid = :GenreId and ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n" +
+                        ") and ownerid=:OwnerId";
 
 
                     PageTitle = $"Genre: {theGenre.Genrename}";
@@ -885,11 +904,16 @@ public partial class BooksModel : BasePageModel
 
                 if (_context.Lists.Find(Listid, OwnerId) is List theList)
                 {
-                    Filter = "BOOKID IN\n" +
-                        "(\n" + 
-                        $"\tselect bookid from bookslistslink where listid = {Listid} " +
+                    Query.cmdParams ??= new List<OracleParameter>();
+
+                    Query.cmdParams.Add(new(":OwnerId", DataOwner));
+                    Query.cmdParams.Add(new(":ListId", Listid));
+
+                    Query.cmd = "BOOKID IN\n" +
+                        "(\n" +
+                        "\tselect bookid from bookslistslink where listid = :ListId " +
                         "and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId\n)" +
-                        $" and ownerid='{OwnerId}'";
+                        " and ownerid=:OwnerId";
 
                     PageTitle = $"Booklist: {theList.Listname}";
                     FilterDescription = $"Booklist: {theList.Description}";
@@ -903,38 +927,43 @@ public partial class BooksModel : BasePageModel
             }
             else if (YearAcquired != 0)
             {
+                Query.cmdParams ??= new List<OracleParameter>();
+
+                Query.cmdParams.Add(new(":OwnerId", DataOwner));
+                Query.cmdParams.Add(new(":YearAcquired", YearAcquired));
+
                 if (Media == "Physical")
                 {
-                    Filter = $"EXTRACT(YEAR from acquired) ={YearAcquired} and (Hardcover is not null or Paperback is not null) and ownerid='{OwnerId}'";
+                    Query.cmd = "EXTRACT(YEAR from acquired) =:YearAcquired and (Hardcover is not null or Paperback is not null) and ownerid=:OwnerId";
                     PageTitle = $"Year acquired: {YearAcquired}";
                     FilterDescription = PageTitle + " (Physical)";
                 }
                 else if (Media == "Digital")
                 {
-                    Filter = $"EXTRACT(YEAR from acquired) ={YearAcquired} and (Kindle is not null or Nook is not null) and ownerid='{OwnerId}'";
+                    Query.cmd = "EXTRACT(YEAR from acquired) =:YearAcquired and (Kindle is not null or Nook is not null) and ownerid=:OwnerId";
                     PageTitle = $"Year acquired: {YearAcquired}";
                     FilterDescription = PageTitle + " (Digital)";
                 }
                 else
                 {
-                    Filter = $"EXTRACT(YEAR from acquired) ={YearAcquired} and ownerid='{OwnerId}'";
+                    Query.cmd = "EXTRACT(YEAR from acquired) =:YearAcquired and ownerid=:OwnerId";
                     PageTitle = $"Year acquired: {YearAcquired}";
                     FilterDescription = PageTitle;
                 }
             }
             else //No filter parameter passed.  Apply the user-selected filter
             {
-                Filter = BuildFilter((CurrentFilter = GetCurrentFilter).Query);
+                Query.cmd = BuildFilter((CurrentFilter = GetCurrentFilter).Query);
 
                 if (!DataOwner.Equals("All"))
                 {
-                    if (!string.IsNullOrEmpty(Filter))
+                    if (!string.IsNullOrEmpty(Query.cmd))
                     {
-                        Filter += $"\r\nand OwnerId = '{OwnerId}'";
+                        Query.cmd += $"\r\nand OwnerId = '{OwnerId}'";
                     }
                     else
                     {
-                        Filter = $"OwnerId = '{OwnerId}'";
+                        Query.cmd = $"OwnerId = '{OwnerId}'";
                     }
                 }
             }
@@ -1013,11 +1042,13 @@ public partial class BooksModel : BasePageModel
 
         try
         {
-            Sql = BIRLBooksView.GetSql(Filter, Sort);
+            Sql = BIRLBooksView.GetSql(Query.cmd, Sort);
 
             var stopWatch = Stopwatch.StartNew();
 
-            books = await BIRLBooksView.GetBooks(Sql, _context, Listid);
+            Query.cmdParams ??= new List<OracleParameter>();
+
+            books = await BIRLBooksView.GetBooks(Sql, _context, Query.cmdParams.ToArray(), Listid );
 
             stopWatch.Stop();
 
