@@ -7,7 +7,7 @@
     <form method="post" id="formBook" style="width:100%; overflow:hidden;">
         <input hidden type="checkbox" asp-for="IsDirty" checked="@Model.IsDirty" />
         <div class="fixed-headers border-primary w-100 mt-1 py-1">
-            <button onclick="setLeaving();" asp-page-handler="Save" tabindex="21" class="btn btn-primary btn-save btn-sm rounded">Save</button>
+            <button onclick="Save();" asp-page-handler="Save" tabindex="21" class="btn btn-primary btn-save btn-sm rounded">Save</button>
             <span onclick="Cancel();" tabindex="22" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
             <button hidden id="btnRefresh" asp-page-handler="Refresh">Refresh</button>
             @if (Model.Mode.Equals("Edit"))
