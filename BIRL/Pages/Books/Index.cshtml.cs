@@ -839,7 +839,7 @@ public partial class BooksModel : BasePageModel
                     i++;
                 }
 
-                Query.cmdParams.Add(new(":OwnerId", DataOwner));
+                Query.cmdParams.Add(new(":OwnerId", OwnerId));
 
                 if (!DataOwner.Equals("All"))
                 {
@@ -860,7 +860,7 @@ public partial class BooksModel : BasePageModel
 
                 if (_context.Authors.Find(AuthorID, OwnerId) is Author theAuthor)
                 {
-                    Query.cmdParams.Add(new(":OwnerId", DataOwner));
+                    Query.cmdParams.Add(new(":OwnerId", OwnerId));
                     Query.cmdParams.Add(new(":AuthorId", AuthorID));
 
                     Query.cmd = "BOOKID IN\n" +
@@ -885,7 +885,7 @@ public partial class BooksModel : BasePageModel
 
                 if (_context.Genres.Find(Genreid, OwnerId) is Genre theGenre)
                 {
-                    Query.cmdParams.Add(new(":OwnerId", DataOwner));
+                    Query.cmdParams.Add(new(":OwnerId", OwnerId));
                     Query.cmdParams.Add(new(":GenreId", Genreid));
 
                     Query.cmd = $"BOOKID IN\n" +
@@ -911,7 +911,7 @@ public partial class BooksModel : BasePageModel
 
                 if (_context.Lists.Find(Listid, OwnerId) is List theList)
                 {
-                    Query.cmdParams.Add(new(":OwnerId", DataOwner));
+                    Query.cmdParams.Add(new(":OwnerId", OwnerId));
                     Query.cmdParams.Add(new(":ListId", Listid));
 
                     Query.cmd = "BOOKID IN\n" +
@@ -932,7 +932,7 @@ public partial class BooksModel : BasePageModel
             }
             else if (YearAcquired != 0)
             {
-                Query.cmdParams.Add(new(":OwnerId", DataOwner));
+                Query.cmdParams.Add(new(":OwnerId", OwnerId));
                 Query.cmdParams.Add(new(":YearAcquired", YearAcquired));
 
                 if (Media == "Physical")
