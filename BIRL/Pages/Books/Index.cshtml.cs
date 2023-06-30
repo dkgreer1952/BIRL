@@ -101,8 +101,9 @@ public class BookEx
     public string AuthorsConcat { get; set; }
     public string GenresConcat { get; set; }
     public IList<AuthorBooks> Authors { get; set; }
-    public IList<ListBooks> Lists { get; set; }
     public IList<GenreBooks> Genres { get; set; }
+    public IList<ListBooks> Lists { get; set; }
+    public ListBooks List { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime? Read { get; set; }
@@ -158,26 +159,24 @@ public static class BIRLBooksView
 
         try
         {
-            var tempBooks = await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).AsNoTracking().ToArrayAsync();
+            books = await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).AsNoTracking().Select(b => new BookEx(b)).ToArrayAsync();
 
             //We're going to hit the database once for the links,
             //then query the resulting in-memory lists within the loop
 
-            if (tempBooks.Length > 0)
+            if (books.Length > 0)
             {
-                books = new BookEx[tempBooks.Length];
-
                 var qryAuthorsAndBooks = from a in context.Booksauthorslinks
                                          .Include(authors => authors.Author)
-                                         .Where(link => link.Ownerid.Equals(tempBooks[0].Ownerid))
                                          select new AuthorBooks(a.Authorid, a.Author.Authorname, a.Bookid, a.Ownerid);
 
                 var qryGenresAndBooks = from g in context.Booksgenrelinks
                                         .Include(genres => genres.Genre)
-                                        .Where(g => g.Ownerid.Equals(tempBooks[0].Ownerid))
                                         select new GenreBooks(g.Genreid, g.Genre.Genrename, g.Bookid, g.Ownerid);
 
                 var AuthorBooksTask = qryAuthorsAndBooks.AsNoTracking().ToListAsync();
+
+                var GenresAndBooksTask = qryGenresAndBooks.AsNoTracking().ToListAsync();
 
                 //We only need to load the Lists member if Listid is other than 0, indicating this is
                 //a books-on-list view.
@@ -192,35 +191,26 @@ public static class BIRLBooksView
                 else
                 {
                     //We have a list specified.  Load the Lists member.
+
                     var qryListsAndBooks = from l in context.Bookslistslinks
                                             .Include(lists => lists.List)
-                                            .Where(l => l.Ownerid.Equals(tempBooks[0].Ownerid) && l.Listid.Equals(Listid))
+                                            .Where(l => l.Ownerid.Equals(books[0].Ownerid) && l.Listid.Equals(Listid))
                                            select new ListBooks(l.Bookid, l.Listid, l.Rank, l.List.Listname, l.Ownerid);
 
                     ListsAndBooksTask = qryListsAndBooks.AsNoTracking().ToListAsync();
                 }
 
-                var GenresAndBooksTask = qryGenresAndBooks.AsNoTracking().ToListAsync();
-
                 Task.WaitAll(AuthorBooksTask, ListsAndBooksTask, GenresAndBooksTask);
 
-                int b = 0;
-
-                foreach (var book in tempBooks)
+                for (int i = 0; i < books.Length; i++)
                 {
-                    var newBook = new BookEx(book)
-                    {
-                        Authors = AuthorBooksTask.Result.Where(b => b.BookId.Equals(book.Bookid))
-                                        .OrderBy(a => a.AuthorName).ToList(),
+                    books[i].Authors = AuthorBooksTask.Result.Where(b => b.Owner.Equals(books[i].Ownerid) && b.BookId.Equals(books[i].Bookid))
+                                        .OrderBy(a => a.AuthorName).ToList();
 
-                        Lists = ListsAndBooksTask.Result.Where(l => l.BookId.Equals(book.Bookid))
-                                        .ToList(),
+                    books[i].Genres = GenresAndBooksTask.Result.Where(b => b.Owner.Equals(books[i].Ownerid) && b.BookId.Equals(books[i].Bookid))
+                                     .OrderBy(g => g.GenreName).ToList();
 
-                        Genres = GenresAndBooksTask.Result.Where(b => b.BookId.Equals(book.Bookid))
-                                        .OrderBy(g => g.GenreName).ToList()
-                    };
-
-                    books[b++] = newBook;
+                    books[i].List = ListsAndBooksTask.Result.Where(l => l.BookId.Equals(books[i].Bookid)).FirstOrDefault();
                 }
             }
         }
@@ -717,8 +707,6 @@ public partial class BooksModel : BasePageModel
 
                 foreach (var book in books)
                 {
-                    book.Lists.Clear();
-
                     book.Lists = theLists.Where(l => l.BookId.Equals(book.Bookid)).ToList();
                 }
             }
@@ -1063,8 +1051,8 @@ public partial class BooksModel : BasePageModel
                 {
                     books = sortOrder switch //If it was the Rank column header...
                     {
-                        ColSort.Rank_Asc_Sort => books.OrderBy(r => r.Lists[0].Rank).ThenBy(a => a.AuthorsConcat).ThenBy(p => p.Firstpublished).ToArray(),
-                        ColSort.Rank_Desc_Sort => books.OrderByDescending(r => r.Lists[0].Rank).ThenBy(a => a.AuthorsConcat).ThenBy(p => p.Firstpublished).ToArray(),
+                        ColSort.Rank_Asc_Sort => books.OrderBy(r => r.List.Rank).ThenBy(a => a.AuthorsConcat).ThenBy(p => p.Firstpublished).ToArray(),
+                        ColSort.Rank_Desc_Sort => books.OrderByDescending(r => r.List.Rank).ThenBy(a => a.AuthorsConcat).ThenBy(p => p.Firstpublished).ToArray(),
                         _ => books //Other column sorting handled earlier
                     };
                 }

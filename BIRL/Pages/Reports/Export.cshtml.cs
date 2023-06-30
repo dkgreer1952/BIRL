@@ -1159,11 +1159,10 @@ public class ExportModel : BasePageModel
             try
             {
                 OracleParameter[] theParam = {
-                    new(":OwnerId", $"{DataOwner}"),
-                    new(":Sort", $"{Sort}")
+                    new(":OwnerId", $"{DataOwner}")
                 };
 
-                books = await BIRLBooksView.GetBooks("select * from birl_titlesandauthors where OwnerId = :OwnerId order by :Sort", _context, theParam);
+                books = await BIRLBooksView.GetBooks($"select * from birl_titlesandauthors where OwnerId = :OwnerId order by {Sort}", _context, theParam);
 
                 IQueryable<ListBooks> qryLists = from l in _context.Bookslistslinks
                             .Include(lists => lists.List)
@@ -1174,8 +1173,6 @@ public class ExportModel : BasePageModel
 
                 foreach (var book in books)
                 {
-                    book.Lists.Clear();
-
                     book.Lists = theLists.Where(l => l.BookId.Equals(book.Bookid)).ToList();
                 }
             }
