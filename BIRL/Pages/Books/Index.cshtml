@@ -38,8 +38,7 @@
         thead th {
             vertical-align: bottom;
         }
-
-
+        
         .book_headers {
             width: 100%;
             table-layout: fixed;
@@ -157,10 +156,18 @@
             }
         }
 
+        [data-bs-theme=dark] .fixed {
+            background: var(--bs-body-bg);
+        }
+
+        [data-bs-theme=light] .fixed {
+            background: var(--bg-theme);
+        }
+
     </style>
 }
 
-<div class="fixed-headers w-100">
+<div class="fixed-headers">
     <div class="clearfix">
         <div class="float-end">
             <form method="post" id="formSearch">
