@@ -140,13 +140,12 @@
         .scroll-area {
             position: relative;
             top: 6.2rem;
+            z-index: 1;
         }
 
         @@media (min-width: 576px) {
             .scroll-area {
-                position: relative;
                 top: 6.8rem;
-                z-index: 1;
             }
         }
 
@@ -154,14 +153,6 @@
             .scroll-area {
                 top: 6.5rem;
             }
-        }
-
-        [data-bs-theme=dark] .fixed {
-            background: var(--bs-body-bg);
-        }
-
-        [data-bs-theme=light] .fixed {
-            background: var(--bg-theme);
         }
 
     </style>
