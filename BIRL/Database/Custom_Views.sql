@@ -1,7 +1,7 @@
-prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Monday, February 13, 2023
+prompt PL/SQL Developer Export User Objects for user BIRL@PDBDEV2
+prompt Created by keith on Monday, July 3, 2023
 set define off
-spool Custom_Views.log
+spool KathysViews.log
 
 prompt
 prompt Creating view ACQUIRED_BY_YEAR
@@ -31,9 +31,8 @@ NBA,NM,NP,NPR,NRBN,NYT,OBCL,OCLCTN,OLCB,OMRCN,OMRHF,OMRPWN,ONETH,OTHER,OTSBC,PP,
 TG,TGAR,TGOBN,"TIME",TNLRP,TNO,UTLC,WOB
 from
 (
-
 Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+t.read, t.firstpublished, t.published, t.isbn, t.comments, dbms_lob.substr(t.description,500) as description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
    From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
@@ -138,6 +137,19 @@ grant select on BOOKS_WITHOUT_GENRE to KATHY;
 
 
 prompt
+prompt Creating view DUPLICATE_AUTHORS
+prompt ===============================
+prompt
+CREATE OR REPLACE FORCE VIEW DUPLICATE_AUTHORS AS
+select "AUTHORID","AUTHORNAME","MODDATE" from authors a
+WHERE a.authorname IN (SELECT authorname FROM authors
+                GROUP BY authorname,ownerid HAVING count(authorname) > 1)
+And a.ownerid='kathy'
+  order by authorname;
+grant select on DUPLICATE_AUTHORS to KATHY;
+
+
+prompt
 prompt Creating view DUPLICATE_ISBN
 prompt ============================
 prompt
@@ -151,6 +163,22 @@ from birl_books
     )
 order by isbn,authorname, title;
 grant select on DUPLICATE_ISBN to KATHY;
+
+
+prompt
+prompt Creating view DUPLICATE_ISBN_REPORT
+prompt ===================================
+prompt
+create or replace force view duplicate_isbn_report as
+select bookid, title, authorname, isbn, OwnerId
+from birl_books
+    where isbn in
+    (
+        select isbn from books
+        group by isbn, OwnerId having count(isbn) > 1
+    )
+order by isbn,authorname, title;
+grant select on DUPLICATE_ISBN_REPORT to KATHY;
 
 
 prompt
@@ -362,7 +390,7 @@ from
 (
 /*use the following for filtering*/
 Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+t.read, t.firstpublished, t.published, t.isbn, t.comments,  dbms_lob.substr(t.description,500) as description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
    From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
@@ -397,7 +425,7 @@ BBC
  from
 (
 Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+t.read, t.firstpublished, t.published, t.isbn, t.comments,  dbms_lob.substr(t.description,500) as description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
    From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
@@ -425,7 +453,7 @@ BN,BNC
  from
 (
 Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+t.read, t.firstpublished, t.published, t.isbn, t.comments, dbms_lob.substr(t.description,500) as description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
    From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
@@ -455,7 +483,7 @@ BTCTW
  from
 (
 Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+t.read, t.firstpublished, t.published, t.isbn, t.comments,  dbms_lob.substr(t.description,500) as description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
    From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
@@ -483,7 +511,7 @@ ELP,EML,EMLO
  from
 (
 Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+t.read, t.firstpublished, t.published, t.isbn, t.comments, dbms_lob.substr(t.description,500) as description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
    From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
@@ -514,7 +542,7 @@ from
 (
 /*use the following for filtering*/
 Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+t.read, t.firstpublished, t.published, t.isbn, t.comments,  dbms_lob.substr(t.description,500) as description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
    From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
@@ -546,7 +574,7 @@ MBP
  from
 (
 Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+t.read, t.firstpublished, t.published, t.isbn, t.comments, dbms_lob.substr(t.description,500) as description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
    From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
@@ -574,7 +602,7 @@ NBA
  from
 (
 Select t.BOOKID, t.TITLE, t.authorname, t.genre, t.edition, t.hardcover, t.paperback, t.kindle, t.nook, t.acquired,
-t.read, t.firstpublished, t.published, t.isbn, t.comments, t.description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
+t.read, t.firstpublished, t.published, t.isbn, t.comments,  dbms_lob.substr(t.description,500) as description, t.createdate, t.moddate, t.NumLists, t.Age, t.OwnerId,
 (select listname from lists where listid=BOOKSLISTSLINK.LISTID and ownerid='kathy') as listid,
 decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK.RANK)) as onlist
    From BIRL_TITLESANDAUTHORS t, BOOKSLISTSLINK
