@@ -1,0 +1,40 @@
+﻿@page
+@model BIRL.Pages.Reports.BooksAndListsModel
+@{
+    ViewData["Title"] = "Books and Lists";
+}
+<h3 class="text-center">@ViewData["Title"]</h3>
+
+<table class="table table-sm table-striped">
+    @foreach (var book in Model.books)
+    {
+        <tr>
+            <td>@book.BookId</td>
+            <td>@book.Title</td>
+            <td>@book.AuthorName</td>
+            <td>@book.NumLists</td>
+            <td>@Html.DisplayFor(item => book.Book_Moddate)</td>
+            <td>
+                @if (book.Book_List.Count > 0)
+                {
+                    <table>
+                        <tr>
+                            <th>Name</th>
+                            <th>Rank</th>
+                            <th>ModDate</th>
+                        </tr>
+                        @foreach (var list in book.Book_List)
+                        {
+                            <tr>
+                                <td>@list.ListName</td>
+                            <td>@list.Rank</td>
+                            <td>@Html.DisplayFor(item => list.ModDate)</td>
+                           
+                        </tr>
+                    }
+                </table>
+                }
+            </td>
+        </tr>
+    }
+</table>
