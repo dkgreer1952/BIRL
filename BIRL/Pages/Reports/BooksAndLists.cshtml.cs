@@ -25,6 +25,9 @@ namespace BIRL.Pages.Reports
         public decimal? NumLists { get; set; }
 
         [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
+        public DateTime? Book_CreateDate { get; set; }
+
+        [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
         public DateTime? Book_Moddate { get; set; }
         public List<BookList> Book_List { get; set; } = new();
 
@@ -37,11 +40,17 @@ namespace BIRL.Pages.Reports
 
         public List<BooksAndLists> books;
 
+        [BindProperty (SupportsGet = true)]
+        public DateTime? CreateDate { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public DateTime? ModDate { get; set; }
+
         public void OnGet()
         {
+
             IQueryable<BooksAndLists> qryBooks = from b in _context.BirlTitlesandauthors
                                                  orderby b.Moddate descending
-                                                 where b.Moddate >= DateTime.Now.AddDays(-30)
                                                  select new BooksAndLists
                                                  {
                                                      BookId = b.Bookid,
@@ -49,8 +58,24 @@ namespace BIRL.Pages.Reports
                                                      Title = b.Title,
                                                      AuthorName = b.Authorname,
                                                      NumLists = b.Numlists,
+                                                     Book_CreateDate = b.Createdate,
                                                      Book_Moddate = b.Moddate
                                                  };
+
+            if(CreateDate.HasValue)
+            {
+                DateTime createDate =  new (CreateDate.Value.Year, CreateDate.Value.Month, CreateDate.Value.Day);
+                qryBooks = qryBooks.Where(b => b.Book_CreateDate >= createDate && b.Book_CreateDate < createDate.AddDays(1));
+            }
+            else if(ModDate.HasValue)
+            {
+                DateTime modDate = new(ModDate.Value.Year, ModDate.Value.Month, ModDate.Value.Day);
+                qryBooks = qryBooks.Where(b => b.Book_Moddate >= modDate && b.Book_Moddate < modDate.AddDays(1));
+            }
+            else
+            {
+                qryBooks = qryBooks.Where(b => b.Book_Moddate >= DateTime.Now.AddDays(-30));
+            }
 
             IQueryable<Bookslistslink> qryLists = from lnk in _context.Bookslistslinks.Include(l => l.List)
                                                   select lnk;
@@ -66,7 +91,7 @@ namespace BIRL.Pages.Reports
 
             foreach (var book in books)
             {
-                foreach (var list in lists.Where(l => l.Bookid == book.BookId).ToList())
+                foreach (var list in lists.Where(l => l.Bookid == book.BookId && l.Createdate == book.Book_Moddate).ToList())
                 {
                     book.Book_List.Add(new BookList
                     {
