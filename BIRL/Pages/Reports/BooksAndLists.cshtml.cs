@@ -10,7 +10,7 @@ namespace BIRL.Pages.Reports
         public int? Rank { get; set; }
 
         [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
-        public DateTime? ModDate { get; set; }
+        public DateTime? CreateDate { get; set; }
     }
     public class BooksAndLists
     {
@@ -91,14 +91,15 @@ namespace BIRL.Pages.Reports
 
             foreach (var book in books)
             {
-                foreach (var list in lists.Where(l => l.Bookid == book.BookId && l.Createdate == book.Book_Moddate).ToList())
+                foreach (var list in lists.Where(l => l.Bookid == book.BookId && 
+                (l.Createdate == book.Book_CreateDate || l.Createdate == book.Book_Moddate)).ToList())
                 {
                     book.Book_List.Add(new BookList
                     {
                         ListId = list.Listid,
                         ListName = list.List.Listname,
                         Rank = list.Rank,
-                        ModDate = list.Moddate
+                        CreateDate = list.Createdate
                     });
                 }
             }
