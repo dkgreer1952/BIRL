@@ -7,7 +7,6 @@ using NPOI.XSSF.UserModel;
 using System.Collections;
 using NPOI.HSSF.UserModel;
 using Oracle.ManagedDataAccess.Client;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace BIRL.Pages.Reports;
 

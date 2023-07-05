@@ -8,9 +8,6 @@ using BIRL.Pages.Reports;
 using System.Text.Json;
 using BIRL_Lib;
 using Oracle.ManagedDataAccess.Client;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using NPOI.POIFS.Storage;
-using NPOI.OpenXmlFormats.Dml.Diagram;
 
 namespace BIRL.Pages.Books;
 

@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-
-namespace BIRL.Areas.Identity.Pages
+﻿namespace BIRL.Areas.Identity.Pages
 {
     public static class SeedUserData
     {

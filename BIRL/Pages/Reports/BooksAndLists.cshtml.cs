@@ -1,8 +1,5 @@
 using BIRL.Models;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel.DataAnnotations;
-using System.Security.Cryptography.X509Certificates;
 
 namespace BIRL.Pages.Reports
 {
@@ -22,6 +19,7 @@ namespace BIRL.Pages.Reports
         }
 
         public int BookId { get; set; }
+        public string OwnerId { get; set; }
         public string Title { get; set; }
         public string AuthorName { get; set; }
         public decimal? NumLists { get; set; }
@@ -37,43 +35,40 @@ namespace BIRL.Pages.Reports
         {
         }
 
-        public List<BooksAndLists> books = new();
+        public List<BooksAndLists> books;
 
         public void OnGet()
         {
-            IQueryable<BirlTitlesandauthor> qryBooks = from b in _context.BirlTitlesandauthors
-                                                       orderby b.Moddate descending
-                                                       where b.Moddate >= DateTime.Now.AddDays(-30)
-                           select b;
+            IQueryable<BooksAndLists> qryBooks = from b in _context.BirlTitlesandauthors
+                                                 orderby b.Moddate descending
+                                                 where b.Moddate >= DateTime.Now.AddDays(-30)
+                                                 select new BooksAndLists
+                                                 {
+                                                     BookId = b.Bookid,
+                                                     OwnerId = b.Ownerid,
+                                                     Title = b.Title,
+                                                     AuthorName = b.Authorname,
+                                                     NumLists = b.Numlists,
+                                                     Book_Moddate = b.Moddate
+                                                 };
 
             IQueryable<Bookslistslink> qryLists = from lnk in _context.Bookslistslinks.Include(l => l.List)
-                           select lnk;
+                                                  select lnk;
 
             if (DataOwner != "All")
             {
-                qryBooks = qryBooks.Where(b => b.Ownerid == DataOwner);
+                qryBooks = qryBooks.Where(b => b.OwnerId == DataOwner);
                 qryLists = qryLists.Where(l => l.Ownerid == DataOwner);
             }
 
-            var lists = qryLists.ToList();
+            List<Bookslistslink> lists = qryLists.ToList();
+            books = qryBooks.ToList();
 
-
-            foreach (var book in qryBooks)
+            foreach (var book in books)
             {
-                BooksAndLists item = new()
+                foreach (var list in lists.Where(l => l.Bookid == book.BookId).ToList())
                 {
-                    BookId = book.Bookid,
-                    Title = book.Title,
-                    AuthorName = book.Authorname,
-                    NumLists = book.Numlists,
-                    Book_Moddate = book.Moddate
-                };
-
-                books.Add(item);
-
-                foreach(var list in lists.Where(l => l.Bookid == item.BookId).ToList())
-                {
-                    item.Book_List.Add(new BookList
+                    book.Book_List.Add(new BookList
                     {
                         ListId = list.Listid,
                         ListName = list.List.Listname,
