@@ -7,6 +7,8 @@ using NPOI.XSSF.UserModel;
 using System.Collections;
 using NPOI.HSSF.UserModel;
 using Oracle.ManagedDataAccess.Client;
+using BIRL.Pages.Authors;
+using BIRL.Pages.Booklists;
 
 namespace BIRL.Pages.Reports;
 
@@ -968,6 +970,143 @@ public static class Export
         MemoryStream memory = new(Encoding.Unicode.GetBytes(returnXml.InnerXml));
 
         return memory;
+    }
+    public static MemoryStream ExportExcel(AuthorItem[] authors, string Header, string user = "BIRL")
+    {
+        if (authors is null || authors.Length == 0)
+        {
+            //Nothing to export
+            return null;
+        }
+
+        //Build and return an Excel spreadsheet
+        XSSFWorkbook workbook = new();
+        var xmlProps = workbook.GetProperties();
+        var underlyingProps = xmlProps.ExtendedProperties.GetUnderlyingProperties();
+        underlyingProps.Application = "BIRL";
+        var coreProps = xmlProps.CoreProperties;
+        coreProps.Creator = user;
+
+        ICreationHelper helper = workbook.GetCreationHelper();
+
+        MemoryStream memory = new();
+
+        workbook.Write(memory);  //memory stream is closed by the Write
+
+        //So, we must create a new stream for output or else an exception will be thrown
+        MemoryStream outstream = new(memory.ToArray());
+        memory.Dispose();
+
+        return outstream;
+
+    }
+    public static MemoryStream ExportExcel(ListReport[] booklists, string Header, string user = "BIRL")
+    {
+        if (booklists is null || booklists.Length == 0)
+        {
+            //Nothing to export
+            return null;
+        }
+
+        //Build and return an Excel spreadsheet
+        XSSFWorkbook workbook = new();
+        var xmlProps = workbook.GetProperties();
+        var underlyingProps = xmlProps.ExtendedProperties.GetUnderlyingProperties();
+        underlyingProps.Application = "BIRL";
+        var coreProps = xmlProps.CoreProperties;
+        coreProps.Creator = user;
+
+        ICreationHelper helper = workbook.GetCreationHelper();
+
+        ISheet excelSheet = workbook.CreateSheet("Book Lists");
+
+        ICellStyle VertStyle = workbook.CreateCellStyle();
+        VertStyle.VerticalAlignment = VerticalAlignment.Top;
+
+        ICellStyle rightStyle = workbook.CreateCellStyle();
+        rightStyle.Alignment = HorizontalAlignment.Right;
+        rightStyle.VerticalAlignment = VerticalAlignment.Top;
+
+        ICellStyle WrapStyle = workbook.CreateCellStyle();
+        WrapStyle.WrapText = true;
+        WrapStyle.VerticalAlignment = VerticalAlignment.Top;
+
+        excelSheet.SetColumnWidth(0, 10 * 256);
+        excelSheet.SetColumnWidth(1, 20 * 256);
+        excelSheet.SetColumnWidth(2, 50 * 256);
+        excelSheet.SetColumnWidth(3, 10 * 256);
+
+        ICell cell;
+
+        IRow HeaderRow = excelSheet.CreateRow(0);
+
+        cell = HeaderRow.CreateCell(0);
+        cell.SetCellValue("ID");
+        cell.CellStyle = rightStyle;
+
+        cell = HeaderRow.CreateCell(1);
+        cell.SetCellValue("Name");
+
+        cell = HeaderRow.CreateCell(2);
+        cell.SetCellValue("Description");
+
+        cell = HeaderRow.CreateCell(3);
+        cell.SetCellValue("Books");
+        cell.CellStyle = rightStyle;
+
+        excelSheet.CreateFreezePane(1, 1);
+
+        int r = 1;
+
+        foreach (var item in booklists)
+        {
+            IRow row = excelSheet.CreateRow(r);
+
+            ICell ListIDCell = row.CreateCell(0);
+            ListIDCell.SetCellValue(item.ListId);
+
+            ICell ListNameCell = row.CreateCell(1);
+            ListNameCell.SetCellValue(item.ListName);
+            ListNameCell.CellStyle = VertStyle;
+
+            ICell DescriptionCell = row.CreateCell(2);
+            DescriptionCell.SetCellValue(item.Description);
+            DescriptionCell.CellStyle = VertStyle;
+
+            ICell BooksCell = row.CreateCell(3);
+            BooksCell.SetCellValue((int)item.NumBooks);
+            BooksCell.CellStyle = rightStyle;
+
+            r++;
+        }
+
+        excelSheet.Header.Center = "&\"Arial Black,Regular\"&12" + (string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&"));
+        excelSheet.Footer.Center = $"Page {HeaderFooter.Page} of {HeaderFooter.NumPages}";
+        excelSheet.Footer.Right = DateTime.Now.ToString("g");
+
+        excelSheet.PrintSetup.Landscape = false; //Must be set before RepeatingRows
+        excelSheet.RepeatingRows = new NPOI.SS.Util.CellRangeAddress(0, 0, 0, 3);
+
+        excelSheet.SetMargin(MarginType.LeftMargin, 0.25);
+        excelSheet.SetMargin(MarginType.RightMargin, 0.25);
+        excelSheet.SetMargin(MarginType.TopMargin, 0.75);
+        excelSheet.SetMargin(MarginType.BottomMargin, 0.75);
+
+        var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
+        printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
+
+
+
+        MemoryStream memory = new();
+
+        workbook.Write(memory);  //memory stream is closed by the Write
+
+        //So, we must create a new stream for output or else an exception will be thrown
+        MemoryStream outstream = new(memory.ToArray());
+        memory.Dispose();
+
+        return outstream;
+
     }
 }
 
