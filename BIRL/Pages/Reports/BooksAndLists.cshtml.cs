@@ -64,13 +64,11 @@ namespace BIRL.Pages.Reports
 
             if(CreateDate.HasValue)
             {
-                DateTime createDate =  new (CreateDate.Value.Year, CreateDate.Value.Month, CreateDate.Value.Day);
-                qryBooks = qryBooks.Where(b => b.Book_CreateDate >= createDate && b.Book_CreateDate < createDate.AddDays(1));
+                qryBooks = qryBooks.Where(b => b.Book_CreateDate.Value.Date == CreateDate.Value.Date);
             }
             else if(ModDate.HasValue)
             {
-                DateTime modDate = new(ModDate.Value.Year, ModDate.Value.Month, ModDate.Value.Day);
-                qryBooks = qryBooks.Where(b => b.Book_Moddate >= modDate && b.Book_Moddate < modDate.AddDays(1));
+                qryBooks = qryBooks.Where(b => b.Book_Moddate.Value.Date == ModDate.Value.Date);
             }
             else
             {
@@ -91,8 +89,9 @@ namespace BIRL.Pages.Reports
 
             foreach (var book in books)
             {
-                foreach (var list in lists.Where(l => l.Bookid == book.BookId && 
-                (l.Createdate == book.Book_CreateDate || l.Createdate == book.Book_Moddate)).ToList())
+                foreach (var list in lists
+                    .Where(l => l.Bookid == book.BookId &&  (l.Createdate == book.Book_CreateDate || l.Createdate == book.Book_Moddate))
+                    .OrderBy(l => l.Createdate).ToList())
                 {
                     book.Book_List.Add(new BookList
                     {

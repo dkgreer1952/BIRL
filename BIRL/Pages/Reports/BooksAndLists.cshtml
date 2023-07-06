@@ -7,7 +7,7 @@
 @section styles {
     <style>
         .books-lists-container {
-            --thewidth: 65em;
+            --thewidth: 60em;
             max-width: var(--thewidth);
             width: 100%;
             margin-left: auto;
@@ -46,11 +46,11 @@
             }
 
                 .books-lists td:nth-child(1), .books-lists th:nth-child(1) {
-                    width: 5%;
+                    width: 2%;
                 }
 
                 .books-lists td:nth-child(2), .books-lists th:nth-child(2) {
-                    width: 5%;
+                    width: 8%;
                 }
 
                 .books-lists td:nth-child(3), .books-lists th:nth-child(3) {
@@ -58,15 +58,15 @@
                 }
 
                 .books-lists td:nth-child(4), .books-lists th:nth-child(4) {
-                    width: 5%;
+                    width: 4%;
                 }
 
                 .books-lists td:nth-child(5), .books-lists th:nth-child(5) {
-                    width: 5%;
+                    width: 4%;
                 }
 
                 .books-lists td:nth-child(6), .books-lists th:nth-child(6) {
-                    width: 5%;
+                    width: 7%;
                 }
 
     </style>
@@ -74,7 +74,8 @@
 
 <div class="books-lists-container">
     <div class="fixed-headers">
-        <h3 class="text-center">@ViewData["Title"]</h3>
+        <h3 class="text-center text-primary">Books and Recently Added Lists<sup class="text-info" role="tooltip" style="cursor:help;" 
+            title="Lists shown were added either at book creation or most recent edit">?</sup></h3>
 
         @{
             var dBook = new Dictionary<string, string>
@@ -94,7 +95,7 @@
                 <th class="hide-sm">Author(s)</th>
                 <th class="hide-sm">CreateDate</th>
                 <th class="hide-sm">ModDate</th>
-                <th>Lists</th>
+                <th class="text-center">Lists</th>
             </tr>
         </table>
     </div>
@@ -119,7 +120,9 @@
                     <td>
                         @foreach (var list in book.Book_List)
                         {
-                            <span class="d-block">@list.ListName</span>
+                            <div>
+                                @list.ListName<span class="float-end">@Html.DisplayFor(item => list.CreateDate)</span>
+                            </div>
                         }
                     </td>
                 </tr>
