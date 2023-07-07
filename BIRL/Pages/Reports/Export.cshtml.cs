@@ -987,7 +987,101 @@ public static class Export
         var coreProps = xmlProps.CoreProperties;
         coreProps.Creator = user;
 
-        ICreationHelper helper = workbook.GetCreationHelper();
+        ISheet excelSheet = workbook.CreateSheet("Authors");
+
+        ICellStyle VertStyle = workbook.CreateCellStyle();
+        VertStyle.VerticalAlignment = VerticalAlignment.Top;
+
+        ICellStyle rightStyle = workbook.CreateCellStyle();
+        rightStyle.Alignment = HorizontalAlignment.Right;
+        rightStyle.VerticalAlignment = VerticalAlignment.Top;
+
+        ICellStyle WrapStyle = workbook.CreateCellStyle();
+        WrapStyle.WrapText = true;
+        WrapStyle.VerticalAlignment = VerticalAlignment.Top;
+
+        excelSheet.SetColumnWidth(0, 10 * 256);
+        excelSheet.SetColumnWidth(1, 30 * 256);
+        excelSheet.SetColumnWidth(2, 10 * 256);
+        excelSheet.SetColumnWidth(3, 10 * 256);
+        excelSheet.SetColumnWidth(4, 7 * 256);
+        excelSheet.SetColumnWidth(5, 50 * 256);
+
+        ICell cell;
+
+        IRow HeaderRow = excelSheet.CreateRow(0);
+
+        cell = HeaderRow.CreateCell(0);
+        cell.SetCellValue("ID");
+        cell.CellStyle = rightStyle;
+
+        cell = HeaderRow.CreateCell(1);
+        cell.SetCellValue("Name");
+
+        cell = HeaderRow.CreateCell(2);
+        cell.SetCellValue("Born");
+
+        cell = HeaderRow.CreateCell(3);
+        cell.SetCellValue("Died");
+
+        cell = HeaderRow.CreateCell(4);
+        cell.SetCellValue("Books");
+        cell.CellStyle = rightStyle;
+
+        cell = HeaderRow.CreateCell(5);
+        cell.SetCellValue("Description");
+
+        excelSheet.CreateFreezePane(1, 1);
+
+        int r = 1;
+
+        foreach (var item in authors)
+        {
+            IRow row = excelSheet.CreateRow(r);
+
+            ICell IDCell = row.CreateCell(0);
+            IDCell.SetCellValue(item.AuthorId);
+            IDCell.CellStyle = rightStyle;
+
+            ICell NameCell = row.CreateCell(1);
+            NameCell.SetCellValue(item.AuthorName);
+            NameCell.CellStyle = VertStyle;
+
+            ICell BornCell = row.CreateCell(2);
+            BornCell.SetCellValue(item.Born);
+            BornCell.CellStyle = VertStyle;
+
+            ICell DiedCell = row.CreateCell(3);
+            DiedCell.SetCellValue(item.Died);
+            DiedCell.CellStyle = VertStyle;
+
+            ICell BooksCell = row.CreateCell(4);
+            BooksCell.SetCellValue(item.NumBooks);
+            BooksCell.CellStyle = rightStyle;
+
+            ICell DescriptionCell = row.CreateCell(5);
+            DescriptionCell.SetCellValue(item.Description);
+            DescriptionCell.CellStyle = WrapStyle;
+
+            r++;
+        }
+
+        excelSheet.Header.Center = "&\"Arial Black,Regular\"&12" + (string.IsNullOrEmpty(Header) ? "Books" : Header.Replace("&", "&&"));
+        excelSheet.Footer.Center = $"Page {HeaderFooter.Page} of {HeaderFooter.NumPages}";
+        excelSheet.Footer.Right = DateTime.Now.ToString("g");
+
+        excelSheet.PrintSetup.Landscape = true; //Must be set before RepeatingRows
+        excelSheet.RepeatingRows = new NPOI.SS.Util.CellRangeAddress(0, 0, 0, 3);
+
+        excelSheet.SetMargin(MarginType.LeftMargin, 0.25);
+        excelSheet.SetMargin(MarginType.RightMargin, 0.25);
+        excelSheet.SetMargin(MarginType.TopMargin, 0.75);
+        excelSheet.SetMargin(MarginType.BottomMargin, 0.75);
+
+        var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
+        printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
+
+        workbook.SetPrintArea(0, 0, 5, 0, r); 
 
         MemoryStream memory = new();
 
@@ -1016,8 +1110,6 @@ public static class Export
         var coreProps = xmlProps.CoreProperties;
         coreProps.Creator = user;
 
-        ICreationHelper helper = workbook.GetCreationHelper();
-
         ISheet excelSheet = workbook.CreateSheet("Book Lists");
 
         ICellStyle VertStyle = workbook.CreateCellStyle();
@@ -1035,6 +1127,7 @@ public static class Export
         excelSheet.SetColumnWidth(1, 20 * 256);
         excelSheet.SetColumnWidth(2, 50 * 256);
         excelSheet.SetColumnWidth(3, 10 * 256);
+        excelSheet.SetColumnWidth(4, 50 * 256);
 
         ICell cell;
 
@@ -1054,6 +1147,9 @@ public static class Export
         cell.SetCellValue("Books");
         cell.CellStyle = rightStyle;
 
+        cell = HeaderRow.CreateCell(4);
+        cell.SetCellValue("Url");
+
         excelSheet.CreateFreezePane(1, 1);
 
         int r = 1;
@@ -1064,6 +1160,7 @@ public static class Export
 
             ICell ListIDCell = row.CreateCell(0);
             ListIDCell.SetCellValue(item.ListId);
+            ListIDCell.CellStyle = rightStyle;
 
             ICell ListNameCell = row.CreateCell(1);
             ListNameCell.SetCellValue(item.ListName);
@@ -1076,6 +1173,10 @@ public static class Export
             ICell BooksCell = row.CreateCell(3);
             BooksCell.SetCellValue((int)item.NumBooks);
             BooksCell.CellStyle = rightStyle;
+
+            ICell UrlCell = row.CreateCell(4);
+            UrlCell.SetCellValue(item.ListUrl);
+            UrlCell.CellStyle = VertStyle;
 
             r++;
         }
@@ -1095,7 +1196,7 @@ public static class Export
         var printSetup = (XSSFPrintSetup)excelSheet.PrintSetup;
         printSetup.PageOrder = PageOrder.OVER_THEN_DOWN;
 
-
+        workbook.SetPrintArea(0, 0, 3, 0, r); //Do not print the Url in column 4
 
         MemoryStream memory = new();
 
