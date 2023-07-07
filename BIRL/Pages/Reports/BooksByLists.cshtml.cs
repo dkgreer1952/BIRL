@@ -42,6 +42,9 @@ public class BooksByListsModel : BasePageModel
 
     [BindProperty(SupportsGet = true)]
     public int? MaxLists { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public bool FetchAll { get; set; }
     public string BookIDSort { get; set; } = ColSort.BookID_Asc_Sort;
     public string TitleSort { get; set; } = ColSort.Title_Asc_Sort;
     public string AuthorSort { get; set; } = ColSort.Author_Asc_Sort;
@@ -57,7 +60,6 @@ public class BooksByListsModel : BasePageModel
 
     public BooksByListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
-        //MinLists = _settings.ListsToReport;
     }
     public async Task<IActionResult> OnGetAsync()
     {
@@ -69,6 +71,11 @@ public class BooksByListsModel : BasePageModel
         if (!DataOwner.Equals("All"))
         {
             qryReport = qryReport.Where(o => o.Ownerid.Equals(DataOwner));
+        }
+
+        if (!FetchAll)
+        {
+            qryReport = qryReport.Take(_settings.FetchSize);
         }
 
         //Filtering
@@ -155,11 +162,13 @@ public class BooksByListsModel : BasePageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
+        FetchAll = true;
         return await OnGetAsync();
     }
 
     public async Task<IActionResult> OnPostExportAsync()
     {
+        FetchAll = true;
         await OnGetAsync(); //Get the data
 
         return File(Export.ExportExcel(Items, _context, "Books by Lists", User.Identity.Name),
