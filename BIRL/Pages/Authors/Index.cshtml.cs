@@ -66,17 +66,12 @@ public partial class AuthorsModel : BasePageModel
     public bool chkRefs { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public int MinBooks { get; set; }
+    public int? MinBooks { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public int MaxBooks { get; set; }
+    public int? MaxBooks { get; set; }
 
     public AuthorItem[] authors;
-
-    public async Task<IActionResult> OnPostAsync()
-    {
-        return await OnGetAsync();
-    }
 
     [GeneratedRegex(
     @"(\[(\d)+\]|\[[a-z]\]|\[\s*\bcitation\s+\bneeded\b\s*\])         # Find all references
@@ -115,12 +110,12 @@ public partial class AuthorsModel : BasePageModel
             qryAuthors = qryAuthors.Where(s => s.AuthorName.Contains(Search));
         }
 
-        if (MinBooks > 0)
+        if (MinBooks.HasValue)
         {
             qryAuthors = qryAuthors.Where(a => a.NumBooks >= MinBooks);
         }
 
-        if (MaxBooks > 0 && MaxBooks >= MinBooks)
+        if (MaxBooks.HasValue)
         {
             qryAuthors = qryAuthors.Where(a => a.NumBooks <= MaxBooks);
         }
@@ -185,9 +180,15 @@ public partial class AuthorsModel : BasePageModel
 
         return Page();
     }
+    public async Task<IActionResult> OnPostAsync()
+    {
+        chkAll = true;
+        return await OnGetAsync();
+    }
 
     public async Task<IActionResult> OnPostExportAsync()
     {
+
         //Build and return an Excel spreadsheet
 
         if (DataOwner.Equals("All"))
@@ -197,11 +198,13 @@ public partial class AuthorsModel : BasePageModel
         }
         else
         {
+            chkAll = true;
+
             await OnGetAsync();
 
             string header = "Authors";
 
-            return File(Export.ExportExcel(authors,  header, User.Identity.Name),
+            return File(Export.ExportExcel(authors, header, User.Identity.Name),
                 Export.MIMETypes.Spreadsheet,
                 $"{header}.xlsx");
 
