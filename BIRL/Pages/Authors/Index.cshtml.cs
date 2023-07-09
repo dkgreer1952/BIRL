@@ -32,7 +32,7 @@ public partial class AuthorsModel : BasePageModel
         NumBooksSort = ColSort.NumBooks_Desc_Sort;
     }
 
-    public int NumAuthors { get; set; }
+    #region Properties
 
     static public class ColSort
     {
@@ -47,6 +47,7 @@ public partial class AuthorsModel : BasePageModel
         public const string NumBooks_Asc_Sort = "NumBooks_Asc_Sort";
         public const string NumBooks_Desc_Sort = "NumBooks_Desc_Sort";
     }
+    public int NumAuthors { get; set; }
     public string AuthorIDSort { get; set; }
     public string AuthorSort { get; set; }
     public string BornSort { get; set; }
@@ -60,7 +61,7 @@ public partial class AuthorsModel : BasePageModel
     public string Search { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public bool chkAll { get; set; }
+    public bool FetchAll { get; set; }
 
     [BindProperty(SupportsGet = true)]
     public bool chkRefs { get; set; }
@@ -82,6 +83,8 @@ public partial class AuthorsModel : BasePageModel
         RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace, "en-US"
     )]
     private static partial Regex RegexReferences();
+
+    #endregion
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -165,7 +168,7 @@ public partial class AuthorsModel : BasePageModel
             AuthorList = (await qryAuthors.Where(a => a.Description != null).ToListAsync())
                 .FindAll(a => RegexReferences().Matches(a.Description).Count > 0);
         }
-        else if (chkAll)
+        else if (FetchAll)
         {
             AuthorList = await qryAuthors.ToListAsync();
         }
@@ -182,10 +185,9 @@ public partial class AuthorsModel : BasePageModel
     }
     public async Task<IActionResult> OnPostAsync()
     {
-        chkAll = true;
+        FetchAll = true;
         return await OnGetAsync();
     }
-
     public async Task<IActionResult> OnPostExportAsync()
     {
 
@@ -198,7 +200,7 @@ public partial class AuthorsModel : BasePageModel
         }
         else
         {
-            chkAll = true;
+            FetchAll = true;
 
             await OnGetAsync();
 
