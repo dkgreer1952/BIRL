@@ -514,11 +514,14 @@ table caption {
     white-space: nowrap;
 }
 
-.checkbox-lg .form-check-input {
-    top: .8rem;
-    transform: scale(1.4);
-    margin-right: 0.7rem;
+.checkbox-lg {
+    margin-top: 5px;
 }
+
+    .checkbox-lg .form-check-input {
+        transform: scale(1.4);
+        margin-right: 0.7rem;
+    }
 
 .ExcelButton {
     height: 24px;

@@ -67,6 +67,9 @@ public partial class AuthorsModel : BasePageModel
     public bool chkRefs { get; set; }
 
     [BindProperty(SupportsGet = true)]
+    public bool chkNoDescription { get; set; }
+
+    [BindProperty(SupportsGet = true)]
     public int? MinBooks { get; set; }
 
     [BindProperty(SupportsGet = true)]
@@ -170,6 +173,11 @@ public partial class AuthorsModel : BasePageModel
         }
         else if (FetchAll)
         {
+            if(chkNoDescription)
+            {
+                qryAuthors = qryAuthors.Where(a => a.Description == null);
+            }
+
             AuthorList = await qryAuthors.ToListAsync();
         }
         else

@@ -1,4 +1,4 @@
-﻿@page 
+﻿@page
 @using System.Text;
 @model BIRL.Pages.Authors.AuthorsModel
 @{
@@ -65,15 +65,19 @@
                     width: 48%;
                 }
 
-                .authors td:nth-child(6), .authors th:nth-child(6) {
-                    width: 8%;
-                    text-align: right;
-                }
+            .authors td:nth-child(5) {
+                white-space: pre-line;
+            }
 
-                .authors td:nth-child(7), .authors th:nth-child(7) {
-                    width: 3%;
-                    text-align: right;
-                }
+            .authors td:nth-child(6), .authors th:nth-child(6) {
+                width: 8%;
+                text-align: right;
+            }
+
+            .authors td:nth-child(7), .authors th:nth-child(7) {
+                width: 3%;
+                text-align: right;
+            }
 
         #tbl .btn-primary {
             color: var(--bs-btn-color);
@@ -107,6 +111,12 @@
                             <label class="form-check-label" asp-for="chkRefs">Refs Only</label>
                         </div>
                     </td>
+                    <td class="hide-lg">
+                        <div class='form-check form-switch form-check-inline checkbox-lg' title="Show only authors without a description">
+                            <input class="form-check-input" role="switch" type="checkbox" asp-for="chkNoDescription" />
+                            <label class="form-check-label" asp-for="chkNoDescription">No Description</label>
+                        </div>
+                    </td>
                     <td class="hide-sm">
                         <div class="d-inline">
                             Books
@@ -137,6 +147,7 @@
                 {"sortOrder", ""},
                 {"FetchAll", Model.FetchAll.ToString()},
                 {"chkRefs", Model.chkRefs.ToString()},
+                {"chkNoDescription", Model.chkNoDescription.ToString()},
                 {"MinBooks", Model.MinBooks.ToString()},
                 {"MaxBooks", Model.MaxBooks.ToString()},
                 {"Search", Model.Search}

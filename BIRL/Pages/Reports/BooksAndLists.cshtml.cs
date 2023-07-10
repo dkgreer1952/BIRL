@@ -46,6 +46,9 @@ namespace BIRL.Pages.Reports
         [BindProperty(SupportsGet = true)]
         public DateTime? ModDate { get; set; }
 
+        [BindProperty(SupportsGet = true)]
+        public bool chkAllLists { get; set; }
+
         public void OnGet()
         {
 
@@ -62,11 +65,11 @@ namespace BIRL.Pages.Reports
                                                      Book_Moddate = b.Moddate
                                                  };
 
-            if(CreateDate.HasValue)
+            if (CreateDate.HasValue)
             {
                 qryBooks = qryBooks.Where(b => b.Book_CreateDate.Value.Date == CreateDate.Value.Date);
             }
-            else if(ModDate.HasValue)
+            else if (ModDate.HasValue)
             {
                 qryBooks = qryBooks.Where(b => b.Book_Moddate.Value.Date == ModDate.Value.Date);
             }
@@ -89,9 +92,24 @@ namespace BIRL.Pages.Reports
 
             foreach (var book in books)
             {
-                foreach (var list in lists
-                    .Where(l => l.Bookid == book.BookId &&  (l.Createdate == book.Book_CreateDate || l.Createdate == book.Book_Moddate))
-                    .OrderBy(l => l.Createdate).ToList())
+                List<Bookslistslink> BookLists;
+
+                if (!chkAllLists)
+                {
+                    BookLists = lists
+                        .Where(l => l.Bookid == book.BookId && (l.Createdate == book.Book_CreateDate || l.Createdate == book.Book_Moddate))
+                        .OrderBy(l => l.Createdate)
+                        .ToList();
+                }
+                else
+                {
+                    BookLists = lists
+                        .Where(l => l.Bookid == book.BookId)
+                        .OrderBy(l => l.Createdate)
+                        .ToList();
+                }
+
+                foreach (var list in BookLists)
                 {
                     book.Book_List.Add(new BookList
                     {
@@ -102,6 +120,10 @@ namespace BIRL.Pages.Reports
                     });
                 }
             }
+        }
+        public void OnPost()
+        {
+            OnGet();
         }
     }
 }
