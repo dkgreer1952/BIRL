@@ -7,6 +7,7 @@ namespace BIRL.Pages.Reports
     {
         public int ListId { get; set; }
         public string ListName { get; set; }
+        public string Description { get; set; }
         public int? Rank { get; set; }
 
         [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
@@ -98,14 +99,14 @@ namespace BIRL.Pages.Reports
                 {
                     BookLists = lists
                         .Where(l => l.Bookid == book.BookId && (book.Book_Moddate - l.Createdate).Value.Days <= 30)
-                        .OrderBy(l => l.Createdate)
+                        .OrderByDescending(l => l.Createdate)
                         .ToList();
                 }
                 else
                 {
                     BookLists = lists
                         .Where(l => l.Bookid == book.BookId)
-                        .OrderBy(l => l.Createdate)
+                        .OrderByDescending(l => l.Createdate)
                         .ToList();
                 }
 
@@ -115,6 +116,7 @@ namespace BIRL.Pages.Reports
                     {
                         ListId = list.Listid,
                         ListName = list.List.Listname,
+                        Description = list.List.Description,
                         Rank = list.Rank,
                         CreateDate = list.Createdate
                     });
