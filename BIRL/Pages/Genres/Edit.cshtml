@@ -7,7 +7,7 @@
 }
 <partial name="_BasePagePartial" />
 
-<div style="max-width:400px;" class="center">
+<div style="max-width:450px;" class="center">
     <div class="clearfix">
         <span style="font-size: smaller; white-space:nowrap; float: right; margin-right:5px;">
             Created: @Model.genre?.Createdate?.ToString("g")<br />Modified: @Model.genre?.Moddate?.ToString("g")
@@ -15,13 +15,13 @@
     </div>
     <form method="post">
         <input hidden type="checkbox" asp-for="IsDirty" checked="@Model.IsDirty" />
-        <div class="row">
+        <div class="row row-cols-auto">
             @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
             {
                 <div class="col">
-                    <div class="form-floating mb-1">
-                        <input asp-for="genre.Ownerid" readonly="readonly" style="width:200px;" class="@elementclass text-body-secondary" />
-                        <label asp-for="genre.Ownerid" class="@labelclass"></label>
+                    <div class="mb-1">
+                        <label asp-for="genre.Ownerid" class="@labelclass me-1"></label>
+                        <input asp-for="genre.Ownerid" readonly="readonly" style="width:200px;" class="d-inline form-control-plaintext" />
                     </div>
                 </div>
             }
@@ -30,9 +30,9 @@
                 <input type="hidden" asp-for="genre.Ownerid" />
             }
             <div class="col">
-                <div class="form-floating mb-1">
-                    <input asp-for="genre.Genreid" readonly="readonly" oninput="setDirty();" style="width:100px;" class="@elementclass" />
-                    <label asp-for="genre.Genreid" class="@labelclass"></label>
+                <div class="mb-1">
+                    <label asp-for="genre.Genreid" class="@labelclass me-1"></label>
+                    <input asp-for="genre.Genreid" readonly="readonly" oninput="setDirty();" style="width:100px;" class="d-inline form-control-plaintext" />
                 </div>
             </div>
         </div>
