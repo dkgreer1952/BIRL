@@ -37,10 +37,18 @@
     <EmbeddedResource Remove="wwwroot\lib\bootstrap\scss\**" />
     <None Remove="wwwroot\lib\bootstrap\scss\**" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="libman.json" />
+  </ItemGroup>
  
   <ItemGroup>
     <Folder Include="Areas\Identity\Pages\Admin\" />
     <Folder Include="wwwroot\Public\" />
+  </ItemGroup>
+ 
+  <ItemGroup>
+    <None Include="libman.json" />
   </ItemGroup>
 
   <ItemGroup>
