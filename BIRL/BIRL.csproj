@@ -39,6 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="bundleconfig.json" />
     <Content Remove="libman.json" />
   </ItemGroup>
  
@@ -48,6 +49,9 @@
   </ItemGroup>
  
   <ItemGroup>
+    <None Include="bundleconfig.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
     <None Include="libman.json" />
   </ItemGroup>
 
@@ -72,9 +76,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Update="bundleconfig.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </Content>
     <Content Update="C:\Users\keith.HOME\.nuget\packages\dotnetcore.npoi\1.2.3\contentFiles\any\netstandard2.0\NOTICE.TXT">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
