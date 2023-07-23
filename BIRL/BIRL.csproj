@@ -41,6 +41,10 @@
   <ItemGroup>
     <Content Remove="bundleconfig.json" />
     <Content Remove="libman.json" />
+    <Content Remove="wwwroot\css\cerulean.css" />
+    <Content Remove="wwwroot\css\pulse.css" />
+    <Content Remove="wwwroot\css\sandstone.css" />
+    <Content Remove="wwwroot\css\spacelab.css" />
   </ItemGroup>
  
   <ItemGroup>
@@ -53,6 +57,12 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
     <None Include="libman.json" />
+    <None Include="wwwroot\css\cerulean.css" />
+    <None Include="wwwroot\css\pulse.css">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+    <None Include="wwwroot\css\sandstone.css" />
+    <None Include="wwwroot\css\spacelab.css" />
   </ItemGroup>
 
   <ItemGroup>
@@ -79,9 +89,13 @@
     <Content Update="C:\Users\keith.HOME\.nuget\packages\dotnetcore.npoi\1.2.3\contentFiles\any\netstandard2.0\NOTICE.TXT">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
-    <Content Update="wwwroot\css\pulse.css">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
   </ItemGroup>
 
   <ItemGroup>
