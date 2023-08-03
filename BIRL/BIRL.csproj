@@ -45,6 +45,21 @@
     <Content Remove="wwwroot\css\pulse.css" />
     <Content Remove="wwwroot\css\sandstone.css" />
     <Content Remove="wwwroot\css\spacelab.css" />
+    <Content Remove="wwwroot\lib\bootstrap\css\bootstrap-grid.css.map" />
+    <Content Remove="wwwroot\lib\bootstrap\css\bootstrap-grid.min.css.map" />
+    <Content Remove="wwwroot\lib\bootstrap\css\bootstrap-grid.rtl.css.map" />
+    <Content Remove="wwwroot\lib\bootstrap\css\bootstrap-reboot.css.map" />
+    <Content Remove="wwwroot\lib\bootstrap\css\bootstrap-reboot.rtl.css.map" />
+    <Content Remove="wwwroot\lib\bootstrap\css\bootstrap-utilities.css.map" />
+    <Content Remove="wwwroot\lib\bootstrap\css\bootstrap.css.map" />
+    <Content Remove="wwwroot\lib\bootstrap\css\bootstrap.min.css.map" />
+    <Content Remove="wwwroot\lib\bootstrap\css\bootstrap.rtl.css.map" />
+    <Content Remove="wwwroot\lib\bootstrap\js\bootstrap.bundle.js.map" />
+    <Content Remove="wwwroot\lib\bootstrap\js\bootstrap.bundle.min.js.map" />
+    <Content Remove="wwwroot\lib\bootstrap\js\bootstrap.esm.js.map" />
+    <Content Remove="wwwroot\lib\bootstrap\js\bootstrap.esm.min.js.map" />
+    <Content Remove="wwwroot\lib\bootstrap\js\bootstrap.js.map" />
+    <Content Remove="wwwroot\lib\bootstrap\js\bootstrap.min.js.map" />
   </ItemGroup>
  
   <ItemGroup>
@@ -63,6 +78,21 @@
     </None>
     <None Include="wwwroot\css\sandstone.css" />
     <None Include="wwwroot\css\spacelab.css" />
+    <None Include="wwwroot\lib\bootstrap\css\bootstrap-grid.css.map" />
+    <None Include="wwwroot\lib\bootstrap\css\bootstrap-grid.min.css.map" />
+    <None Include="wwwroot\lib\bootstrap\css\bootstrap-grid.rtl.css.map" />
+    <None Include="wwwroot\lib\bootstrap\css\bootstrap-reboot.css.map" />
+    <None Include="wwwroot\lib\bootstrap\css\bootstrap-reboot.rtl.css.map" />
+    <None Include="wwwroot\lib\bootstrap\css\bootstrap-utilities.css.map" />
+    <None Include="wwwroot\lib\bootstrap\css\bootstrap.css.map" />
+    <None Include="wwwroot\lib\bootstrap\css\bootstrap.min.css.map" />
+    <None Include="wwwroot\lib\bootstrap\css\bootstrap.rtl.css.map" />
+    <None Include="wwwroot\lib\bootstrap\js\bootstrap.bundle.js.map" />
+    <None Include="wwwroot\lib\bootstrap\js\bootstrap.bundle.min.js.map" />
+    <None Include="wwwroot\lib\bootstrap\js\bootstrap.esm.js.map" />
+    <None Include="wwwroot\lib\bootstrap\js\bootstrap.esm.min.js.map" />
+    <None Include="wwwroot\lib\bootstrap\js\bootstrap.js.map" />
+    <None Include="wwwroot\lib\bootstrap\js\bootstrap.min.js.map" />
   </ItemGroup>
 
   <ItemGroup>

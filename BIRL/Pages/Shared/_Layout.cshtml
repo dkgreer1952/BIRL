@@ -130,8 +130,8 @@
 
     <script>
         $(document).ready(function() {
-            var pos = "-" + $('.fixed-headers').height() - 10;
-            $('.footer').css("bottom", pos);
+            var pos = ($('.fixed-headers').height());
+            $('.footer').css("bottom", -pos);
         });
     </script>
 
