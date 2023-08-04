@@ -473,12 +473,8 @@
 
         var bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
 
-        $(document).ready(function () {
-            $('[data-bs-toggle="tooltip"]').tooltip();
-        });
-
         $(function () {
-            $('[data-bs-toggle="popover"]').popover()
+            $('[data-bs-toggle="tooltip"]').tooltip();
         });
 
         bcDataChanged.onmessage = (messageEvent) => {

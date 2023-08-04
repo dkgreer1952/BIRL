@@ -129,12 +129,11 @@
     </environment>
 
     <script>
-        $(document).ready(function() {
+        $(function () {
             var pos = ($('.fixed-headers').height());
             $('.footer').css("bottom", -pos);
         });
     </script>
-
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -10,7 +10,7 @@
 @section Scripts {
     <script>
         var bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
-        $(document).ready(function () {
+        $(function () {
             bcDataChanged.postMessage({ type: '@Item', action: '@Action' });
 
             setTimeout(function () { self.close(); }, 1000);
