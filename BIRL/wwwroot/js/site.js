@@ -50,6 +50,7 @@ function saveTheme(theme) {
     else if (theme == 'system') {
         localStorage.removeItem('Theme');
     }
+
     setTheme(getTheme());
 };
 
