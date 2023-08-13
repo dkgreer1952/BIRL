@@ -16,7 +16,7 @@ public class IndexModel : BasePageModel
 
     public string ReadPercentage;
 
-    public DateTime dtRecentActivity;
+    public DateTime? dtRecentActivity;
 
     public string Environment { get; set; }
     public string Version { get; set; }
@@ -56,7 +56,7 @@ public class IndexModel : BasePageModel
                     .OrderByDescending(b => b.Moddate)
                     .FirstOrDefault() is Book book)
                 {
-                    dtRecentActivity = book.Moddate.Value;
+                    dtRecentActivity = book.Moddate;
                 }
             }
             else
