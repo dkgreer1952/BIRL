@@ -1,13 +1,13 @@
+using BIRL.Pages.Reports;
+using BIRL_Lib;
+using Oracle.ManagedDataAccess.Client;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Data.Common;
 using System.Diagnostics;
 using System.Text;
-using System.Text.RegularExpressions;
-using BIRL.Pages.Reports;
 using System.Text.Json;
-using BIRL_Lib;
-using Oracle.ManagedDataAccess.Client;
+using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Books;
 
@@ -818,7 +818,12 @@ public partial class BooksModel : BasePageModel
 
                     Query.cmdParams.Add(new($":search_{i}", searchBuilder.ToString().Trim()));
 
-                    sbFilter.Append($"\n\tinstr(title, :search_{i}) > 0 or instr(authorname, :search_{i}) > 0");
+                    sbFilter.Append($"\n\tinstr(title, :search_{i}) > 0 " +
+                        $"\n\tor instr(authorname, :search_{i}) > 0" +
+                        $"\n\tor instr(bookid, :search_{i}) > 0" +
+                        $"\n\tor instr(genre, :search_{i}) > 0" +
+                        $"\n\tor instr(acquired, :search_{i}) > 0" +
+                        $"\n\tor instr(firstpublished, :search_{i}) > 0");
                     i++;
                 }
 
