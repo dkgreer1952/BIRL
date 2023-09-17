@@ -3,7 +3,6 @@ public class EditModel : BaseAuthorsPageModel
 {
     public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
-        Mode = "Edit";
     }
 
     public async Task<IActionResult> OnGetAsync(int AuthorId, string OwnerId)

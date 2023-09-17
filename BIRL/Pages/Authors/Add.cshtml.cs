@@ -3,7 +3,6 @@ public class AddModel : BaseAuthorsPageModel
 {
     public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
-        Mode = "Add";
     }
 
     public void OnGet()
@@ -20,7 +19,7 @@ public class AddModel : BaseAuthorsPageModel
         }
 
         var qryAuthors = from a in _context.Authors
-                         where a.Authorname.Equals(Author.Authorname) && 
+                         where a.Authorname.Equals(Author.Authorname) &&
                          a.Ownerid.Equals(Author.Ownerid)
                          select a;
 
