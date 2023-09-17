@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
-using BIRL_Lib;
-using System.ComponentModel.DataAnnotations;
+﻿using BIRL_Lib;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Pages.Books;
 
@@ -84,7 +84,6 @@ public partial class BaseBooksPageModel : BasePageModel
     public List<Author> AssignedAuthors { get; set; }
     public List<Booklist> AssignedLists { get; set; }
     public List<string> NewAuthors { get; set; }
-    public string Mode { get; set; }
 
     [DateValidator]
     [Display(Name = "Acquired")]

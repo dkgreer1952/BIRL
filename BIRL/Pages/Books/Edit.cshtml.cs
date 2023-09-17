@@ -5,10 +5,9 @@ namespace BIRL.Pages.Books;
 
 public class EditModel : BaseBooksPageModel
 {
-    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookService  bookService)
+    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookService bookService)
         : base(context, configuration, authorizationService, bookService)
     {
-        Mode = "Edit";
     }
 
 

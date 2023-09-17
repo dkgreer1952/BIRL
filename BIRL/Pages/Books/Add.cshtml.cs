@@ -12,7 +12,6 @@ public class AddModel : BaseBooksPageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        Mode = "Add";
 
         Book.Ownerid = ConfigOwner;
 
