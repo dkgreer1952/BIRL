@@ -155,7 +155,7 @@
             }
         }
 
-   </style>
+    </style>
 }
 
 <div class="fixed-headers d-print-none">
@@ -191,11 +191,11 @@
         @{
             if (!string.IsNullOrEmpty(Model.FilterDescription))
             {
-                    <span class="badge text-bg-info rounded-pill mt-1">@Model.FilterDescription</span>
+                <span class="badge text-bg-info rounded-pill mt-1">@Model.FilterDescription</span>
             }
             else
             {
-                    <span class="hide-sm">Filter: @Model.CurrentFilter.GroupName@Model.CurrentFilter.FilterName</span>
+                <span class="hide-sm">Filter: @Model.CurrentFilter.GroupName@Model.CurrentFilter.FilterName</span>
             }
         }
     </div>
@@ -330,12 +330,12 @@
 
                         EditTarget.Clear();
                         EditTarget.Append($"EditBookTab{book.Bookid.ToString()}");
-                            <tr>
-                                <td>
-                                    <a asp-page="./Edit" asp-all-route-data="dBook" target=@EditTarget.ToString() title="Edit">@book.Bookid</a>
-                                </td>
-                                <td>
-                                    @{
+                        <tr>
+                            <td>
+                                <a asp-page="./Edit" asp-all-route-data="dBook" target=@EditTarget.ToString() title="Edit">@book.Bookid</a>
+                            </td>
+                            <td>
+                                @{
                                     string lastName = string.Empty;
                                     if (book.Authors is not null && book.Authors.Count > 0)
                                     {
@@ -349,71 +349,71 @@
                                     }
                                     else
                                     {
-                                                <span class="link-span" onclick="GoodReads(`@book.Title`, `@lastName`);" title="Look up on Goodreads">@book.Title</span>
+                                        <span class="link-span" onclick="GoodReads(`@book.Title`, `@lastName`);" title="Look up on Goodreads">@book.Title</span>
                                     }
-                                    }
+                                }
 
-                                </td>
-                                <td>
-                                    @foreach (var author in book.Authors)
+                            </td>
+                            <td>
+                                @foreach (var author in book.Authors)
                                 {
                                     dBook["BookID"] = "";
                                     dBook["AuthorID"] = author.AuthorID.ToString();
                                     dBook["Genreid"] = "";
-                                        <div class="clearfix">
-                                            <span class="float-end" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia"><svg class="icon btn-wiki"><use href="#wiki"></use></svg></span>
-                                            <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books by this author">@author.AuthorName</a>
-                                        </div>
+                                    <div class="clearfix">
+                                        <span class="float-end" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia"><svg class="icon btn-wiki"><use href="#wiki"></use></svg></span>
+                                        <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books by this author">@author.AuthorName</a>
+                                    </div>
                                 }
-                                </td>
-                                <td class="hide-md">
-                                    @foreach (var genre in book.Genres)
+                            </td>
+                            <td class="hide-md">
+                                @foreach (var genre in book.Genres)
                                 {
                                     dBook["BookID"] = "";
                                     dBook["AuthorID"] = "";
                                     dBook["Genreid"] = genre.GenreID.ToString();
-                                        <div>
-                                            <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books with this genre">@genre.GenreName</a>
-                                        </div>
+                                    <div>
+                                        <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books with this genre">@genre.GenreName</a>
+                                    </div>
                                 }
-                                </td>
-                                <td class="hide-md">
-                                    @book.Firstpublished
-                                </td>
-                                <td class="hide-sm">
-                                    @book.Numlists
-                                </td>
-                                <td class="hide-md">
-                                    @book.Hardcover
-                                </td>
-                                <td class="hide-md">
-                                    @book.Paperback
-                                </td>
-                                <td class="hide-md">
-                                    @book.Kindle
-                                </td>
-                                <td class="hide-md">
-                                    @book.Nook
-                                </td>
-                                <td class="hide-sm">
-                                    @Html.DisplayFor(item => book.Acquired)
-                                </td>
-                                <td class="hide-md">
-                                    @Html.DisplayFor(item => book.Read)
-                                </td>
-                                <td class="@rankclass">
-                                    @if (book.List is not null && book.List.Rank != 0)
+                            </td>
+                            <td class="hide-md">
+                                @book.Firstpublished
+                            </td>
+                            <td class="hide-sm">
+                                @book.Numlists
+                            </td>
+                            <td class="hide-md">
+                                @book.Hardcover
+                            </td>
+                            <td class="hide-md">
+                                @book.Paperback
+                            </td>
+                            <td class="hide-md">
+                                @book.Kindle
+                            </td>
+                            <td class="hide-md">
+                                @book.Nook
+                            </td>
+                            <td class="hide-sm">
+                                @Html.DisplayFor(item => book.Acquired)
+                            </td>
+                            <td class="hide-md">
+                                @Html.DisplayFor(item => book.Read)
+                            </td>
+                            <td class="@rankclass">
+                                @if (book.List is not null && book.List.Rank != 0)
                                 {
-                                        @book.List.Rank
+                                    @book.List.Rank
                                 }
-                                </td>
-                                @{
+                            </td>
+                            @{
                                 dBook["BookID"] = book.Bookid.ToString();
                                 dBook["AuthorID"] = "";
                                 dBook["Genreid"] = "";
-                                }
-                                <td><a asp-page="./Delete" asp-all-route-data="dBook" target="_blank" title="Delete book"><svg class="icon"><use href="#trash"></use></svg></a></td>
-                            </tr>
+                            }
+                            <td><a asp-page="./Delete" asp-all-route-data="dBook" target="_blank" title="Delete book"><svg class="icon"><use href="#trash"></use></svg></a></td>
+                        </tr>
                     }
                 }
             }
@@ -434,9 +434,6 @@
             {"FilterId", "0"}
             };
             }
-            <div>
-                <button class="btn" asp-page-handler="Filter" asp-all-route-data="dFilter">None</button>
-            </div>
             <div class="accordion" id="accordionPanelsStayOpen">
                 @foreach (var group in Model.groupsFilters)
                 {
@@ -473,6 +470,14 @@
                     </div>
                 }
             </div>
+            <div>
+                @{
+                    dFilter["GroupId"] = "0";
+                    dFilter["FilterId"] = "0";
+                }
+                <span id="clearfilter" class=" btn text-danger fw-bold" role="button" onclick="ConfirmClear();">Clear Filter</span>
+                <button id="btnClear" class="d-none" asp-page-handler="Filter" asp-all-route-data="dFilter"></button>
+            </div>
         </form>
     </div>
 </div>
@@ -482,6 +487,7 @@
     <script>
 
         let bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
+        const confirm = 'Confirm: Clear Filter?';
 
         $(function () {
             $('[data-bs-toggle="tooltip"]').tooltip();
@@ -517,6 +523,16 @@
             alertTrigger.addEventListener('click', () => {
                 appendAlert(`@Model.Sql.Replace("\\", "\\\\")`, 'info')
             })
+        }
+
+        function ConfirmClear() {
+            if ($('#clearfilter').text() == confirm) {
+                $('#btnClear').click();
+            }
+            else {
+                $('#clearfilter').text(confirm);
+                setTimeout(function () { $('#clearfilter').text('Clear Filter'); }, 3000);
+            }
         }
 
     </script>

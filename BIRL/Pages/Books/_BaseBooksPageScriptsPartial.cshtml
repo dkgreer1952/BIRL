@@ -1,11 +1,11 @@
 ﻿<script>
-    let GoodReadsWindow,
-        bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
+    let GoodReadsWindow;
+    let bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
 
     function Refresh() {
         setLeaving();
         $('#btnRefresh').click();
-    }
+    };
 
     bcDataChanged.onmessage = (messageEvent) => {
         const data = messageEvent.data;
@@ -36,7 +36,7 @@
             $('#btnSearchISBN').prop('disabled', true);
         }
 
-    }
+    };
 
     function SearchISBN() {
         setLeaving();
@@ -73,7 +73,9 @@
     };
 
     function GoodReads(id, lastName) {
-        const url = 'https:////www.goodreads.com/search?utf8=%E2%9C%93&query=';
+
+        const url = 'https://www.google.com/search?q=';
+
         let Title = encodeURIComponent($('#' + id).val().replace('\n', ' ')),
             query;
 
@@ -84,6 +86,8 @@
             query = Title;
         }
 
+        query += ' goodreads';
+
     @* Reuse an existing window on GoodReads if open *@
         if (GoodReadsWindow == null || GoodReadsWindow.closed) {
             GoodReadsWindow = window.open(url + query);
@@ -92,6 +96,7 @@
             GoodReadsWindow.location = url + query;
             GoodReadsWindow.focus();
         }
+
         return false;
 
     };
