@@ -1,5 +1,5 @@
 ﻿<script>
-    let GoodReadsWindow;
+    let GoogleWindow;
     let bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
 
     function Refresh() {
@@ -46,7 +46,7 @@
             put a placeholder in the Title field to appease the Title Required client-side validation.
             The search should return the proper Title and replace the placeholder.
             *@
-            if ($('#Book_Title').val().trim() == '') {
+                if ($('#Book_Title').val().trim() == '') {
             $('#Book_Title').val('Searching for Title');
         };
     };
@@ -74,27 +74,28 @@
 
     function GoodReads(id, lastName) {
 
-        const url = 'https://www.google.com/search?q=';
+        const url = 'https:////www.google.com/search?q=';
 
-        let Title = encodeURIComponent($('#' + id).val().replace('\n', ' ')),
-            query;
+        let Title = encodeURIComponent($('#' + id).val().replace('\n', ' '));
+        let query;
 
         if (lastName != null && lastName.length > 0) {
-            query = Title + ` ` + lastName;
+            query = Title + `+` + lastName;
         }
         else {
             query = Title;
         }
 
-        query += ' goodreads';
+        query += '+goodreads';
 
-    @* Reuse an existing window on GoodReads if open *@
-        if (GoodReadsWindow == null || GoodReadsWindow.closed) {
-            GoodReadsWindow = window.open(url + query);
+        @* Reuse an existing window if open *@
+        if (GoogleWindow == null || GoogleWindow.closed) {
+            GoogleWindow = window.open(url + query);
         }
         else {
-            GoodReadsWindow.location = url + query;
-            GoodReadsWindow.focus();
+            @* This block will never be entered when targeting a Google url as Google returns a closed window *@
+            GoogleWindow.location = url + query;
+            GoogleWindow.focus();
         }
 
         return false;
