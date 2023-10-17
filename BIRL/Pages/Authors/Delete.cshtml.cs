@@ -29,18 +29,24 @@ public class DeleteModel : BasePageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        int authorId = Author.Authorid;
-
-        if ((Author = await _context.Authors.FindAsync(authorId, Author.Ownerid)) is not null)
+        try
         {
             _context.Authors.Remove(Author);
             await _context.SaveChangesAsync();
         }
-        else
+        catch (DbUpdateConcurrencyException exConcurrency)
         {
-            ReportError($"Author with ID: {authorId} was deleted by another process.");
+            ReportError($"Author with Id: {Author.Authorid} already deleted", exConcurrency.Message);
             return Page();
         }
+        catch (Exception ex)
+        {
+            ReportError(ex.Message, ex.StackTrace);
+
+            return Page();
+
+        }
+
 
         return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Author, Action = DataActions.Deleted });
     }
