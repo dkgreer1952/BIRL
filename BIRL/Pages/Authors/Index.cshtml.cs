@@ -25,11 +25,6 @@ public partial class AuthorsModel : BasePageModel
 {
     public AuthorsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
-        AuthorIDSort = ColSort.AuthorID_Desc_Sort;
-        AuthorSort = ColSort.Author_Asc_Sort;
-        BornSort = ColSort.Born_Asc_Sort;
-        DiedSort = ColSort.Died_Asc_Sort;
-        NumBooksSort = ColSort.NumBooks_Desc_Sort;
     }
 
     #region Properties
@@ -48,11 +43,11 @@ public partial class AuthorsModel : BasePageModel
         public const string NumBooks_Desc_Sort = "NumBooks_Desc_Sort";
     }
     public int NumAuthors { get; set; }
-    public string AuthorIDSort { get; set; }
-    public string AuthorSort { get; set; }
-    public string BornSort { get; set; }
-    public string DiedSort { get; set; }
-    public string NumBooksSort { get; set; }
+    public string AuthorIDSort { get; set; } = ColSort.AuthorID_Desc_Sort;
+    public string AuthorSort { get; set; } = ColSort.Author_Asc_Sort;
+    public string BornSort { get; set; } = ColSort.Born_Asc_Sort;
+    public string DiedSort { get; set; } = ColSort.Died_Asc_Sort;
+    public string NumBooksSort { get; set; } = ColSort.NumBooks_Desc_Sort;
 
     [BindProperty(SupportsGet = true)]
     public string sortOrder { get; set; }
@@ -173,7 +168,7 @@ public partial class AuthorsModel : BasePageModel
         }
         else if (FetchAll)
         {
-            if(chkNoDescription)
+            if (chkNoDescription)
             {
                 qryAuthors = qryAuthors.Where(a => a.Description == null);
             }
