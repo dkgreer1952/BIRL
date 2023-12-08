@@ -1,7 +1,9 @@
 namespace BIRL.Pages.Reports
 {
-    public class AuthorsWithoutBooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
+    public class AuthorsWithoutBooksModel : BasePageModel
     {
+        public AuthorsWithoutBooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
+
         public List<Author> Authors;
 
         public void OnGet()

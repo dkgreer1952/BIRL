@@ -3,8 +3,9 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Books;
 
-public class EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookService bookService) : BaseBooksPageModel(context, configuration, authorizationService, bookService)
+public class EditModel : BaseBooksPageModel
 {
+    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookService bookService) : base(context, configuration, authorizationService, bookService) { }
     public async Task<IActionResult> OnGetAsync(int BookID, string OwnerId)
     {
         if ((Book = await _context.Books.FindAsync(BookID, OwnerId)) is null)

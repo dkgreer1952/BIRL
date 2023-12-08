@@ -7,8 +7,9 @@ namespace BIRL.Pages.Reports
         Lists
     }
 
-    public class BooksWithoutModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
+    public class BooksWithoutModel : BasePageModel
     {
+        public BooksWithoutModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
         [BindProperty(SupportsGet = true)]
         public RefDataType refDataType { get; set; }
 

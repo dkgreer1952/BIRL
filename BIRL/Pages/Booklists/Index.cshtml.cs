@@ -1,4 +1,3 @@
-using BIRL.Models;
 using BIRL.Pages.Reports;
 
 namespace BIRL.Pages.Booklists;
@@ -13,8 +12,9 @@ public class ListReport
     public string OwnerId { get; set; }
 }
 
-public class IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
+public class IndexModel : BasePageModel
 {
+    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
     static public class ColSort
     {
         public const string ListId_Asc_Sort = "ListId_Asc_Sort";
@@ -43,16 +43,16 @@ public class IndexModel(BIRLContext context, IConfiguration configuration, IAuth
     {
         IQueryable<ListReport> qryListReport = from l in _context.Lists
                                     .Include(l => l.Bookslistslinks)
-                                    orderby l.Listname
-                                    select new ListReport
-                                    {
-                                        ListId = l.Listid,
-                                        ListName = l.Listname,
-                                        Description = l.Description,
-                                        ListUrl = l.Listurl,
-                                        OwnerId = l.Ownerid,
-                                        NumBooks = l.Bookslistslinks.Count
-                                    };
+                                               orderby l.Listname
+                                               select new ListReport
+                                               {
+                                                   ListId = l.Listid,
+                                                   ListName = l.Listname,
+                                                   Description = l.Description,
+                                                   ListUrl = l.Listurl,
+                                                   OwnerId = l.Ownerid,
+                                                   NumBooks = l.Bookslistslinks.Count
+                                               };
 
         if (!DataOwner.Equals("All"))
         {
@@ -61,7 +61,7 @@ public class IndexModel(BIRLContext context, IConfiguration configuration, IAuth
 
         if (!string.IsNullOrEmpty(sortOrder))
         {
-           
+
             //Toggle the column sort direction if the same column was clicked.  Set all others to asc sort.
 
             ListIdSort = sortOrder == ColSort.ListId_Asc_Sort ? ColSort.ListId_Desc_Sort : ColSort.ListId_Asc_Sort;
@@ -79,11 +79,11 @@ public class IndexModel(BIRLContext context, IConfiguration configuration, IAuth
                 ColSort.Description_Desc_Sort => qryListReport.OrderByDescending(l => l.Description),
                 ColSort.NumBooks_Asc_Sort => qryListReport.OrderBy(l => l.NumBooks),
                 ColSort.NumBooks_Desc_Sort => qryListReport.OrderByDescending(l => l.NumBooks),
-                _ =>  null //sortOrder parameter is invalid
+                _ => null //sortOrder parameter is invalid
             };
         }
 
-        if(qryListReport is null)
+        if (qryListReport is null)
         {
             return NotFound();
         }

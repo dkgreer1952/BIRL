@@ -5,8 +5,9 @@ namespace BIRL.Pages.Configuration;
 
 
 [BindProperties]
-public class OptionsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
+public class OptionsModel : BasePageModel
 {
+    public OptionsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
     public string FormOwner { get; set; }
     public bool chkDescriptions { get; set; }
     public bool chkQueries { get; set; }
@@ -37,10 +38,10 @@ public class OptionsModel(BIRLContext context, IConfiguration configuration, IAu
         chkBookCover = ShowBookCover is not null && ShowBookCover.ConfigValue == "X";
 
         var qryBanner = from o in _context.Options
-                                       where o.Configcategory.Equals("OPTION")
-                                       && o.ConfigKey.Equals("BANNER")
-                                       && o.Ownerid.Equals("ALL")
-                                       select o.ConfigValue;
+                        where o.Configcategory.Equals("OPTION")
+                        && o.ConfigKey.Equals("BANNER")
+                        && o.Ownerid.Equals("ALL")
+                        select o.ConfigValue;
 
         Banner = await qryBanner.FirstOrDefaultAsync();
 

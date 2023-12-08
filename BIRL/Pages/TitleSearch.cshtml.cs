@@ -15,12 +15,21 @@ public class SearchResult
 
 [AllowAnonymous]
 [BindProperties]
-public class TitleSearchModel(BIRLContext context,
-    IConfiguration configuration,
-    IAuthorizationService authorizationService,
-    IBookService bookService) : BasePageModel(context, configuration, authorizationService)
+public class TitleSearchModel : BasePageModel
 {
-    private readonly IBookService _bookService = bookService;
+    private readonly IBookService _bookService;
+
+    public TitleSearchModel(BIRLContext context,
+        IConfiguration configuration,
+        IAuthorizationService authorizationService,
+        IBookService bookService) : base(context, configuration, authorizationService)
+    {
+        TitleSort = ColSort.Title_Asc_Sort;
+        ISBNSort = ColSort.ISBN_Asc_Sort;
+        AuthorSort = ColSort.Author_Asc_Sort;
+        _bookService = bookService;
+    }
+
     static public class ColSort
     {
         public const string Title_Asc_Sort = "Title_Asc_Sort";

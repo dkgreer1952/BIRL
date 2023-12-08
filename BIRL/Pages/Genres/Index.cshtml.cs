@@ -9,8 +9,10 @@ public class GenreReport
     public int NumBooks { get; set; }
     public string OwnerId { get; set; }
 }
-public class IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
+public class IndexModel : BasePageModel
 {
+    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
+
     public int NumGenres;
 
     static public class ColSort
@@ -35,14 +37,14 @@ public class IndexModel(BIRLContext context, IConfiguration configuration, IAuth
     {
         IQueryable<GenreReport> qryGenreReport = from g in _context.Genres
                                                  .Include(g => g.Booksgenrelinks)
-                                              orderby g.Genrename, g.Ownerid
-                                              select new GenreReport
-                                              {
-                                                  GenreId = g.Genreid,
-                                                  GenreName = g.Genrename,
-                                                  OwnerId = g.Ownerid,
-                                                  NumBooks = g.Booksgenrelinks.Count
-                                              };
+                                                 orderby g.Genrename, g.Ownerid
+                                                 select new GenreReport
+                                                 {
+                                                     GenreId = g.Genreid,
+                                                     GenreName = g.Genrename,
+                                                     OwnerId = g.Ownerid,
+                                                     NumBooks = g.Booksgenrelinks.Count
+                                                 };
 
         if (!DataOwner.Equals("All"))
         {

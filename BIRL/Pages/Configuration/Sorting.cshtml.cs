@@ -3,8 +3,9 @@ using Oracle.ManagedDataAccess.Client;
 namespace BIRL.Pages.Configuration;
 
 [BindProperties]
-public class SortingModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
+public class SortingModel : BasePageModel
 {
+    public SortingModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
     public List<Sort> SortList { get; set; }
     public string FormOwner { get; set; }
     public async Task<IActionResult> OnGetAsync()
@@ -30,13 +31,13 @@ public class SortingModel(BIRLContext context, IConfiguration configuration, IAu
             //Update the column sort values
 
             IQueryable<Sort> qrySort = from s in _context.Sorts
-                          where s.Ownerid.Equals(FormOwner)
-                          orderby s.Colorder, s.Sortcol
-                          select s;
+                                       where s.Ownerid.Equals(FormOwner)
+                                       orderby s.Colorder, s.Sortcol
+                                       select s;
 
             foreach (var sort in SortList)
             {
-                if(qrySort.Where(s => s.Sortcol == sort.Sortcol).FirstOrDefault() is Sort dbSort)
+                if (qrySort.Where(s => s.Sortcol == sort.Sortcol).FirstOrDefault() is Sort dbSort)
                 {
                     dbSort.AscOrder = sort.AscOrder;
                     dbSort.DescOrder = sort.DescOrder;

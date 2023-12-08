@@ -40,9 +40,10 @@ public class FilterEx : Filter
 }
 
 [BindProperties]
-[RequestFormLimits(ValueCountLimit =5000)]
-public class FiltersModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
+[RequestFormLimits(ValueCountLimit = 5000)]
+public class FiltersModel : BasePageModel
 {
+    public FiltersModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
     public List<GroupEx> Groups { get; set; }
     public int nextGroupId { get; set; }
     public string FormOwner { get; set; }

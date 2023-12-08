@@ -1,4 +1,3 @@
-using BIRL.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Pages.Reports
@@ -33,11 +32,13 @@ namespace BIRL.Pages.Reports
         public List<BookList> Book_List { get; set; } = [];
 
     }
-    public class BooksAndListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
+    public class BooksAndListsModel : BasePageModel
     {
+        public BooksAndListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
+
         public List<BooksAndLists> books;
 
-        [BindProperty (SupportsGet = true)]
+        [BindProperty(SupportsGet = true)]
         public DateTime? CreateDate { get; set; }
 
         [BindProperty(SupportsGet = true)]
