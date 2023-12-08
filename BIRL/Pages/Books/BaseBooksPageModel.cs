@@ -27,16 +27,12 @@ public class Booklist
 }
 
 [BindProperties]
-public partial class BaseBooksPageModel : BasePageModel
+public partial class BaseBooksPageModel(BIRLContext context,
+    IConfiguration configuration,
+    IAuthorizationService authorizationService,
+    IBookService bookService) : BasePageModel(context, configuration, authorizationService)
 {
-    private readonly IBookService _bookService;
-    public BaseBooksPageModel(BIRLContext context,
-        IConfiguration configuration,
-        IAuthorizationService authorizationService,
-        IBookService bookService) : base(context, configuration, authorizationService)
-    {
-        _bookService = bookService;
-    }
+    private readonly IBookService _bookService = bookService;
 
     // The DateValidator implementation below is adequate for server-side validation at post
     // If client-side validation is desired, see

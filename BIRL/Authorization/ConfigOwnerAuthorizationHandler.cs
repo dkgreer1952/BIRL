@@ -28,7 +28,7 @@ public class ConfigOwnerAuthorizationHandler : AuthorizationHandler<OperationAut
             return Task.CompletedTask;
         }
 
-        if (resource.Ownerid == context.User.Identity.Name.ToUpper())
+        if (resource.Ownerid.Equals(context.User.Identity.Name, StringComparison.CurrentCultureIgnoreCase))
         {
             context.Succeed(requirement);
         }

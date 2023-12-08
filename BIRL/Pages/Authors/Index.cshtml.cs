@@ -21,12 +21,8 @@ public class AuthorItem
     public string Ownerid { get; set; }
     public int NumBooks { get; set; }
 }
-public partial class AuthorsModel : BasePageModel
+public partial class AuthorsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
 {
-    public AuthorsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
-    {
-    }
-
     #region Properties
 
     static public class ColSort
@@ -180,7 +176,7 @@ public partial class AuthorsModel : BasePageModel
             AuthorList = await qryAuthors.Take(_settings.FetchSize).ToListAsync();
         }
 
-        authors = AuthorList.ToArray();
+        authors = [.. AuthorList];
 
         NumAuthors = authors.Length;
 

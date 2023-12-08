@@ -9,7 +9,7 @@ public class GenreReport
     public int NumBooks { get; set; }
     public string OwnerId { get; set; }
 }
-public class IndexModel : BasePageModel
+public class IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
 {
     public int NumGenres;
 
@@ -21,10 +21,6 @@ public class IndexModel : BasePageModel
         public const string GenreName_Desc_Sort = "GenreName_Desc_Sort";
         public const string NumBooks_Asc_Sort = "NumBooks_Asc_Sort";
         public const string NumBooks_Desc_Sort = "NumBooks_Desc_Sort";
-    }
-
-    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
-    {
     }
 
     public string GenreIdSort { get; set; } = ColSort.GenreId_Asc_Sort;

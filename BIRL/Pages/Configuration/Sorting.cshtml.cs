@@ -3,12 +3,8 @@ using Oracle.ManagedDataAccess.Client;
 namespace BIRL.Pages.Configuration;
 
 [BindProperties]
-public class SortingModel : BasePageModel
+public class SortingModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
 {
-    public SortingModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
-        : base(context, configuration, authorizationService)
-    {
-    }
     public List<Sort> SortList { get; set; }
     public string FormOwner { get; set; }
     public async Task<IActionResult> OnGetAsync()

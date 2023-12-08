@@ -465,7 +465,7 @@ public partial class BooksModel : BasePageModel
     #endregion
     public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
     {
-        Query.cmdParams = new List<OracleParameter>();
+        Query.cmdParams = [];
     }
 
     private string GetSort(string Column, string Dir)
@@ -796,11 +796,14 @@ public partial class BooksModel : BasePageModel
             //Handle filtering
 
             //Fetch all the filters for this user to display in the slide-out menu
-            groupsFilters = _context.FilterGroups.AsNoTracking()
-                .Include(g => g.Filters.OrderBy(f => f.SortOrder).ThenBy(f => f.Description)).AsNoTracking()
-                .Where(g => g.Ownerid == OwnerId)
-                .OrderBy(g => g.SortOrder).ThenBy(g => g.GroupName)
-                .ToList();
+            groupsFilters =
+            [
+                .. _context.FilterGroups.AsNoTracking()
+                                .Include(g => g.Filters.OrderBy(f => f.SortOrder).ThenBy(f => f.Description)).AsNoTracking()
+                                .Where(g => g.Ownerid == OwnerId)
+                                .OrderBy(g => g.SortOrder).ThenBy(g => g.GroupName)
+,
+            ];
 
             //Check filter parameters in the following priority order...
             if (!string.IsNullOrEmpty(Search))
@@ -810,7 +813,7 @@ public partial class BooksModel : BasePageModel
 
                 Listid = 0;
 
-                char[] separators = new char[] { '|', ';' };
+                char[] separators = ['|', ';'];
                 string[] arFilters = Search.Split(separators, StringSplitOptions.TrimEntries);
 
                 //Build the filter syntax.
@@ -1085,7 +1088,7 @@ public partial class BooksModel : BasePageModel
 
             var stopWatch = Stopwatch.StartNew();
 
-            books = await BIRLBooksView.GetBooks(Sql, _context, Query.cmdParams.ToArray(), Listid);
+            books = await BIRLBooksView.GetBooks(Sql, _context, [.. Query.cmdParams], Listid);
 
             stopWatch.Stop();
 
@@ -1097,8 +1100,8 @@ public partial class BooksModel : BasePageModel
                 {
                     books = sortOrder switch //If it was the Rank column header...
                     {
-                        ColSort.Rank_Asc_Sort => books.OrderBy(r => r.List.Rank).ThenBy(a => a.AuthorsConcat).ThenBy(p => p.Firstpublished).ToArray(),
-                        ColSort.Rank_Desc_Sort => books.OrderByDescending(r => r.List.Rank).ThenBy(a => a.AuthorsConcat).ThenBy(p => p.Firstpublished).ToArray(),
+                        ColSort.Rank_Asc_Sort => [.. books.OrderBy(r => r.List.Rank).ThenBy(a => a.AuthorsConcat).ThenBy(p => p.Firstpublished)],
+                        ColSort.Rank_Desc_Sort => [.. books.OrderByDescending(r => r.List.Rank).ThenBy(a => a.AuthorsConcat).ThenBy(p => p.Firstpublished)],
                         _ => books //Other column sorting handled earlier
                     };
                 }

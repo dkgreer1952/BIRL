@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Authors;
 
-public partial class BaseAuthorsPageModel : BasePageModel
+public partial class BaseAuthorsPageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : BasePageModel(context, configuration, authorizationService)
 {
 
     [BindProperty(SupportsGet = true)]
@@ -29,10 +29,6 @@ public partial class BaseAuthorsPageModel : BasePageModel
         RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace, "en-US"
     )]
     private static partial Regex RegexReferences();
-
-    public BaseAuthorsPageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
-    {
-    }
 
     private void DeleteReferences()
     {

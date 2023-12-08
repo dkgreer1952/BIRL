@@ -1,11 +1,11 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Areas.Identity.Pages.Admin;
 
 [Authorize(Roles = Constants.AdministratorsRole)]
-public class AddUserModel : PageModel
+public class AddUserModel(UserManager<IdentityUser> userManager, BIRLContext context) : PageModel
 {
     [BindProperty(SupportsGet = true)]
     [Required]
@@ -51,13 +51,8 @@ public class AddUserModel : PageModel
     [BindProperty(SupportsGet = true)]
     public bool chkInManagers { get; set; }
 
-    private readonly UserManager<IdentityUser> _userManager;
-    private readonly BIRLContext _context;
-    public AddUserModel(UserManager<IdentityUser> userManager, BIRLContext context)
-    {
-        _userManager = userManager;
-        _context = context;
-    }
+    private readonly UserManager<IdentityUser> _userManager = userManager;
+    private readonly BIRLContext _context = context;
 
     public void OnGet()
     {
