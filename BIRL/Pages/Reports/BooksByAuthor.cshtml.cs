@@ -2,7 +2,6 @@ namespace BIRL.Pages.Reports;
 
 public class BooksByAuthorModel : BasePageModel
 {
-
     public BooksByAuthorModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
     static public class ColSort
     {

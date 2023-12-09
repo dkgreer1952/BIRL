@@ -20,6 +20,7 @@ public class DuplicateIsbnItem
 public class DuplicateISBNsModel : BasePageModel
 {
     public DuplicateISBNsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
+
     public List<DuplicateIsbnItem> Items;
 
     public async Task<IActionResult> OnGetAsync()

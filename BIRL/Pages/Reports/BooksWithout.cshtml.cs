@@ -1,39 +1,39 @@
-namespace BIRL.Pages.Reports
+namespace BIRL.Pages.Reports;
+
+public enum RefDataType
 {
-    public enum RefDataType
+    Authors,
+    Genres,
+    Lists
+}
+
+public class BooksWithoutModel : BasePageModel
+{
+    public BooksWithoutModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
+
+    [BindProperty(SupportsGet = true)]
+    public RefDataType refDataType { get; set; }
+
+    public List<Book> Books;
+
+    public async Task<IActionResult> OnGetAsync()
     {
-        Authors,
-        Genres,
-        Lists
-    }
+        IQueryable<Book> qry = from b in _context.Books.AsNoTracking()
+                               where b.Ownerid == DataOwner
+                               orderby b.Title
+                               select b;
 
-    public class BooksWithoutModel : BasePageModel
-    {
-        public BooksWithoutModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
-        [BindProperty(SupportsGet = true)]
-        public RefDataType refDataType { get; set; }
-
-        public List<Book> Books;
-
-        public async Task<IActionResult> OnGetAsync()
+        qry = refDataType switch
         {
-            IQueryable<Book> qry = from b in _context.Books.AsNoTracking()
-                                   where b.Ownerid == DataOwner
-                                   orderby b.Title
-                                   select b;
+            RefDataType.Authors => qry.Where(a => a.Booksauthorslinks.Count == 0),
+            RefDataType.Genres => qry.Where(g => g.Booksgenrelinks.Count == 0),
+            RefDataType.Lists => qry.Where(l => l.Bookslistslinks.Count == 0),
+            _ => throw new ArgumentException("Invalid type", nameof(refDataType))
+        };
 
-            qry = refDataType switch
-            {
-                RefDataType.Authors => qry.Where(a => a.Booksauthorslinks.Count == 0),
-                RefDataType.Genres => qry.Where(g => g.Booksgenrelinks.Count == 0),
-                RefDataType.Lists => qry.Where(l => l.Bookslistslinks.Count == 0),
-                _ => throw new ArgumentException("Invalid type", nameof(refDataType))
-            };
+        Books = await qry.ToListAsync();
 
-            Books = await qry.ToListAsync();
+        return Page();
 
-            return Page();
-
-        }
     }
 }
