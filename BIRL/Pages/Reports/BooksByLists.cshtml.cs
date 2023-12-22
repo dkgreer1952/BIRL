@@ -73,7 +73,17 @@ public class BooksByListsModel : BasePageModel
 
         if (!FetchAll)
         {
-            qryReport = qryReport.Take(_settings.FetchSize);
+            var qryMaxBooks = from o in _context.Options
+                              where o.Configcategory.Equals("OPTION")
+                              && o.ConfigKey.Equals("MaxBooks")
+                              && o.Ownerid.Equals(DataOwner)
+                              select o.ConfigValue;
+
+            if (int.TryParse(await qryMaxBooks.FirstOrDefaultAsync(), out int MaxBooks))
+            {
+                qryReport = qryReport.Take(MaxBooks);
+            }
+
         }
 
         //Filtering

@@ -12,6 +12,8 @@ public class OptionsModel : BasePageModel
     public bool chkDescriptions { get; set; }
     public bool chkQueries { get; set; }
     public bool chkBookCover { get; set; }
+    public int? MaxAuthorsFetch { get; set; }
+    public int? MaxBooksFetch { get; set; }
     public string Banner { get; set; }
 
     public async Task<IActionResult> OnGetAsync()
@@ -36,6 +38,28 @@ public class OptionsModel : BasePageModel
         var ShowBookCover = await qryOptions.Where(o => o.ConfigKey == "BOOKCOVER").FirstOrDefaultAsync();
 
         chkBookCover = ShowBookCover is not null && ShowBookCover.ConfigValue == "X";
+
+        var qryMaxAuthors = from o in _context.Options
+                            where o.Configcategory.Equals("OPTION")
+                            && o.ConfigKey.Equals("MaxAuthors")
+                            && o.Ownerid == FormOwner
+                            select o.ConfigValue;
+
+        if (int.TryParse(await qryMaxAuthors.FirstOrDefaultAsync(), out int MaxAuthors))
+        {
+            MaxAuthorsFetch = MaxAuthors;
+        }
+
+        var qryMaxBooks = from o in _context.Options
+                          where o.Configcategory.Equals("OPTION")
+                          && o.ConfigKey.Equals("MaxBooks")
+                          && o.Ownerid.Equals(FormOwner)
+                          select o.ConfigValue;
+
+        if (int.TryParse(await qryMaxBooks.FirstOrDefaultAsync(), out int MaxBooks))
+        {
+            MaxBooksFetch = MaxBooks;
+        }
 
         var qryBanner = from o in _context.Options
                         where o.Configcategory.Equals("OPTION")
@@ -66,7 +90,7 @@ public class OptionsModel : BasePageModel
             }
             else
             {
-                _context.Options.Add(new Option
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "DESCPOPUP",
@@ -81,7 +105,7 @@ public class OptionsModel : BasePageModel
             }
             else
             {
-                _context.Options.Add(new Option
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "QUERYPOPUP",
@@ -96,13 +120,44 @@ public class OptionsModel : BasePageModel
             }
             else
             {
-                _context.Options.Add(new Option
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "BOOKCOVER",
                     ConfigValue = chkBookCover ? "X" : null,
                     Ownerid = FormOwner
                 });
+            }
+
+            if (qryOptions.Where(o => o.ConfigKey == "MaxAuthors").FirstOrDefault() is Option MaxAuthors)
+            {
+                MaxAuthors.ConfigValue = MaxAuthorsFetch.ToString();
+            }
+            else
+            {
+                _context.Options.Add(new()
+                {
+                    Configcategory = "OPTION",
+                    ConfigKey = "MaxAuthors",
+                    ConfigValue = MaxAuthorsFetch.ToString(),
+                    Ownerid = FormOwner
+                });
+            }
+
+            if (qryOptions.Where(o => o.ConfigKey == "MaxBooks").FirstOrDefault() is Option MaxBooks)
+            {
+                MaxBooks.ConfigValue = MaxBooksFetch.ToString();
+            }
+            else
+            {
+                _context.Options.Add(new()
+                {
+                    Configcategory = "OPTION",
+                    ConfigKey = "MaxBooks",
+                    ConfigValue = MaxBooksFetch.ToString(),
+                    Ownerid = FormOwner
+                }
+                );
             }
 
             await _context.SaveChangesAsync();
