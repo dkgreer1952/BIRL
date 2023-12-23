@@ -13,9 +13,7 @@ public class AddModel : BaseBooksPageModel
 
         await LoadDropListsAsync();
 
-        var bookCover = new OptionsValues(_context, ConfigOwner).BookCover;
-
-        chkBookCover = !string.IsNullOrEmpty(bookCover) && bookCover.Equals("X");
+        chkBookCover = new OptionsValues(_context, ConfigOwner).BookCover == "X";
 
         return Page();
 
