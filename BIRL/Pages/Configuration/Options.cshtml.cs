@@ -16,153 +16,48 @@ public class OptionsModel : BasePageModel
     public int? MaxBooksFetch { get; set; }
     public string Banner { get; set; }
 
-    public async Task<IActionResult> OnGetAsync()
+    public IActionResult OnGet()
     {
         //If you're not an Administrator, you can only edit your own sorting values
         FormOwner = User.IsInRole(Constants.AdministratorsRole) ? ConfigOwner : User.Identity.Name.ToUpper();
 
         //Options
-        IQueryable<Option> qryOptions = from o in _context.Options
-                                        where o.Configcategory.Equals("OPTION")
-                                        && o.Ownerid.Equals(FormOwner)
-                                        select o;
 
-        var ShowDescriptions = await qryOptions.Where(o => o.ConfigKey == "DESCPOPUP").FirstOrDefaultAsync();
+        var optionsValues = new OptionsValues(_context, FormOwner);
 
-        chkDescriptions = ShowDescriptions is not null && ShowDescriptions.ConfigValue == "X";
+        chkDescriptions = optionsValues.DescPopup is not null && optionsValues.DescPopup.Equals("X");
 
-        var ShowQueries = await qryOptions.Where(o => o.ConfigKey == "QUERYPOPUP").FirstOrDefaultAsync();
+        chkQueries = optionsValues.QueryPopup is not null && optionsValues.QueryPopup.Equals("X");
 
-        chkQueries = ShowQueries is not null && ShowQueries.ConfigValue == "X";
+        chkBookCover = optionsValues.BookCover is not null && optionsValues.BookCover.Equals("X");
 
-        var ShowBookCover = await qryOptions.Where(o => o.ConfigKey == "BOOKCOVER").FirstOrDefaultAsync();
+        MaxAuthorsFetch = optionsValues.MaxAuthors;
 
-        chkBookCover = ShowBookCover is not null && ShowBookCover.ConfigValue == "X";
+        MaxBooksFetch = optionsValues.MaxBooks;
 
-        var qryMaxAuthors = from o in _context.Options
-                            where o.Configcategory.Equals("OPTION")
-                            && o.ConfigKey.Equals("MaxAuthors")
-                            && o.Ownerid == FormOwner
-                            select o.ConfigValue;
-
-        if (int.TryParse(await qryMaxAuthors.FirstOrDefaultAsync(), out int MaxAuthors))
-        {
-            MaxAuthorsFetch = MaxAuthors;
-        }
-
-        var qryMaxBooks = from o in _context.Options
-                          where o.Configcategory.Equals("OPTION")
-                          && o.ConfigKey.Equals("MaxBooks")
-                          && o.Ownerid.Equals(FormOwner)
-                          select o.ConfigValue;
-
-        if (int.TryParse(await qryMaxBooks.FirstOrDefaultAsync(), out int MaxBooks))
-        {
-            MaxBooksFetch = MaxBooks;
-        }
-
-        var qryBanner = from o in _context.Options
-                        where o.Configcategory.Equals("OPTION")
-                        && o.ConfigKey.Equals("BANNER")
-                        && o.Ownerid.Equals("ALL")
-                        select o.ConfigValue;
-
-        Banner = await qryBanner.FirstOrDefaultAsync();
+        Banner = optionsValues.Banner;
 
         return Page();
 
     }
 
-    public async Task<IActionResult> OnPostSaveAsync()
+    public IActionResult OnPostSave()
     {
+        Response.Cookies.Delete(_cookieBanner);
+
         try
         {
             //Save the options
 
-            IQueryable<Option> qryOptions = from o in _context.Options
-                                            where o.Configcategory.Equals("OPTION")
-                                            && o.Ownerid.Equals(FormOwner)
-                                            select o;
-
-            if (qryOptions.Where(o => o.ConfigKey == "DESCPOPUP").FirstOrDefault() is Option ShowDescriptions)
+            var optionsValues = new OptionsValues(_context, FormOwner)
             {
-                ShowDescriptions.ConfigValue = chkDescriptions ? "X" : null;
-            }
-            else
-            {
-                _context.Options.Add(new()
-                {
-                    Configcategory = "OPTION",
-                    ConfigKey = "DESCPOPUP",
-                    ConfigValue = chkDescriptions ? "X" : null,
-                    Ownerid = FormOwner
-                });
-            }
-
-            if (qryOptions.Where(o => o.ConfigKey == "QUERYPOPUP").FirstOrDefault() is Option ShowQueries)
-            {
-                ShowQueries.ConfigValue = chkQueries ? "X" : null;
-            }
-            else
-            {
-                _context.Options.Add(new()
-                {
-                    Configcategory = "OPTION",
-                    ConfigKey = "QUERYPOPUP",
-                    ConfigValue = chkQueries ? "X" : null,
-                    Ownerid = FormOwner
-                });
-            }
-
-            if (qryOptions.Where(o => o.ConfigKey == "BOOKCOVER").FirstOrDefault() is Option ShowBookCover)
-            {
-                ShowBookCover.ConfigValue = chkBookCover ? "X" : null;
-            }
-            else
-            {
-                _context.Options.Add(new()
-                {
-                    Configcategory = "OPTION",
-                    ConfigKey = "BOOKCOVER",
-                    ConfigValue = chkBookCover ? "X" : null,
-                    Ownerid = FormOwner
-                });
-            }
-
-            if (qryOptions.Where(o => o.ConfigKey == "MaxAuthors").FirstOrDefault() is Option MaxAuthors)
-            {
-                MaxAuthors.ConfigValue = MaxAuthorsFetch.ToString();
-            }
-            else
-            {
-                _context.Options.Add(new()
-                {
-                    Configcategory = "OPTION",
-                    ConfigKey = "MaxAuthors",
-                    ConfigValue = MaxAuthorsFetch.ToString(),
-                    Ownerid = FormOwner
-                });
-            }
-
-            if (qryOptions.Where(o => o.ConfigKey == "MaxBooks").FirstOrDefault() is Option MaxBooks)
-            {
-                MaxBooks.ConfigValue = MaxBooksFetch.ToString();
-            }
-            else
-            {
-                _context.Options.Add(new()
-                {
-                    Configcategory = "OPTION",
-                    ConfigKey = "MaxBooks",
-                    ConfigValue = MaxBooksFetch.ToString(),
-                    Ownerid = FormOwner
-                }
-                );
-            }
-
-            await _context.SaveChangesAsync();
-
-            msgBanner = Banner; //msgBanner.Set does its own Save
+                DescPopup = chkDescriptions ? "X" : null,
+                QueryPopup = chkQueries ? "X" : null,
+                BookCover = chkBookCover ? "X" : null,
+                MaxAuthors = MaxAuthorsFetch,
+                MaxBooks = MaxBooksFetch,
+                Banner = Banner
+            };
 
         }
         catch (DbUpdateException ex)
