@@ -126,7 +126,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
         }
     }
-    public string QueryPopup
+    public bool QueryPopup
     {
         get
         {
@@ -136,7 +136,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
                            && o.Ownerid == OwnerId
                            select o.ConfigValue;
 
-            return qryPopup.AsNoTracking().FirstOrDefault();
+            return qryPopup.AsNoTracking().FirstOrDefault() == "X";
         }
         set
         {
@@ -150,7 +150,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
             if (popup is not null)
             {
-                popup.ConfigValue = value;
+                popup.ConfigValue = value ? "X" : null;
             }
             else
             {
@@ -158,7 +158,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "QUERYPOPUP",
-                    ConfigValue = value,
+                    ConfigValue = value ? "X" : null,
                     Ownerid = OwnerId
                 });
             }
@@ -166,7 +166,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
             context.SaveChanges();
         }
     }
-    public string DescPopup
+    public bool DescPopup
     {
         get
         {
@@ -176,7 +176,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
                            && o.Ownerid == OwnerId
                            select o.ConfigValue;
 
-            return qryPopup.AsNoTracking().FirstOrDefault();
+            return qryPopup.AsNoTracking().FirstOrDefault() == "X";
 
         }
 
@@ -192,7 +192,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
             if (popup is not null)
             {
-                popup.ConfigValue = value;
+                popup.ConfigValue = value ? "X" : null;
             }
             else
             {
@@ -200,7 +200,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "DESCPOPUP",
-                    ConfigValue = value,
+                    ConfigValue = value ? "X" : null,
                     Ownerid = OwnerId
                 });
             }
@@ -209,7 +209,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
         }
     }
-    public string BookCover
+    public bool BookCover
     {
         get
         {
@@ -219,7 +219,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
                                && o.Ownerid == OwnerId
                                select o.ConfigValue;
 
-            return qryBookCover.AsNoTracking().FirstOrDefault();
+            return qryBookCover.AsNoTracking().FirstOrDefault() == "X";
         }
 
         set
@@ -234,7 +234,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
             if (bookcover is not null)
             {
-                bookcover.ConfigValue = value;
+                bookcover.ConfigValue = value ? "X" : null;
             }
             else
             {
@@ -242,7 +242,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "BOOKCOVER",
-                    ConfigValue = value,
+                    ConfigValue = value ? "X" : null,
                     Ownerid = OwnerId
                 });
             }

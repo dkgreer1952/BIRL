@@ -726,9 +726,10 @@ public partial class BooksModel : BasePageModel
             FilterId = FilterId
         };
 
-        var optionsValues = new OptionsValues(_context, ConfigOwner);
-
-        optionsValues.Books = FilterId == 0 ? null : JsonSerializer.Serialize(optionBookFilter);
+        _ = new OptionsValues(_context, ConfigOwner)
+        {
+            Books = FilterId == 0 ? null : JsonSerializer.Serialize(optionBookFilter)
+        };
 
         return LocalRedirect("~/Books/Index"); //Employ PRG pattern to avoid form resubmit on refresh
     }
@@ -1050,9 +1051,9 @@ public partial class BooksModel : BasePageModel
             //Set any options
             var optionsValues = new OptionsValues(_context, OwnerId);
 
-            chkDescriptions = optionsValues.DescPopup == "X";
+            chkDescriptions = optionsValues.DescPopup;
 
-            chkQueries = optionsValues.QueryPopup == "X";
+            chkQueries = optionsValues.QueryPopup;
         }
         catch (DbException ex)
         {
