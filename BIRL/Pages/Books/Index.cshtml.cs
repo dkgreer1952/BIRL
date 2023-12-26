@@ -175,7 +175,7 @@ public static class BIRLBooksView
 
         if (p.First(o => o.ParameterName == ":OwnerId") is OracleParameter owner)
         {
-            var optionsValues = new OptionsValues(context, owner.Value.ToString());
+            using var optionsValues = new OptionsValues(context, owner.Value.ToString());
 
             MaxBooksFetch = optionsValues.MaxBooks;
         }
@@ -408,7 +408,9 @@ public partial class BooksModel : BasePageModel
             string filterName = "None";
             string filterQuery = string.Empty;
 
-            var books = new OptionsValues(_context, ConfigOwner).Books;
+            using var optionsValues = new OptionsValues(_context, ConfigOwner);
+
+            var books = optionsValues.Books;
 
             if (!string.IsNullOrEmpty(books))
             {
@@ -1049,7 +1051,7 @@ public partial class BooksModel : BasePageModel
             //end sorting
 
             //Set any options
-            var optionsValues = new OptionsValues(_context, OwnerId);
+            using var optionsValues = new OptionsValues(_context, OwnerId);
 
             chkDescriptions = optionsValues.DescPopup;
 
