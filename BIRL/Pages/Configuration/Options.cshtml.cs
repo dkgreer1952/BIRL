@@ -28,7 +28,7 @@ public class OptionsModel : BasePageModel
 
         //Options
 
-        using var optionsValues = new OptionsValues(_context, FormOwner);
+        var optionsValues = new OptionsValues(_context, FormOwner);
 
         chkDescriptions = optionsValues.DescPopup;
 
@@ -54,7 +54,7 @@ public class OptionsModel : BasePageModel
         {
             //Save the options
 
-            using var optionsValues = new OptionsValues(_context, FormOwner)
+            var optionsValues = new OptionsValues(_context, FormOwner)
             {
                 DescPopup = chkDescriptions,
                 QueryPopup = chkQueries,

@@ -175,7 +175,7 @@ public partial class AuthorsModel : BasePageModel
         }
         else
         {
-            using var optionsValues = new OptionsValues(_context, DataOwner);
+            var optionsValues = new OptionsValues(_context, DataOwner);
 
             int? MaxAuthors = optionsValues.MaxAuthors;
 
