@@ -57,6 +57,10 @@
             }
         }
 
+        .row-border {
+            border-top: solid 1px;
+        }
+
     </style>
 
 }
@@ -77,6 +81,7 @@
         @{
             int isSame = 1;
             StringBuilder lastISBN = new();
+            StringBuilder borderClass = new();
 
             if (Model.Items is not null)
             {
@@ -94,8 +99,10 @@
                     if (item.Isbn != lastISBN.ToString())
                     {
                         isSame ^= 1;
+                        borderClass.Append("row-border");
                     }
-                    <tr class="@BasePageModel.rowStyle[isSame]">
+
+                    <tr class="@BasePageModel.rowStyle[isSame] @borderClass.ToString()">
                         <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target="_blank" title="Edit">@item.Bookid</a></td>
                         <td>@item.Title</td>
                         <td>@item.Authorname</td>
@@ -104,6 +111,7 @@
 
                     lastISBN.Clear();
                     lastISBN.Append(item.Isbn);
+                    borderClass.Clear();
                 }
             }
         }
