@@ -759,6 +759,12 @@ public partial class BIRLContext : DbContext
                 .HasColumnType("DATE")
                 .ValueGeneratedOnAdd()
                 .HasColumnName("MODDATE");
+
+            entity.Property(e => e.Status)
+                .HasMaxLength(25)
+                .IsUnicode(false)
+                .HasColumnName("STATUS");
+
         });
 
         modelBuilder.Entity<Sort>(entity =>

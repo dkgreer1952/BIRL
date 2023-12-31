@@ -14,17 +14,24 @@ public partial class List
     [Required]
     [MaxLength(10)]
     [RegularExpression(@"^[a-zA-Z]['\-/&\s\d\w]+$", ErrorMessage = "List name must begin with a letter, followed by followed by alphanumeric characters or ', -, /, &, or space")]
-    [Display(Name ="Name")]
+    [Display(Name = "Name")]
     public string Listname { get; set; }
+
     [MaxLength(255)]
     public string Description { get; set; }
 
     [Display(Name = "URL")]
     [MaxLength(255)]
     public string Listurl { get; set; }
+
     public string Ownerid { get; set; }
+
     public DateTime? Createdate { get; set; }
+
     public DateTime? Moddate { get; set; }
 
+    [MaxLength(25)]
+    public string Status { get; set; }
     public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; }
+
 }
