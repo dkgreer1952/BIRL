@@ -100,7 +100,7 @@
                     <a asp-page="./Index" asp-route-sortOrder="@Model.DescriptionSort">Description</a>
                 </th>
                 <th class="@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, IndexModel.ColSort.Completed_Asc_Sort, IndexModel.ColSort.Completed_Desc_Sort) hide-sm">
-                    <a asp-page="./Index" asp-route-sortOrder="@Model.CompletedSort">Completed</a>
+                    <a asp-page="./Index" asp-route-sortOrder="@Model.CompletedSort">@Html.DisplayNameFor(model => model.booklists[0].Status)</a>
                 </th>
                 <th class=@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, IndexModel.ColSort.NumBooks_Asc_Sort, IndexModel.ColSort.NumBooks_Desc_Sort)>
                     <a asp-page="./Index" asp-route-sortOrder="@Model.NumBooksSort">Books</a>
@@ -131,26 +131,26 @@
 
                     foreach (var booklist in Model.booklists)
                     {
-                        dBooklist["Listid"] = booklist.ListId.ToString();
-                        dBooklist["OwnerId"] = booklist.OwnerId;
+                        dBooklist["Listid"] = booklist.Listid.ToString();
+                        dBooklist["OwnerId"] = booklist.Ownerid;
 
-                        dBook["OwnerId"] = booklist.OwnerId;
-                        dBook["Listid"] = booklist.ListId.ToString();
+                        dBook["OwnerId"] = booklist.Ownerid;
+                        dBook["Listid"] = booklist.Listid.ToString();
 
                         EditTarget.Clear();
-                        EditTarget.Append($"EditBooklistTab{booklist.ListId.ToString()}");
+                        EditTarget.Append($"EditBooklistTab{booklist.Listid.ToString()}");
 
                         <tr>
                             <td>
-                                <a asp-page="./Edit" asp-all-route-data="dBooklist" target=@EditTarget.ToString() title="Edit">@booklist.ListId</a>
+                                <a asp-page="./Edit" asp-all-route-data="dBooklist" target=@EditTarget.ToString() title="Edit">@booklist.Listid</a>
                             </td>
-                            <td>@booklist.ListName</td>
+                            <td>@booklist.Listname</td>
                             <td>
-                                <a href="@booklist.ListUrl" rel="noreferrer nofollow noopener external" target="_blank">@booklist.Description</a>
+                                <a href="@booklist.Listurl" rel="noreferrer nofollow noopener external" target="_blank">@booklist.Description</a>
                             </td>
                             <td class="hide-sm">@booklist.Status</td>
                             <td>
-                                <a asp-page="/Books/Index" asp-all-route-data="dBook" title="View these books" target="_blank">@booklist.NumBooks</a>
+                                <a asp-page="/Books/Index" asp-all-route-data="dBook" title="View these books" target="_blank">@booklist.Bookslistslinks.Count</a>
                             </td>
                             <td><a asp-page="./Delete" asp-all-route-data="dBooklist" target="_blank" title="Delete booklist"><svg class="icon"><use href="#trash"></use></svg></a></td>
                         </tr>

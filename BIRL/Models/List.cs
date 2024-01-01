@@ -30,6 +30,7 @@ public partial class List
 
     public DateTime? Moddate { get; set; }
 
+    [Display(Name = "Completed")]
     [MaxLength(25)]
     public string Status { get; set; }
     public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; }
