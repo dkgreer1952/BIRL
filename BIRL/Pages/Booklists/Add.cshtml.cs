@@ -13,9 +13,7 @@ public class AddModel : BooklistBasePageModel
 
         var qryStatus = from l in _context.Lists
                         where l.Ownerid == ConfigOwner
-                        && l.Status != null
-                        && !l.Status.Equals("yes")
-                        && !l.Status.Equals("no")
+                         && l.Status != null && !YesOrNo.Contains(l.Status)
                         orderby l.Status
                         select l.Status;
 

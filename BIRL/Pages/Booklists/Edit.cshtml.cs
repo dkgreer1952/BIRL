@@ -21,13 +21,11 @@ public class EditModel : BooklistBasePageModel
             return RedirectToPage("/Errors/Forbid");
         }
 
-        var qryStatus = from l in _context.Lists
-                        where l.Ownerid == ConfigOwner
-                        && l.Status != null
-                        && !l.Status.Equals("yes")
-                        && !l.Status.Equals("no")
-                        orderby l.Status
-                        select l.Status;
+        IQueryable<String> qryStatus = from l in _context.Lists
+                                       where l.Ownerid == ConfigOwner
+                                       && l.Status != null && !YesOrNo.Contains(l.Status)
+                                       orderby l.Status
+                                       select l.Status;
 
         List<string> list = [.. qryStatus];
 
