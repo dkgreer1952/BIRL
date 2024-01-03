@@ -16,7 +16,7 @@ public class AddModel : BooklistBasePageModel
                          && l.Status != null && !YesOrNo.Contains(l.Status)
                         select l.Status;
 
-        List<string> list = [.. qryStatus.Distinct()];
+        List<string> list = [.. qryStatus.AsNoTracking().Distinct()];
 
         if (list.Count > 0)
         {
