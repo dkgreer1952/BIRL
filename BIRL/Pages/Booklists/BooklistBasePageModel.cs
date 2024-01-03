@@ -4,7 +4,7 @@ namespace BIRL.Pages.Booklists;
 
 public class BooklistBasePageModel : BasePageModel
 {
-    protected List<string> YesOrNo = ["yes", "no"];
+    protected static readonly string[] YesOrNo = ["no", "yes"];
     public SelectList statusList { get; set; }
 
     [BindProperty]
