@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, December 31, 2023
+prompt Created by keith on Monday, January 8, 2024
 set define off
 spool BIRL_Create.log
 
@@ -62,6 +62,18 @@ create table AUTHORS
 tablespace USERS
   pctfree 10
   initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+create index IDX_AUTHORNAME on AUTHORS (AUTHORNAME, OWNERID)
+  tablespace INDX
+  pctfree 10
+  initrans 2
   maxtrans 255
   storage
   (
@@ -158,7 +170,7 @@ alter table BOOKS
   maxtrans 255
   storage
   (
-    initial 256K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -714,7 +726,8 @@ select b.bookid, b.title, sgenres.genre, sauthors.authorname, b.edition,
      group by b3.bookid, b3.ownerid
    ) sgenres
    where sauthors.bookid(+) = b.bookid and sauthors.ownerid(+)=b.ownerid
-   and sgenres.bookid(+) = b.bookid and sgenres.ownerid(+)=b.ownerid;
+   and sgenres.bookid(+) = b.bookid and sgenres.ownerid(+)=b.ownerid
+;
 grant select on BIRL_TITLESANDAUTHORS to BIRL_RW_ROLE;
 
 
