@@ -75,6 +75,8 @@ public partial class BIRLContext : DbContext
             entity.HasKey(e => new { e.Authorid, e.Ownerid })
                 .HasName("PK_AUTHORID");
 
+            entity.HasIndex(e => new { e.Authorname, e.Ownerid }, "IDX_AUTHORNAME");
+
             entity.ToTable("AUTHORS");
 
             entity.Property(e => e.Authorid)
