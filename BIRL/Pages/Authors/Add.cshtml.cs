@@ -1,3 +1,5 @@
+using BIRL_Lib;
+
 namespace BIRL.Pages.Authors;
 public class AddModel : BaseAuthorsPageModel
 {
@@ -14,6 +16,8 @@ public class AddModel : BaseAuthorsPageModel
         {
             return Page();
         }
+
+        Author.Authorname = StringOps.Process(Author.Authorname);
 
         var qryAuthors = from a in _context.Authors
                          where a.Authorname.Equals(Author.Authorname) &&
