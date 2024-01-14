@@ -320,8 +320,10 @@ public partial class BooksModel : BasePageModel
         public const string Title = "Title";
         public const string Author = "Author";
         public const string Genre = "Genre";
-        public const string FirstPublished = "FirstPublished";
+        public const string FirstPublished = "Published";
         public const string Acquired = "Acquired";
+        public const string Comments = "Comments";
+        public const string Description = "Description";
     }
     #region Properties
 
@@ -792,7 +794,7 @@ public partial class BooksModel : BasePageModel
 
                 Listid = 0;
 
-                char[] separators = ['|', ';'];
+                char[] separators = [',', '|', ';'];
                 string[] arFilters = Search.Split(separators, StringSplitOptions.TrimEntries);
 
                 //Build the filter syntax.
@@ -844,6 +846,8 @@ public partial class BooksModel : BasePageModel
                             SearchCol.Genre => $"\n\tinstr(genre, :search_{i}) > 0 ",
                             SearchCol.FirstPublished => $"\n\tinstr(firstpublished, :search_{i}) > 0 ",
                             SearchCol.Acquired => $"\n\tinstr(acquired, :search_{i}) > 0 ",
+                            SearchCol.Comments => $"\n\tinstr(comments, :search_{i}) > 0 ",
+                            SearchCol.Description => $"\n\tinstr(description, :search_{i}) > 0 ",
                             _ => $"\n\tinstr(authorname, :search_{i}) > 0 " +
                                     $"\n\tor instr(title, :search_{i}) > 0"
                         };
