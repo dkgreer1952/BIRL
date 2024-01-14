@@ -794,8 +794,6 @@ public partial class BooksModel : BasePageModel
 
                 Listid = 0;
 
-                char[] separators = [',', '|', ';'];
-                string[] arFilters = Search.Split(separators, StringSplitOptions.TrimEntries);
 
                 //Build the filter syntax.
                 StringBuilder sbFilter;
@@ -804,9 +802,12 @@ public partial class BooksModel : BasePageModel
 
                 if (SearchIn == SearchCol.BookID)
                 {
+                    char[] separators = [',', '|', ';'];
+                    string[] arIDs = Search.Split(separators, StringSplitOptions.TrimEntries);
+
                     sbFilter = new("\n\tbookid in (");
 
-                    foreach (string id in arFilters)
+                    foreach (string id in arIDs)
                     {
                         if (int.TryParse(id, out int BookID))
                         {
@@ -829,6 +830,9 @@ public partial class BooksModel : BasePageModel
                 else
                 {
                     sbFilter = new();
+
+                    char[] separators = ['|', ';'];
+                    string[] arFilters = Search.Split(separators, StringSplitOptions.TrimEntries);
 
                     foreach (string search in arFilters)
                     {
