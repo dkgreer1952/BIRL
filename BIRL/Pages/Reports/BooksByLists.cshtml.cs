@@ -88,13 +88,9 @@ public class BooksByListsModel : BasePageModel
         if (MinLists.HasValue)
         {
             qryReport = qryReport.Where(i => i.Numlists >= MinLists);
-
-            if (MaxLists.HasValue && MaxLists >= MinLists)
-            {
-                qryReport = qryReport.Where(i => i.Numlists <= MaxLists);
-            }
         }
-        else if (MaxLists.HasValue)
+
+        if (MaxLists.HasValue)
         {
             qryReport = qryReport.Where(i => i.Numlists <= MaxLists);
         }
@@ -169,6 +165,12 @@ public class BooksByListsModel : BasePageModel
     public async Task<IActionResult> OnPostAsync()
     {
         FetchAll = true;
+
+        if (MinLists.HasValue && MaxLists.HasValue && MaxLists < MinLists)
+        {
+            ModelState.AddModelError("MaxLists", "Max must be >= Min lists");
+            return Page();
+        }
         return await OnGetAsync();
     }
 
