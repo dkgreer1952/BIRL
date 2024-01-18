@@ -84,7 +84,6 @@ public class BooksByListsModel : BasePageModel
         IQueryable<BooksAndAuthors> qryReport =
             from b in _context.Books.AsNoTracking().Include(al => al.Booksauthorslinks).ThenInclude(a => a.Author)
             .Include(bl => bl.Bookslistslinks)
-            orderby b.Bookslistslinks.Count descending
             select new BooksAndAuthors
             {
                 Bookid = b.Bookid,
@@ -180,6 +179,10 @@ public class BooksByListsModel : BasePageModel
                 ColSort.Read_Desc_Sort => qryReport.OrderByDescending(i => i.Read).ThenByDescending(i => i.Numlists),
                 _ => null //Invalid sortOrder parameter
             };
+        }
+        else //default sort
+        {
+            qryReport = qryReport.OrderByDescending(b => b.Numlists).ThenBy(b => b.Authorname).ThenBy(b => b.Title);
         }
 
         //end sorting
