@@ -203,26 +203,30 @@
         {"OwnerId", "" }
         };
 
+                var dAuthorBooks = new Dictionary<string, string>
+                {
+                {"AuthorID", ""},
+                {"OwnerId", ""}
+                };
+
                 foreach (var item in Model.Items)
                 {
                     dBook["BookID"] = item.Bookid.ToString();
                     dBook["OwnerId"] = item.Ownerid;
+
+                    dAuthorBooks["OwnerId"] = item.Ownerid;
 
                     <tr>
                         <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target="_blank" title="Edit">@item.Bookid</a></td>
                         <td>@item.Title</td>
                         <td>
                             @{
-                                if (item.Authorname is not null)
+                                foreach (var author in item.authors)
                                 {
-                                    string[] arAuthors = item.Authorname.Split(';', StringSplitOptions.TrimEntries);
-
-                                    foreach (string author in arAuthors)
-                                    {
-                                        <div>
-                                            @author
-                                        </div>
-                                    }
+                                    dAuthorBooks["AuthorID"] = author.AuthorID.ToString();
+                                    <div>
+                                        <a asp-page="/Books/Index" asp-all-route-data="dAuthorBooks" target="_blank" title="Books by this author">@author.AuthorName</a>
+                                    </div>
                                 }
                             }
                         </td>

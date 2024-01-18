@@ -1,3 +1,6 @@
+using BIRL.Pages.Books;
+using System.ComponentModel.DataAnnotations;
+
 namespace BIRL.Pages.Reports;
 
 public enum HaveReadType
@@ -5,6 +8,24 @@ public enum HaveReadType
     Any,
     Yes,
     No
+}
+
+public class BooksAndAuthors
+{
+    public int Bookid { get; set; }
+    public string Title { get; set; }
+    public string Authorname { get; set; }
+    public AuthorBooks[] authors { get; set; }
+    public string Firstpublished { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}")]
+    public DateTime? Acquired { get; set; }
+
+    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}")]
+    public DateTime? Read { get; set; }
+    public string Ownerid { get; set; }
+    public decimal? Numlists { get; set; }
+
 }
 
 public class BooksByListsModel : BasePageModel
@@ -54,17 +75,27 @@ public class BooksByListsModel : BasePageModel
     public string HaveSort { get; set; } = ColSort.Acquired_Asc_Sort;
     public string ReadSort { get; set; } = ColSort.Read_Asc_Sort;
 
-    public BirlBook[] Items;
+    public BooksAndAuthors[] Items;
 
     public int numBooks { get; set; }
 
     #endregion
     public async Task<IActionResult> OnGetAsync()
     {
-        IQueryable<BirlBook> qryReport =
+        IQueryable<BooksAndAuthors> qryReport =
             from b in _context.BirlBooks.AsNoTracking()
             orderby b.Numlists descending, b.Authorname, b.Title
-            select b;
+            select new BooksAndAuthors
+            {
+                Bookid = b.Bookid,
+                Title = b.Title,
+                Authorname = b.Authorname,
+                Firstpublished = b.Firstpublished,
+                Acquired = b.Acquired,
+                Read = b.Read,
+                Ownerid = b.Ownerid,
+                Numlists = b.Numlists
+            };
 
         if (!DataOwner.Equals("All"))
         {
@@ -157,6 +188,23 @@ public class BooksByListsModel : BasePageModel
         }
 
         Items = await qryReport.ToArrayAsync(); //Fetch the records
+
+        //Now augment each record with the author(s)
+
+        var qryAuthorsAndBooks = from a in _context.Booksauthorslinks
+                                 select new AuthorBooks(a.Authorid, a.Author.Authorname, a.Bookid, a.Ownerid);
+
+        var allAuthors = await qryAuthorsAndBooks.AsNoTracking().ToListAsync();
+
+        foreach (var book in Items)
+        {
+            book.authors =
+            [
+                .. allAuthors.Where(b => b.Owner.Equals(book.Ownerid) && b.BookId.Equals(book.Bookid))
+                                                        .OrderBy(a => a.AuthorName),
+            ];
+        }
+
         numBooks = Items.Length;
 
         return Page();
