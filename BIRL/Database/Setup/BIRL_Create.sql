@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Monday, January 8, 2024
+prompt Created by keith on Friday, January 26, 2024
 set define off
 spool BIRL_Create.log
 
@@ -40,9 +40,6 @@ alter table ACTIVITY_LOG
     minextents 1
     maxextents unlimited
   );
-grant select, insert, update, delete, alter on ACTIVITY_LOG to BIRL_RW_ROLE;
-grant select, insert, update, delete on ACTIVITY_LOG to KATHY;
-grant select, insert, update, delete on ACTIVITY_LOG to KEITH;
 
 prompt
 prompt Creating table AUTHORS
@@ -108,9 +105,6 @@ alter table AUTHORS
     minextents 1
     maxextents unlimited
   );
-grant select, insert, update, delete, alter on AUTHORS to BIRL_RW_ROLE;
-grant select, insert, update, delete on AUTHORS to KATHY;
-grant select, insert, update, delete on AUTHORS to KEITH;
 
 prompt
 prompt Creating table BOOKS
@@ -175,9 +169,6 @@ alter table BOOKS
     minextents 1
     maxextents unlimited
   );
-grant select, insert, update, delete, alter on BOOKS to BIRL_RW_ROLE;
-grant select, insert, update, delete on BOOKS to KATHY;
-grant select, insert, update, delete on BOOKS to KEITH;
 
 prompt
 prompt Creating table BOOKSAUTHORSLINK
@@ -221,9 +212,6 @@ alter table BOOKSAUTHORSLINK
 alter table BOOKSAUTHORSLINK
   add constraint FK_BOOK_AUTHOR foreign key (AUTHORID, OWNERID)
   references AUTHORS (AUTHORID, OWNERID) on delete cascade;
-grant select, insert, update, delete, alter on BOOKSAUTHORSLINK to BIRL_RW_ROLE;
-grant select, insert, update, delete on BOOKSAUTHORSLINK to KATHY;
-grant select, insert, update, delete on BOOKSAUTHORSLINK to KEITH;
 
 prompt
 prompt Creating table GENRES
@@ -274,9 +262,6 @@ alter table GENRES
     minextents 1
     maxextents unlimited
   );
-grant select, insert, update, delete, alter on GENRES to BIRL_RW_ROLE;
-grant select, insert, update, delete on GENRES to KATHY;
-grant select, insert, update, delete on GENRES to KEITH;
 
 prompt
 prompt Creating table BOOKSGENRELINK
@@ -320,9 +305,6 @@ alter table BOOKSGENRELINK
 alter table BOOKSGENRELINK
   add constraint FK_GENRE_BOOK foreign key (BOOKID, OWNERID)
   references BOOKS (BOOKID, OWNERID) on delete cascade;
-grant select, insert, update, delete, alter on BOOKSGENRELINK to BIRL_RW_ROLE;
-grant select, insert, update, delete on BOOKSGENRELINK to KATHY;
-grant select, insert, update, delete on BOOKSGENRELINK to KEITH;
 
 prompt
 prompt Creating table LISTS
@@ -376,9 +358,6 @@ alter table LISTS
     minextents 1
     maxextents unlimited
   );
-grant select, insert, update, delete, alter on LISTS to BIRL_RW_ROLE;
-grant select, insert, update, delete on LISTS to KATHY;
-grant select, insert, update, delete on LISTS to KEITH;
 
 prompt
 prompt Creating table BOOKSLISTSLINK
@@ -424,9 +403,6 @@ alter table BOOKSLISTSLINK
 alter table BOOKSLISTSLINK
   add constraint FK_LIST_BOOK foreign key (BOOKID, OWNERID)
   references BOOKS (BOOKID, OWNERID) on delete cascade;
-grant select, insert, update, delete, alter on BOOKSLISTSLINK to BIRL_RW_ROLE;
-grant select, insert, update, delete on BOOKSLISTSLINK to KATHY;
-grant select, insert, update, delete on BOOKSLISTSLINK to KEITH;
 
 prompt
 prompt Creating table ERR_LOG
@@ -492,7 +468,7 @@ tablespace USERS
 alter table FILTER_GROUPS
   add constraint PK_FILTER_GROUPS primary key (GROUPID, OWNERID)
   using index 
-  tablespace INDX
+  tablespace USERS
   pctfree 10
   initrans 2
   maxtrans 255
@@ -503,7 +479,6 @@ alter table FILTER_GROUPS
     minextents 1
     maxextents unlimited
   );
-grant select, insert, update, delete, alter on FILTER_GROUPS to BIRL_RW_ROLE;
 
 prompt
 prompt Creating table FILTERS
@@ -548,7 +523,6 @@ alter table FILTERS
 alter table FILTERS
   add constraint FK_FILTERS_GROUPS foreign key (GROUPID, OWNERID)
   references FILTER_GROUPS (GROUPID, OWNERID) on delete cascade;
-grant select, insert, update, delete, alter on FILTERS to BIRL_RW_ROLE;
 
 prompt
 prompt Creating table FILTERS_RECYCLE
@@ -611,7 +585,6 @@ alter table OPTIONS
     minextents 1
     maxextents unlimited
   );
-grant select, insert, update, delete, alter on OPTIONS to BIRL_RW_ROLE;
 
 prompt
 prompt Creating table SORT
@@ -652,28 +625,6 @@ alter table SORT
     minextents 1
     maxextents unlimited
   );
-grant select, insert, update, delete, alter on SORT to BIRL_RW_ROLE;
-
-prompt
-prompt Creating view BIRL_BOOKS
-prompt ========================
-prompt
-create or replace force view birl_books as
-select b.bookid, b.title, a2.authorname, b.edition, b.firstpublished, b.published, b.hardcover, b.paperback, b.kindle, b.nook, b.acquired, b.read, b.isbn, b.createdate, b.moddate, b.OwnerId,
-  (select(count(*)) from BOOKSLISTSLINK bl
-  where bl.bookid = b.bookid and bl.ownerid = b.ownerid) as NumLists
-   From BOOKS b,
-   (
-      select b2.bookid, listagg(cast(authorname as varchar2(255)), '; ') within group (order by authorname) as authorname, b2.ownerid
-      from books b2, booksauthorslink al, authors a
-      where
-      al.ownerid(+)=b2.ownerid and al.bookid(+)=b2.bookid
-      and a.authorid(+)=al.authorid and a.ownerid(+)=b2.ownerid
-      group by b2.bookid, b2.ownerid
-   ) a2
- where a2.ownerid=b.ownerid and a2.bookid=b.bookid;
-grant select on BIRL_BOOKS to BIRL_RW_ROLE;
-
 
 prompt
 prompt Creating view BIRL_BOOKS_BY_AUTHOR
@@ -728,8 +679,6 @@ select b.bookid, b.title, sgenres.genre, sauthors.authorname, b.edition,
    where sauthors.bookid(+) = b.bookid and sauthors.ownerid(+)=b.ownerid
    and sgenres.bookid(+) = b.bookid and sgenres.ownerid(+)=b.ownerid
 ;
-grant select on BIRL_TITLESANDAUTHORS to BIRL_RW_ROLE;
-
 
 prompt
 prompt Creating trigger TRG_AUTHORID

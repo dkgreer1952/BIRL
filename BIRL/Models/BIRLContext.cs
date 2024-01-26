@@ -20,7 +20,6 @@ public partial class BIRLContext : DbContext
     }
     public virtual DbSet<ActivityLog> ActivityLogs { get; set; }
     public virtual DbSet<Author> Authors { get; set; }
-    public virtual DbSet<BirlBook> BirlBooks { get; set; }
     public virtual DbSet<BirlBooksByAuthor> BirlBooksByAuthors { get; set; }
     public virtual DbSet<BirlTitlesandauthor> BirlTitlesandauthors { get; set; }
     public virtual DbSet<Option> Options { get; set; }
@@ -118,95 +117,6 @@ public partial class BIRLContext : DbContext
                 .HasColumnType("DATE")
                 .ValueGeneratedOnAdd()
                 .HasColumnName("MODDATE");
-        });
-
-        modelBuilder.Entity<BirlBook>(entity =>
-        {
-            entity.HasNoKey();
-
-            entity.ToView("BIRL_BOOKS");
-
-            entity.Property(e => e.Acquired)
-                .HasColumnType("DATE")
-                .HasColumnName("ACQUIRED");
-
-            entity.Property(e => e.Authorname)
-                .IsUnicode(false)
-                .HasColumnName("AUTHORNAME");
-
-            entity.Property(e => e.Bookid)
-                .HasPrecision(10)
-                .HasColumnName("BOOKID");
-
-            entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
-                .HasColumnName("CREATEDATE");
-
-            entity.Property(e => e.Edition)
-                .HasMaxLength(20)
-                .IsUnicode(false)
-                .HasColumnName("EDITION");
-
-            entity.Property(e => e.Firstpublished)
-                .HasMaxLength(20)
-                .IsUnicode(false)
-                .HasColumnName("FIRSTPUBLISHED");
-
-            entity.Property(e => e.Hardcover)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("HARDCOVER")
-                .IsFixedLength();
-
-            entity.Property(e => e.Isbn)
-                .HasMaxLength(30)
-                .IsUnicode(false)
-                .HasColumnName("ISBN");
-
-            entity.Property(e => e.Kindle)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("KINDLE")
-                .IsFixedLength();
-
-            entity.Property(e => e.Moddate)
-                .HasColumnType("DATE")
-                .HasColumnName("MODDATE");
-
-            entity.Property(e => e.Nook)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("NOOK")
-                .IsFixedLength();
-
-            entity.Property(e => e.Numlists)
-                .HasColumnType("NUMBER")
-                .HasColumnName("NUMLISTS");
-
-            entity.Property(e => e.Ownerid)
-                .IsRequired()
-                .HasMaxLength(256)
-                .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Paperback)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("PAPERBACK")
-                .IsFixedLength();
-
-            entity.Property(e => e.Published)
-                .HasMaxLength(20)
-                .IsUnicode(false)
-                .HasColumnName("PUBLISHED");
-
-            entity.Property(e => e.Read)
-                .HasColumnType("DATE")
-                .HasColumnName("READ");
-
-            entity.Property(e => e.Title)
-                .IsRequired()
-                .HasMaxLength(255)
-                .HasColumnName("TITLE");
         });
 
         modelBuilder.Entity<BirlBooksByAuthor>(entity =>
