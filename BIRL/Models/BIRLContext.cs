@@ -20,7 +20,6 @@ public partial class BIRLContext : DbContext
     }
     public virtual DbSet<ActivityLog> ActivityLogs { get; set; }
     public virtual DbSet<Author> Authors { get; set; }
-    public virtual DbSet<BirlBooksByAuthor> BirlBooksByAuthors { get; set; }
     public virtual DbSet<BirlTitlesandauthor> BirlTitlesandauthors { get; set; }
     public virtual DbSet<Option> Options { get; set; }
     public virtual DbSet<Book> Books { get; set; }
@@ -119,36 +118,6 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("MODDATE");
         });
 
-        modelBuilder.Entity<BirlBooksByAuthor>(entity =>
-        {
-            entity.HasNoKey();
-
-            entity.ToView("BIRL_BOOKS_BY_AUTHOR");
-
-            entity.Property(e => e.Authorid)
-                .HasPrecision(10)
-                .HasColumnName("AUTHORID");
-
-            entity.Property(e => e.Authorname)
-                .HasMaxLength(255)
-                .HasColumnName("AUTHORNAME");
-
-            entity.Property(e => e.Numacquired)
-                .HasColumnType("NUMBER")
-                .HasColumnName("NUMACQUIRED");
-
-            entity.Property(e => e.Numbooks)
-                .HasColumnType("NUMBER")
-                .HasColumnName("NUMBOOKS");
-
-            entity.Property(e => e.Numread)
-                .HasColumnType("NUMBER")
-                .HasColumnName("NUMREAD");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .HasColumnName("OWNERID");
-        });
 
         modelBuilder.Entity<BirlTitlesandauthor>(entity =>
         {

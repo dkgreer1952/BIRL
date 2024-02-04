@@ -1,5 +1,5 @@
 prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Friday, January 26, 2024
+prompt Created by keith on Sunday, February 4, 2024
 set define off
 spool BIRL_Create.log
 
@@ -625,26 +625,6 @@ alter table SORT
     minextents 1
     maxextents unlimited
   );
-
-prompt
-prompt Creating view BIRL_BOOKS_BY_AUTHOR
-prompt ==================================
-prompt
-create or replace force view birl_books_by_author as
-select
-a.authorid,
-a.authorname,
-count(b.bookid) as NumBooks,
-count(b.acquired) as NumAcquired,
-count(b."READ") as NumRead,
-a.OwnerId
-       from AUTHORS a, BOOKSAUTHORSLINK l, books b
-       where l.AUTHORID(+) = a.authorid
-       and l.ownerid(+) = a.ownerid
-       and b.bookid(+) = l.BOOKID
-       and b.ownerid(+) = l.ownerid
-group by a.authorid, a.authorname, a.ownerid
-order by NumBooks desc, Upper(a.authorname);
 
 prompt
 prompt Creating view BIRL_TITLESANDAUTHORS

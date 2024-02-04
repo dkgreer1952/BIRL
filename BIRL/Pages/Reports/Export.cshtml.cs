@@ -779,19 +779,19 @@ public static class Export
             IRow row = excelSheet.CreateRow(r);
 
             ICell AuthorCell = row.CreateCell(0);
-            AuthorCell.SetCellValue(item.Authorname);
+            AuthorCell.SetCellValue(item.AuthorName);
             AuthorCell.CellStyle = WrapStyle;
 
             ICell NumbooksCell = row.CreateCell(1);
-            NumbooksCell.SetCellValue((int)item.Numbooks);
+            NumbooksCell.SetCellValue((int)item.NumBooks);
             NumbooksCell.CellStyle = VertStyle;
 
             ICell HaveCell = row.CreateCell(2);
-            HaveCell.SetCellValue((int)item.Numacquired);
+            HaveCell.SetCellValue((int)item.NumAcquired);
             HaveCell.CellStyle = VertStyle;
 
             ICell ReadCell = row.CreateCell(3);
-            ReadCell.SetCellValue((int)item.Numread);
+            ReadCell.SetCellValue((int)item.NumRead);
             ReadCell.CellStyle = VertStyle;
 
             r++;

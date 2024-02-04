@@ -95,14 +95,14 @@
 
                 foreach (var item in Model.Items)
                 {
-                    dAuthor["AuthorID"] = item.Authorid.ToString();
-                    dAuthor["OwnerId"] = item.Ownerid;
+                    dAuthor["AuthorID"] = item.AuthorId.ToString();
+                    dAuthor["OwnerId"] = item.OwnerId;
 
                     <tr>
-                        <td>@item.Authorname</td>
-                        <td><a asp-page="/Books/Index" asp-all-route-data="dAuthor" target="_blank" title="View these books">@item.Numbooks</a></td>
-                        <td>@item.Numacquired</td>
-                        <td>@item.Numread</td>
+                        <td>@item.AuthorName</td>
+                        <td><a asp-page="/Books/Index" asp-all-route-data="dAuthor" target="_blank" title="View these books">@item.NumBooks</a></td>
+                        <td>@item.NumAcquired</td>
+                        <td>@item.NumRead</td>
                     </tr>
                 }
             }
