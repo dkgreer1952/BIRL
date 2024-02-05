@@ -42,28 +42,29 @@ public class BooksByAuthorModel : BasePageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        IQueryable<BirlBooksByAuthor> qryReport = from author in _context.Authors
-                      join authorLink in _context.Booksauthorslinks on new { author.Ownerid, author.Authorid } equals new { authorLink.Ownerid, authorLink.Authorid } into theLinks
-                      from joinLinks in theLinks.DefaultIfEmpty()
-                      join books in _context.Books on new { joinLinks.Ownerid, joinLinks.Bookid } equals new { books.Ownerid, books.Bookid } into theBooks
-                      from joinBooks in theBooks.DefaultIfEmpty()
-                      select new
-                      {
-                          author.Authorid,
-                          author.Authorname,
-                          author.Ownerid,
-                          joinBooks
-                      } into results
-                      group results by new { results.Ownerid, results.Authorid, results.Authorname } into resultsGroup
-                      select new BirlBooksByAuthor
-                      {
-                          AuthorId = resultsGroup.Key.Authorid,
-                          OwnerId = resultsGroup.Key.Ownerid,
-                          AuthorName = resultsGroup.Key.Authorname,
-                          NumBooks = resultsGroup.Select(a => a.joinBooks).Count(a => a != null),
-                          NumAcquired = resultsGroup.Select(a => a.joinBooks).Count(a => a.Acquired != null),
-                          NumRead = resultsGroup.Select(a => a.joinBooks).Count(a => a.Read != null)
-                      };
+        IQueryable<BirlBooksByAuthor> qryReport =
+            from author in _context.Authors
+            join authorLink in _context.Booksauthorslinks on new { author.Ownerid, author.Authorid } equals new { authorLink.Ownerid, authorLink.Authorid } into theLinks
+            from joinLinks in theLinks.DefaultIfEmpty()
+            join books in _context.Books on new { joinLinks.Ownerid, joinLinks.Bookid } equals new { books.Ownerid, books.Bookid } into theBooks
+            from joinBooks in theBooks.DefaultIfEmpty()
+            select new
+            {
+                author.Authorid,
+                author.Authorname,
+                author.Ownerid,
+                joinBooks
+            } into results
+            group results by new { results.Ownerid, results.Authorid, results.Authorname } into resultsGroup
+            select new BirlBooksByAuthor
+            {
+                AuthorId = resultsGroup.Key.Authorid,
+                OwnerId = resultsGroup.Key.Ownerid,
+                AuthorName = resultsGroup.Key.Authorname,
+                NumBooks = resultsGroup.Select(a => a.joinBooks).Count(a => a != null),
+                NumAcquired = resultsGroup.Select(a => a.joinBooks).Count(a => a.Acquired != null),
+                NumRead = resultsGroup.Select(a => a.joinBooks).Count(a => a.Read != null)
+            };
 
 
         if (!DataOwner.Equals("All"))
