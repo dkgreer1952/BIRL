@@ -1,5 +1,5 @@
-prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Sunday, February 4, 2024
+prompt PL/SQL Developer Export User Objects for user BIRL@DEVDB3
+prompt Created by keith on Thursday, February 8, 2024
 set define off
 spool BIRL_Create.log
 
@@ -67,18 +67,6 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create index IDX_AUTHORNAME on AUTHORS (AUTHORNAME, OWNERID)
-  tablespace INDX
-  pctfree 10
-  initrans 2
-  maxtrans 255
-  storage
-  (
-    initial 64K
-    next 1M
-    minextents 1
-    maxextents unlimited
-  );
 create unique index UK_AUTHOR on AUTHORS (UPPER(AUTHORNAME), OWNERID)
   tablespace INDX
   pctfree 10
@@ -100,7 +88,7 @@ alter table AUTHORS
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 192K
     next 1M
     minextents 1
     maxextents unlimited
@@ -164,7 +152,7 @@ alter table BOOKS
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 384K
     next 1M
     minextents 1
     maxextents unlimited
@@ -201,7 +189,7 @@ alter table BOOKSAUTHORSLINK
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 448K
     next 1M
     minextents 1
     maxextents unlimited
@@ -286,7 +274,7 @@ tablespace USERS
     maxextents unlimited
   );
 create unique index PK_BOOKGENRE on BOOKSGENRELINK (BOOKID, GENREID, OWNERID)
-  tablespace INDX
+  tablespace USERS
   pctfree 10
   initrans 2
   maxtrans 255
@@ -384,7 +372,7 @@ tablespace USERS
     maxextents unlimited
   );
 create unique index PK_BOOKSLISTS on BOOKSLISTSLINK (BOOKID, LISTID, OWNERID)
-  tablespace INDX
+  tablespace USERS
   pctfree 10
   initrans 2
   maxtrans 255
