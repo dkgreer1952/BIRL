@@ -34,23 +34,24 @@ public class IndexModel : BasePageModel
         {
             if (!DataOwner.Equals("All"))
             {
-                NumBooks = _context.Books.Count(o => o.Ownerid.Equals(DataOwner));
+                IQueryable<Book> books = _context.Books.Where(b => b.Ownerid.Equals(DataOwner));
+
+                NumBooks = books.Count();
                 NumAuthors = _context.Authors.Count(o => o.Ownerid.Equals(DataOwner));
                 NumLists = _context.Lists.Count(o => o.Ownerid.Equals(DataOwner));
                 NumGenres = _context.Genres.Count(o => o.Ownerid.Equals(DataOwner));
 
-                var qryOwnedBooks = _context.Books.Where(o => o.Ownerid.Equals(DataOwner) && o.Acquired.HasValue);
-                double ownedBooks = qryOwnedBooks.Count();
+                double ownedBooks = books.Count(b => b.Acquired.HasValue);
                 double percent = 0;
 
                 if (ownedBooks > 0)
                 {
-                    double readBooks = qryOwnedBooks.Count(r => r.Read.HasValue);
+                    double readBooks = books.Count(r => r.Read.HasValue);
                     percent = readBooks / ownedBooks * 100.0;
                 }
                 ReadPercentage = $"{percent:F1}%";
 
-                if (_context.Books.Where(b => b.Ownerid.Equals(DataOwner))
+                if (books
                     .OrderByDescending(b => b.Moddate)
                     .FirstOrDefault() is Book book)
                 {
