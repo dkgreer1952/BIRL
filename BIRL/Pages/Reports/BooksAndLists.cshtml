@@ -4,6 +4,8 @@
 @{
     ViewData["Title"] = "Books and Lists";
 }
+<partial name="_BasePagePartial" />
+
 @section styles {
     <style>
         .books-lists-container {
@@ -72,16 +74,24 @@
     </style>
 }
 
+@{
+    string strTitle = $"Lists shown were added in the {@Model.maxModAge.ToString()} days since the last book edit, unless All Lists is turned on";
+}
+
 <div class="books-lists-container">
     <div class="fixed-headers">
         <h3 class="text-center text-primary">
             Books and Recently Added Lists<sup class="text-info" role="tooltip" data-bs-toggle="tooltip" data-bs-placement="right"
-                                               title="Lists shown were added in the 30 days since the last book edit, unless All Lists is turned on">?</sup>
+                                               title="@strTitle">?</sup>
         </h3>
         <form method="post" id="theForm">
             <div class='form-check form-switch form-check-inline checkbox-lg' title="Show only authors with references in the description">
                 <input class="form-check-input" role="switch" type="checkbox" asp-for="chkAllLists" onchange="Submit();" />
                 <label class="form-check-label" asp-for="chkAllLists">All Lists</label>
+            </div>
+            <div class="float-end">
+                <label asp-for="maxModAge" class="d-inline"></label>
+                <input asp-for="maxModAge" class="form-control form-control-sm rounded d-inline nospinner" style="width: 5em;" /> <button class="btn btn-primary btn-sm btn-save rounded">Save</button>
             </div>
         </form>
 
@@ -129,7 +139,7 @@
                         @foreach (var list in book.Book_List)
                         {
                             <div>
-                                <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom"  data-bs-container="td">@list.ListName</span>
+                                <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</span>
                                 <a class="float-end" asp-page="./BooksAndLists" asp-route-ModDate="@list.CreateDate" target="_blank" title="Books modified on this day">@Html.DisplayFor(item => list.CreateDate)</a>
                             </div>
                         }

@@ -34,7 +34,8 @@ public class BooksAndLists
 }
 public class BooksAndListsModel : BasePageModel
 {
-    public BooksAndListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
+    public BooksAndListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) 
+        : base(context, configuration, authorizationService) { }
 
     public List<BooksAndLists> books;
 
@@ -47,8 +48,58 @@ public class BooksAndListsModel : BasePageModel
     [BindProperty(SupportsGet = true)]
     public bool chkAllLists { get; set; }
 
-    public void OnGet()
+    [BindProperty]
+    [Display(Name = " Max Age")]
+    public int maxModAge { get; set; }
+    private int dbModAge
     {
+        get
+        {
+            var qryMaxModAge = from o in _context.Options
+                               where o.Configcategory.Equals("OPTION")
+                               && o.ConfigKey.Equals("MaxModAge")
+                               && o.Ownerid == ConfigOwner
+                               select o;
+
+            if (qryMaxModAge.FirstOrDefault() is Option opt && int.TryParse(opt.ConfigValue, out int age))
+            {
+                return age;
+            }
+
+            return 30;
+        }
+        set
+        {
+            var qryMaxModAge = from o in _context.Options
+                               where o.Configcategory.Equals("OPTION")
+                               && o.ConfigKey.Equals("MaxModAge")
+                               && o.Ownerid == ConfigOwner
+                               select o;
+
+            if (qryMaxModAge.FirstOrDefault() is Option opt)
+            {
+                opt.ConfigValue = value.ToString();
+            }
+            else
+            {
+                _context.Options.Add(new()
+                {
+                    Configcategory = "OPTION",
+                    ConfigKey = "MaxModAge",
+                    Ownerid = ConfigOwner,
+                    ConfigValue = value.ToString(),
+                }
+                );
+            }
+
+            _context.SaveChanges();
+
+        }
+    }
+
+    public IActionResult OnGet()
+    {
+        maxModAge = dbModAge;
 
         IQueryable<BooksAndLists> qryBooks = from b in _context.BirlTitlesandauthors
                                              orderby b.Moddate descending
@@ -73,7 +124,7 @@ public class BooksAndListsModel : BasePageModel
         }
         else
         {
-            qryBooks = qryBooks.Where(b => b.Book_Moddate >= DateTime.Now.AddDays(-30));
+            qryBooks = qryBooks.Where(b => b.Book_Moddate >= DateTime.Now.AddDays(-maxModAge));
         }
 
         IQueryable<Bookslistslink> qryLists = from lnk in _context.Bookslistslinks.Include(l => l.List)
@@ -97,7 +148,7 @@ public class BooksAndListsModel : BasePageModel
                 BookLists =
                 [
                     .. lists
-                                            .Where(l => l.Bookid == book.BookId && (book.Book_Moddate - l.Createdate).Value.Days <= 30)
+                                            .Where(l => l.Bookid == book.BookId && (book.Book_Moddate - l.Createdate).Value.Days <= maxModAge)
                                             .OrderByDescending(l => l.Createdate)
 ,
                 ];
@@ -125,9 +176,22 @@ public class BooksAndListsModel : BasePageModel
                 });
             }
         }
+
+        return Page();
     }
-    public void OnPost()
+    public IActionResult OnPost()
     {
-        OnGet();
+        try
+        {
+            dbModAge = maxModAge;
+        }
+        catch (DbUpdateException ex)
+        {
+            ReportError(ex.Message, ex.InnerException.Message);
+
+            return Page();
+        }
+
+        return OnGet();
     }
 }
