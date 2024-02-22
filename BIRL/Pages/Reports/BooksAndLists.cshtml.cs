@@ -44,9 +44,6 @@ public class BooksAndListsModel : BasePageModel
     [BindProperty(SupportsGet = true)]
     public DateTime? ModDate { get; set; }
 
-    [BindProperty(SupportsGet = true)]
-    public bool chkAllLists { get; set; }
-
     [BindProperty]
     [Display(Name = " Max Age")]
     public int maxModAge { get; set; }

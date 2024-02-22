@@ -71,6 +71,10 @@
                     width: 7%;
                 }
 
+        .old-list {
+            display: none;
+        }
+
     </style>
 }
 
@@ -86,8 +90,8 @@
         </h3>
         <form method="post" id="theForm">
             <div class='form-check form-switch form-check-inline checkbox-lg' title="Show only authors with references in the description">
-                <input class="form-check-input" role="switch" type="checkbox" asp-for="chkAllLists" onchange="Submit();" />
-                <label class="form-check-label" asp-for="chkAllLists">All Lists</label>
+                <input class="form-check-input"  type="checkbox" id="chkAllLists" onchange="AllListsChanged();" />
+                <label class="form-check-label" for="chkAllLists">All Lists</label>
             </div>
             <div class="float-end">
                 <label asp-for="maxModAge" class="d-inline"></label>
@@ -138,12 +142,20 @@
                     <td>
                         @foreach (var list in book.Book_List)
                         {
-                            if (((book.Book_Moddate - list.CreateDate).Value.Days <= Model.maxModAge) || Model.chkAllLists)
+                            if (((book.Book_Moddate - list.CreateDate).Value.Days <= Model.maxModAge))
                             {
                                 <div>
                                     <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</span>
                                     <a class="float-end" asp-page="./BooksAndLists" asp-route-ModDate="@list.CreateDate" target="_blank" title="Books modified on this day">@Html.DisplayFor(item => list.CreateDate)</a>
                                 </div>
+                            }
+                            else
+                            {
+                                <div class="old-list">
+                                    <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</span>
+                                    <a class="float-end" asp-page="./BooksAndLists" asp-route-ModDate="@list.CreateDate" target="_blank" title="Books modified on this day">@Html.DisplayFor(item => list.CreateDate)</a>
+                                </div>
+
                             }
                         }
                     </td>
@@ -158,8 +170,13 @@
 
         let bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
 
-        function Submit() {
-            $('#theForm').submit();
+        function AllListsChanged() {
+            if ($('#chkAllLists').prop('checked')) {
+                $('.old-list').show();
+            }
+            else {
+                $('.old-list').hide();
+            }
         }
 
         $(function () {
