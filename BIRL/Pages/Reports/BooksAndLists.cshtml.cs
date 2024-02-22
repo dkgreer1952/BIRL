@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 
 namespace BIRL.Pages.Reports;
 
@@ -7,11 +8,11 @@ public class BookList
     public int ListId { get; set; }
     public string ListName { get; set; }
     public string Description { get; set; }
-    public int? Rank { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime? CreateDate { get; set; }
 }
+
 public class BooksAndLists
 {
     public BooksAndLists()
@@ -22,19 +23,17 @@ public class BooksAndLists
     public string OwnerId { get; set; }
     public string Title { get; set; }
     public string AuthorName { get; set; }
-    public decimal? NumLists { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime? Book_CreateDate { get; set; }
 
     [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime? Book_Moddate { get; set; }
-    public List<BookList> Book_List { get; set; } = [];
-
+    public List<BookList> Book_List { get; set; }
 }
 public class BooksAndListsModel : BasePageModel
 {
-    public BooksAndListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) 
+    public BooksAndListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
         : base(context, configuration, authorizationService) { }
 
     public List<BooksAndLists> books;
@@ -101,18 +100,28 @@ public class BooksAndListsModel : BasePageModel
     {
         maxModAge = dbModAge;
 
-        IQueryable<BooksAndLists> qryBooks = from b in _context.BirlTitlesandauthors
-                                             orderby b.Moddate descending
+        IQueryable<BooksAndLists> qryBooks = from books in _context.Books.OrderByDescending(b => b.Moddate)
+                      .Include(l => l.Bookslistslinks).ThenInclude(l => l.List)
+                      .Include(a => a.Booksauthorslinks).ThenInclude(a => a.Author)
                                              select new BooksAndLists
                                              {
-                                                 BookId = b.Bookid,
-                                                 OwnerId = b.Ownerid,
-                                                 Title = b.Title,
-                                                 AuthorName = b.Authorname,
-                                                 NumLists = b.Numlists,
-                                                 Book_CreateDate = b.Createdate,
-                                                 Book_Moddate = b.Moddate
+                                                 BookId = books.Bookid,
+                                                 OwnerId = books.Ownerid,
+                                                 Title = books.Title,
+                                                 AuthorName = string.Join("; ", books.Booksauthorslinks.Select(l => l.Author).OrderBy(a => a.Authorname).Select(a => a.Authorname)),
+                                                 Book_CreateDate = books.Createdate,
+                                                 Book_Moddate = books.Moddate,
+                                                 Book_List = books.Bookslistslinks
+                                                 .OrderByDescending(l => l.Createdate)
+                                                 .Select(l => new BookList 
+                                                 {
+                                                     ListId = l.Listid,
+                                                     ListName = l.List.Listname,
+                                                     Description = l.List.Description,
+                                                     CreateDate = l.Createdate
+                                                 }).ToList()
                                              };
+
 
         if (CreateDate.HasValue)
         {
@@ -127,55 +136,13 @@ public class BooksAndListsModel : BasePageModel
             qryBooks = qryBooks.Where(b => b.Book_Moddate >= DateTime.Now.AddDays(-maxModAge));
         }
 
-        IQueryable<Bookslistslink> qryLists = from lnk in _context.Bookslistslinks.Include(l => l.List)
-                                              select lnk;
 
         if (DataOwner != "All")
         {
             qryBooks = qryBooks.Where(b => b.OwnerId == DataOwner);
-            qryLists = qryLists.Where(l => l.Ownerid == DataOwner);
         }
 
-        List<Bookslistslink> lists = [.. qryLists];
-        books = [.. qryBooks];
-
-        foreach (var book in books)
-        {
-            List<Bookslistslink> BookLists;
-
-            if (!chkAllLists)
-            {
-                BookLists =
-                [
-                    .. lists
-                                            .Where(l => l.Bookid == book.BookId && (book.Book_Moddate - l.Createdate).Value.Days <= maxModAge)
-                                            .OrderByDescending(l => l.Createdate)
-,
-                ];
-            }
-            else
-            {
-                BookLists =
-                [
-                    .. lists
-                                            .Where(l => l.Bookid == book.BookId)
-                                            .OrderByDescending(l => l.Createdate)
-,
-                ];
-            }
-
-            foreach (var list in BookLists)
-            {
-                book.Book_List.Add(new BookList
-                {
-                    ListId = list.Listid,
-                    ListName = list.List.Listname,
-                    Description = list.List.Description,
-                    Rank = list.Rank,
-                    CreateDate = list.Createdate
-                });
-            }
-        }
+        books = [.. qryBooks.AsNoTracking()];
 
         return Page();
     }

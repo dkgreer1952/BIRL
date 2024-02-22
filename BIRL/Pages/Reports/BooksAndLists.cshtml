@@ -138,10 +138,13 @@
                     <td>
                         @foreach (var list in book.Book_List)
                         {
-                            <div>
-                                <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</span>
-                                <a class="float-end" asp-page="./BooksAndLists" asp-route-ModDate="@list.CreateDate" target="_blank" title="Books modified on this day">@Html.DisplayFor(item => list.CreateDate)</a>
-                            </div>
+                            if (((book.Book_Moddate - list.CreateDate).Value.Days <= Model.maxModAge) || Model.chkAllLists)
+                            {
+                                <div>
+                                    <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</span>
+                                    <a class="float-end" asp-page="./BooksAndLists" asp-route-ModDate="@list.CreateDate" target="_blank" title="Books modified on this day">@Html.DisplayFor(item => list.CreateDate)</a>
+                                </div>
+                            }
                         }
                     </td>
                 </tr>
