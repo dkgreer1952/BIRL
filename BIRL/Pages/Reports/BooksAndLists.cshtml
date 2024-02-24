@@ -124,12 +124,16 @@
                 <th class="hide-sm">Author(s)</th>
                 <th class="hide-sm">CreateDate</th>
                 <th class="hide-sm">ModDate</th>
-                <th class="text-center">Lists</th>
+                <th>Lists<span class="float-end">Assigned</span></th>
             </tr>
         </table>
     </div>
     <div class="scroll-area">
         <table class="table table-sm table-striped books-lists">
+            @{
+                string[] oldClass = [string.Empty, "class=old-list"];
+                int idxClass = 0;
+            }
             @foreach (var book in Model.books)
             {
                 dBook["BookID"] = book.BookId.ToString();
@@ -146,7 +150,7 @@
                     <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target=@EditTarget.ToString() title="Edit">@book.BookId</a></td>
                     <td>@book.Title</td>
                     <td class="hide-sm">
-                        @foreach ( var author in book.Authors)
+                        @foreach (var author in book.Authors)
                         {
                             dAuthorBooks["AuthorID"] = author.Authorid.ToString();
                             <div>
@@ -159,21 +163,11 @@
                     <td>
                         @foreach (var list in book.Book_List)
                         {
-                            if (((book.Book_Moddate - list.CreateDate).Value.Days <= Model.maxModAge))
-                            {
-                                <div>
-                                    <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</span>
-                                    <a class="float-end" asp-page="./BooksAndLists" asp-route-ModDate="@list.CreateDate" target="_blank" title="Books modified on this day">@Html.DisplayFor(item => list.CreateDate)</a>
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="old-list">
-                                    <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</span>
-                                    <a class="float-end" asp-page="./BooksAndLists" asp-route-ModDate="@list.CreateDate" target="_blank" title="Books modified on this day">@Html.DisplayFor(item => list.CreateDate)</a>
-                                </div>
-
-                            }
+                            idxClass = (((book.Book_Moddate - list.CreateDate).Value.Days <= Model.maxModAge)) ? 0 : 1;
+                            <div @oldClass[idxClass]>
+                                <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</span>
+                                <a class="float-end" asp-page="./BooksAndLists" asp-route-ModDate="@list.CreateDate" target="_blank" title="Books modified on this day">@Html.DisplayFor(item => list.CreateDate)</a>
+                            </div>
                         }
                     </td>
                 </tr>
