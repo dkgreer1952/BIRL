@@ -1,5 +1,3 @@
-using BIRL.Models;
-
 namespace BIRL.Pages.Reports;
 
 public class BirlBooksByAuthor
