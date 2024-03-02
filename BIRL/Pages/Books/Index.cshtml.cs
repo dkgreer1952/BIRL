@@ -107,7 +107,7 @@ public class BookEx
     public IList<GenreBooks> Genres { get; set; }
     public IList<ListBooks> Lists { get; set; }
     public ListBooks List { get; set; }
-    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
+
     [Display(Name = "Read")]
     public DateTime? Read { get; set; }
     [Display(Name = "Edition")]
@@ -121,7 +121,6 @@ public class BookEx
     [Display(Name = "N")]
     public string Nook { get; set; }
 
-    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
     [Display(Name = "Acquired")]
     public DateTime? Acquired { get; set; }
     [Display(Name = "Published")]

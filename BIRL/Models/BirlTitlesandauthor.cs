@@ -8,16 +8,12 @@ public partial class BirlTitlesandauthor
     public string Title { get; set; }
     public string Genre { get; set; }
     public string Authorname { get; set; }
-
-    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}")]
     public DateTime? Read { get; set; }
     public string Edition { get; set; }
     public string Hardcover { get; set; }
     public string Paperback { get; set; }
     public string Kindle { get; set; }
     public string Nook { get; set; }
-
-    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}")]
     public DateTime? Acquired { get; set; }
     public string Firstpublished { get; set; }
     public string Published { get; set; }
