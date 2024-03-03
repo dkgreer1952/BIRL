@@ -33,7 +33,6 @@ function Cancel() {
 
 function Save() {
     setLeaving();
-    //displayBusyIndicator();
 };
 
 function setTheme(theme) {
@@ -58,5 +57,15 @@ window.addEventListener('storage', (event) => {
     if (event.storageArea != localStorage) return;
     if (event.key == 'Theme') {
         setTheme(getTheme());
+    }
+});
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    if (localStorage.getItem('Theme') == null) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            setTheme('dark');
+        } else {
+            setTheme('light');
+        }
     }
 });
