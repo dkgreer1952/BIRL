@@ -134,6 +134,9 @@ for details on configuring this project to bundle and minify static web assets. 
   border-color: #a2b7cd;
   border-width: 2px;
 }
+[data-bs-theme=spacelab] .form-check-input, [data-bs-theme=spacelab] .form-check-input:focus, [data-bs-theme=spacelab] .form-check-input:checked {
+  border-width: 1px;
+}
 [data-bs-theme=spacelab] .form-check-input:checked {
   background-color: var(--bs-primary);
 }
@@ -290,6 +293,9 @@ for details on configuring this project to bundle and minify static web assets. 
 [data-bs-theme=pulse] .form-select, [data-bs-theme=pulse] .form-select:focus {
   border-color: #593196;
   border-width: 2px;
+}
+[data-bs-theme=pulse] .form-check-input, [data-bs-theme=pulse] .form-check-input:focus, [data-bs-theme=pulse] .form-check-input:checked {
+  border-width: 1px;
 }
 [data-bs-theme=pulse] .form-control:focus, [data-bs-theme=pulse] .form-check-input:focus, [data-bs-theme=pulse] .form-select:focus {
   box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
@@ -448,6 +454,9 @@ for details on configuring this project to bundle and minify static web assets. 
 [data-bs-theme=minty] .form-select, [data-bs-theme=minty] .form-select:focus {
   border-color: #bce1d6;
   border-width: 2px;
+}
+[data-bs-theme=minty] .form-check-input, [data-bs-theme=minty] .form-check-input:focus, [data-bs-theme=minty] .form-check-input:checked {
+  border-width: 1px;
 }
 [data-bs-theme=minty] .form-control:focus, [data-bs-theme=minty] .form-check-input:focus, [data-bs-theme=minty] .form-select:focus {
   box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);

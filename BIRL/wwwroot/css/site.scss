@@ -129,11 +129,15 @@ for details on configuring this project to bundle and minify static web assets. 
     --bs-form-invalid-color: #cd0200;
     --bs-form-invalid-border-color: #cd0200;
 
-    .form-control, .form-control:focus,
-    .form-check-input, .form-check-input:focus, .form-check-input:checked,
+    .form-control, .form-control:focus, 
+    .form-check-input, .form-check-input:focus, .form-check-input:checked, 
     .form-select, .form-select:focus {
         border-color: #a2b7cd;
         border-width: 2px;
+    }
+
+    .form-check-input, .form-check-input:focus, .form-check-input:checked {
+        border-width: 1px;
     }
 
     .form-check-input:checked {
@@ -294,11 +298,15 @@ for details on configuring this project to bundle and minify static web assets. 
     --bs-form-invalid-color: #fc3939;
     --bs-form-invalid-border-color: #fc3939;
 
-    .form-control, .form-control:focus,
-    .form-check-input, .form-check-input:focus, .form-check-input:checked,
+    .form-control, .form-control:focus, 
+    .form-check-input, .form-check-input:focus, .form-check-input:checked, 
     .form-select, .form-select:focus {
         border-color: #593196;
         border-width: 2px;
+    }
+
+    .form-check-input, .form-check-input:focus, .form-check-input:checked {
+        border-width: 1px;
     }
 
     .form-control:focus, .form-check-input:focus, .form-select:focus {
@@ -459,11 +467,15 @@ for details on configuring this project to bundle and minify static web assets. 
     --bs-form-invalid-color: #ff7851;
     --bs-form-invalid-border-color: #ff7851;
 
-    .form-control, .form-control:focus,
-    .form-check-input, .form-check-input:focus, .form-check-input:checked,
+    .form-control, .form-control:focus, 
+    .form-check-input, .form-check-input:focus, .form-check-input:checked, 
     .form-select, .form-select:focus {
         border-color: #bce1d6;
         border-width: 2px;
+    }
+
+    .form-check-input, .form-check-input:focus, .form-check-input:checked {
+        border-width: 1px;
     }
 
     .form-control:focus, .form-check-input:focus, .form-select:focus {
