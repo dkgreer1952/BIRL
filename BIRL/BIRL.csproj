@@ -40,6 +40,7 @@
 
   <ItemGroup>
     <Content Remove="bundleconfig.json" />
+    <Content Remove="compilerconfig.json" />
     <Content Remove="libman.json" />
     <Content Remove="wwwroot\lib\bootstrap\css\bootstrap-grid.css.map" />
     <Content Remove="wwwroot\lib\bootstrap\css\bootstrap-grid.min.css.map" />
@@ -67,6 +68,7 @@
     <None Include="bundleconfig.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
+    <None Include="compilerconfig.json" />
     <None Include="D:\Core\BIRL\BIRL\.editorconfig" />
     <None Include="libman.json" />
     <None Include="wwwroot\lib\bootstrap\css\bootstrap-grid.css.map" />
@@ -88,6 +90,7 @@
 
   <ItemGroup>
     <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
+    <PackageReference Include="BuildWebCompiler2022" Version="1.14.10" />
     <PackageReference Include="DotNetCore.NPOI" Version="1.2.3" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="8.0.2" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.2" />
