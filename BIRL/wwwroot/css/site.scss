@@ -1038,7 +1038,7 @@ table caption {
 
 /* Tooltip color customizations */
 
-[data-bs-theme=light] .tooltip {
+[data-bs-theme]:not([data-bs-theme=dark]) .tooltip {
     --bs-tooltip-bg: var(--bs-primary);
 }
 
