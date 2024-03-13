@@ -501,6 +501,168 @@ for details on configuring this project to bundle and minify static web assets. 
     }
 }
 
+[data-bs-theme=simplex] {
+    --bs-blue: #007bff;
+    --bs-indigo: #6610f2;
+    --bs-purple: #9b479f;
+    --bs-pink: #e83e8c;
+    --bs-red: #d9230f;
+    --bs-orange: #d9831f;
+    --bs-yellow: #ffc107;
+    --bs-green: #469408;
+    --bs-teal: #20c997;
+    --bs-cyan: #029acf;
+    --bs-black: #000;
+    --bs-white: #fff;
+    --bs-gray: #777;
+    --bs-gray-dark: #373a3c;
+    --bs-gray-100: #f8f9fa;
+    --bs-gray-200: #ddd;
+    --bs-gray-300: #ccc;
+    --bs-gray-400: #bbb;
+    --bs-gray-500: #adb5bd;
+    --bs-gray-600: #777;
+    --bs-gray-700: #444;
+    --bs-gray-800: #373a3c;
+    --bs-gray-900: #212529;
+    --bs-primary: #d9230f;
+    --bs-secondary: #fff;
+    --bs-success: #469408;
+    --bs-info: #029acf;
+    --bs-warning: #d9831f;
+    --bs-danger: #9b479f;
+    --bs-light: #fff;
+    --bs-dark: #373a3c;
+    --bs-primary-rgb: 217, 35, 15;
+    --bs-secondary-rgb: 255, 255, 255;
+    --bs-success-rgb: 70, 148, 8;
+    --bs-info-rgb: 2, 154, 207;
+    --bs-warning-rgb: 217, 131, 31;
+    --bs-danger-rgb: 155, 71, 159;
+    --bs-light-rgb: 255, 255, 255;
+    --bs-dark-rgb: 55, 58, 60;
+    --bs-primary-text-emphasis: #570e06;
+    --bs-secondary-text-emphasis: #666666;
+    --bs-success-text-emphasis: #1c3b03;
+    --bs-info-text-emphasis: #013e53;
+    --bs-warning-text-emphasis: #57340c;
+    --bs-danger-text-emphasis: #3e1c40;
+    --bs-light-text-emphasis: #444;
+    --bs-dark-text-emphasis: #444;
+    --bs-primary-bg-subtle: #f7d3cf;
+    --bs-secondary-bg-subtle: white;
+    --bs-success-bg-subtle: #daeace;
+    --bs-info-bg-subtle: #ccebf5;
+    --bs-warning-bg-subtle: #f7e6d2;
+    --bs-danger-bg-subtle: #ebdaec;
+    --bs-light-bg-subtle: #fcfcfd;
+    --bs-dark-bg-subtle: #bbb;
+    --bs-primary-border-subtle: #f0a79f;
+    --bs-secondary-border-subtle: white;
+    --bs-success-border-subtle: #b5d49c;
+    --bs-info-border-subtle: #9ad7ec;
+    --bs-warning-border-subtle: #f0cda5;
+    --bs-danger-border-subtle: #d7b5d9;
+    --bs-light-border-subtle: #ddd;
+    --bs-dark-border-subtle: #adb5bd;
+    --bs-white-rgb: 255, 255, 255;
+    --bs-black-rgb: 0, 0, 0;
+    --bs-font-sans-serif: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    --bs-font-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --bs-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+    --bs-body-font-family: var(--bs-font-sans-serif);
+    --bs-body-font-size: 1rem;
+    --bs-body-font-weight: 400;
+    --bs-body-line-height: 1.5;
+    --bs-body-color: #212529;
+    --bs-body-color-rgb: 33, 37, 41;
+    --bs-body-bg: #fcfcfc;
+    --bs-body-bg-rgb: 252, 252, 252;
+    --bs-emphasis-color: #000;
+    --bs-emphasis-color-rgb: 0, 0, 0;
+    --bs-secondary-color: rgba(33, 37, 41, 0.75);
+    --bs-secondary-color-rgb: 33, 37, 41;
+    --bs-secondary-bg: #ddd;
+    --bs-secondary-bg-rgb: 221, 221, 221;
+    --bs-tertiary-color: rgba(33, 37, 41, 0.5);
+    --bs-tertiary-color-rgb: 33, 37, 41;
+    --bs-tertiary-bg: #f8f9fa;
+    --bs-tertiary-bg-rgb: 248, 249, 250;
+    --bs-heading-color: inherit;
+    --bs-link-color: #d9230f;
+    --bs-link-color-rgb: 217, 35, 15;
+    --bs-link-decoration: underline;
+    --bs-link-hover-color: #ae1c0c;
+    --bs-link-hover-color-rgb: 174, 28, 12;
+    --bs-code-color: #e83e8c;
+    --bs-highlight-color: #212529;
+    --bs-highlight-bg: #fff3cd;
+    --bs-border-width: 1px;
+    --bs-border-style: solid;
+    --bs-border-color: #ccc;
+    --bs-border-color-translucent: rgba(0, 0, 0, 0.175);
+    --bs-border-radius: 0.375rem;
+    --bs-border-radius-sm: 0.25rem;
+    --bs-border-radius-lg: 0.5rem;
+    --bs-border-radius-xl: 1rem;
+    --bs-border-radius-xxl: 2rem;
+    --bs-border-radius-2xl: var(--bs-border-radius-xxl);
+    --bs-border-radius-pill: 50rem;
+    --bs-box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    --bs-box-shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    --bs-box-shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+    --bs-box-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.075);
+    --bs-focus-ring-width: 0.25rem;
+    --bs-focus-ring-opacity: 0.25;
+    --bs-focus-ring-color: rgba(217, 35, 15, 0.25);
+    --bs-form-valid-color: #469408;
+    --bs-form-valid-border-color: #469408;
+    --bs-form-invalid-color: #9b479f;
+    --bs-form-invalid-border-color: #9b479f;
+
+    .form-control, .form-control:focus,
+    .form-check-input, .form-check-input:focus, .form-check-input:checked,
+    .form-select, .form-select:focus {
+        border-color: #ec9187;
+    }
+
+    .form-control:focus, .form-check-input:focus, .form-select:focus {
+        box-shadow: 0 0 0 0.25rem rgba(217, 35, 15, 0.25);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--bs-primary);
+    }
+
+    .form-switch .form-check-input {
+        --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='rgba%280, 0, 0, 0.25%29'/%3e%3c/svg%3e");
+    }
+
+    .form-switch .form-check-input:focus {
+        --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23ec9187'/%3e%3c/svg%3e");
+    }
+
+    .form-switch .form-check-input:checked {
+        --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+    }
+
+    .btn-primary {
+        --bs-btn-color: #fff;
+        --bs-btn-bg: #d9230f;
+        --bs-btn-border-color: #d9230f;
+        --bs-btn-hover-color: #fff;
+        --bs-btn-hover-bg: #b81e0d;
+        --bs-btn-hover-border-color: #ae1c0c;
+        --bs-btn-focus-shadow-rgb: 223, 68, 51;
+        --bs-btn-active-color: #fff;
+        --bs-btn-active-bg: #ae1c0c;
+        --bs-btn-active-border-color: #a31a0b;
+        --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+        --bs-btn-disabled-color: #fff;
+        --bs-btn-disabled-bg: #d9230f;
+        --bs-btn-disabled-border-color: #d9230f;
+    }
+}
 /*  End custom themes */
 
 
