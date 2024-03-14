@@ -1090,14 +1090,13 @@ public partial class BooksModel : BasePageModel
             Debug.WriteLine($"Data load time (ms): {stopWatch.Elapsed.Milliseconds}");
 
             //Get the column header counts
-            var booksList = books.ToList();
 
-            NumHardcover = booksList.Count(b => b.Hardcover != null);
-            NumPaperback = booksList.Count(b => b.Paperback != null);
-            NumKindle = booksList.Count(b => b.Kindle != null);
-            NumNook = booksList.Count(b => b.Nook != null);
-            NumAcquired = booksList.Count(b => b.Acquired != null);
-            NumRead = booksList.Count(b => b.Read != null);
+            NumHardcover = books.Count(b => b.Hardcover != null);
+            NumPaperback = books.Count(b => b.Paperback != null);
+            NumKindle = books.Count(b => b.Kindle != null);
+            NumNook = books.Count(b => b.Nook != null);
+            NumAcquired = books.Count(b => b.Acquired != null);
+            NumRead = books.Count(b => b.Read != null);
 
             if (!Listid.Equals(0))
             {
