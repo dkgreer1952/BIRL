@@ -7,8 +7,8 @@
 @section styles {
     <style>
 
-        [data-bs-theme=light] .offcanvas {
-            --bs-offcanvas-bg: var(--bg-theme);
+        [data-bs-theme]:not([data-bs-theme=dark]) .offcanvas {
+            --bs-offcanvas-bg: var(--bs-primary-border-subtle);
         }
 
         .btn-group {
@@ -157,7 +157,7 @@
         }
 
         .header-count {
-            font-size:smaller;
+            font-size: smaller;
             font-weight: 400;
         }
 
@@ -165,36 +165,38 @@
 }
 
 <div class="fixed-headers d-print-none">
-    <div class="row">
-        <div class="col text-nowrap">
-            <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
-            <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
-        </div>
-        <div class="col">
-            <a style="text-decoration:none; " data-bs-toggle="offcanvas" href="#filterMenu" aria-controls="filterMenu">Filters&gt;</a>
-        </div>
-        <div class="col text-center text-nowrap">
-            <div class="d-inline mx-auto" style="width:70em;">
-                @{
-                    if (!string.IsNullOrEmpty(Model.FilterDescription))
-                    {
-                        <span class="hide-md badge text-bg-info rounded-pill mt-1">@Model.FilterDescription</span>
-                    }
-                    else
-                    {
-                        <span class="hide-md">Filter: @Model.CurrentFilter.GroupName@Model.CurrentFilter.FilterName</span>
-                    }
-                }
+    <form method="post" id="formSearch">
+        <div class="row align-items-center fs-5">
+            <div class="col-auto">
+                <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
             </div>
-        </div>
-        <div class="col text-center hide-md ">
-            <span id="btnSql" class="badge text-bg-info rounded-pill" role="button" title="Show SQL">@Model.NumBooks Books</span>
-        </div>
-        <div class="col text-end text-nowrap hide-sm">
-            <form method="post" id="formSearch">
-                <div class="float-start me-2">
+            <div class="col-auto">
+                <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
+            </div>
+            <div class="col-auto">
+                <a style="text-decoration:none; " data-bs-toggle="offcanvas" href="#filterMenu" aria-controls="filterMenu">Filters&gt;</a>
+            </div>
+            <div class="col text-center text-nowrap hide-sm">
+                <div>
+                    @{
+                        if (!string.IsNullOrEmpty(Model.FilterDescription))
+                        {
+                            <span class="badge text-bg-info rounded-pill mt-1">@Model.FilterDescription</span>
+                        }
+                        else
+                        {
+                            <span>Filter: @Model.CurrentFilter.GroupName@Model.CurrentFilter.FilterName</span>
+                        }
+                    }
+                </div>
+            </div>
+            <div class="col-auto text-center hide-sm">
+                <span id="btnSql" class="badge text-bg-info rounded-pill" role="button" title="Show SQL">@Model.NumBooks Books</span>
+            </div>
+            <div class="col-3 text-end text-nowrap hide-sm">
+                <div>
                     <div class="input-group input-group-sm flex-nowrap my-1">
-                        <input type="search" asp-for="Search" spellcheck="false" autofocus class="form-control" style="flex: 0 200px;" />
+                        <input type="search" asp-for="Search" spellcheck="false" autofocus class="form-control" />
                         <button class="btn searchButton btn-outline-secondary dropdown-toggle dropdown-toggle-split" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-search"></i></button>
                         <div class="dropdown-menu dropdown-menu-end">
                             <button class="dropdown-item" asp-page-handler="Search" onclick="displayBusyIndicator();">Search</button>
@@ -209,11 +211,14 @@
                         </div>
                     </div>
                 </div>
-                <input asp-page-handler="Export" asp-route-SearchIn="@Model.SearchIn" type="image" class="ExcelButton hide-lg my-1" ID="btnExcelExport" src="~/images/Excel.ico" title="Export to Excel" />
-                <input type="hidden" asp-for="sortOrder" />
-            </form>
+            </div>
+            <div class="col-auto hide-lg">
+                <input asp-page-handler="Export" asp-route-SearchIn="@Model.SearchIn" type="image" class="ExcelButton my-1" ID="btnExcelExport" src="~/images/Excel.ico" title="Export to Excel" />
+            </div>
         </div>
-    </div>
+        <input type="hidden" asp-for="sortOrder" />
+    </form>
+
     <div id="sqlinfoPlaceholder"></div>
     <partial name="_BasePagePartial" />
     <div class="d-none">
@@ -368,7 +373,7 @@
 
                                     if (Model.chkDescriptions && !string.IsNullOrEmpty(book.Description))
                                     {
-                                        <span class="link-span" onclick="GoodReads(`@book.Title`, `@lastName`);" title="@book.Description" data-bs-toggle="tooltip" data-bs-placement="right" >@book.Title</span>
+                                        <span class="link-span" onclick="GoodReads(`@book.Title`, `@lastName`);" title="@book.Description" data-bs-toggle="tooltip" data-bs-placement="right">@book.Title</span>
                                     }
                                     else
                                     {

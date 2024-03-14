@@ -739,10 +739,6 @@ html {
     min-height: 100%;
   }
 }
-form {
-  font-size: 11px;
-}
-
 @media (min-width: 768px) {
   form {
     font-size: 12px;
