@@ -140,28 +140,57 @@
 
         .scroll-area {
             position: relative;
-            top: 6.2rem;
+            top: 4.5rem;
             z-index: 1;
         }
 
         @@media (min-width: 576px) {
             .scroll-area {
-                top: 6.8rem;
+                top: 6.0rem;
             }
         }
 
         @@media (min-width: 768px) {
             .scroll-area {
-                top: 6.5rem;
+                top: 6.8rem;
             }
+        }
+
+        .header-count {
+            font-size:smaller;
+            font-weight: 400;
         }
 
     </style>
 }
 
 <div class="fixed-headers d-print-none">
-    <div class="clearfix">
-        <div class="float-end">
+    <div class="row">
+        <div class="col text-nowrap">
+            <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
+            <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
+        </div>
+        <div class="col">
+            <a style="text-decoration:none; " data-bs-toggle="offcanvas" href="#filterMenu" aria-controls="filterMenu">Filters&gt;</a>
+        </div>
+        <div class="col text-center text-nowrap">
+            <div class="d-inline mx-auto" style="width:70em;">
+                @{
+                    if (!string.IsNullOrEmpty(Model.FilterDescription))
+                    {
+                        <span class="hide-md badge text-bg-info rounded-pill mt-1">@Model.FilterDescription</span>
+                    }
+                    else
+                    {
+                        <span class="hide-md">Filter: @Model.CurrentFilter.GroupName@Model.CurrentFilter.FilterName</span>
+                    }
+                }
+            </div>
+        </div>
+        <div class="col text-center hide-md ">
+            <span id="btnSql" class="badge text-bg-info rounded-pill" role="button" title="Show SQL">@Model.NumBooks Books</span>
+        </div>
+        <div class="col text-end text-nowrap hide-sm">
             <form method="post" id="formSearch">
                 <div class="float-start me-2">
                     <div class="input-group input-group-sm flex-nowrap my-1">
@@ -184,23 +213,6 @@
                 <input type="hidden" asp-for="sortOrder" />
             </form>
         </div>
-        <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
-        <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
-    </div>
-
-    <div class="clearfix text-center">
-        <a style="text-decoration:none; float:left;" data-bs-toggle="offcanvas" href="#filterMenu" aria-controls="filterMenu">Filters&gt;</a>
-        <span id="btnSql" class="badge text-bg-info rounded-pill float-end" role="button" title="Show SQL">@Model.NumBooks Books</span>
-        @{
-            if (!string.IsNullOrEmpty(Model.FilterDescription))
-            {
-                <span class="badge text-bg-info rounded-pill mt-1">@Model.FilterDescription</span>
-            }
-            else
-            {
-                <span class="hide-sm">Filter: @Model.CurrentFilter.GroupName@Model.CurrentFilter.FilterName</span>
-            }
-        }
     </div>
     <div id="sqlinfoPlaceholder"></div>
     <partial name="_BasePagePartial" />
@@ -266,36 +278,42 @@
                     d1["sortOrder"] = @Model.HardcoverSort;
                 }
                 <th class="@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, BooksModel.ColSort.Hardcover_Asc_Sort, BooksModel.ColSort.Hardcover_Desc_Sort) hide-md">
+                    <div class="header-count">@Model.NumHardcover</div>
                     <a asp-page="./Index" asp-all-route-data="d1" title="Hardcover">@Html.DisplayNameFor(model => model.books[0].Hardcover)</a>
                 </th>
                 @{
                     d1["sortOrder"] = @Model.PaperbackSort;
                 }
                 <th class="@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, BooksModel.ColSort.Paperback_Asc_Sort, BooksModel.ColSort.Paperback_Desc_Sort) hide-md">
+                    <div class="header-count">@Model.NumPaperback</div>
                     <a asp-page="./Index" asp-all-route-data="d1" title="Paperback">@Html.DisplayNameFor(model => model.books[0].Paperback)</a>
                 </th>
                 @{
                     d1["sortOrder"] = @Model.KindleSort;
                 }
                 <th class="@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, BooksModel.ColSort.Kindle_Asc_Sort, BooksModel.ColSort.Kindle_Desc_Sort) hide-md">
+                    <div class="header-count">@Model.NumKindle</div>
                     <a asp-page="./Index" asp-all-route-data="d1" title="Kindle">@Html.DisplayNameFor(model => model.books[0].Kindle)</a>
                 </th>
                 @{
                     d1["sortOrder"] = @Model.NookSort;
                 }
                 <th class="@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, BooksModel.ColSort.Nook_Asc_Sort, BooksModel.ColSort.Nook_Desc_Sort) hide-md">
+                    <div class="header-count">@Model.NumNook</div>
                     <a asp-page="./Index" asp-all-route-data="d1" title="Nook">@Html.DisplayNameFor(model => model.books[0].Nook)</a>
                 </th>
                 @{
                     d1["sortOrder"] = @Model.AcquiredSort;
                 }
                 <th class="@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, BooksModel.ColSort.Acquired_Asc_Sort, BooksModel.ColSort.Acquired_Desc_Sort) hide-sm">
+                    <div class="header-count">@Model.NumAcquired</div>
                     <a asp-page="./Index" asp-all-route-data="d1">@Html.DisplayNameFor(model => model.books[0].Acquired)</a>
                 </th>
                 @{
                     d1["sortOrder"] = @Model.ReadSort;
                 }
                 <th class="@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, BooksModel.ColSort.Read_Asc_Sort, BooksModel.ColSort.Read_Desc_Sort) hide-md">
+                    <div class="header-count">@Model.NumRead</div>
                     <a asp-page="./Index" asp-all-route-data="d1">@Html.DisplayNameFor(model => model.books[0].Read)</a>
                 </th>
                 @{
