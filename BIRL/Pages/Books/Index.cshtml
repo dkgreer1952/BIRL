@@ -166,18 +166,18 @@
 
 <div class="fixed-headers d-print-none">
     <form method="post" id="formSearch">
-        <div class="row align-items-center fs-5">
-            <div class="col-auto">
-                <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
-            </div>
-            <div class="col-auto">
-                <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
-            </div>
-            <div class="col-auto">
-                <a style="text-decoration:none; " data-bs-toggle="offcanvas" href="#filterMenu" aria-controls="filterMenu">Filters&gt;</a>
-            </div>
-            <div class="col text-center text-nowrap hide-sm">
-                <div>
+        <table class="w-100  fs-5">
+            <tr>
+                <td class="text-nowrap" style="width: 8%">
+                    <a asp-page="./Add" target="_blank" class="btn btn-primary btn-sm rounded my-1"><i class="fa-solid fa-book me-1"></i>Add Book</a>
+                </td>
+                <td class="text-nowrap" style="width: 8%">
+                    <a asp-page="/Authors/Add" target="_blank" class="btn btn-primary btn-sm rounded hide-sm my-1"><i class="fa-solid fa-user-edit me-1"></i>Add Author</a>
+                </td>
+                <td style="width: 8%">
+                    <a style="text-decoration:none; " data-bs-toggle="offcanvas" href="#filterMenu" aria-controls="filterMenu">Filters&gt;</a>
+                </td>
+                <td class="text-center text-nowrap hide-sm" style="width: 40%">
                     @{
                         if (!string.IsNullOrEmpty(Model.FilterDescription))
                         {
@@ -188,13 +188,11 @@
                             <span>Filter: @Model.CurrentFilter.GroupName@Model.CurrentFilter.FilterName</span>
                         }
                     }
-                </div>
-            </div>
-            <div class="col-auto text-center hide-sm">
-                <span id="btnSql" class="badge text-bg-info rounded-pill" role="button" title="Show SQL">@Model.NumBooks Books</span>
-            </div>
-            <div class="col-3 text-end text-nowrap hide-md">
-                <div>
+                </td>
+                <td class="text-center hide-sm">
+                    <span id="btnSql" class="badge text-bg-info rounded-pill" role="button" title="Show SQL">@Model.NumBooks Books</span>
+                </td>
+                <td class="text-end text-nowrap hide-md">
                     <div class="input-group input-group-sm flex-nowrap my-1">
                         <input type="search" asp-for="Search" spellcheck="false" autofocus class="form-control" />
                         <button class="btn searchButton btn-outline-secondary dropdown-toggle dropdown-toggle-split" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-search"></i></button>
@@ -209,13 +207,12 @@
                             <button class="dropdown-item" asp-page-handler="Search" asp-route-SearchIn=@BooksModel.SearchCol.Comments onclick="displayBusyIndicator();">@BooksModel.SearchCol.Comments</button>
                             <button class="dropdown-item" asp-page-handler="Search" asp-route-SearchIn=@BooksModel.SearchCol.Description onclick="displayBusyIndicator();">@BooksModel.SearchCol.Description</button>
                         </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-auto hide-lg">
-                <input asp-page-handler="Export" asp-route-SearchIn="@Model.SearchIn" type="image" class="ExcelButton my-1" ID="btnExcelExport" src="~/images/Excel.ico" title="Export to Excel" />
-            </div>
-        </div>
+                </td>
+                <td class="hide-lg text-end">
+                    <input asp-page-handler="Export" asp-route-SearchIn="@Model.SearchIn" type="image" class="ExcelButton my-1" ID="btnExcelExport" src="~/images/Excel.ico" title="Export to Excel" />
+                </td>
+            </tr>
+        </table>
         <input type="hidden" asp-for="sortOrder" />
     </form>
 
