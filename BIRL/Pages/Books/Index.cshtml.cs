@@ -440,6 +440,8 @@ public partial class BooksModel : BasePageModel
     }
     public (string GroupName, string FilterName, string Query) CurrentFilter { get; set; }
 
+    public bool ShowColumnCounts { get; set; }
+
     public int NumHardcover;
     public int NumPaperback;
     public int NumKindle;
@@ -1064,11 +1066,13 @@ public partial class BooksModel : BasePageModel
             //end sorting
 
             //Set any options
-            var optionsValues = new OptionsValues(_context, OwnerId);
+            OptionsValues optionsValues = new OptionsValues(_context, OwnerId);
 
             chkDescriptions = optionsValues.DescPopup;
 
             chkQueries = optionsValues.QueryPopup;
+
+            ShowColumnCounts = optionsValues.ShowColumnCounts;
         }
         catch (DbException ex)
         {
@@ -1123,7 +1127,6 @@ public partial class BooksModel : BasePageModel
         }
 
         NumBooks = books?.Length ?? 0;
-
 
         return Page();
 
