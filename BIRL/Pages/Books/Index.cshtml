@@ -187,9 +187,13 @@
                         {
                             <span class="badge text-bg-info rounded-pill mt-1">@Model.FilterDescription</span>
                         }
-                        else
+                        else if (!string.IsNullOrEmpty(@Model.CurrentFilter.GroupName))
                         {
                             <span>@Model.CurrentFilter.GroupName/@Model.CurrentFilter.FilterName</span>
+                        }
+                        else
+                        {
+                            <span>@Model.CurrentFilter.FilterName</span>
                         }
                     }
                 </td>

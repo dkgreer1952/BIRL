@@ -1,3 +1,4 @@
+global using FilterType = (string GroupName, string FilterName, string Query);
 using BIRL.Pages.Reports;
 using BIRL_Lib;
 using Oracle.ManagedDataAccess.Client;
@@ -402,7 +403,7 @@ public partial class BooksModel : BasePageModel
 
     public List<FilterGroup> groupsFilters { get; set; }
 
-    private (string GroupName, string FilterName, string Query) GetCurrentFilter
+    private FilterType GetCurrentFilter
     {
         get
         {
@@ -438,7 +439,7 @@ public partial class BooksModel : BasePageModel
             return (groupName, filterName, filterQuery);
         }
     }
-    public (string GroupName, string FilterName, string Query) CurrentFilter { get; set; }
+    public FilterType CurrentFilter { get; set; }
 
     public bool ShowColumnCounts { get; set; }
 
