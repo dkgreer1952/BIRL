@@ -420,7 +420,7 @@ public partial class BooksModel : BasePageModel
                     {
                         if (_context.FilterGroups.AsNoTracking().Where(g => g.Groupid == bookFilter.GroupId && g.Ownerid == OwnerId).FirstOrDefault() is FilterGroup group)
                         {
-                            groupName = group.GroupName + "/";
+                            groupName = group.GroupName;
                         }
                         if (_context.Filters.AsNoTracking().Where(f => f.Filterid == bookFilter.FilterId && f.Groupid == bookFilter.GroupId && f.Ownerid == OwnerId).FirstOrDefault() is Filter filter)
                         {
