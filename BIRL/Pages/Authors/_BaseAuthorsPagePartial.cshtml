@@ -4,77 +4,51 @@
     const string labelclass = "form-label col-form-label-sm";
 }
 
-<div style="max-width:520px;" class="container-fluid center">
+<div style="max-width:1000px; width: 100%" class="container-fluid center">
     <form method="post">
         <input hidden type="checkbox" asp-for="IsDirty" checked="@Model.IsDirty" />
-        @if ((string)ViewData["Mode"] == "Edit")
-        {
-            <input type="hidden" asp-for="@Model.Author.Createdate" value="@Model.Author?.Createdate">
-            <input type="hidden" asp-for="@Model.Author.Moddate" value="@Model.Author?.Moddate">
-            <div class="clearfix">
-                <span style="font-size: smaller; white-space:nowrap; float: right; margin-right:5px;">
-                    Created: @Model.Author?.Createdate?.ToString("g")<br>Modified: @Model.Author?.Moddate?.ToString("g")
-                </span>
+        <input type="hidden" asp-for="@Model.Author.Createdate" value="@Model.Author?.Createdate">
+        <input type="hidden" asp-for="@Model.Author.Moddate" value="@Model.Author?.Moddate">
+        <div class="clearfix">
+            <span style="font-size: smaller; white-space:nowrap; float: right; margin-right:5px;">
+                Created: @Model.Author?.Createdate?.ToString("g")<br>Modified: @Model.Author?.Moddate?.ToString("g")
+            </span>
+        </div>
+        <div>
+            @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
+            {
+                <label asp-for="Author.Ownerid" class="@labelclass me-1"></label>
+                <input asp-for="Author.Ownerid" readonly="readonly" class="d-inline form-control-plaintext" style="width:150px;" />
+            }
+            else
+            {
+                <input type="hidden" asp-for="Author.Ownerid" />
+            }
+            @if ((string)ViewData["Mode"] == "Edit")
+            {
+                <label asp-for="Author.Authorid" class="@labelclass me-1"></label>
+                <input asp-for="Author.Authorid" readonly="readonly" class="d-inline form-control-plaintext" style="width:100px;" />
+            }
+        </div>
+        <div class="clearfix">
+            <div class="form-floating float-start">
+                <input asp-for="Author.Authorname" autofocus="autofocus" tabindex="1" oninput="setDirty();" style="width:235px;" class="@elementclass" />
+                <label asp-for="Author.Authorname" class="@labelclass"></label>
+                <span asp-validation-for="Author.Authorname" class="text-danger"></span>
             </div>
-            <div class="row">
-                @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
-                {
-                    <div class="col">
-                        <label asp-for="Author.Ownerid" class="@labelclass me-1"></label>
-                        <input asp-for="Author.Ownerid" readonly="readonly" class="d-inline form-control-plaintext" style="width:150px;" />
-                    </div>
-                }
-                else
-                {
-                    <input type="hidden" asp-for="Author.Ownerid" />
-                }
-                <div class="col">
-                    <label asp-for="Author.Authorid" class="@labelclass me-1"></label>
-                    <input asp-for="Author.Authorid" readonly="readonly" class="d-inline form-control-plaintext" style="width:100px;" />
-                </div>
-            </div>
-        }
-        else
-        {
-            <div class="col">
-                @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
-                {
-                    <label asp-for="Author.Ownerid" class="@labelclass me-1"></label>
-                    <input asp-for="Author.Ownerid" readonly="readonly" class="d-inline form-control-plaintext" style="width:150px;" />
-                }
-                else
-                {
-                    <input type="hidden" asp-for="Author.Ownerid" />
-                }
-            </div>
-        }
-        <div class="row">
-            <div class="col">
-                <div class="form-floating">
-                    <input asp-for="Author.Authorname" autofocus="autofocus" tabindex="1" oninput="setDirty();" style="width:235px;" class="@elementclass" />
-                    <label asp-for="Author.Authorname" class="@labelclass"></label>
-                    <span asp-validation-for="Author.Authorname" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="col">
-                <div class="form-floating" style="padding-top:10px; padding-bottom:10px;">
-                    <span class="btn btn-primary btn-sm rounded" role="button"
-                          onclick="WikiName('Author_Authorname');" title="Look up author on Wikipedia"><i class="fa-brands fa-wikipedia-w fa-2x"></i></span>
-                </div>
+            <div style="padding-top:10px; padding-bottom:10px;">
+                <span class="btn btn-primary btn-sm rounded" role="button"
+                      onclick="WikiName('Author_Authorname');" title="Look up author on Wikipedia"><i class="fa-brands fa-wikipedia-w fa-2x"></i></span>
             </div>
         </div>
-        <div class="row">
-            <div class="col">
-                <div class="form-floating">
-                    <input asp-for="Author.Born" tabindex="2" oninput="setDirty();" style="width:100px;" class="@elementclass" />
-                    <label asp-for="Author.Born" class="@labelclass"></label>
-                </div>
+        <div class ="clearfix">
+            <div class="form-floating float-start">
+                <input asp-for="Author.Born" tabindex="2" oninput="setDirty();" style="width:100px;" class="@elementclass" />
+                <label asp-for="Author.Born" class="@labelclass"></label>
             </div>
-            <div class="col">
-                <div class="form-floating">
-                    <input asp-for="Author.Died" tabindex="3" oninput="setDirty();" style="width:100px;" class="@elementclass" />
-                    <label asp-for="Author.Died" class="@labelclass"></label>
-                </div>
+            <div class="form-floating">
+                <input asp-for="Author.Died" tabindex="3" oninput="setDirty();" style="width:100px;" class="@elementclass" />
+                <label asp-for="Author.Died" class="@labelclass"></label>
             </div>
         </div>
         @{
