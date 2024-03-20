@@ -11,24 +11,28 @@
         <input type="hidden" asp-for="@Model.Author.Moddate" value="@Model.Author?.Moddate">
         @if ((string)ViewData["Mode"] == "Edit")
         {
-                <span style="font-size: smaller; white-space:nowrap; float: right; margin-right:5px;">
+            <span style="font-size: smaller; white-space:nowrap; float: right; margin-right:5px;">
                 Created: @Model.Author?.Createdate?.ToString("g")<br>Modified: @Model.Author?.Moddate?.ToString("g")
             </span>
         }
-        <div>
-            @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
-            {
-                <label asp-for="Author.Ownerid" class="@labelclass me-1"></label>
-                <input asp-for="Author.Ownerid" readonly="readonly" class="d-inline form-control-plaintext" style="width:150px;" />
-            }
-            else
-            {
-                <input type="hidden" asp-for="Author.Ownerid" />
-            }
+        <div class="row ms-2 gx-0">
+            <div class="col-auto">
+                @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
+                {
+                    <label asp-for="Author.Ownerid" class="@labelclass"></label>
+                    <input asp-for="Author.Ownerid" readonly="readonly" class="d-inline form-control-plaintext" style="width:8em" />
+                }
+                else
+                {
+                    <input type="hidden" asp-for="Author.Ownerid" />
+                }
+            </div>
             @if ((string)ViewData["Mode"] == "Edit")
             {
-                <label asp-for="Author.Authorid" class="@labelclass me-1"></label>
-                <input asp-for="Author.Authorid" readonly="readonly" class="d-inline form-control-plaintext" style="width:100px;" />
+                <div class="col-auto">
+                    <label asp-for="Author.Authorid" class="@labelclass"></label>
+                    <input asp-for="Author.Authorid" readonly="readonly" class="d-inline form-control-plaintext px-0" style="width:5em;" />
+                </div>
             }
         </div>
         <div class="clearfix">
@@ -42,7 +46,7 @@
                       onclick="WikiName('Author_Authorname');" title="Look up author on Wikipedia"><i class="fa-brands fa-wikipedia-w fa-2x"></i></span>
             </div>
         </div>
-        <div class ="clearfix">
+        <div class="clearfix">
             <div class="form-floating float-start">
                 <input asp-for="Author.Born" tabindex="2" oninput="setDirty();" style="width:100px;" class="@elementclass" />
                 <label asp-for="Author.Born" class="@labelclass"></label>
