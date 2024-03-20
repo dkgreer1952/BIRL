@@ -169,16 +169,14 @@ public static class BIRLBooksView
 
         return sql;
     }
-    public static async Task<BookEx[]> GetBooks(string Sql, BIRLContext context, OracleParameter[] p, int Listid = 0)
+    public static async Task<BookEx[]> GetBooks(string Sql, BIRLContext context, IOptionsValues options, OracleParameter[] p, int Listid = 0)
     {
         BookEx[] books = null;
         int? MaxBooksFetch = null;
 
         if (p.First(o => o.ParameterName == ":OwnerId") is OracleParameter owner)
         {
-            var optionsValues = new OptionsValues(context, owner.Value.ToString());
-
-            MaxBooksFetch = optionsValues.MaxBooks;
+            MaxBooksFetch = options.MaxBooks;
         }
 
         try
@@ -411,7 +409,7 @@ public partial class BooksModel : BasePageModel
             string filterName = "None";
             string filterQuery = string.Empty;
 
-            var books = new OptionsValues(_context, ConfigOwner).Books;
+            var books = _options.Books;
 
             if (!string.IsNullOrEmpty(books))
             {
@@ -451,7 +449,8 @@ public partial class BooksModel : BasePageModel
     public int NumRead;
 
     #endregion
-    public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService)
+    public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
+        : base(context, configuration, authorizationService, options)
     {
         Query.cmdParams = [];
     }
@@ -738,10 +737,7 @@ public partial class BooksModel : BasePageModel
             FilterId = FilterId
         };
 
-        _ = new OptionsValues(_context, ConfigOwner)
-        {
-            Books = FilterId == 0 ? null : JsonSerializer.Serialize(optionBookFilter)
-        };
+        _options.Books = FilterId == 0 ? null : JsonSerializer.Serialize(optionBookFilter);
 
         return LocalRedirect("~/Books/Index"); //Employ PRG pattern to avoid form resubmit on refresh
     }
@@ -1067,13 +1063,12 @@ public partial class BooksModel : BasePageModel
             //end sorting
 
             //Set any options
-            OptionsValues optionsValues = new OptionsValues(_context, OwnerId);
 
-            chkDescriptions = optionsValues.DescPopup;
+            chkDescriptions = _options.DescPopup;
 
-            chkQueries = optionsValues.QueryPopup;
+            chkQueries = _options.QueryPopup;
 
-            ShowColumnCounts = optionsValues.ShowColumnCounts;
+            ShowColumnCounts = _options.ShowColumnCounts;
         }
         catch (DbException ex)
         {
@@ -1088,7 +1083,7 @@ public partial class BooksModel : BasePageModel
 
             var stopWatch = Stopwatch.StartNew();
 
-            books = await BIRLBooksView.GetBooks(Sql, _context, [.. Query.cmdParams], Listid);
+            books = await BIRLBooksView.GetBooks(Sql, _context, _options, [.. Query.cmdParams], Listid);
 
             stopWatch.Stop();
 

@@ -3,16 +3,38 @@ using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Pages.Configuration;
 
-public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
+public interface IOptionsValues
 {
+    void Initialize(BIRLContext context, string Owner);
+    int? MaxAuthors { get; set; }
+    int? MaxBooks { get; set; }
+    bool QueryPopup { get; set; }
+    bool DescPopup { get; set; }
+    bool BookCover { get; set; }
+    string Books { get; set; }
+    string Banner { get; set; }
+    bool ShowColumnCounts { get; set; }
+}
+public class OptionsValues :IOptionsValues
+{
+    private BIRLContext _context;
+    private string _owner;
+    public OptionsValues()
+    { }
+
+    public void Initialize(BIRLContext context, string Owner)
+    {
+        _context = context;
+        _owner = Owner;
+    }
     public int? MaxAuthors
     {
         get
         {
-            var qryMaxAuthors = from o in context.Options
+            var qryMaxAuthors = from o in _context.Options
                                 where o.Configcategory.Equals("OPTION")
                                 && o.ConfigKey.Equals("MaxAuthors")
-                                && o.Ownerid == OwnerId
+                                && o.Ownerid == _owner
                                 select o.ConfigValue;
 
             if (int.TryParse(qryMaxAuthors.AsNoTracking().FirstOrDefault(), out int MaxAuthors))
@@ -24,9 +46,9 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
         }
         set
         {
-            IQueryable<Option> qryOptions = from o in context.Options
+            IQueryable<Option> qryOptions = from o in _context.Options
                                             where o.Configcategory.Equals("OPTION")
-                                            && o.Ownerid.Equals(OwnerId)
+                                            && o.Ownerid.Equals(_owner)
                                             select o;
 
             if (qryOptions.Where(o => o.ConfigKey == "MaxAuthors").FirstOrDefault() is Option MaxAuthors)
@@ -35,16 +57,16 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
             }
             else
             {
-                context.Options.Add(new()
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "MaxAuthors",
                     ConfigValue = value.ToString(),
-                    Ownerid = OwnerId
+                    Ownerid = _owner
                 });
             }
 
-            context.SaveChanges();
+            _context.SaveChanges();
 
         }
     }
@@ -52,10 +74,10 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
     {
         get
         {
-            var qryMaxBooks = from o in context.Options
+            var qryMaxBooks = from o in _context.Options
                               where o.Configcategory.Equals("OPTION")
                               && o.ConfigKey.Equals("MaxBooks")
-                              && o.Ownerid == OwnerId
+                              && o.Ownerid == _owner
                               select o.ConfigValue;
 
             if (int.TryParse(qryMaxBooks.AsNoTracking().FirstOrDefault(), out int MaxBooks))
@@ -67,9 +89,9 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
         }
         set
         {
-            IQueryable<Option> qryOptions = from o in context.Options
+            IQueryable<Option> qryOptions = from o in _context.Options
                                             where o.Configcategory.Equals("OPTION")
-                                            && o.Ownerid.Equals(OwnerId)
+                                            && o.Ownerid.Equals(_owner)
                                             select o;
 
             if (qryOptions.Where(o => o.ConfigKey == "MaxBooks").FirstOrDefault() is Option MaxBooks)
@@ -78,16 +100,16 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
             }
             else
             {
-                context.Options.Add(new()
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "MaxBooks",
                     ConfigValue = value.ToString(),
-                    Ownerid = OwnerId
+                    Ownerid = _owner
                 });
             }
 
-            context.SaveChanges();
+            _context.SaveChanges();
 
         }
     }
@@ -95,20 +117,20 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
     {
         get
         {
-            var qryPopup = from o in context.Options
+            var qryPopup = from o in _context.Options
                            where o.Configcategory.Equals("OPTION")
                            && o.ConfigKey.Equals("QUERYPOPUP")
-                           && o.Ownerid == OwnerId
+                           && o.Ownerid == _owner
                            select o.ConfigValue;
 
             return qryPopup.AsNoTracking().FirstOrDefault() == "X";
         }
         set
         {
-            IQueryable<Option> qryPopup = from o in context.Options
+            IQueryable<Option> qryPopup = from o in _context.Options
                                           where o.Configcategory.Equals("OPTION")
                                           && o.ConfigKey.Equals("QUERYPOPUP")
-                                          && o.Ownerid.Equals(OwnerId)
+                                          && o.Ownerid.Equals(_owner)
                                           select o;
 
             var popup = qryPopup.FirstOrDefault();
@@ -119,26 +141,26 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
             }
             else
             {
-                context.Options.Add(new()
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "QUERYPOPUP",
                     ConfigValue = value ? "X" : null,
-                    Ownerid = OwnerId
+                    Ownerid = _owner
                 });
             }
 
-            context.SaveChanges();
+            _context.SaveChanges();
         }
     }
     public bool DescPopup
     {
         get
         {
-            var qryPopup = from o in context.Options
+            var qryPopup = from o in _context.Options
                            where o.Configcategory.Equals("OPTION")
                            && o.ConfigKey.Equals("DESCPOPUP")
-                           && o.Ownerid == OwnerId
+                           && o.Ownerid == _owner
                            select o.ConfigValue;
 
             return qryPopup.AsNoTracking().FirstOrDefault() == "X";
@@ -147,10 +169,10 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
         set
         {
-            IQueryable<Option> qryPopup = from o in context.Options
+            IQueryable<Option> qryPopup = from o in _context.Options
                                           where o.Configcategory.Equals("OPTION")
                                           && o.ConfigKey.Equals("DESCPOPUP")
-                                          && o.Ownerid.Equals(OwnerId)
+                                          && o.Ownerid.Equals(_owner)
                                           select o;
 
             var popup = qryPopup.FirstOrDefault();
@@ -161,16 +183,16 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
             }
             else
             {
-                context.Options.Add(new()
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "DESCPOPUP",
                     ConfigValue = value ? "X" : null,
-                    Ownerid = OwnerId
+                    Ownerid = _owner
                 });
             }
 
-            context.SaveChanges();
+            _context.SaveChanges();
 
         }
     }
@@ -178,10 +200,10 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
     {
         get
         {
-            var qryBookCover = from o in context.Options
+            var qryBookCover = from o in _context.Options
                                where o.Configcategory.Equals("OPTION")
                                && o.ConfigKey.Equals("BOOKCOVER")
-                               && o.Ownerid == OwnerId
+                               && o.Ownerid == _owner
                                select o.ConfigValue;
 
             return qryBookCover.AsNoTracking().FirstOrDefault() == "X";
@@ -189,10 +211,10 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
         set
         {
-            IQueryable<Option> qryBookCover = from o in context.Options
+            IQueryable<Option> qryBookCover = from o in _context.Options
                                               where o.Configcategory.Equals("OPTION")
                                               && o.ConfigKey.Equals("BOOKCOVER")
-                                              && o.Ownerid.Equals(OwnerId)
+                                              && o.Ownerid.Equals(_owner)
                                               select o;
 
             var bookcover = qryBookCover.FirstOrDefault();
@@ -203,16 +225,16 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
             }
             else
             {
-                context.Options.Add(new()
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "BOOKCOVER",
                     ConfigValue = value ? "X" : null,
-                    Ownerid = OwnerId
+                    Ownerid = _owner
                 });
             }
 
-            context.SaveChanges();
+            _context.SaveChanges();
 
         }
     }
@@ -220,10 +242,10 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
     {
         get
         {
-            var qryBooks = from o in context.Options
+            var qryBooks = from o in _context.Options
                            where o.Configcategory.Equals("FILTER")
                            && o.ConfigKey.Equals("BOOKS")
-                           && o.Ownerid == OwnerId
+                           && o.Ownerid == _owner
                            select o.ConfigValue;
 
             return qryBooks.AsNoTracking().FirstOrDefault();
@@ -231,10 +253,10 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
         set
         {
-            IQueryable<Option> qryBooks = from o in context.Options
+            IQueryable<Option> qryBooks = from o in _context.Options
                                           where o.Configcategory.Equals("FILTER")
                                           && o.ConfigKey.Equals("BOOKS")
-                                          && o.Ownerid.Equals(OwnerId)
+                                          && o.Ownerid.Equals(_owner)
                                           select o;
 
             var books = qryBooks.FirstOrDefault();
@@ -245,16 +267,16 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
             }
             else
             {
-                context.Options.Add(new()
+                _context.Options.Add(new()
                 {
                     Configcategory = "FILTER",
                     ConfigKey = "BOOKS",
                     ConfigValue = value,
-                    Ownerid = OwnerId
+                    Ownerid = _owner
                 });
             }
 
-            context.SaveChanges();
+            _context.SaveChanges();
 
         }
     }
@@ -262,7 +284,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
     {
         get
         {
-            var qryBanner = from o in context.Options
+            var qryBanner = from o in _context.Options
                             where o.Configcategory.Equals("OPTION")
                             && o.ConfigKey.Equals("BANNER")
                             && o.Ownerid == "ALL"
@@ -273,7 +295,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
         set
         {
-            IQueryable<Option> qryBanner = from o in context.Options
+            IQueryable<Option> qryBanner = from o in _context.Options
                                            where o.Configcategory.Equals("OPTION")
                                            && o.ConfigKey.Equals("BANNER")
                                            && o.Ownerid.Equals("ALL")
@@ -287,7 +309,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
             }
             else
             {
-                context.Options.Add(new()
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "BANNER",
@@ -296,7 +318,7 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
                 });
             }
 
-            context.SaveChanges();
+            _context.SaveChanges();
 
         }
     }
@@ -304,11 +326,11 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
     {
         get
         {
-            var qryOptions = from o in context.Options
-                                where o.Configcategory.Equals("OPTION")
-                                && o.ConfigKey.Equals("ShowColumnCounts")
-                                && o.Ownerid == OwnerId
-                                select o.ConfigValue;
+            var qryOptions = from o in _context.Options
+                             where o.Configcategory.Equals("OPTION")
+                             && o.ConfigKey.Equals("ShowColumnCounts")
+                             && o.Ownerid == _owner
+                             select o.ConfigValue;
 
             if (bool.TryParse(qryOptions.AsNoTracking().FirstOrDefault(), out bool ShowCounts))
             {
@@ -319,9 +341,9 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 
         set
         {
-            IQueryable<Option> qryOptions = from o in context.Options
+            IQueryable<Option> qryOptions = from o in _context.Options
                                             where o.Configcategory.Equals("OPTION")
-                                            && o.Ownerid.Equals(OwnerId)
+                                            && o.Ownerid.Equals(_owner)
                                             select o;
 
             if (qryOptions.Where(o => o.ConfigKey == "ShowColumnCounts").FirstOrDefault() is Option ShowCounts)
@@ -330,16 +352,16 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
             }
             else
             {
-                context.Options.Add(new()
+                _context.Options.Add(new()
                 {
                     Configcategory = "OPTION",
                     ConfigKey = "ShowColumnCounts",
                     ConfigValue = value.ToString(),
-                    Ownerid = OwnerId
+                    Ownerid = _owner
                 });
             }
 
-            context.SaveChanges();
+            _context.SaveChanges();
 
         }
     }
@@ -349,7 +371,8 @@ public class OptionsValues(BIRLContext context, string OwnerId = "ALL")
 [BindProperties]
 public class OptionsModel : BasePageModel
 {
-    public OptionsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base(context, configuration, authorizationService) { }
+    public OptionsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+        : base(context, configuration, authorizationService, options) { }
     public string FormOwner { get; set; }
     public bool chkDescriptions { get; set; }
     public bool chkQueries { get; set; }
@@ -372,21 +395,20 @@ public class OptionsModel : BasePageModel
 
         //Options
 
-        var optionsValues = new OptionsValues(_context, FormOwner);
 
-        chkDescriptions = optionsValues.DescPopup;
+        chkDescriptions = _options.DescPopup;
 
-        chkQueries = optionsValues.QueryPopup;
+        chkQueries = _options.QueryPopup;
 
-        chkBookCover = optionsValues.BookCover;
+        chkBookCover = _options.BookCover;
 
-        MaxAuthorsFetch = optionsValues.MaxAuthors;
+        MaxAuthorsFetch = _options.MaxAuthors;
 
-        MaxBooksFetch = optionsValues.MaxBooks;
+        MaxBooksFetch = _options.MaxBooks;
 
-        Banner = optionsValues.Banner;
+        Banner = _options.Banner;
 
-        ShowColumnCounts = optionsValues.ShowColumnCounts;
+        ShowColumnCounts = _options.ShowColumnCounts;
 
         return Page();
 
@@ -400,16 +422,13 @@ public class OptionsModel : BasePageModel
         {
             //Save the options
 
-            var optionsValues = new OptionsValues(_context, FormOwner)
-            {
-                DescPopup = chkDescriptions,
-                QueryPopup = chkQueries,
-                BookCover = chkBookCover,
-                MaxAuthors = MaxAuthorsFetch,
-                MaxBooks = MaxBooksFetch,
-                Banner = Banner,
-                ShowColumnCounts = ShowColumnCounts
-            };
+            _options.DescPopup = chkDescriptions;
+            _options.QueryPopup = chkQueries;
+            _options.BookCover = chkBookCover;
+            _options.MaxAuthors = MaxAuthorsFetch;
+            _options.MaxBooks = MaxBooksFetch;
+            _options.Banner = Banner;
+            _options.ShowColumnCounts = ShowColumnCounts;
 
         }
         catch (DbUpdateException ex)

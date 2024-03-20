@@ -28,6 +28,7 @@ public class BasePageModel : PageModel
     protected readonly BIRLContext _context;
     protected readonly IConfiguration _configuration;
     protected readonly AppSettings _settings;
+    protected readonly IOptionsValues _options;
     protected IAuthorizationService AuthorizationService { get; }
 
     private readonly string _cookie;
@@ -46,9 +47,7 @@ public class BasePageModel : PageModel
                 Expires = DateTime.Now.AddMinutes(_settings.BannerExpiration)
             };
 
-            var optionsValues = new OptionsValues(_context);
-
-            var banner = optionsValues.Banner;
+            var banner = _options.Banner;
 
             banner ??= string.Empty;
 
@@ -68,12 +67,13 @@ public class BasePageModel : PageModel
     public static readonly string[] rowStyle = ["row0", "row1"];
     public static readonly string bc = "DataChanged"; //Broadcast Channel name
 
-    public BasePageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService) : base()
+    public BasePageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) : base()
     {
         _context = context;
         _configuration = configuration;
         _settings = _configuration.GetSection("AppSettings").Get<AppSettings>();
         AuthorizationService = authorizationService;
+        _options = options;
 
         _cookie = "BIRL_DataOwner";
         _cookieBanner = "Banner";
@@ -156,6 +156,8 @@ public class BasePageModel : PageModel
         }
 
         ConfigOwner = DataOwner.Equals("All") ? User.Identity.Name.ToUpper() : DataOwner;
+
+        _options.Initialize(_context, ConfigOwner);
     }
 
     protected void SetDirty()

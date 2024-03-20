@@ -22,7 +22,7 @@ public class TitleSearchModel : BasePageModel
     public TitleSearchModel(BIRLContext context,
         IConfiguration configuration,
         IAuthorizationService authorizationService,
-        IBookService bookService) : base(context, configuration, authorizationService)
+        IBookService bookService, IOptionsValues options) : base(context, configuration, authorizationService, options)
     {
         TitleSort = ColSort.Title_Asc_Sort;
         ISBNSort = ColSort.ISBN_Asc_Sort;

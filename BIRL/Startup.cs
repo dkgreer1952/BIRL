@@ -54,6 +54,9 @@ public class Startup(IConfiguration configuration)
         services.AddSingleton<IBookService>(o =>
             new BookService(appSettings.Google.ApplicationName, appSettings.Google.APIKey));
 
+        services.AddSingleton<IOptionsValues>(o =>
+            new OptionsValues());
+
         services.AddMvc().AddSessionStateTempDataProvider();
         services.AddSession(options =>
             options.IdleTimeout = TimeSpan.FromMinutes(appSettings.SessionCacheTimeoutMins)

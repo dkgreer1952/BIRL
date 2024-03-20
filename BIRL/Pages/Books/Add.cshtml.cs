@@ -5,7 +5,8 @@ namespace BIRL.Pages.Books;
 
 public class AddModel : BaseBooksPageModel
 {
-    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookService bookService) : base(context, configuration, authorizationService, bookService) { }
+    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookService bookService, IOptionsValues options) 
+        : base(context, configuration, authorizationService, bookService, options) { }
     public async Task<IActionResult> OnGetAsync()
     {
 
@@ -13,7 +14,7 @@ public class AddModel : BaseBooksPageModel
 
         await LoadDropListsAsync();
 
-        chkBookCover = new OptionsValues(_context, ConfigOwner).BookCover;
+        chkBookCover = _options.BookCover;
 
         return Page();
 
