@@ -47,6 +47,7 @@ public class BasePageModel : PageModel
                 Expires = DateTime.Now.AddMinutes(_settings.BannerExpiration)
             };
 
+            _options.Initialize(_context, "ALL");
             var banner = _options.Banner;
 
             banner ??= string.Empty;
