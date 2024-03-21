@@ -57,16 +57,8 @@ public class Startup(IConfiguration configuration)
         services.AddSingleton<IBookService>(o =>
             new BookService(appSettings.Google.ApplicationName, appSettings.Google.APIKey));
 
-        //Giive the OptionsValues service its own database context to avoid concurrency issues
-
-        DbContextOptionsBuilder<BIRLContext> options = new();
-
-        options.UseOracle(Configuration.GetConnectionString("BIRLContext"));
-
-        BIRLContext ctx = new(options.Options);
-
-        services.AddSingleton<IOptionsValues>(o =>
-        new OptionsValues(ctx));
+        services.AddScoped<IOptionsValues>(o =>
+        new OptionsValues());
 
         services.AddMvc().AddSessionStateTempDataProvider();
         services.AddSession(options =>

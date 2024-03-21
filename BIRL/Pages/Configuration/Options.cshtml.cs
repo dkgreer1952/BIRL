@@ -5,7 +5,7 @@ namespace BIRL.Pages.Configuration;
 
 public interface IOptionsValues
 {
-    void Initialize(string Owner);
+    void Initialize(BIRLContext context, string Owner);
     int? MaxAuthors { get; set; }
     int? MaxBooks { get; set; }
     bool QueryPopup { get; set; }
@@ -17,15 +17,15 @@ public interface IOptionsValues
 }
 public class OptionsValues : IOptionsValues
 {
-    private readonly BIRLContext _context;
+    private BIRLContext _context;
     private string _owner;
-    public OptionsValues(BIRLContext context)
+    public OptionsValues()
     {
-        _context = context;
     }
 
-    public void Initialize(string Owner)
+    public void Initialize(BIRLContext context, string Owner)
     {
+        _context = context;
         _owner = Owner;
     }
     public int? MaxAuthors
