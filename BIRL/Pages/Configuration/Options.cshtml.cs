@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using Oracle.ManagedDataAccess.Client;
 using System.ComponentModel.DataAnnotations;
 
@@ -18,7 +17,7 @@ public interface IOptionsValues
 }
 public class OptionsValues : IOptionsValues
 {
-    private BIRLContext _context;
+    private readonly BIRLContext _context;
     private string _owner;
     public OptionsValues(BIRLContext context)
     {

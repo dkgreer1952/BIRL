@@ -324,6 +324,7 @@ public partial class BooksModel : BasePageModel
         public const string Comments = "Comments";
         public const string Description = "Description";
     }
+
     #region Properties
 
     private string Sort;
@@ -1062,7 +1063,7 @@ public partial class BooksModel : BasePageModel
 
             //end sorting
 
-            //Set any options
+            //Fetch the options into page memory
 
             chkDescriptions = _options.DescPopup;
 
@@ -1091,12 +1092,15 @@ public partial class BooksModel : BasePageModel
 
             //Get the column header counts
 
-            NumHardcover = books.Count(b => b.Hardcover != null);
-            NumPaperback = books.Count(b => b.Paperback != null);
-            NumKindle = books.Count(b => b.Kindle != null);
-            NumNook = books.Count(b => b.Nook != null);
-            NumAcquired = books.Count(b => b.Acquired != null);
-            NumRead = books.Count(b => b.Read != null);
+            if (ShowColumnCounts)
+            {
+                NumHardcover = books.Count(b => b.Hardcover != null);
+                NumPaperback = books.Count(b => b.Paperback != null);
+                NumKindle = books.Count(b => b.Kindle != null);
+                NumNook = books.Count(b => b.Nook != null);
+                NumAcquired = books.Count(b => b.Acquired != null);
+                NumRead = books.Count(b => b.Read != null);
+            }
 
             if (!Listid.Equals(0))
             {
