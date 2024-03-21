@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Oracle.ManagedDataAccess.Client;
 using System.ComponentModel.DataAnnotations;
 
@@ -5,7 +6,7 @@ namespace BIRL.Pages.Configuration;
 
 public interface IOptionsValues
 {
-    void Initialize(BIRLContext context, string Owner);
+    void Initialize(string Owner);
     int? MaxAuthors { get; set; }
     int? MaxBooks { get; set; }
     bool QueryPopup { get; set; }
@@ -15,16 +16,17 @@ public interface IOptionsValues
     string Banner { get; set; }
     bool ShowColumnCounts { get; set; }
 }
-public class OptionsValues :IOptionsValues
+public class OptionsValues : IOptionsValues
 {
     private BIRLContext _context;
     private string _owner;
-    public OptionsValues()
-    { }
-
-    public void Initialize(BIRLContext context, string Owner)
+    public OptionsValues(BIRLContext context)
     {
         _context = context;
+    }
+
+    public void Initialize(string Owner)
+    {
         _owner = Owner;
     }
     public int? MaxAuthors
@@ -371,7 +373,7 @@ public class OptionsValues :IOptionsValues
 [BindProperties]
 public class OptionsModel : BasePageModel
 {
-    public OptionsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+    public OptionsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
         : base(context, configuration, authorizationService, options) { }
     public string FormOwner { get; set; }
     public bool chkDescriptions { get; set; }

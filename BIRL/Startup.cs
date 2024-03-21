@@ -1,6 +1,9 @@
 global using BIRL.Models;
 global using Microsoft.EntityFrameworkCore;
 using BIRL_Lib;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 // Site security references to investigate
 // https://stackoverflow.com/questions/48113243/asp-net-core-authorize-ad-groups-through-web-config
@@ -54,8 +57,14 @@ public class Startup(IConfiguration configuration)
         services.AddSingleton<IBookService>(o =>
             new BookService(appSettings.Google.ApplicationName, appSettings.Google.APIKey));
 
+        DbContextOptionsBuilder<BIRLContext> options = new();
+
+        options.UseOracle(Configuration.GetConnectionString("BIRLContext"));
+
+        BIRLContext ctx = new(options.Options);
+
         services.AddSingleton<IOptionsValues>(o =>
-            new OptionsValues());
+        new OptionsValues(ctx));
 
         services.AddMvc().AddSessionStateTempDataProvider();
         services.AddSession(options =>
