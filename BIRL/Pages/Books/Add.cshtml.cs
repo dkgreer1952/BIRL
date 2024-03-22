@@ -5,8 +5,8 @@ namespace BIRL.Pages.Books;
 
 public class AddModel : BaseBooksPageModel
 {
-    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IBookService bookService, IOptionsValues options) 
-        : base(context, configuration, authorizationService, bookService, options) { }
+    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+        : base(context, configuration, authorizationService, options) { }
     public async Task<IActionResult> OnGetAsync()
     {
 

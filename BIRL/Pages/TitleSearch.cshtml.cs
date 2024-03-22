@@ -17,17 +17,14 @@ public class SearchResult
 [BindProperties]
 public class TitleSearchModel : BasePageModel
 {
-    private readonly IBookService _bookService;
-
     public TitleSearchModel(BIRLContext context,
         IConfiguration configuration,
         IAuthorizationService authorizationService,
-        IBookService bookService, IOptionsValues options) : base(context, configuration, authorizationService, options)
+        IOptionsValues options) : base(context, configuration, authorizationService, options)
     {
         TitleSort = ColSort.Title_Asc_Sort;
         ISBNSort = ColSort.ISBN_Asc_Sort;
         AuthorSort = ColSort.Author_Asc_Sort;
-        _bookService = bookService;
     }
 
     static public class ColSort
@@ -95,13 +92,13 @@ public class TitleSearchModel : BasePageModel
         }
     }
 
-    public void OnPostTitle()
+    public void OnPostTitle([FromServices] IBookService bookService)
     {
         Items.Clear();
 
         if (!(string.IsNullOrEmpty(Title) && string.IsNullOrEmpty(Author)))
         {
-            BookInfo[] Books = _bookService.SearchTitles(Title, Author, out string Error);
+            BookInfo[] Books = bookService.SearchTitles(Title, Author, out string Error);
 
             if (string.IsNullOrEmpty(Error))
             {
@@ -127,13 +124,13 @@ public class TitleSearchModel : BasePageModel
         }
     }
 
-    public void OnPostISBN()
+    public void OnPostISBN([FromServices] IBookService bookService)
     {
         Items.Clear();
 
         if (!string.IsNullOrEmpty(ISBN))
         {
-            BookInfo[] Books = _bookService.SearchISBN(ISBN, out string Error);
+            BookInfo[] Books = bookService.SearchISBN(ISBN, out string Error);
 
             if (string.IsNullOrEmpty(Error))
             {

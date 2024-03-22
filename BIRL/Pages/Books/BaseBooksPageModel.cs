@@ -29,15 +29,12 @@ public class Booklist
 [BindProperties]
 public partial class BaseBooksPageModel : BasePageModel
 {
-    private readonly IBookService _bookService;
     public BaseBooksPageModel(BIRLContext context,
         IConfiguration configuration,
         IAuthorizationService authorizationService,
-        IBookService bookService,
         IOptionsValues options) 
         : base(context, configuration, authorizationService, options)
     {
-        _bookService = bookService;
     }
 
     // The DateValidator implementation below is adequate for server-side validation at post
@@ -437,11 +434,11 @@ public partial class BaseBooksPageModel : BasePageModel
 
         return Page();
     }
-    public async Task<IActionResult> OnPostSearchISBNAsync()
+    public async Task<IActionResult> OnPostSearchISBNAsync([FromServices] IBookService bookService)
     {
         if (!string.IsNullOrWhiteSpace(Book.Isbn))
         {
-            Volumes = _bookService.SearchISBN(Book.Isbn, out string ISBNError);
+            Volumes = bookService.SearchISBN(Book.Isbn, out string ISBNError);
 
             if (!string.IsNullOrEmpty(ISBNError))
             {
