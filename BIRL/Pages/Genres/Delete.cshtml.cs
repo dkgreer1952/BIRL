@@ -21,7 +21,7 @@ public class DeleteModel : BasePageModel
             return Page();
         }
 
-        var isAuthorized = await AuthorizationService.AuthorizeAsync(
+        var isAuthorized = await _authorizationService.AuthorizeAsync(
                                         User, genre,
                                         BIRLOperations.Delete);
         if (!isAuthorized.Succeeded)

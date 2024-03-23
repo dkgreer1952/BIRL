@@ -15,7 +15,7 @@ public class EditModel : BaseBooksPageModel
             return Page();
         }
 
-        var isAuthorized = await AuthorizationService.AuthorizeAsync(
+        var isAuthorized = await _authorizationService.AuthorizeAsync(
                             User, Book,
                             BIRLOperations.Update);
 

@@ -770,7 +770,7 @@ public partial class BooksModel : BasePageModel
 
             if (qryBook.FirstOrDefault() is Book theBook)
             {
-                var isAuthorized = await AuthorizationService.AuthorizeAsync(
+                var isAuthorized = await _authorizationService.AuthorizeAsync(
                                     User, theBook,
                                     BIRLOperations.Read);
 

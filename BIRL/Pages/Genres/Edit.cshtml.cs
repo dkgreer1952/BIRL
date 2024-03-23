@@ -21,7 +21,7 @@ public class EditModel : BasePageModel
             return Page();
         }
 
-        var isAuthorized = await AuthorizationService.AuthorizeAsync(
+        var isAuthorized = await _authorizationService.AuthorizeAsync(
                                         User, genre,
                                         BIRLOperations.Update);
         if (!isAuthorized.Succeeded)

@@ -29,7 +29,7 @@ public class BasePageModel : PageModel
     protected readonly IConfiguration _configuration;
     protected readonly AppSettings _settings;
     protected readonly IOptionsValues _options;
-    protected IAuthorizationService AuthorizationService { get; }
+    protected readonly IAuthorizationService _authorizationService;
 
     private readonly string _cookie;
     protected readonly string _cookieBanner;
@@ -73,7 +73,7 @@ public class BasePageModel : PageModel
         _context = context;
         _configuration = configuration;
         _settings = _configuration.GetSection("AppSettings").Get<AppSettings>();
-        AuthorizationService = authorizationService;
+        _authorizationService = authorizationService;
         _options = options;
 
         _cookie = "BIRL_DataOwner";

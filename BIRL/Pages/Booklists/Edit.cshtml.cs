@@ -14,7 +14,7 @@ public class EditModel : BooklistBasePageModel
             return Page();
         }
 
-        var isAuthorized = await AuthorizationService.AuthorizeAsync(
+        var isAuthorized = await _authorizationService.AuthorizeAsync(
                                         User, booklist,
                                         BIRLOperations.Update);
         if (!isAuthorized.Succeeded)
