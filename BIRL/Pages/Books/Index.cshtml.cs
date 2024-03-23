@@ -276,11 +276,6 @@ internal static class SortDir
     public static readonly string Desc = "DESC";
 }
 
-public class OptionBookFilter
-{
-    public int GroupId { get; set; }
-    public int FilterId { get; set; }
-}
 public partial class BooksModel : BasePageModel
 {
     static public class ColSort
@@ -410,28 +405,19 @@ public partial class BooksModel : BasePageModel
             string filterName = "None";
             string filterQuery = string.Empty;
 
-            var books = _options.Books;
+            OptionBookFilter booksFilter = _options.BookFilter;
 
-            if (!string.IsNullOrEmpty(books))
+            if (booksFilter != null)
             {
-                try
+                if (_context.FilterGroups.AsNoTracking().Where(g => g.Groupid == booksFilter.GroupId && g.Ownerid == OwnerId).FirstOrDefault() is FilterGroup group)
                 {
-                    if (JsonSerializer.Deserialize<OptionBookFilter>(books) is OptionBookFilter bookFilter)
-                    {
-                        if (_context.FilterGroups.AsNoTracking().Where(g => g.Groupid == bookFilter.GroupId && g.Ownerid == OwnerId).FirstOrDefault() is FilterGroup group)
-                        {
-                            groupName = group.GroupName;
-                        }
-                        if (_context.Filters.AsNoTracking().Where(f => f.Filterid == bookFilter.FilterId && f.Groupid == bookFilter.GroupId && f.Ownerid == OwnerId).FirstOrDefault() is Filter filter)
-                        {
-                            filterName = filter.Description;
-                            filterQuery = filter.Query;
-                        }
-                    }
+                    groupName = group.GroupName;
                 }
-                catch (Exception)
+
+                if (_context.Filters.AsNoTracking().Where(f => f.Filterid == booksFilter.FilterId && f.Groupid == booksFilter.GroupId && f.Ownerid == OwnerId).FirstOrDefault() is Filter filter)
                 {
-                    ReportError("Improperly formatted book filter", books);
+                    filterName = filter.Description;
+                    filterQuery = filter.Query;
                 }
             }
 
@@ -732,13 +718,7 @@ public partial class BooksModel : BasePageModel
     }
     public IActionResult OnPostFilter(int GroupId, int FilterId)
     {
-        OptionBookFilter optionBookFilter = new()
-        {
-            GroupId = GroupId,
-            FilterId = FilterId
-        };
-
-        _options.Books = FilterId == 0 ? null : JsonSerializer.Serialize(optionBookFilter);
+        _options.BookFilter = new OptionBookFilter { GroupId = GroupId, FilterId = FilterId };
 
         return LocalRedirect("~/Books/Index"); //Employ PRG pattern to avoid form resubmit on refresh
     }

@@ -1,7 +1,14 @@
 using Oracle.ManagedDataAccess.Client;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 
 namespace BIRL.Pages.Configuration;
+
+public class OptionBookFilter
+{
+    public int GroupId { get; set; }
+    public int FilterId { get; set; }
+}
 
 public interface IOptionsValues
 {
@@ -11,7 +18,7 @@ public interface IOptionsValues
     bool QueryPopup { get; set; }
     bool DescPopup { get; set; }
     bool BookCover { get; set; }
-    string Books { get; set; }
+    OptionBookFilter BookFilter { get; set; }
     string Banner { get; set; }
     bool ShowColumnCounts { get; set; }
 }
@@ -239,32 +246,38 @@ public class OptionsValues : IOptionsValues
 
         }
     }
-    public string Books
+    public OptionBookFilter BookFilter
     {
         get
         {
-            var qryBooks = from o in _context.Options
-                           where o.Configcategory.Equals("FILTER")
-                           && o.ConfigKey.Equals("BOOKS")
-                           && o.Ownerid == _owner
-                           select o.ConfigValue;
+            var qryBookFilter = from o in _context.Options
+                                where o.Configcategory.Equals("FILTER")
+                                && o.ConfigKey.Equals("BOOKS")
+                                && o.Ownerid == _owner
+                                select o.ConfigValue;
 
-            return qryBooks.AsNoTracking().FirstOrDefault();
+            string json = qryBookFilter.AsNoTracking().FirstOrDefault();
+
+            if (!string.IsNullOrEmpty(json))
+            {
+                return (JsonSerializer.Deserialize<OptionBookFilter>(json) is OptionBookFilter bookFilter) ? bookFilter : null;
+            }
+            else return null;
         }
 
         set
         {
-            IQueryable<Option> qryBooks = from o in _context.Options
-                                          where o.Configcategory.Equals("FILTER")
-                                          && o.ConfigKey.Equals("BOOKS")
-                                          && o.Ownerid.Equals(_owner)
-                                          select o;
+            IQueryable<Option> qryBookFilter = from o in _context.Options
+                                               where o.Configcategory.Equals("FILTER")
+                                               && o.ConfigKey.Equals("BOOKS")
+                                               && o.Ownerid.Equals(_owner)
+                                               select o;
 
-            var books = qryBooks.FirstOrDefault();
+            var bookFilter = qryBookFilter.FirstOrDefault();
 
-            if (books is not null)
+            if (bookFilter is not null)
             {
-                books.ConfigValue = value;
+                bookFilter.ConfigValue = JsonSerializer.Serialize(value);
             }
             else
             {
@@ -272,7 +285,7 @@ public class OptionsValues : IOptionsValues
                 {
                     Configcategory = "FILTER",
                     ConfigKey = "BOOKS",
-                    ConfigValue = value,
+                    ConfigValue = JsonSerializer.Serialize(value),
                     Ownerid = _owner
                 });
             }
