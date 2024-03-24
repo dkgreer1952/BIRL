@@ -404,11 +404,9 @@ public class OptionsModel : BasePageModel
 
     public IActionResult OnGet()
     {
-        //If you're not an Administrator, you can only edit your own options
-        FormOwner = User.IsInRole(Constants.AdministratorsRole) ? ConfigOwner : User.Identity.Name.ToUpper();
+        FormOwner = ConfigOwner;
 
         //Options
-
 
         chkDescriptions = _options.DescPopup;
 
@@ -431,6 +429,8 @@ public class OptionsModel : BasePageModel
     public IActionResult OnPostSave()
     {
         Response.Cookies.Delete(_cookieBanner);
+
+        _options.Initialize(_context, FormOwner);
 
         try
         {
