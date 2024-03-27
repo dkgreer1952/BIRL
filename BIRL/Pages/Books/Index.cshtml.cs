@@ -488,16 +488,19 @@ public partial class BooksModel : BasePageModel
             {
                 Query.cmdParams.Add(new($":booklist_{i}", booklist));
 
-                result.Append("\tselect bookid from BOOKSLISTSLINK\n" +
-                     "\twhere listid=(select listid from lists where " +
-                     $"listname=:booklist_{i} and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)\n" +
-                     "\tand ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n");
+                result.Append(
+                    $"""
+                        select bookid from BOOKSLISTSLINK
+                        where listid=(select listid from lists where listname=:booklist_{i} and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)
+                        and ownerid=BIRL_TITLESANDAUTHORS.OwnerId
+                     """
+                    );
                 i++;
                 if (i < DelimitedItems.Length)
-                    result.Append("\tintersect\n");
+                    result.Append("\n   intersect\n");
             }
 
-            result.Append(')');
+            result.Append("\n)");
 
             if (!string.IsNullOrEmpty(Suffix))
                 result.Append($" {Suffix}");
@@ -508,10 +511,18 @@ public partial class BooksModel : BasePageModel
 
             result.Clear();
 
-            result.Append("bookid in\n(\n\tselect distinct (bookid) from BOOKSLISTSLINK\n" +
-                "\twhere ownerid = BIRL_TITLESANDAUTHORS.OwnerId\n" +
-                "\tand listid in\n\t(\n\t\tselect listid from lists\n" +
-                "\t\twhere listname in\n\t\t(");
+            result.Append(
+                """
+                bookid in
+                (
+                    select distinct (bookid) from BOOKSLISTSLINK
+                    where ownerid = BIRL_TITLESANDAUTHORS.OwnerId
+                    and listid in
+                    (
+                        select listid from lists
+                        where listname in (
+                """
+                );
 
             int i = 0;
             foreach (var bookList in DelimitedItems)
@@ -524,7 +535,7 @@ public partial class BooksModel : BasePageModel
                 i++;
             }
 
-            result.Append(")\n\t\tand ownerid = BIRL_TITLESANDAUTHORS.OwnerId\n\t)");
+            result.Append(") and ownerid = BIRL_TITLESANDAUTHORS.OwnerId\n    )");
 
             if (!string.IsNullOrEmpty(RankQuery))
             {
@@ -539,15 +550,20 @@ public partial class BooksModel : BasePageModel
 
             result.Clear();
 
-            result.Append("bookid in\n(\n" +
-                "\tselect bookid from BOOKS where ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n" +
-                "\tminus\n" +
-                "\tselect distinct(bookid) from bookslistslink\n" +
-                "\twhere ownerid=BIRL_TITLESANDAUTHORS.OwnerId and listid in\n" +
-                "\t(\n" +
-                "\t\tselect listid from lists\n" +
-                "\t\twhere ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n" +
-                "\t\tand listname in (");
+            result.Append(
+                """
+                bookid in
+                (
+                    select bookid from BOOKS where ownerid=BIRL_TITLESANDAUTHORS.OwnerId
+                    minus
+                    select distinct(bookid) from bookslistslink
+                    where ownerid=BIRL_TITLESANDAUTHORS.OwnerId and listid in
+                    (
+                        select listid from lists
+                        where ownerid=BIRL_TITLESANDAUTHORS.OwnerId
+                        and listname in (
+                """
+                );
 
             int i = 0;
             foreach (var bookList in DelimitedItems)
@@ -560,7 +576,7 @@ public partial class BooksModel : BasePageModel
                 i++;
             }
 
-            result.Append($")\n\t)\n){Suffix}");
+            result.Append($")\n    )\n){Suffix}");
 
         }
         else if (RegexGenreIntersect().IsMatch(filter))
@@ -576,14 +592,17 @@ public partial class BooksModel : BasePageModel
             {
                 Query.cmdParams.Add(new($":genreName_{i}", genre));
 
-                result.Append("\tselect bookid from BOOKSGENRELINK\n" +
-                    $"\twhere genreid=(select genreid from genres " +
-                    $"where genrename=:genreName_{i} and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)\n" +
-                    "\tand ownerid=BIRL_TITLESANDAUTHORS.OwnerId"
+                result.Append(
+                    $"""
+                    select bookid from BOOKSGENRELINK
+                    where genreid=(select genreid from genres
+                    where genrename=:genreName_{i} and ownerid=BIRL_TITLESANDAUTHORS.OwnerId)
+                    and ownerid=BIRL_TITLESANDAUTHORS.OwnerId
+                    """
                     );
                 i++;
                 if (i < DelimitedItems.Length)
-                    result.Append("\n\tintersect\n");
+                    result.Append("\n    intersect\n");
             }
 
             result.Append("\n)");
@@ -598,11 +617,16 @@ public partial class BooksModel : BasePageModel
 
             result.Clear();
 
-            result.Append("bookid in\n" +
-                "(\n" +
-                "\tselect distinct(bookid) from booksgenrelink\n\twhere genreid in\n" +
-                "\t(\n" +
-                "\t\tselect genreid from genres where genrename in (");
+            result.Append(
+                """
+                bookid in
+                (
+                    select distinct(bookid) from booksgenrelink
+                    where genreid in
+                    (
+                        select genreid from genres where genrename in (
+                """
+                );
 
             int i = 0;
             foreach (var genre in DelimitedItems)
@@ -616,7 +640,7 @@ public partial class BooksModel : BasePageModel
             }
 
             result.Append(") and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId\n" +
-                $"\t) and Ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n){Suffix}");
+                $"    ) and Ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n){Suffix}");
 
         }
         else if (RegexGenreNotIn().IsMatch(filter))
@@ -626,13 +650,16 @@ public partial class BooksModel : BasePageModel
             result.Clear();
 
             result.Append(
-                "bookid in\n(\n" +
-                "\tselect bookid from books where ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n" +
-                "\tminus\n" +
-                "\tselect distinct(bookid) from booksgenrelink\n" +
-                "\twhere ownerid=BIRL_TITLESANDAUTHORS.OwnerId and genreid in\n" +
-                "\t(select genreid from genres where ownerid=BIRL_TITLESANDAUTHORS.OwnerId " +
-                "and genrename in (");
+                """
+                bookid in
+                (
+                    select bookid from books where ownerid=BIRL_TITLESANDAUTHORS.OwnerId
+                    minus
+                    select distinct(bookid) from booksgenrelink
+                    where ownerid=BIRL_TITLESANDAUTHORS.OwnerId and genreid in
+                    (select genreid from genres where ownerid=BIRL_TITLESANDAUTHORS.OwnerId and genrename in (
+                """
+                );
 
             int i = 0;
             foreach (var genre in DelimitedItems)
@@ -874,10 +901,14 @@ public partial class BooksModel : BasePageModel
                     Query.cmdParams.Add(new(":OwnerId", OwnerId));
                     Query.cmdParams.Add(new(":AuthorId", AuthorID));
 
-                    Query.cmd = "BOOKID IN\n" +
-                        "(\n" +
-                        "\tselect bookid from booksauthorslink where authorid = :AuthorId\n" +
-                        "\tand OwnerId = BIRL_TITLESANDAUTHORS.OwnerId\n)\nand OwnerId = :OwnerId";
+                    Query.cmd = """
+                    BOOKID IN
+                    (
+                        select bookid from booksauthorslink where authorid = :AuthorId
+                        and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId
+                    )
+                    and OwnerId = :OwnerId
+                    """;
 
                     PageTitle = $"Author: {theAuthor.Authorname}";
 
@@ -899,10 +930,13 @@ public partial class BooksModel : BasePageModel
                     Query.cmdParams.Add(new(":OwnerId", OwnerId));
                     Query.cmdParams.Add(new(":GenreId", Genreid));
 
-                    Query.cmd = $"BOOKID IN\n" +
-                        "(\n" +
-                        "\tselect bookid from booksgenrelink where genreid = :GenreId and ownerid=BIRL_TITLESANDAUTHORS.OwnerId\n" +
-                        ") and ownerid=:OwnerId";
+                    Query.cmd = """
+                    BOOKID IN
+                    (
+                        select bookid from booksgenrelink where genreid = :GenreId and ownerid=BIRL_TITLESANDAUTHORS.OwnerId
+                    )
+                    and ownerid=:OwnerId
+                    """;
 
 
                     PageTitle = $"Genre: {theGenre.Genrename}";
@@ -925,11 +959,14 @@ public partial class BooksModel : BasePageModel
                     Query.cmdParams.Add(new(":OwnerId", OwnerId));
                     Query.cmdParams.Add(new(":ListId", Listid));
 
-                    Query.cmd = "BOOKID IN\n" +
-                        "(\n" +
-                        "\tselect bookid from bookslistslink where listid = :ListId " +
-                        "and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId\n)" +
-                        " and ownerid=:OwnerId";
+                    Query.cmd = """
+                    BOOKID IN
+                    (
+                        select bookid from bookslistslink where listid = :ListId
+                        and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId
+                    )
+                    and ownerid=:OwnerId
+                    """;
 
                     PageTitle = $"Booklist: {theList.Listname}";
                     FilterDescription = $"Booklist: {theList.Description}";
