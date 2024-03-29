@@ -8,9 +8,9 @@ public partial class BIRLContext : DbContext
     {
         base.OnConfiguring(optionsBuilder);
         optionsBuilder.ConfigureWarnings(warnings =>
-        warnings.Ignore(CoreEventId.RowLimitingOperationWithoutOrderByWarning));
+        warnings.Ignore([CoreEventId.RowLimitingOperationWithoutOrderByWarning]));
 #if DEBUG
-        optionsBuilder.EnableSensitiveDataLogging();
+        //optionsBuilder.EnableSensitiveDataLogging();
 #endif
     }
 
