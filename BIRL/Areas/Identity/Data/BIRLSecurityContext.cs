@@ -10,7 +10,7 @@ public class BIRLSecurityContext(DbContextOptions<BIRLSecurityContext> options) 
         base.OnConfiguring(optionsBuilder);
 
 #if DEBUG
-        optionsBuilder.EnableSensitiveDataLogging();
+        //optionsBuilder.EnableSensitiveDataLogging();
 #endif
 
     }
