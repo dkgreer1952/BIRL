@@ -171,20 +171,14 @@ public static class BIRLBooksView
     public static async Task<BookEx[]> GetBooks(string Sql, BIRLContext context, IOptionsValues options, OracleParameter[] p, int Listid = 0)
     {
         BookEx[] books = null;
-        int? MaxBooksFetch = null;
 
-        MaxBooksFetch = options.MaxBooks;
+        int? MaxBooksFetch = options.MaxBooks;
 
         try
         {
-            if (MaxBooksFetch is null)
-            {
-                books = await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).AsNoTracking().Select(b => new BookEx(b)).ToArrayAsync();
-            }
-            else
-            {
-                books = await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).Take(MaxBooksFetch.Value).AsNoTracking().Select(b => new BookEx(b)).ToArrayAsync();
-            }
+            books = MaxBooksFetch.HasValue ?
+                await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).Take(MaxBooksFetch.Value).AsNoTracking().Select(b => new BookEx(b)).ToArrayAsync() :
+                await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).AsNoTracking().Select(b => new BookEx(b)).ToArrayAsync();
 
             //We're going to hit the database once for the links,
             //then query the resulting in-memory lists within the loop
