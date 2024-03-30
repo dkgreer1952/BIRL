@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 
 namespace BIRL.Pages.Reports;
 
@@ -44,32 +45,30 @@ public class BooksAndListsModel : BasePageModel
     {
         maxModAge = _options.MaxModAge;
 
-        IQueryable<BooksAndLists> qryBooks = from books in _context.Books.OrderByDescending(b => b.Moddate)
-                      .Include(l => l.Bookslistslinks).ThenInclude(l => l.List)
-                      .Include(a => a.Booksauthorslinks).ThenInclude(a => a.Author)
-                      .AsSingleQuery()
+        IQueryable<BooksAndLists> qryBooks = from books in _context.Books.OrderByDescending(b => b.Moddate).AsSplitQuery()
                                              select new BooksAndLists
                                              {
                                                  BookId = books.Bookid,
                                                  OwnerId = books.Ownerid,
                                                  Title = books.Title,
-                                                 Authors = books.Booksauthorslinks.Select(l => 
-                                                    new Author {
-                                                    Authorid = l.Authorid,
-                                                    Authorname = l.Author.Authorname,
-                                                    Ownerid= l.Ownerid
-                                                    }).OrderBy(a => a.Authorname).ToArray(),
+                                                 Authors = books.Booksauthorslinks.Select(l =>
+                                                 new Author
+                                                 {
+                                                     Authorid = l.Authorid,
+                                                     Authorname = l.Author.Authorname,
+                                                     Ownerid = l.Ownerid
+                                                 }).OrderBy(a => a.Authorname).ToArray(),
                                                  Book_CreateDate = books.Createdate,
                                                  Book_Moddate = books.Moddate,
                                                  Book_List = books.Bookslistslinks
-                                                 .OrderByDescending(l => l.Createdate)
-                                                 .Select(l => new BookList
-                                                 {
-                                                     ListId = l.Listid,
-                                                     ListName = l.List.Listname,
-                                                     Description = l.List.Description,
-                                                     CreateDate = l.Createdate
-                                                 }).ToArray()
+                                                .OrderByDescending(l => l.Createdate).Select(l =>
+                                                new BookList
+                                                {
+                                                    ListId = l.Listid,
+                                                    ListName = l.List.Listname,
+                                                    Description = l.List.Description,
+                                                    CreateDate = l.Createdate
+                                                }).ToArray()
                                              };
 
 
