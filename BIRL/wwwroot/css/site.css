@@ -482,6 +482,7 @@ span.link-span {
 }
 
 .btn-wiki:hover {
+  cursor: pointer;
   color: var(--bs-link-hover-color);
   fill: var(--bs-link-hover-color);
 }
