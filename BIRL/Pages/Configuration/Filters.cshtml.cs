@@ -276,15 +276,15 @@ public class FiltersModel : BasePageModel
 
         ModelState.Clear();
     }
-    public void OnPostAddFilter()
+    public void OnPostAddFilter(int ToGroup)
     {
-        if (Groups.Find(g => g.Groupid == 1) is GroupEx theGroup)
+        if (Groups.Find(g => g.Groupid == ToGroup) is GroupEx theGroup)
         {
             theGroup.LstFilterEx ??= [];
 
             theGroup.LstFilterEx.Insert(0, new()
             {
-                Groupid = 1,
+                Groupid = ToGroup,
                 Ownerid = FormOwner,
                 SortOrder = 50
             });
