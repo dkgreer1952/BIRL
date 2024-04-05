@@ -9,6 +9,8 @@ public class BookList
     public string ListName { get; set; }
     public string Description { get; set; }
     public DateTime? CreateDate { get; set; }
+    public DateTime? ModDate { get; set; }
+    public int? Rank { get; set; }
 }
 
 public class BooksAndLists
@@ -61,13 +63,15 @@ public class BooksAndListsModel : BasePageModel
                                                  Book_CreateDate = books.Createdate,
                                                  Book_Moddate = books.Moddate,
                                                  Book_List = books.Bookslistslinks
-                                                .OrderByDescending(l => l.Createdate).Select(l =>
+                                                .OrderByDescending(l => l.Moddate).Select(l =>
                                                 new BookList
                                                 {
                                                     ListId = l.Listid,
                                                     ListName = l.List.Listname,
                                                     Description = l.List.Description,
-                                                    CreateDate = l.Createdate
+                                                    CreateDate = l.Createdate,
+                                                    ModDate = l.Moddate,
+                                                    Rank = l.Rank
                                                 }).ToArray()
                                              };
 
