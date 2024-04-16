@@ -1,13 +1,14 @@
 using BIRL_Lib;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Text;
 
 namespace BIRL.Pages;
 
 public class SearchResult
 {
     public string Title { get; set; }
-    public string Author { get; set; }
-    public string ISBN { get; set; }
+    public string[] Authors { get; set; }
+    public IsbnType[] ISBN { get; set; }
     public string Description { get; set; }
     public string Thumbnail_URL { get; set; }
     public string Preview_URL { get; set; }
@@ -80,10 +81,10 @@ public class TitleSearchModel : BasePageModel
                 {
                     ColSort.Title_Asc_Sort => qryResults.OrderBy(i => i.Title, StringComparer.OrdinalIgnoreCase),
                     ColSort.Title_Desc_Sort => qryResults.OrderByDescending(i => i.Title, StringComparer.OrdinalIgnoreCase),
-                    ColSort.Author_Asc_Sort => qryResults.OrderBy(i => i.Author, StringComparer.OrdinalIgnoreCase),
-                    ColSort.Author_Desc_Sort => qryResults.OrderByDescending(i => i.Author, StringComparer.OrdinalIgnoreCase),
-                    ColSort.ISBN_Asc_Sort => qryResults.OrderBy(i => i.ISBN),
-                    ColSort.ISBN_Desc_Sort => qryResults.OrderByDescending(i => i.ISBN),
+                    ColSort.Author_Asc_Sort => qryResults.OrderBy(i => i.Authors?[0], StringComparer.OrdinalIgnoreCase),
+                    ColSort.Author_Desc_Sort => qryResults.OrderByDescending(i => i.Authors?[0], StringComparer.OrdinalIgnoreCase),
+                    ColSort.ISBN_Asc_Sort => qryResults.OrderBy(i => i.ISBN?[0].isbn),
+                    ColSort.ISBN_Desc_Sort => qryResults.OrderByDescending(i => i.ISBN?[0].isbn),
                     _ => qryResults
                 };
             }
@@ -107,8 +108,8 @@ public class TitleSearchModel : BasePageModel
                     Items.Add(new SearchResult
                     {
                         Title = book.Title,
-                        ISBN = book.Isbns is not null ? string.Join("; ", book.Isbns) : string.Empty,
-                        Author = book.Authors is not null ? string.Join("; ", book.Authors) : string.Empty,
+                        ISBN = book.Isbns,
+                        Authors = book.Authors,
                         Description = book.Description,
                         Thumbnail_URL = book.Thumbnail,
                         Preview_URL = book.PreviewLink
@@ -139,8 +140,8 @@ public class TitleSearchModel : BasePageModel
                     Items.Add(new SearchResult
                     {
                         Title = book.Title,
-                        ISBN = book.Isbns is not null ? string.Join("; ", book.Isbns) : string.Empty,
-                        Author = book.Authors is not null ? string.Join("; ", book.Authors) : string.Empty,
+                        ISBN = book.Isbns,
+                        Authors = book.Authors,
                         Description = book.Description,
                         Thumbnail_URL = book.Thumbnail,
                         Preview_URL = book.PreviewLink
