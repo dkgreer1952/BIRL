@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace BIRL.Pages.Reports;
 
 public enum RefDataType
@@ -13,6 +15,7 @@ public class BooksWithoutModel : BasePageModel
         : base(context, configuration, authorizationService, options) { }
 
     [BindProperty(SupportsGet = true)]
+    [Display(Name = "Books Without...")]
     public RefDataType refDataType { get; set; }
 
     public List<Book> Books;
