@@ -27,7 +27,14 @@ public static class BIRLRoles
                 UserName = UserName,
                 EmailConfirmed = true
             };
-            await userManager.CreateAsync(user, adminUserPw);
+            try
+            {
+                await userManager.CreateAsync(user, adminUserPw);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
         }
 
         if (user == null)
