@@ -83,6 +83,7 @@ public partial class BaseBooksPageModel : BasePageModel
     public List<Author> AssignedAuthors { get; set; }
     public List<Booklist> AssignedLists { get; set; }
     public List<string> NewAuthors { get; set; }
+    public string AuthorPattern { get; set; }
 
     [DateValidator]
     [Display(Name = "Acquired")]
@@ -113,26 +114,6 @@ public partial class BaseBooksPageModel : BasePageModel
     private class AssignedAuthorsList { }
     private class AssignedListsList { }
     private class AssignedGenresList { }
-    private async Task<UnassignedAuthorsList> LoadUnassignedAuthorsAsync()
-    {
-        // Refresh authors dropist
-        IQueryable<Author> qryUnassignedAuthors = from a in _context.Authors.AsNoTracking()
-                                                  where a.Ownerid.Equals(Book.Ownerid)
-                                                  orderby a.Authorname
-                                                  select a;
-
-        if (AssignedAuthors is not null)
-        {
-            var AssignedAuthorIds = from a in AssignedAuthors
-                                    select a.Authorid;
-
-            qryUnassignedAuthors = qryUnassignedAuthors.Where(a => !AssignedAuthorIds.ToList().Contains(a.Authorid));
-        }
-
-        UnassignedAuthors = new SelectList(await qryUnassignedAuthors.ToListAsync(), nameof(Author.Authorid), nameof(Author.Authorname));
-
-        return new UnassignedAuthorsList();
-    }
     private async Task<UnassignedListsList> LoadUnassignedListsAsync()
     {
         //Refresh booklists droplist
@@ -185,11 +166,10 @@ public partial class BaseBooksPageModel : BasePageModel
         //work on Oracle. 😊
         //See: https://docs.microsoft.com/en-us/ef/core/miscellaneous/async
 
-        Task<UnassignedAuthorsList> UnassignedAuthorsTask = LoadUnassignedAuthorsAsync();
         Task<UnassignedListsList> UnassignedListsTask = LoadUnassignedListsAsync();
         Task<UnassignedGenresList> UnassignedGenresTask = LoadUnassignedGenresAsync();
 
-        await Task.WhenAll(UnassignedAuthorsTask, UnassignedListsTask, UnassignedGenresTask);
+        await Task.WhenAll(UnassignedListsTask, UnassignedGenresTask);
     }
     private async Task<AssignedAuthorsList> GetAssignedAuthorsAsync()
     {
@@ -307,6 +287,34 @@ public partial class BaseBooksPageModel : BasePageModel
 
     //Handlers for UI element interactions
     #region Handlers
+    public async Task<IActionResult> OnPostSearchAuthorsAsync()
+    {
+        // Refresh authors dropist
+        var qryUnassignedAuthors = from a in _context.Authors.AsNoTracking()
+                                   where a.Ownerid.Equals(Book.Ownerid)                   
+                                   orderby a.Authorname
+                                   select new { a.Authorid, a.Authorname };
+
+        if(!string.IsNullOrEmpty(AuthorPattern))
+        {
+            qryUnassignedAuthors = qryUnassignedAuthors.Where(a => a.Authorname.Contains(AuthorPattern));
+        }
+
+        if (AssignedAuthors is not null)
+        {
+            var AssignedAuthorIds = from a in AssignedAuthors
+                                    select a.Authorid;
+
+            qryUnassignedAuthors = qryUnassignedAuthors.Where(a => !AssignedAuthorIds.ToList().Contains(a.Authorid));
+        }
+
+        UnassignedAuthors = new SelectList(await qryUnassignedAuthors.ToListAsync(), nameof(Author.Authorid), nameof(Author.Authorname));
+
+        await LoadDropListsAsync();
+
+        return Page();
+    }
+
     public async Task<IActionResult> OnPostAssignAuthorAsync()
     {
         if (SelectedAuthorId != 0)
