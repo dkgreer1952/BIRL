@@ -170,7 +170,7 @@
                                 </td>
                                 <td style="vertical-align:top; overflow:hidden;">
                                     <div class="input-group input-group-sm flex-nowrap">
-                                        <input asp-for=AuthorPattern autocomplete="off" type="search" style="flex:0 18em;" tabindex="13" class="form-control" />
+                                        <input asp-for=AuthorPattern autocomplete="off" value = "@Model.AuthorPattern" type="search" style="flex:0 18em;" tabindex="13" class="form-control" />
                                         <button id="btnSearchAuthors" asp-page-handler="SearchAuthors" class="btn searchButton" tabindex="14" title="Search authors" onclick="setLeaving();"><i class="fa-solid fa-search"></i></button>
                                     </div>
                                     <select asp-for="SelectedAuthorId" asp-items="Model.UnassignedAuthors" onchange="AssignAuthor();" tabindex="15" style="max-width:200px; width:100%" class="form-select form-select-sm mt-1" aria-label="Select author">

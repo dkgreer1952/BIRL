@@ -312,6 +312,8 @@ public partial class BaseBooksPageModel : BasePageModel
 
         await LoadDropListsAsync();
 
+        AuthorPattern = string.Empty;
+
         return Page();
     }
 
