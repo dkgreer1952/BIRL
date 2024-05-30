@@ -163,15 +163,8 @@ public partial class BaseBooksPageModel : BasePageModel
     }
     protected async Task LoadDropListsAsync()
     {
-        //The parallel, asynchronous code below isn't supported on SQL Server.
-        //It will throw an InvalidOperation fault.  It does however seem to
-        //work on Oracle. 😊
-        //See: https://docs.microsoft.com/en-us/ef/core/miscellaneous/async
-
-        Task<UnassignedListsList> UnassignedListsTask = LoadUnassignedListsAsync();
-        Task<UnassignedGenresList> UnassignedGenresTask = LoadUnassignedGenresAsync();
-
-        await Task.WhenAll(UnassignedListsTask, UnassignedGenresTask);
+        await LoadUnassignedListsAsync();
+        await LoadUnassignedGenresAsync();
     }
     private async Task<AssignedAuthorsList> GetAssignedAuthorsAsync()
     {
@@ -216,18 +209,11 @@ public partial class BaseBooksPageModel : BasePageModel
     }
     protected async Task GetAssignmentsAsync()
     {
-        //The parallel, asynchronous code below isn't supported on SQL Server.
-        //It will throw an InvalidOperation fault.  It does however seem to
-        //work on Oracle. 😊
-        //See: https://docs.microsoft.com/en-us/ef/core/miscellaneous/async
-
-        Task<AssignedAuthorsList> AssignedAuthorsTask = GetAssignedAuthorsAsync();
-        Task<AssignedListsList> AssignedListsTask = GetAssignedListsAsync();
-        Task<AssignedGenresList> AssignedGenresTask = GetAssignedGenresAsync();
-
-        await Task.WhenAll(AssignedAuthorsTask, AssignedListsTask, AssignedGenresTask);
+        await GetAssignedAuthorsAsync();
+        await GetAssignedListsAsync();
+        await GetAssignedGenresAsync();
     }
-    private async Task<AssignedAuthorsList> RefreshAssignedAuthorsAsync()
+    private async Task RefreshAssignmentsAsync()
     {
         for (int i = 0; i < AssignedAuthors.Count; i++)
         {
@@ -241,10 +227,7 @@ public partial class BaseBooksPageModel : BasePageModel
             }
         }
 
-        return new AssignedAuthorsList();
-    }
-    private async Task<AssignedListsList> RefreshAssignedListsAsync()
-    {
+
         for (int i = 0; i < AssignedLists.Count; i++)
         {
             if (await _context.Lists.FindAsync(AssignedLists[i].Listid, AssignedLists[i].Ownerid) is List refList)
@@ -258,10 +241,6 @@ public partial class BaseBooksPageModel : BasePageModel
             }
         }
 
-        return new AssignedListsList();
-    }
-    private async Task<AssignedGenresList> RefreshAssignedGenresAsync()
-    {
         for (int i = 0; i < AssignedGenres.Count; i++)
         {
             if (await _context.Genres.FindAsync(AssignedGenres[i].Genreid, AssignedGenres[i].Ownerid) is Genre refGenre)
@@ -274,17 +253,6 @@ public partial class BaseBooksPageModel : BasePageModel
             }
         }
 
-        return new AssignedGenresList();
-    }
-    private async Task RefreshAssignmentsAsync()
-    {
-        //On Oracle, process these in parallel...
-
-        Task<AssignedAuthorsList> AssignedAuthorsTask = RefreshAssignedAuthorsAsync();
-        Task<AssignedListsList> AssignedListsTask = RefreshAssignedListsAsync();
-        Task<AssignedGenresList> AssignedGenresTask = RefreshAssignedGenresAsync();
-
-        await Task.WhenAll(AssignedAuthorsTask, AssignedListsTask, AssignedGenresTask);
     }
 
     #endregion

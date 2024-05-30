@@ -46,7 +46,9 @@ public class Startup(IConfiguration configuration)
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddDbContext<BIRLContext>(options =>
-            options.UseOracle(Configuration.GetConnectionString("BIRLContext"))
+            options.UseOracle(Configuration.GetConnectionString("BIRLContext"),
+            b => b.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion21)
+            )
         );
 
         var appSettings = Configuration.GetSection("AppSettings").Get<AppSettings>();
