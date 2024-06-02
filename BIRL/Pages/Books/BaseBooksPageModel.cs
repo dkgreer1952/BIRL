@@ -195,6 +195,10 @@ public partial class BaseBooksPageModel : BasePageModel
         {
             AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(Uri.UnescapeDataString(jsonAssignedAuthors));
         }
+        else
+        {
+            AssignedAuthors = [];
+        }
         await LoadUnassignedListsAsync();
         await LoadUnassignedGenresAsync();
     }
@@ -442,6 +446,15 @@ public partial class BaseBooksPageModel : BasePageModel
 
         _context.SaveChanges();
 
+        if (!string.IsNullOrEmpty(jsonAssignedAuthors))
+        {
+            AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(Uri.UnescapeDataString(jsonAssignedAuthors));
+        }
+        else
+        {
+            AssignedAuthors = [];
+        }
+
         var qryNewAuthor = from a in _context.Authors.AsNoTracking()
                            where a.Authorname.Equals(author) && a.Ownerid.Equals(Book.Ownerid)
                            select a;
@@ -449,6 +462,8 @@ public partial class BaseBooksPageModel : BasePageModel
         if (await qryNewAuthor.FirstOrDefaultAsync() is Author theAuthor)
         {
             AssignedAuthors.Add(new() { Id = theAuthor.Authorid, Name = theAuthor.Authorname, OwnerId = theAuthor.Ownerid });
+
+            jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
 
             NewAuthors.Remove(author);
 
@@ -596,6 +611,8 @@ public partial class BaseBooksPageModel : BasePageModel
                                         OwnerId = ExistingAuthor.Ownerid
                                     }
                                     );
+
+                                    jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors)); jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
                                 };
                             }
                             else
