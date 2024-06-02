@@ -235,23 +235,6 @@ public partial class BaseBooksPageModel : BasePageModel
     }
     private async Task RefreshAssignmentsAsync()
     {
-        AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(Uri.UnescapeDataString(jsonAssignedAuthors));
-
-        for (int i = 0; i < AssignedAuthors.Count; i++)
-        {
-            if (await _context.Authors.FindAsync(AssignedAuthors[i].Id, AssignedAuthors[i].OwnerId) is Author refAuthor)
-            {
-                AssignedAuthors[i].Name = refAuthor.Authorname;
-            }
-            else
-            {
-                AssignedAuthors.RemoveAt(i);
-            }
-        }
-
-        jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
-
-
         for (int i = 0; i < AssignedLists.Count; i++)
         {
             if (await _context.Lists.FindAsync(AssignedLists[i].Listid, AssignedLists[i].Ownerid) is List refList)
@@ -365,6 +348,27 @@ public partial class BaseBooksPageModel : BasePageModel
         }
 
         AssignedAuthors.Remove(AssignedAuthors.Find(a => a.Id.Equals(id)));
+
+        jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
+
+        return new JsonResult(jsonAssignedAuthors);
+
+    }
+    public IActionResult OnGetRefreshAssignedAuthors()
+    {
+        AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(Uri.UnescapeDataString(jsonAssignedAuthors));
+
+        for (int i = 0; i < AssignedAuthors.Count; i++)
+        {
+            if (_context.Authors.Find(AssignedAuthors[i].Id, AssignedAuthors[i].OwnerId) is Author refAuthor)
+            {
+                AssignedAuthors[i].Name = refAuthor.Authorname;
+            }
+            else
+            {
+                AssignedAuthors.RemoveAt(i);
+            }
+        }
 
         jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
 

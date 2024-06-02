@@ -10,7 +10,7 @@
     bcDataChanged.onmessage = (messageEvent) => {
         const data = messageEvent.data
         switch (data.type) {
-            case '@DataItems.Author':
+            case '@DataItems.Author': RefreshAuthors(); break;
             case '@DataItems.Booklist':
             case '@DataItems.Genre': Refresh(); break;
             default:
@@ -70,6 +70,7 @@
                 $('#jsonAssignedAuthors').val(data);
                 ShowAssignedAuthors();
                 ShowAuthorsList();
+                $('#AuthorPattern').val('');
                 setDirty();
             },
             error: function (error) {
@@ -94,6 +95,19 @@
         })
     }
 
+    function RefreshAuthors() {
+        let jsonAuthors = $('#jsonAssignedAuthors').val();
+        $.ajax({
+            url: `?handler=RefreshAssignedAuthors&OwnerId=@Model.Book.Ownerid&jsonAssignedAuthors=${jsonAuthors}`,
+            success: function (data) {
+                $('#jsonAssignedAuthors').val(data);
+                ShowAssignedAuthors();
+            },
+            error: function (error) {
+                alert("Error: " + error);
+            }
+        })
+    }
 
     function AssignList() {
         setLeaving()
@@ -142,7 +156,6 @@
     function ShowAuthorsList() {
         let pattern = $('#AuthorPattern').val().trim();
         let jsonAuthors = $('#jsonAssignedAuthors').val();
-        $('#AuthorPattern').val('');
         $('#AuthorsPlaceholder').load(`?handler=AuthorsPartial&OwnerId=@Model.Book.Ownerid&authorPattern=${pattern}&jsonAssignedAuthors=${jsonAuthors}`);
     }
 
