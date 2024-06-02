@@ -51,12 +51,12 @@
     function SearchISBN() {
         setLeaving()
 
-        @*
-        If no Title has yet been entered,
-        put a placeholder in the Title field to appease the Title Required client-side validation.
-        The search should return the proper Title and replace the placeholder.
-        *@
-        if ($('#Book_Title').val().trim() == '') {
+    @*
+            If no Title has yet been entered,
+            put a placeholder in the Title field to appease the Title Required client-side validation.
+            The search should return the proper Title and replace the placeholder.
+            *@
+            if ($('#Book_Title').val().trim() == '') {
             $('#Book_Title').val('Searching for Title')
         }
     }
@@ -125,13 +125,13 @@
 
         query += '+goodreads'
 
-        @* Reuse an existing window if open *@
-        if (GoogleWindow == null || GoogleWindow.closed) {
+    @* Reuse an existing window if open *@
+            if (GoogleWindow == null || GoogleWindow.closed) {
             GoogleWindow = window.open(url + query)
         }
         else {
-            @* This block will never be entered when targeting a Google url as Google returns a closed window *@
-            GoogleWindow.location = url + query
+    @* This block will never be entered when targeting a Google url as Google returns a closed window *@
+                GoogleWindow.location = url + query
             GoogleWindow.focus()
         }
 
@@ -148,13 +148,7 @@
 
     function ShowAssignedAuthors() {
         let jsonAuthors = $('#jsonAssignedAuthors').val();
-        const assigned = $('#assigned_placeholder');
-        if (assigned) {
-            assigned.load(`?handler=AssignedAuthorsPartial&jsonAssignedAuthors=${jsonAuthors}`);
-        }
-        else {
-            alert('assigned missing!');
-        }
+        $('#assigned_placeholder').load(`?handler=AssignedAuthorsPartial&jsonAssignedAuthors=${jsonAuthors}`);
     }
 
 </script>
