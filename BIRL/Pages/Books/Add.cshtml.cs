@@ -74,7 +74,7 @@ public class AddModel : BaseBooksPageModel
                 _context.Booksauthorslinks.Add(new Booksauthorslink
                 {
                     Bookid = Book.Bookid,
-                    Authorid = author.Authorid,
+                    Authorid = author.Id,
                     Ownerid = Book.Ownerid
                 });
             }

@@ -31,6 +31,8 @@
             }
 
         })
+
+        ShowAssignedAuthors()
     })
 
     function ISBNChanged() {
@@ -60,11 +62,38 @@
     }
 
     function AssignAuthor() {
-        setLeaving()
-        if ($('#SelectedAuthorId').val() != '0') {
-            $('#btnAssignAuthor').click()
-        }
+        let theId = $('#SelectedAuthorId').val();
+        let jsonAuthors = $('#jsonAssignedAuthors').val();
+        $.ajax({
+            url: `?handler=AssignAuthor&id=${theId}&OwnerId=@Model.Book.Ownerid&jsonAssignedAuthors=${jsonAuthors}`,
+            success: function (data) {
+                $('#jsonAssignedAuthors').val(data);
+                ShowAssignedAuthors();
+                ShowAuthorsList();
+                setDirty();
+            },
+            error: function (error) {
+                alert("Error: " + error);
+            }
+        })
     }
+
+    function UnassignAuthor(id) {
+        let jsonAuthors = $('#jsonAssignedAuthors').val();
+        $.ajax({
+            url: `?handler=UnassignAuthor&id=${id}&OwnerId=@Model.Book.Ownerid&jsonAssignedAuthors=${jsonAuthors}`,
+            success: function (data) {
+                $('#jsonAssignedAuthors').val(data);
+                ShowAssignedAuthors();
+                ShowAuthorsList();
+                setDirty();
+            },
+            error: function (error) {
+                alert("Error: " + error);
+            }
+        })
+    }
+
 
     function AssignList() {
         setLeaving()
@@ -110,15 +139,22 @@
 
     }
 
-    $(function () {
-        $('#btnSearchAuthors').on('click', function () {
-            let pattern = $('#AuthorPattern').val().trim()
-            if (pattern == '') {
-                pattern = '*'
-            }
-            $('#AuthorPattern').val('');
-            $('#AuthorsPlaceholder').load(`/Books/Edit/@Model.Book.Ownerid/0/AuthorsPartial/0/${pattern}/@Model.AssignedAuthorIds`);
-        });
-    });
+    function ShowAuthorsList() {
+        let pattern = $('#AuthorPattern').val().trim();
+        let jsonAuthors = $('#jsonAssignedAuthors').val();
+        $('#AuthorPattern').val('');
+        $('#AuthorsPlaceholder').load(`?handler=AuthorsPartial&OwnerId=@Model.Book.Ownerid&authorPattern=${pattern}&jsonAssignedAuthors=${jsonAuthors}`);
+    }
+
+    function ShowAssignedAuthors() {
+        let jsonAuthors = $('#jsonAssignedAuthors').val();
+        const assigned = $('#assigned_placeholder');
+        if (assigned) {
+            assigned.load(`?handler=AssignedAuthorsPartial&jsonAssignedAuthors=${jsonAuthors}`);
+        }
+        else {
+            alert('assigned missing!');
+        }
+    }
 
 </script>

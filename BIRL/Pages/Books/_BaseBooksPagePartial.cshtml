@@ -12,7 +12,7 @@
 <div>
     <form method="post" id="formBook" style="width:100%; overflow:hidden;">
         <input hidden type="checkbox" asp-for="IsDirty" checked="@Model.IsDirty" />
-        <input hidden asp-for="AssignedAuthorIds" />
+        <input hidden asp-for="jsonAssignedAuthors" value="@Model.jsonAssignedAuthors" />
         <div class="fixed-headers">
             <button onclick="Save();" asp-page-handler="Save" tabindex="21" class="btn btn-primary btn-save btn-sm rounded">Save</button>
             <span onclick="Cancel();" tabindex="22" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
@@ -74,8 +74,8 @@
                                 string lastName = string.Empty;
                                 if (Model.AssignedAuthors is not null && Model.AssignedAuthors.Count > 0)
                                 {
-                                    int comma = Model.AssignedAuthors[0].Authorname.IndexOf(',');
-                                    lastName = comma != -1 ? Model.AssignedAuthors[0].Authorname.Substring(0, comma) : Model.AssignedAuthors[0].Authorname;
+                                    int comma = Model.AssignedAuthors[0].Name.IndexOf(',');
+                                    lastName = comma != -1 ? Model.AssignedAuthors[0].Name.Substring(0, comma) : Model.AssignedAuthors[0].Name;
                                 }
                             }
                             <span class="btn btn-info btn-sm rounded" style="vertical-align:top; margin-top:20px;" onclick="GoodReads('Book_Title', `@lastName`);" role="button" title="Look up on Goodreads"><i class="fa-brands fa-goodreads-g fa-2x"></i></span>
@@ -140,39 +140,12 @@
                                 <th>Unassigned Authors</th>
                             </tr>
                             <tr>
-                                <td style="width: 55%">
-                                    <table id="tblAuthors">
-                                        @if (Model.AssignedAuthors != null)
-                                        {
-                                            var dAuthor = new Dictionary<string, string> {
-                                        {"AuthorId", ""},
-                                        {"OwnerId", "" }
-                                        };
-                                            int a = 0;
-                                            foreach (var author in Model.AssignedAuthors)
-                                            {
-                                                <tr>
-                                                    @{
-                                                        dAuthor["AuthorId"] = author.Authorid.ToString();
-                                                        dAuthor["OwnerId"] = author.Ownerid;
-                                                    }
-                                                    <td style="width:350px;">
-                                                        <a asp-page="/Authors/Edit" asp-all-route-data="dAuthor" target="_blank" title="Edit Author">@author.Authorname</a>
-                                                        <input type="hidden" asp-for="AssignedAuthors[a].Authorid" value="@author.Authorid" />
-                                                        <input type="hidden" asp-for="AssignedAuthors[a].Authorname" value="@author.Authorname" />
-                                                        <input type="hidden" asp-for="AssignedAuthors[a].Ownerid" value="@author.Ownerid" />
-                                                    </td>
-                                                    <td><button class="btn-trash" asp-page-handler="UnassignAuthor" asp-route-id="@author.Authorid" title="Unassign this author" onclick="setLeaving();"><svg class="icon"><use href="#trash"></use></svg></button></td>
-                                                </tr>
-                                                a++;
-                                            }
-                                        }
-                                    </table>
+                                <td id="assigned_placeholder" style="width: 55%">
                                 </td>
                                 <td style="vertical-align:top; overflow:hidden;">
                                     <div class="input-group input-group-sm flex-nowrap">
                                         <input id="AuthorPattern" autocomplete="off" type="search" style="flex:0 18em;" tabindex="13" class="form-control" />
-                                        <span id="btnSearchAuthors" class="btn searchButton" tabindex="14" title="Search authors"><i class="fa-solid fa-search"></i></span>
+                                        <span id="btnSearchAuthors" class="btn searchButton" onclick="ShowAuthorsList()" tabindex="14" title="Search authors"><i class="fa-solid fa-search"></i></span>
                                     </div>
                                     <span id=AuthorsPlaceholder></span>
                                     <button hidden id="btnAssignAuthor" asp-page-handler="AssignAuthor"></button>

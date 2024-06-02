@@ -97,12 +97,12 @@ public class EditModel : BaseBooksPageModel
 
             foreach (var author in AssignedAuthors)
             {
-                if (OriginalAuthors.Find(a => a.Authorid.Equals(author.Authorid)) is null)
+                if (OriginalAuthors.Find(a => a.Authorid.Equals(author.Id)) is null)
                 {
                     _context.Booksauthorslinks.Add(new Booksauthorslink
                     {
                         Bookid = Book.Bookid,
-                        Authorid = author.Authorid,
+                        Authorid = author.Id,
                         Ownerid = Book.Ownerid
                     });
                 }
@@ -111,7 +111,7 @@ public class EditModel : BaseBooksPageModel
             //Locate any authors in the original list that are no longer assigned and remove them
 
             var qryAssignedAuthorIds = from a in AssignedAuthors
-                                       select a.Authorid;
+                                       select a.Id;
 
             var AssignedAuthorIds = qryAssignedAuthorIds.ToList();
 
