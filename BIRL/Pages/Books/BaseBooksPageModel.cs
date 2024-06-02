@@ -191,7 +191,10 @@ public partial class BaseBooksPageModel : BasePageModel
     }
     protected async Task LoadDropListsAsync()
     {
-        AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(Uri.UnescapeDataString(jsonAssignedAuthors));
+        if (!string.IsNullOrEmpty(jsonAssignedAuthors))
+        {
+            AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(Uri.UnescapeDataString(jsonAssignedAuthors));
+        }
         await LoadUnassignedListsAsync();
         await LoadUnassignedGenresAsync();
     }
