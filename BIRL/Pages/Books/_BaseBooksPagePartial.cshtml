@@ -13,6 +13,7 @@
     <form method="post" id="formBook" style="width:100%; overflow:hidden;">
         <input hidden type="checkbox" asp-for="IsDirty" checked="@Model.IsDirty" />
         <input hidden asp-for="jsonAssignedAuthors" value="@Model.jsonAssignedAuthors" />
+        <input hidden asp-for="jsonAssignedLists" value="@Model.jsonAssignedLists" />
         <div class="fixed-headers">
             <button onclick="Save();" asp-page-handler="Save" tabindex="21" class="btn btn-primary btn-save btn-sm rounded">Save</button>
             <span onclick="Cancel();" tabindex="22" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
@@ -140,7 +141,7 @@
                                 <th>Unassigned Authors</th>
                             </tr>
                             <tr>
-                                <td id="assigned_placeholder" style="width: 55%">
+                                <td id="assignedAuthors_placeholder" style="width: 55%">
                                 </td>
                                 <td style="vertical-align:top; overflow:hidden;">
                                     <div class="input-group input-group-sm flex-nowrap">
@@ -148,7 +149,6 @@
                                         <span id="btnSearchAuthors" class="btn searchButton" onclick="ShowAuthorsList()" tabindex="14" title="Search authors"><i class="fa-solid fa-search"></i></span>
                                     </div>
                                     <span id=AuthorsPlaceholder></span>
-                                    <button hidden id="btnAssignAuthor" asp-page-handler="AssignAuthor"></button>
                                 </td>
                             </tr>
                         </table>
@@ -178,43 +178,10 @@
                                 <th>Unassigned Booklists</th>
                             </tr>
                             <tr>
-                                <td style="width: 55%">
-                                    <table id="tblBookList">
-                                        <tr>
-                                            <th>Name</th>
-                                            <th>Rank</th>
-                                            <th></th>
-                                        </tr>
-                                        @if (Model.AssignedLists is not null)
-                                        {
-                                            int l = 0;
-                                            foreach (var list in Model.AssignedLists)
-                                            {
-                                                <tr>
-                                                    @{
-                                                        string placeholder = list.Added ? "Added" : string.Empty;
-                                                    }
-                                                    <td style="width:200px;">
-                                                        <span title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="left">@list.ListName</span>
-                                                        <input type="hidden" asp-for="AssignedLists[l].Listid" value="@list.Listid" />
-                                                        <input type="hidden" asp-for="AssignedLists[l].ListName" value="@list.ListName">
-                                                        <input type="hidden" asp-for="AssignedLists[l].Description" value="@list.Description">
-                                                        <input type="hidden" asp-for="AssignedLists[l].Ownerid" value="@list.Ownerid">
-                                                        <input type="hidden" asp-for="AssignedLists[l].Added" value="@list.Added" />
-                                                    </td>
-                                                    <td style="width:150px;"><input type="number" min="0" asp-for="AssignedLists[l].Rank" class="form-control form-control-sm rounded nospinner" style="width:75px;" placeholder="@placeholder" oninput="setDirty();" value="@list.Rank" /></td>
-                                                    <td><button class="btn-trash" asp-page-handler="UnassignList" asp-route-id="@list.Listid" title="Unassign this list" onclick="setLeaving();"><svg class="icon"><use href="#trash"></use></svg></button></td>
-                                                </tr>
-                                                l++;
-                                            }
-                                        }
-                                    </table>
+                                <td id="assignedLists_placeholder" style="width: 55%">
                                 </td>
                                 <td style="vertical-align:top; overflow:hidden;">
-                                    <select asp-for="SelectedListId" asp-items="Model.UnassignedLists" onchange="AssignList();" tabindex="16" style="max-width:200px; width:100%;" class="form-select form-select-sm" aria-label="Select list">
-                                        <option value=0>---</option>
-                                    </select>
-                                    <button hidden id="btnAssignList" asp-page-handler="AssignList"></button>
+                                    <span id="ListsPlaceholder"></span>
                                 </td>
                             </tr>
                         </table>

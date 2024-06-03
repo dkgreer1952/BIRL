@@ -11,7 +11,7 @@
         const data = messageEvent.data
         switch (data.type) {
             case '@DataItems.Author': RefreshAuthors(); break;
-            case '@DataItems.Booklist':
+            case '@DataItems.Booklist': RefreshLists(); break;
             case '@DataItems.Genre': Refresh(); break;
             default:
         };
@@ -33,6 +33,8 @@
         })
 
         ShowAssignedAuthors()
+        ShowListsList()
+        ShowAssignedLists()
     })
 
     function ISBNChanged() {
@@ -98,7 +100,7 @@
     function RefreshAuthors() {
         let jsonAuthors = $('#jsonAssignedAuthors').val();
         $.ajax({
-            url: `?handler=RefreshAssignedAuthors&OwnerId=@Model.Book.Ownerid&jsonAssignedAuthors=${jsonAuthors}`,
+            url: `?handler=RefreshAssignedAuthors&jsonAssignedAuthors=${jsonAuthors}`,
             success: function (data) {
                 $('#jsonAssignedAuthors').val(data);
                 ShowAssignedAuthors();
@@ -110,11 +112,69 @@
     }
 
     function AssignList() {
-        setLeaving()
-        if ($('#SelectedListId').val() != '0') {
-            $('#btnAssignList').click()
-        }
+        let theId = $('#SelectedListId').val();
+        let jsonLists = $('#jsonAssignedLists').val();
+        $.ajax({
+            url: `?handler=AssignList&id=${theId}&OwnerId=@Model.Book.Ownerid&jsonAssignedLists=${jsonLists}`,
+            success: function (data) {
+                $('#jsonAssignedLists').val(data);
+                ShowAssignedLists();
+                ShowListsList();
+                setDirty();
+            },
+            error: function (error) {
+                alert("Error: " + error);
+            }
+        })
     }
+
+    function UnassignList(id) {
+        let jsonLists = $('#jsonAssignedLists').val();
+        $.ajax({
+            url: `?handler=UnassignList&id=${id}&OwnerId=@Model.Book.Ownerid&jsonAssignedLists=${jsonLists}`,
+            success: function (data) {
+                $('#jsonAssignedLists').val(data);
+                ShowAssignedLists();
+                ShowListsList();
+                setDirty();
+            },
+            error: function (error) {
+                alert("Error: " + error);
+            }
+        })
+    }
+
+    function RankChanged(id, listid) {
+        let jsonLists = $('#jsonAssignedLists').val();
+        const rankElem = $(`#${id.id}`);
+        let rank = rankElem.val();
+
+        $.ajax({
+            url: `?handler=RankChanged&id=${listid}&rank=${rank}&jsonAssignedLists=${jsonLists}`,
+            success: function (data) {
+                $('#jsonAssignedLists').val(data);
+                setDirty();
+            },
+            error: function (error) {
+                alert("Error: " + error);
+            }
+        })
+    }
+
+    function RefreshLists() {
+        let jsonLists = $('#jsonAssignedLists').val();
+        $.ajax({
+            url: `?handler=RefreshAssignedLists&jsonAssignedLists=${jsonLists}`,
+            success: function (data) {
+                $('#jsonAssignedLists').val(data);
+                ShowAssignedLists();
+            },
+            error: function (error) {
+                alert("Error: " + error);
+            }
+        })
+    }
+
 
     function AssignGenre() {
         setLeaving()
@@ -154,14 +214,26 @@
     }
 
     function ShowAuthorsList() {
-        let pattern = $('#AuthorPattern').val().trim();
+        let pattern = encodeURIComponent($('#AuthorPattern').val().trim());
         let jsonAuthors = $('#jsonAssignedAuthors').val();
         $('#AuthorsPlaceholder').load(`?handler=AuthorsPartial&OwnerId=@Model.Book.Ownerid&authorPattern=${pattern}&jsonAssignedAuthors=${jsonAuthors}`);
     }
 
     function ShowAssignedAuthors() {
         let jsonAuthors = $('#jsonAssignedAuthors').val();
-        $('#assigned_placeholder').load(`?handler=AssignedAuthorsPartial&jsonAssignedAuthors=${jsonAuthors}`);
+        $('#assignedAuthors_placeholder').load(`?handler=AssignedAuthorsPartial&jsonAssignedAuthors=${jsonAuthors}`);
     }
+
+    function ShowListsList() {
+        let jsonLists = $('#jsonAssignedLists').val();
+        $('#ListsPlaceholder').load(`?handler=ListsPartial&OwnerId=@Model.Book.Ownerid&jsonAssignedLists=${jsonLists}`);
+    }
+
+    function ShowAssignedLists() {
+        let jsonLists = $('#jsonAssignedLists').val();
+        console.log(jsonLists.length)
+        $('#assignedLists_placeholder').load(`?handler=AssignedListsPartial`);
+    }
+
 
 </script>
