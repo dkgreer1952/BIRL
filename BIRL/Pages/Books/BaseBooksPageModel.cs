@@ -10,7 +10,7 @@ public class Booklist
 {
     public Booklist() { }
 
-    public Booklist(List inList, int? inRank, bool bAdded = false)
+    public Booklist(List inList, int? inRank, bool bAdded = false, bool focusme = false)
     {
         Listid = inList.Listid;
         ListName = inList.Listname;
@@ -18,6 +18,7 @@ public class Booklist
         Rank = inRank;
         Ownerid = inList.Ownerid;
         Added = bAdded;
+        FocusMe = focusme;
     }
     public int Listid { get; set; }
     public string ListName { get; set; }
@@ -25,6 +26,7 @@ public class Booklist
     public int? Rank { get; set; }
     public string Ownerid { get; set; }
     public bool Added { get; set; }
+    public bool FocusMe { get; set; }
 }
 
 public class Authors
@@ -218,7 +220,7 @@ public partial class BaseBooksPageModel : BasePageModel
                                .Include(l => l.List).AsNoTracking()
                                where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
                                orderby l.List.Listname
-                               select new Booklist(l.List, l.Rank, false);
+                               select new Booklist(l.List, l.Rank, false, false);
 
         AssignedLists = await qryAssignedLists.ToListAsync();
 
@@ -426,7 +428,7 @@ public partial class BaseBooksPageModel : BasePageModel
 
         if (_context.Lists.Find(id, Book.Ownerid) is List theList)
         {
-            AssignedLists.Add(new(theList, null, true));
+            AssignedLists.Add(new(theList, null, true, true));
 
             AssignedLists.Sort((a, b) => a.ListName.CompareTo(b.ListName));
 
@@ -473,7 +475,7 @@ public partial class BaseBooksPageModel : BasePageModel
         if(AssignedLists.Find(l => l.Listid == id) is Booklist theList)
         {
             theList.Rank = rank == 0 ? null : rank;
-            theList.Added = false;
+            theList.FocusMe = false;
             jsonAssignedLists = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedLists));
         }
 

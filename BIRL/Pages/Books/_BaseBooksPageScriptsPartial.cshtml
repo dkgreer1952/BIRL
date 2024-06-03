@@ -168,6 +168,7 @@
             success: function (data) {
                 $('#jsonAssignedLists').val(data);
                 ShowAssignedLists();
+                ShowListsList();
             },
             error: function (error) {
                 alert("Error: " + error);
@@ -232,7 +233,7 @@
     function ShowAssignedLists() {
         let jsonLists = $('#jsonAssignedLists').val();
         console.log(jsonLists.length)
-        $('#assignedLists_placeholder').load(`?handler=AssignedListsPartial`);
+        $('#assignedLists_placeholder').load(`?handler=AssignedListsPartial&jsonAssignedLists=${jsonLists}`);
     }
 
 
