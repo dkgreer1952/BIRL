@@ -7,12 +7,10 @@ public class AddModel : BaseBooksPageModel
 {
     public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
         : base(context, configuration, authorizationService, options) { }
-    public async Task<IActionResult> OnGetAsync()
+    public IActionResult OnGet()
     {
 
         Book.Ownerid = ConfigOwner;
-
-        await LoadDropListsAsync();
 
         chkBookCover = _options.BookCover;
 
@@ -23,7 +21,7 @@ public class AddModel : BaseBooksPageModel
     {
         Book.Ownerid = ConfigOwner;
 
-        await LoadDropListsAsync();
+        RebuildAssignments();
 
         //All form fields have been validated by the UI and/or 
         //loading code above at this point.

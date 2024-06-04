@@ -34,10 +34,7 @@ public class EditModel : BaseBooksPageModel
         AcquiredStr = Book?.Acquired is null ? string.Empty : ((DateTime)Book.Acquired).ToString("MM/dd/yyyy");
         ReadStr = Book?.Read is null ? string.Empty : ((DateTime)Book.Read).ToString("MM/dd/yyyy");
 
-        //Must load the assignments first...
         await GetAssignmentsAsync();
-        //Followed by the drop lists
-        await LoadDropListsAsync();
 
         return Page();
     }
@@ -50,7 +47,7 @@ public class EditModel : BaseBooksPageModel
 
     public async Task<IActionResult> OnPostSaveAsync()
     {
-        await LoadDropListsAsync();
+        RebuildAssignments();
 
         //All form fields have been validated by the UI and/or 
         //loading code above at this point.

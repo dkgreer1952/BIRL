@@ -14,6 +14,7 @@
         <input hidden type="checkbox" asp-for="IsDirty" checked="@Model.IsDirty" />
         <input hidden asp-for="jsonAssignedAuthors" value="@Model.jsonAssignedAuthors" />
         <input hidden asp-for="jsonAssignedLists" value="@Model.jsonAssignedLists" />
+        <input hidden asp-for="jsonAssignedGenres" value="@Model.jsonAssignedGenres" />
         <div class="fixed-headers">
             <button onclick="Save();" asp-page-handler="Save" tabindex="21" class="btn btn-primary btn-save btn-sm rounded">Save</button>
             <span onclick="Cancel();" tabindex="22" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
@@ -191,32 +192,10 @@
                                 <th>Unassigned Genres</th>
                             </tr>
                             <tr>
-                                <td style="width: 55%">
-                                    <table id="tblGenres">
-                                        @if (Model.AssignedGenres is not null)
-                                        {
-                                            int g = 0;
-                                            foreach (var genre in Model.AssignedGenres)
-                                            {
-                                                <tr>
-                                                    <td style="width:350px;">
-                                                        @genre.Genrename
-                                                        <input type="hidden" asp-for="AssignedGenres[g].Genreid" value="@genre.Genreid" />
-                                                        <input type="hidden" asp-for="AssignedGenres[g].Genrename" value="@genre.Genrename" />
-                                                        <input type="hidden" asp-for="AssignedGenres[g].Ownerid" value="@genre.Ownerid" />
-                                                    </td>
-                                                    <td><button class="btn-trash" asp-page-handler="UnassignGenre" asp-route-id="@genre.Genreid" title="Unassign this genre" onclick="setLeaving();"><svg class="icon"><use href="#trash"></use></svg></button></td>
-                                                </tr>
-                                                g++;
-                                            }
-                                        }
-                                    </table>
+                                <td id="assignedGenres_placeholder" style="width: 55%">
                                 </td>
                                 <td style="vertical-align:top; overflow:hidden;">
-                                    <select tabindex="17" asp-for="SelectedGenreId" asp-items="Model.UnassignedGenres" onchange="AssignGenre();" style="max-width:200px; width:100%;" class="form-select form-select-sm" aria-label="Select genre">
-                                        <option value=0>---</option>
-                                    </select>
-                                    <button hidden id="btnAssignGenre" asp-page-handler="AssignGenre"></button>
+                                    <span id="GenresPlaceholder"></span>
                                 </td>
                             </tr>
                         </table>

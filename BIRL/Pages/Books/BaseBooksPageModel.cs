@@ -96,6 +96,8 @@ public partial class BaseBooksPageModel : BasePageModel
 
     [BindNever]
     public List<Booklist> AssignedLists { get; set; }
+
+    [BindNever]
     public List<Genre> AssignedGenres { get; set; }
     public List<string> NewAuthors { get; set; }
 
@@ -125,19 +127,24 @@ public partial class BaseBooksPageModel : BasePageModel
     [BindProperty(SupportsGet = true)]
     public string jsonAssignedLists { get; set; }
 
+    [BindProperty(SupportsGet = true)]
+    public string jsonAssignedGenres { get; set; }
+
     #endregion
 
     #region Methods
-    private class UnassignedAuthorsList { }
-    private class UnassignedListsList { }
-    private class UnassignedGenresList { }
-    private class AssignedAuthorsList { }
-    private class AssignedListsList { }
-    private class AssignedGenresList { }
 
-    private async Task<AssignedAuthorsList> GetAssignedAuthorsAsync()
+    protected void RebuildAssignments()
     {
+        AssignedAuthors = string.IsNullOrEmpty(jsonAssignedAuthors) ? [] : JsonSerializer.Deserialize<List<Authors>>(Uri.UnescapeDataString(jsonAssignedAuthors));
 
+        AssignedLists = string.IsNullOrEmpty(jsonAssignedLists) ? [] : JsonSerializer.Deserialize<List<Booklist>>(Uri.UnescapeDataString(jsonAssignedLists));
+
+        AssignedGenres = string.IsNullOrEmpty(jsonAssignedGenres) ? [] : JsonSerializer.Deserialize<List<Genre>>(Uri.UnescapeDataString(jsonAssignedGenres));
+
+    }
+    protected async Task GetAssignmentsAsync()
+    {
         var qryAssignedAuthors = from l in _context.Booksauthorslinks
                                    .Include(l => l.Author).AsNoTracking()
                                  where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
@@ -148,74 +155,6 @@ public partial class BaseBooksPageModel : BasePageModel
 
         jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
 
-        return new AssignedAuthorsList();
-
-    }
-    private async Task<UnassignedListsList> LoadUnassignedListsAsync()
-    {
-        //Refresh booklists droplist
-
-        IQueryable<List> qryUnassignedLists = from l in _context.Lists.AsNoTracking()
-                                              where l.Ownerid.Equals(Book.Ownerid)
-                                              orderby l.Listname
-                                              select l;
-
-
-        if (AssignedLists is not null)
-        {
-            var AssignedListIds = from l in AssignedLists
-                                  select l.Listid;
-
-            qryUnassignedLists = qryUnassignedLists.Where(l => !AssignedListIds.ToList().Contains(l.Listid));
-        }
-
-        UnassignedLists = new SelectList(await qryUnassignedLists.ToListAsync(), nameof(List.Listid), nameof(List.Listname));
-
-        return new UnassignedListsList();
-
-    }
-    private async Task<UnassignedGenresList> LoadUnassignedGenresAsync()
-    {
-        //Refresh Genres droplist
-
-        IQueryable<Genre> qryUnassignedGenres = from g in _context.Genres.AsNoTracking()
-                                                where g.Ownerid.Equals(Book.Ownerid)
-                                                orderby g.Genrename
-                                                select g;
-
-        if (AssignedGenres is not null)
-        {
-            var AssignedGenreIds = from g in AssignedGenres
-                                   select g.Genreid;
-
-            qryUnassignedGenres = qryUnassignedGenres.Where(g => !AssignedGenreIds.ToList().Contains(g.Genreid));
-        }
-
-        UnassignedGenres = new SelectList(await qryUnassignedGenres.ToListAsync(), nameof(Genre.Genreid), nameof(Genre.Genrename));
-
-        return new UnassignedGenresList();
-
-    }
-    protected async Task LoadDropListsAsync()
-    {
-        if (!string.IsNullOrEmpty(jsonAssignedAuthors))
-        {
-            AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(Uri.UnescapeDataString(jsonAssignedAuthors));
-        }
-        else
-        {
-            AssignedAuthors = [];
-        }
-
-        if(!string.IsNullOrEmpty(jsonAssignedLists))
-        {
-            AssignedLists = JsonSerializer.Deserialize<List<Booklist>>(Uri.UnescapeDataString(jsonAssignedLists));
-        }
-
-        await LoadUnassignedGenresAsync();
-    }
-    private async Task<AssignedListsList> GetAssignedListsAsync()
-    {
         var qryAssignedLists = from l in _context.Bookslistslinks
                                .Include(l => l.List).AsNoTracking()
                                where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
@@ -226,10 +165,6 @@ public partial class BaseBooksPageModel : BasePageModel
 
         jsonAssignedLists = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedLists));
 
-        return new AssignedListsList();
-    }
-    private async Task<AssignedGenresList> GetAssignedGenresAsync()
-    {
         var qryAssignedGenres = from g in _context.Booksgenrelinks
                                   .Include(g => g.Genre).AsNoTracking()
                                 where g.Bookid.Equals(Book.Bookid) && g.Ownerid.Equals(Book.Ownerid)
@@ -238,29 +173,7 @@ public partial class BaseBooksPageModel : BasePageModel
 
         AssignedGenres = await qryAssignedGenres.ToListAsync();
 
-        return new AssignedGenresList();
-
-    }
-    protected async Task GetAssignmentsAsync()
-    {
-        await GetAssignedAuthorsAsync();
-        await GetAssignedListsAsync();
-        await GetAssignedGenresAsync();
-    }
-    private async Task RefreshAssignmentsAsync()
-    {
-
-        for (int i = 0; i < AssignedGenres.Count; i++)
-        {
-            if (await _context.Genres.FindAsync(AssignedGenres[i].Genreid, AssignedGenres[i].Ownerid) is Genre refGenre)
-            {
-                AssignedGenres[i].Genrename = refGenre.Genrename;
-            }
-            else
-            {
-                AssignedGenres.RemoveAt(i);
-            }
-        }
+        jsonAssignedGenres = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedGenres));
 
     }
 
@@ -269,6 +182,7 @@ public partial class BaseBooksPageModel : BasePageModel
     //Handlers for UI element interactions
     #region Handlers
 
+    #region Authors
     public PartialViewResult OnGetAssignedAuthorsPartial()
     {
         if (!string.IsNullOrEmpty(jsonAssignedAuthors))
@@ -278,7 +192,6 @@ public partial class BaseBooksPageModel : BasePageModel
 
         return Partial("_AssignedAuthorsPartial", this);
     }
-
     public PartialViewResult OnGetAuthorsPartial(string authorPattern)
     {
         List<int> assignedAuthorIds = [];
@@ -311,6 +224,61 @@ public partial class BaseBooksPageModel : BasePageModel
         return Partial("_AuthorsPartial", this);
     }
 
+    public IActionResult OnGetAssignAuthor(int id)
+    {
+        AssignedAuthors = string.IsNullOrEmpty(jsonAssignedAuthors) ? [] : JsonSerializer.Deserialize<List<Authors>>(jsonAssignedAuthors);
+
+        if (_context.Authors.Find(id, Book.Ownerid) is Author theAuthor)
+        {
+            AssignedAuthors.Add(new() { Id = theAuthor.Authorid, Name = theAuthor.Authorname, OwnerId = theAuthor.Ownerid });
+
+            AssignedAuthors.Sort((a, b) => a.Name.CompareTo(b.Name));
+
+            jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
+        }
+        else
+        {
+            ReportError($"Author with id: {SelectedAuthorId} not found");
+        }
+
+        return new JsonResult(jsonAssignedAuthors);
+
+    }
+    public IActionResult OnGetUnassignAuthor(int id)
+    {
+        AssignedAuthors = string.IsNullOrEmpty(jsonAssignedAuthors) ? [] : JsonSerializer.Deserialize<List<Authors>>(jsonAssignedAuthors);
+
+        AssignedAuthors.Remove(AssignedAuthors.Find(a => a.Id.Equals(id)));
+
+        jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
+
+        return new JsonResult(jsonAssignedAuthors);
+
+    }
+    public IActionResult OnGetRefreshAssignedAuthors()
+    {
+        AssignedAuthors = AssignedAuthors = string.IsNullOrEmpty(jsonAssignedAuthors) ? [] : JsonSerializer.Deserialize<List<Authors>>(jsonAssignedAuthors);
+
+        for (int i = 0; i < AssignedAuthors.Count; i++)
+        {
+            if (_context.Authors.Find(AssignedAuthors[i].Id, AssignedAuthors[i].OwnerId) is Author refAuthor)
+            {
+                AssignedAuthors[i].Name = refAuthor.Authorname;
+            }
+            else
+            {
+                AssignedAuthors.RemoveAt(i);
+            }
+        }
+
+        jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
+
+        return new JsonResult(jsonAssignedAuthors);
+
+    }
+    #endregion
+
+    #region Lists
     public PartialViewResult OnGetListsPartial()
     {
         //Refresh booklists droplist
@@ -338,7 +306,6 @@ public partial class BaseBooksPageModel : BasePageModel
 
         return Partial("_ListsPartial", this);
     }
-
     public PartialViewResult OnGetAssignedListsPartial()
     {
         if (!string.IsNullOrEmpty(jsonAssignedLists))
@@ -349,72 +316,6 @@ public partial class BaseBooksPageModel : BasePageModel
         return Partial("_AssignedListsPartial", this);
     }
 
-    public IActionResult OnGetAssignAuthor(int id)
-    {
-        if (!string.IsNullOrEmpty(jsonAssignedAuthors))
-        {
-            AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(jsonAssignedAuthors);
-        }
-        else
-        {
-            AssignedAuthors = [];
-        }
-
-        if (_context.Authors.Find(id, Book.Ownerid) is Author theAuthor)
-        {
-            AssignedAuthors.Add(new() { Id = theAuthor.Authorid, Name = theAuthor.Authorname, OwnerId = theAuthor.Ownerid });
-
-            AssignedAuthors.Sort((a, b) => a.Name.CompareTo(b.Name));
-
-            jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
-        }
-        else
-        {
-            ReportError($"Author with id: {SelectedAuthorId} not found");
-        }
-
-        return new JsonResult(jsonAssignedAuthors);
-
-    }
-    public IActionResult OnGetUnassignAuthor(int id)
-    {
-        if (!string.IsNullOrEmpty(jsonAssignedAuthors))
-        {
-            AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(jsonAssignedAuthors);
-        }
-        else
-        {
-            AssignedAuthors = [];
-        }
-
-        AssignedAuthors.Remove(AssignedAuthors.Find(a => a.Id.Equals(id)));
-
-        jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
-
-        return new JsonResult(jsonAssignedAuthors);
-
-    }
-    public IActionResult OnGetRefreshAssignedAuthors()
-    {
-        AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(Uri.UnescapeDataString(jsonAssignedAuthors));
-
-        for (int i = 0; i < AssignedAuthors.Count; i++)
-        {
-            if (_context.Authors.Find(AssignedAuthors[i].Id, AssignedAuthors[i].OwnerId) is Author refAuthor)
-            {
-                AssignedAuthors[i].Name = refAuthor.Authorname;
-            }
-            else
-            {
-                AssignedAuthors.RemoveAt(i);
-            }
-        }
-
-        jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
-
-        return new JsonResult(jsonAssignedAuthors);
-
-    }
     public IActionResult OnGetAssignList(int id)
     {
         if (!string.IsNullOrEmpty(jsonAssignedLists))
@@ -442,7 +343,6 @@ public partial class BaseBooksPageModel : BasePageModel
         return new JsonResult(jsonAssignedLists);
 
     }
-
     public IActionResult OnGetUnassignList(int id)
     {
         if (!string.IsNullOrEmpty(jsonAssignedLists))
@@ -460,7 +360,6 @@ public partial class BaseBooksPageModel : BasePageModel
 
         return new JsonResult(jsonAssignedLists);
     }
-
     public IActionResult OnGetRankChanged(int id, int rank)
     {
         if (!string.IsNullOrEmpty(jsonAssignedLists))
@@ -472,7 +371,7 @@ public partial class BaseBooksPageModel : BasePageModel
             AssignedLists = [];
         }
 
-        if(AssignedLists.Find(l => l.Listid == id) is Booklist theList)
+        if (AssignedLists.Find(l => l.Listid == id) is Booklist theList)
         {
             theList.Rank = rank == 0 ? null : rank;
             theList.FocusMe = false;
@@ -481,10 +380,9 @@ public partial class BaseBooksPageModel : BasePageModel
 
         return new JsonResult(jsonAssignedLists);
     }
-
     public IActionResult OnGetRefreshAssignedLists()
     {
-        AssignedLists = JsonSerializer.Deserialize<List<Booklist>>(Uri.UnescapeDataString(jsonAssignedLists));
+        AssignedLists = string.IsNullOrEmpty(jsonAssignedLists) ? [] : JsonSerializer.Deserialize<List<Booklist>>(Uri.UnescapeDataString(jsonAssignedLists));
 
         for (int i = 0; i < AssignedLists.Count; i++)
         {
@@ -503,38 +401,99 @@ public partial class BaseBooksPageModel : BasePageModel
 
         return new JsonResult(jsonAssignedLists);
     }
-    public async Task<IActionResult> OnPostAssignGenreAsync()
+    #endregion
+
+    #region Genres
+    public PartialViewResult OnGetAssignedGenresPartial()
     {
-        if (SelectedGenreId != 0)
+        if (!string.IsNullOrEmpty(jsonAssignedGenres))
         {
-            if (await _context.Genres.FindAsync(SelectedGenreId, Book.Ownerid) is Genre theGenre)
+            AssignedGenres = JsonSerializer.Deserialize<List<Genre>>(jsonAssignedGenres);
+        }
+
+        return Partial("_AssignedGenresPartial", this);
+
+    }
+    public PartialViewResult OnGetGenresPartial()
+    {
+        List<int> assignedGenreIds = [];
+
+        if (!string.IsNullOrEmpty(jsonAssignedGenres))
+        {
+            AssignedGenres = JsonSerializer.Deserialize<List<Genre>>(jsonAssignedGenres);
+            assignedGenreIds = AssignedGenres.Select(g => g.Genreid).ToList();
+        }
+
+        //Refresh Genres droplist
+
+        IQueryable<Genre> qryUnassignedGenres = from g in _context.Genres.AsNoTracking()
+                                                where g.Ownerid.Equals(Book.Ownerid)
+                                                orderby g.Genrename
+                                                select g;
+
+        if (AssignedGenres is not null)
+        {
+            qryUnassignedGenres = qryUnassignedGenres.Where(g => !assignedGenreIds.ToList().Contains(g.Genreid));
+        }
+
+        UnassignedGenres = new SelectList(qryUnassignedGenres.ToList(), nameof(Genre.Genreid), nameof(Genre.Genrename));
+
+
+        return Partial("_GenresPartial", this);
+    }
+
+    public IActionResult OnGetAssignGenre(int id)
+    {
+
+        AssignedGenres = string.IsNullOrEmpty(jsonAssignedGenres) ? [] : JsonSerializer.Deserialize<List<Genre>>(jsonAssignedGenres);
+
+        if (_context.Genres.Find(id, Book.Ownerid) is Genre theGenre)
+        {
+            AssignedGenres.Add(theGenre);
+
+            AssignedGenres.Sort((a, b) => a.Genrename.CompareTo(b.Genrename));
+
+            jsonAssignedGenres = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedGenres));
+        }
+        else
+        {
+            ReportError($"Genre with id {SelectedGenreId} not found");
+        }
+
+        return new JsonResult(jsonAssignedGenres);
+    }
+    public IActionResult OnGetUnassignGenre(int id)
+    {
+        AssignedGenres = string.IsNullOrEmpty(jsonAssignedGenres) ? [] : JsonSerializer.Deserialize<List<Genre>>(jsonAssignedGenres);
+
+        AssignedGenres.Remove(AssignedGenres.Find(g => g.Genreid.Equals(id)));
+
+        jsonAssignedGenres = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedGenres));
+
+        return new JsonResult(jsonAssignedGenres);
+    }
+    public IActionResult OnGetRefreshAssignedGenres()
+    {
+        AssignedGenres = string.IsNullOrEmpty(jsonAssignedGenres) ? [] : JsonSerializer.Deserialize<List<Genre>>(jsonAssignedGenres);
+
+        for (int i = 0; i < AssignedGenres.Count; i++)
+        {
+            if (_context.Genres.Find(AssignedGenres[i].Genreid, AssignedGenres[i].Ownerid) is Genre refGenre)
             {
-                AssignedGenres.Add(theGenre);
-
-                SetDirty();
-
-                AssignedGenres.Sort((a, b) => a.Genrename.CompareTo(b.Genrename));
+                AssignedGenres[i].Genrename = refGenre.Genrename;
             }
             else
             {
-                ReportError($"Genre with id {SelectedGenreId} not found");
+                AssignedGenres.RemoveAt(i);
             }
         }
 
-        await LoadDropListsAsync();
+        jsonAssignedGenres = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedGenres));
 
-        return Page();
+        return new JsonResult(jsonAssignedGenres);
     }
-    public async Task<IActionResult> OnPostUnassignGenreAsync(int id)
-    {
-        AssignedGenres.Remove(AssignedGenres.Find(g => g.Genreid.Equals(id)));
+    #endregion
 
-        SetDirty();
-
-        await LoadDropListsAsync();
-
-        return Page();
-    }
     public async Task<IActionResult> OnPostNewAuthorAsync(string author)
     {
         _context.Authors.Add(new Author
@@ -571,7 +530,7 @@ public partial class BaseBooksPageModel : BasePageModel
             AssignedAuthors.Sort((a, b) => a.Name.CompareTo(b.Name));
         }
 
-        await LoadDropListsAsync();
+        RebuildAssignments();
 
         return Page();
     }
@@ -600,7 +559,7 @@ public partial class BaseBooksPageModel : BasePageModel
     }
     public async Task<IActionResult> OnPostAssignVolumeAsync()
     {
-        await LoadDropListsAsync();
+        RebuildAssignments();
 
         BookInfo volume = null;
 
@@ -769,12 +728,6 @@ public partial class BaseBooksPageModel : BasePageModel
         ModelState["Book.Title"].AttemptedValue = Book.Title;
         ModelState["Book.Description"].AttemptedValue = Book.Description;
 
-        return Page();
-    }
-    public async Task<IActionResult> OnPostRefresh()
-    {
-        await RefreshAssignmentsAsync();
-        await LoadDropListsAsync();
         return Page();
     }
     #endregion
