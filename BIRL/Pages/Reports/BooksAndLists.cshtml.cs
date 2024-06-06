@@ -202,7 +202,9 @@ public class BooksAndListsModel : BasePageModel
                 }
                 else
                 {
-                    qryBooks = qryBooks.Where(b => b.Title.Contains(Search)).OrderBy(b => b.BookId);
+                    qryBooks = qryBooks.Where(b => b.Title.Contains(Search) ||
+                    b.Authors.Select(a => a.Authorname).Any(c => c.Contains(Search))
+                    ).OrderBy(b => b.BookId);
                 }
             }
         }
@@ -210,7 +212,9 @@ public class BooksAndListsModel : BasePageModel
         {
             if (SearchIn == "Title")
             {
-                qryBooks = qryBooks.Where(b => b.Title.Contains(Search)).OrderBy(b => b.BookId);
+                qryBooks = qryBooks.Where(b => b.Title.Contains(Search) ||
+                b.Authors.Select(a => a.Authorname).Any(c => c.Contains(Search))
+                ).OrderBy(b => b.BookId);
             }
             else if (SearchIn == "BookId")
             {
