@@ -121,9 +121,20 @@
 
 <div class="books-lists-container">
     <div class="fixed-headers">
-        <h3 class="text-center text-primary">
-            Books and Recently Added Lists
-        </h3>
+
+        @if (string.IsNullOrEmpty(Model.Search))
+        {
+            <h3 class="text-center text-primary">
+                Books and Recently Added Lists
+            </h3>
+        }
+        else
+        {
+            <h3 class="text-center text-primary">
+                Books and Lists
+            </h3>
+        }
+
         <form method="post" id="theForm">
             <table class="menu">
                 <tr>
@@ -242,8 +253,8 @@
                                 {
                                     ListTarget.Clear(); ListTarget.Append($"ListBookTab{list.ListId.ToString()}");
                                     dBooksOnList["ListId"] = list.ListId.ToString();
-                                    idxClass = (!string.IsNullOrEmpty(Model.Search) || 
-                                    !Model.maxModAge.HasValue || 
+                                    idxClass = (!string.IsNullOrEmpty(Model.Search) ||
+                                    !Model.maxModAge.HasValue ||
                                     ((book.Book_Moddate - list.CreateDate).Value.Days <= Model.maxModAge)) ? 0 : 1;
                                     <tr @oldClass[idxClass]>
                                         <td>
