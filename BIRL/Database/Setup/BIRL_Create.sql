@@ -1,5 +1,5 @@
-prompt PL/SQL Developer Export User Objects for user BIRL@DEVDB3
-prompt Created by keith on Thursday, February 8, 2024
+ï»¿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
+prompt Created by keith on Monday, June 10, 2024
 set define off
 spool BIRL_Create.log
 
@@ -167,7 +167,7 @@ create table BOOKSAUTHORSLINK
   bookid     NUMBER(10) not null,
   authorid   NUMBER(10) not null,
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE
+  createdate DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -260,7 +260,7 @@ create table BOOKSGENRELINK
   bookid     NUMBER(10) not null,
   genreid    NUMBER(10) not null,
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE
+  createdate DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -357,8 +357,8 @@ create table BOOKSLISTSLINK
   listid     NUMBER(10) not null,
   rank       NUMBER(10),
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE,
-  moddate    DATE
+  createdate DATE default sysdate,
+  moddate    DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -665,8 +665,8 @@ begin
   :new.createdate := sysdate;
   :new.moddate := sysdate;
   :new.authorname := TRIM(REGEXP_REPLACE(:new.authorname,'( ){2,}', ' '));
-  :new.authorname := REPLACE(:new.authorname, '’', '''');
-  :new.authorname := REPLACE(:new.authorname, '‘', '''');
+  :new.authorname := REPLACE(:new.authorname, 'â€™', '''');
+  :new.authorname := REPLACE(:new.authorname, 'â€˜', '''');
   :new.Ownerid := UPPER(:new.Ownerid);
 end TRG_AUTHORID;
 /
@@ -688,8 +688,8 @@ begin
   :new.createdate := sysdate;
   :new.moddate := sysdate;
   :new.title := TRIM(REGEXP_REPLACE(:new.title,'( ){2,}', ' '));
-  :new.title := REPLACE(:new.title, '’', '''');
-  :new.title := REPLACE(:new.title, '‘', '''');
+  :new.title := REPLACE(:new.title, 'â€™', '''');
+  :new.title := REPLACE(:new.title, 'â€˜', '''');
 end TRG_BOOKID;
 /
 
@@ -731,8 +731,8 @@ begin
   :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   :new.authorname := TRIM(REGEXP_REPLACE(:new.authorname,'( ){2,}', ' '));
-  :new.authorname := REPLACE(:new.authorname, '’', '''');
-  :new.authorname := REPLACE(:new.authorname, '‘', '''');
+  :new.authorname := REPLACE(:new.authorname, 'â€™', '''');
+  :new.authorname := REPLACE(:new.authorname, 'â€˜', '''');
 end TRG_EDITAUTHORID;
 /
 
@@ -750,8 +750,8 @@ begin
   :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   :new.title := TRIM(REGEXP_REPLACE(:new.title,'( ){2,}', ' '));
-  :new.title := REPLACE(:new.title, '’', '''');
-  :new.title := REPLACE(:new.title, '‘', '''');
+  :new.title := REPLACE(:new.title, 'â€™', '''');
+  :new.title := REPLACE(:new.title, 'â€˜', '''');
 end TRG_EDITBOOKID;
 /
 
@@ -858,36 +858,6 @@ end TRG_FILTER_GROUP;
 /
 
 prompt
-prompt Creating trigger TRG_INSERTBOOKAUTHORLNK
-prompt ========================================
-prompt
-create or replace trigger TRG_INSERTBOOKAUTHORLNK
-  before insert
-  on BOOKSAUTHORSLINK
-  for each row
-declare
-  -- local variables here
-begin
-  :new.createdate := sysdate;
-end TRG_INSERTBOOKAUTHORLNK;
-/
-
-prompt
-prompt Creating trigger TRG_INSERTBOOKSGENRELNK
-prompt ========================================
-prompt
-create or replace trigger TRG_INSERTBOOKSGENRELNK
-  before insert
-  on BOOKSGENRELINK
-  for each row
-declare
-  -- local variables here
-begin
-  :new.createdate := sysdate;
-end TRG_INSERTBOOKSGENRELNK;
-/
-
-prompt
 prompt Creating trigger TRG_INSERTBOOKSLISTSLNK
 prompt ========================================
 prompt
@@ -898,8 +868,6 @@ create or replace trigger TRG_INSERTBOOKSLISTSLNK
 declare
   -- local variables here
 begin
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
   if(:new.rank = 0) then
     :new.rank := null;
     end if;
@@ -1028,7 +996,6 @@ create or replace trigger TRG_UPDATEBOOKSLISTSLNK
 declare
   -- local variables here
 begin
-  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   if(:new.rank = 0) then
     :new.rank := null;
