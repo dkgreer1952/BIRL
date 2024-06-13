@@ -1,5 +1,5 @@
-﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Monday, June 10, 2024
+﻿prompt PL/SQL Developer Export User Objects for user BIRL@DEV
+prompt Created by keith on Thursday, June 13, 2024
 set define off
 spool BIRL_Create.log
 
@@ -53,8 +53,8 @@ create table AUTHORS
   died        VARCHAR2(25),
   description NCLOB,
   ownerid     NVARCHAR2(256) not null,
-  createdate  DATE,
-  moddate     DATE
+  createdate  DATE default sysdate,
+  moddate     DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -117,8 +117,8 @@ create table BOOKS
   thumbnail_url  VARCHAR2(1024),
   preview_url    VARCHAR2(1024),
   ownerid        NVARCHAR2(256) not null,
-  createdate     DATE,
-  moddate        DATE
+  createdate     DATE default sysdate,
+  moddate        DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -210,8 +210,8 @@ create table GENRES
   genreid    NUMBER(10) not null,
   genrename  VARCHAR2(35) not null,
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE,
-  moddate    DATE
+  createdate DATE default sysdate,
+  moddate    DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -305,8 +305,8 @@ create table LISTS
   description VARCHAR2(255),
   listurl     VARCHAR2(255),
   ownerid     NVARCHAR2(256) not null,
-  createdate  DATE,
-  moddate     DATE,
+  createdate  DATE default sysdate,
+  moddate     DATE default sysdate,
   status      VARCHAR2(25)
 )
 tablespace USERS
@@ -439,8 +439,8 @@ create table FILTER_GROUPS
   sort_order NUMBER(10) not null,
   group_name VARCHAR2(50) not null,
   ownerid    VARCHAR2(256) not null,
-  createdate DATE,
-  moddate    DATE
+  createdate DATE default sysdate,
+  moddate    DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -480,8 +480,8 @@ create table FILTERS
   description VARCHAR2(50) not null,
   query       VARCHAR2(2048) not null,
   ownerid     VARCHAR2(256) not null,
-  createdate  DATE,
-  moddate     DATE
+  createdate  DATE default sysdate,
+  moddate     DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -545,8 +545,8 @@ create table OPTIONS
   config_key     VARCHAR2(25) not null,
   config_value   VARCHAR2(2048),
   ownerid        NVARCHAR2(256) not null,
-  createdate     DATE,
-  moddate        DATE
+  createdate     DATE default sysdate,
+  moddate        DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -585,8 +585,8 @@ create table SORT
   desc_order VARCHAR2(2048) not null,
   colorder   NUMBER(10),
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE,
-  moddate    DATE
+  createdate DATE default sysdate,
+  moddate    DATE default sysdate
 )
 tablespace USERS
   pctfree 10
@@ -662,8 +662,6 @@ declare
 begin
   select (select max(authorid)+1 from authors where ownerid = :new.ownerid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.authorid from dual;
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
   :new.authorname := TRIM(REGEXP_REPLACE(:new.authorname,'( ){2,}', ' '));
   :new.authorname := REPLACE(:new.authorname, '’', '''');
   :new.authorname := REPLACE(:new.authorname, '‘', '''');
@@ -685,8 +683,6 @@ begin
   :new.Ownerid := UPPER(:new.Ownerid);
   select (select max(bookid)+1 from books where ownerid = :new.ownerid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.bookid from dual;
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
   :new.title := TRIM(REGEXP_REPLACE(:new.title,'( ){2,}', ' '));
   :new.title := REPLACE(:new.title, '’', '''');
   :new.title := REPLACE(:new.title, '‘', '''');
@@ -728,7 +724,6 @@ create or replace trigger TRG_EDITAUTHORID
 declare
   -- local variables here
 begin
-  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   :new.authorname := TRIM(REGEXP_REPLACE(:new.authorname,'( ){2,}', ' '));
   :new.authorname := REPLACE(:new.authorname, '’', '''');
@@ -747,7 +742,6 @@ create or replace trigger TRG_EDITBOOKID
 declare
   -- local variables here
 begin
-  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   :new.title := TRIM(REGEXP_REPLACE(:new.title,'( ){2,}', ' '));
   :new.title := REPLACE(:new.title, '’', '''');
@@ -766,7 +760,6 @@ create or replace trigger TRG_EDITOPTION
 declare
   -- local variables here
 begin
-  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDITOPTION;
 /
@@ -782,7 +775,6 @@ create or replace trigger TRG_EDITSORT
 declare
   -- local variables here
 begin
-  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDITSORT;
 /
@@ -798,7 +790,6 @@ create or replace trigger TRG_EDIT_FILTERS
 declare
   -- local variables here
 begin
-  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDIT_FILTERS;
 /
@@ -814,7 +805,6 @@ create or replace trigger TRG_EDIT_FILTER_GROUP
 declare
   -- local variables here
 begin
-  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDIT_FILTER_GROUP;
 /
@@ -832,8 +822,6 @@ declare
 begin
   select (select max(filterid)+1 from filters where ownerid = :new.ownerid and groupid=:new.groupid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.filterid from dual;
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
   :new.Ownerid := UPPER(:new.ownerid);
 end TRG_FILTERS;
 /
@@ -851,8 +839,6 @@ declare
 begin
   select (select max(groupid)+1 from filter_groups where ownerid = :new.ownerid) into new_id from dual;
   select decode (new_id, null, 1, new_id) into :new.groupid from dual;
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
   :new.Ownerid := UPPER(:new.ownerid);
 end TRG_FILTER_GROUP;
 /
@@ -888,8 +874,6 @@ declare
 begin
   select (select max(genreid)+1 from genres where ownerid = :new.ownerid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.genreid from dual;
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
   :new.genrename := TRIM(REGEXP_REPLACE(:new.genrename,'( ){2,}', ' '));
   :new.Ownerid := UPPER(:new.Ownerid);
 end TRG_INSERTGENRE;
@@ -909,8 +893,6 @@ declare
 begin
   select (select max(listid)+1 from lists where ownerid = :new.ownerid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.listid from dual;
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
   :new.listname := TRIM(REGEXP_REPLACE(:new.listname,'( ){2,}', ' '));
   :new.description := TRIM(REGEXP_REPLACE(:new.description,'( ){2,}', ' '));
   :new.Ownerid := UPPER(:new.Ownerid);
@@ -928,8 +910,6 @@ create or replace trigger TRG_INSERTSORT
 declare
   -- local variables here
 begin
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
   :new.Ownerid := UPPER(:new.Ownerid);
 end TRG_INSERTSORT;
 /
@@ -979,8 +959,6 @@ create or replace trigger TRG_OPTION
 declare
 
 begin
-  :new.createdate := sysdate;
-  :new.moddate := sysdate;
   :new.Ownerid := UPPER(:new.Ownerid);
 end TRG_OPTION;
 /
@@ -1015,7 +993,6 @@ declare
   -- local variables here
 
 begin
-  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   :new.genrename := TRIM(REGEXP_REPLACE(:new.genrename,'( ){2,}', ' '));
 end TRG_UPDATEGENRE;
@@ -1034,7 +1011,6 @@ declare
 
 begin
   :new.moddate := sysdate;
-  :new.createdate := :old.createdate;
   :new.listname := TRIM(REGEXP_REPLACE(:new.listname,'( ){2,}', ' '));
   :new.description := TRIM(REGEXP_REPLACE(:new.description,'( ){2,}', ' '));
 end TRG_UPDATELIST;
