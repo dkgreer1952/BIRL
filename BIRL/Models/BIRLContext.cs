@@ -52,32 +52,27 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Entry)
                 .HasMaxLength(2048)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("ENTRY");
 
             entity.Property(e => e.LogDate)
                 .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
                 .HasColumnName("LOG_DATE");
 
             entity.Property(e => e.Moddate)
                 .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
                 .HasColumnName("MODDATE");
 
             entity.Property(e => e.Status)
                 .HasMaxLength(2048)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("STATUS");
         });
 
         modelBuilder.Entity<Author>(entity =>
         {
-            entity.HasKey(e => new { e.Authorid, e.Ownerid })
-                .HasName("PK_AUTHORID");
+            entity.HasKey(e => new { e.Authorid, e.Ownerid }).HasName("PK_AUTHORID");
 
-            entity.HasIndex(e => new { e.Authorname, e.Ownerid }, "IDX_AUTHORNAME");
+            entity.HasIndex(e => new { e.Authorname, e.Ownerid }, "UK_AUTHOR");
 
             entity.ToTable("AUTHORS");
 
@@ -85,43 +80,288 @@ public partial class BIRLContext : DbContext
                 .HasPrecision(10)
                 .ValueGeneratedOnAdd()
                 .HasColumnName("AUTHORID");
-
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("OWNERID");
-
             entity.Property(e => e.Authorname)
                 .IsRequired()
                 .HasMaxLength(255)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("AUTHORNAME");
-
             entity.Property(e => e.Born)
                 .HasMaxLength(25)
                 .IsUnicode(false)
                 .HasColumnName("BORN");
-
             entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
                 .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
-
             entity.Property(e => e.Description)
                 .HasColumnType("NCLOB")
                 .HasColumnName("DESCRIPTION");
-
             entity.Property(e => e.Died)
                 .HasMaxLength(25)
                 .IsUnicode(false)
                 .HasColumnName("DIED");
-
             entity.Property(e => e.Moddate)
-                .HasColumnType("DATE")
                 .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
         });
 
+        modelBuilder.Entity<Book>(entity =>
+        {
+            entity.HasKey(e => new { e.Bookid, e.Ownerid }).HasName("PK_BOOKID");
+
+            entity.ToTable("BOOKS");
+
+            entity.HasIndex(e => new { e.Title, e.Ownerid }, "IDX_TITLE");
+
+            entity.Property(e => e.Bookid)
+                .HasPrecision(10)
+                .ValueGeneratedOnAdd()
+                .HasColumnName("BOOKID");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.Acquired)
+                .HasColumnType("DATE")
+                .HasColumnName("ACQUIRED");
+            entity.Property(e => e.Comments)
+                .HasMaxLength(1000)
+                .HasColumnName("COMMENTS");
+            entity.Property(e => e.Createdate)
+                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("CREATEDATE");
+            entity.Property(e => e.Description)
+                .HasColumnType("NCLOB")
+                .HasColumnName("DESCRIPTION");
+            entity.Property(e => e.Edition)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("EDITION");
+            entity.Property(e => e.Firstpublished)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("FIRSTPUBLISHED");
+            entity.Property(e => e.Hardcover)
+                .HasMaxLength(1)
+                .IsUnicode(false)
+                .IsFixedLength()
+                .HasColumnName("HARDCOVER");
+            entity.Property(e => e.Isbn)
+                .HasMaxLength(30)
+                .IsUnicode(false)
+                .HasColumnName("ISBN");
+            entity.Property(e => e.Kindle)
+                .HasMaxLength(1)
+                .IsUnicode(false)
+                .IsFixedLength()
+                .HasColumnName("KINDLE");
+            entity.Property(e => e.Moddate)
+                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("MODDATE");
+            entity.Property(e => e.Nook)
+                .HasMaxLength(1)
+                .IsUnicode(false)
+                .IsFixedLength()
+                .HasColumnName("NOOK");
+            entity.Property(e => e.Paperback)
+                .HasMaxLength(1)
+                .IsUnicode(false)
+                .IsFixedLength()
+                .HasColumnName("PAPERBACK");
+            entity.Property(e => e.PreviewUrl)
+                .HasMaxLength(1024)
+                .IsUnicode(false)
+                .HasColumnName("PREVIEW_URL");
+            entity.Property(e => e.Published)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("PUBLISHED");
+            entity.Property(e => e.Read)
+                .HasColumnType("DATE")
+                .HasColumnName("READ");
+            entity.Property(e => e.ThumbnailUrl)
+                .HasMaxLength(1024)
+                .IsUnicode(false)
+                .HasColumnName("THUMBNAIL_URL");
+            entity.Property(e => e.Title)
+                .IsRequired()
+                .HasMaxLength(255)
+                .HasColumnName("TITLE");
+        });
+
+        modelBuilder.Entity<Booksauthorslink>(entity =>
+        {
+            entity.HasKey(e => new { e.Bookid, e.Authorid, e.Ownerid }).HasName("PK_BOOKSAUTHORS");
+
+            entity.ToTable("BOOKSAUTHORSLINK");
+
+            entity.Property(e => e.Bookid)
+                .HasPrecision(10)
+                .HasColumnName("BOOKID");
+            entity.Property(e => e.Authorid)
+                .HasPrecision(10)
+                .HasColumnName("AUTHORID");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.Createdate)
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("CREATEDATE");
+
+            entity.HasOne(d => d.Book).WithMany(p => p.Booksauthorslinks)
+                .HasForeignKey(d => new { d.Bookid, d.Ownerid })
+                .HasConstraintName("FK_AUTHOR_BOOK");
+        });
+
+        modelBuilder.Entity<Booksgenrelink>(entity =>
+        {
+            entity.HasKey(e => new { e.Bookid, e.Genreid, e.Ownerid }).HasName("PK_GENRELINK");
+
+            entity.ToTable("BOOKSGENRELINK");
+
+            entity.Property(e => e.Bookid)
+                .HasPrecision(10)
+                .HasColumnName("BOOKID");
+            entity.Property(e => e.Genreid)
+                .HasPrecision(10)
+                .HasColumnName("GENREID");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.Createdate)
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("CREATEDATE");
+
+            entity.HasOne(d => d.Book).WithMany(p => p.Booksgenrelinks)
+                .HasForeignKey(d => new { d.Bookid, d.Ownerid })
+                .HasConstraintName("FK_GENRE_BOOK");
+
+            entity.HasOne(d => d.Genre).WithMany(p => p.Booksgenrelinks)
+                .HasForeignKey(d => new { d.Genreid, d.Ownerid })
+                .HasConstraintName("FK_BOOK_GENRE");
+        });
+
+        modelBuilder.Entity<Bookslistslink>(entity =>
+        {
+            entity.HasKey(e => new { e.Bookid, e.Listid, e.Ownerid }).HasName("PK_LISTSLINK");
+
+            entity.ToTable("BOOKSLISTSLINK");
+
+            entity.Property(e => e.Bookid)
+                .HasPrecision(10)
+                .HasColumnName("BOOKID");
+            entity.Property(e => e.Listid)
+                .HasPrecision(10)
+                .HasColumnName("LISTID");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.Createdate)
+                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("CREATEDATE");
+            entity.Property(e => e.Moddate)
+                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("MODDATE");
+            entity.Property(e => e.Rank)
+                .HasPrecision(10)
+                .HasColumnName("RANK");
+
+            entity.HasOne(d => d.Book).WithMany(p => p.Bookslistslinks)
+                .HasForeignKey(d => new { d.Bookid, d.Ownerid })
+                .HasConstraintName("FK_LIST_BOOK");
+
+            entity.HasOne(d => d.List).WithMany(p => p.Bookslistslinks)
+                .HasForeignKey(d => new { d.Listid, d.Ownerid })
+                .HasConstraintName("FK_BOOK_LIST");
+        });
+
+        modelBuilder.Entity<Genre>(entity =>
+        {
+            entity.HasKey(e => new { e.Genreid, e.Ownerid }).HasName("PK_GENRE");
+
+            entity.ToTable("GENRES");
+
+            entity.Property(e => e.Genreid)
+                .HasPrecision(10)
+                .ValueGeneratedOnAdd()
+                .HasColumnName("GENREID");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.Createdate)
+                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("CREATEDATE");
+            entity.Property(e => e.Genrename)
+                .IsRequired()
+                .HasMaxLength(35)
+                .IsUnicode(false)
+                .HasColumnName("GENRENAME");
+            entity.Property(e => e.Moddate)
+                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("MODDATE");
+        });
+
+        modelBuilder.Entity<List>(entity =>
+        {
+            entity.HasKey(e => new { e.Listid, e.Ownerid }).HasName("PK_LISTID");
+
+            entity.ToTable("LISTS");
+
+            entity.HasIndex(e => new { e.Listname, e.Ownerid }, "IDX_LISTNAME").IsUnique();
+
+            entity.Property(e => e.Listid)
+                .HasPrecision(10)
+                .ValueGeneratedOnAdd()
+                .HasColumnName("LISTID");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.Createdate)
+                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("CREATEDATE");
+            entity.Property(e => e.Description)
+                .HasMaxLength(255)
+                .IsUnicode(false)
+                .HasColumnName("DESCRIPTION");
+            entity.Property(e => e.Listname)
+                .IsRequired()
+                .HasMaxLength(10)
+                .IsUnicode(false)
+                .HasColumnName("LISTNAME");
+            entity.Property(e => e.Listurl)
+                .HasMaxLength(255)
+                .IsUnicode(false)
+                .HasColumnName("LISTURL");
+            entity.Property(e => e.Moddate)
+                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
+                .HasColumnType("DATE")
+                .HasColumnName("MODDATE");
+            entity.Property(e => e.Status)
+                .HasMaxLength(25)
+                .IsUnicode(false)
+                .HasColumnName("STATUS");
+        });
 
         modelBuilder.Entity<BirlTitlesandauthor>(entity =>
         {
@@ -252,7 +492,6 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("CONFIG_KEY");
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("OWNERID");
             entity.Property(e => e.ConfigValue)
                 .HasMaxLength(2048)
@@ -266,227 +505,6 @@ public partial class BIRLContext : DbContext
                 .ValueGeneratedOnAdd()
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
-        });
-
-        modelBuilder.Entity<Book>(entity =>
-        {
-            entity.HasKey(e => new { e.Bookid, e.Ownerid })
-                .HasName("PK_BOOKID");
-
-            entity.ToTable("BOOKS");
-
-            entity.HasIndex(e => new { e.Title, e.Ownerid }, "IDX_TITLE");
-
-            entity.Property(e => e.Bookid)
-                .HasPrecision(10)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("BOOKID");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Acquired)
-                .HasColumnType("DATE")
-                .HasColumnName("ACQUIRED");
-
-            entity.Property(e => e.Comments)
-                .HasMaxLength(1000)
-                .HasColumnName("COMMENTS");
-
-            entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("CREATEDATE");
-
-            entity.Property(e => e.Description)
-                .HasColumnType("NCLOB")
-                .HasColumnName("DESCRIPTION");
-
-            entity.Property(e => e.Edition)
-                .HasMaxLength(20)
-                .IsUnicode(false)
-                .HasColumnName("EDITION");
-
-            entity.Property(e => e.Firstpublished)
-                .HasMaxLength(20)
-                .IsUnicode(false)
-                .HasColumnName("FIRSTPUBLISHED");
-
-            entity.Property(e => e.Hardcover)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("HARDCOVER")
-                .IsFixedLength();
-
-            entity.Property(e => e.Isbn)
-                .HasMaxLength(30)
-                .IsUnicode(false)
-                .HasColumnName("ISBN");
-
-            entity.Property(e => e.Kindle)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("KINDLE")
-                .IsFixedLength();
-
-            entity.Property(e => e.Moddate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("MODDATE");
-
-            entity.Property(e => e.Nook)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("NOOK")
-                .IsFixedLength();
-
-            entity.Property(e => e.Paperback)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .HasColumnName("PAPERBACK")
-                .IsFixedLength();
-
-            entity.Property(e => e.PreviewUrl)
-                .HasMaxLength(1024)
-                .IsUnicode(false)
-                .HasColumnName("PREVIEW_URL");
-
-            entity.Property(e => e.Published)
-                .HasMaxLength(20)
-                .IsUnicode(false)
-                .HasColumnName("PUBLISHED");
-
-            entity.Property(e => e.Read)
-                .HasColumnType("DATE")
-                .HasColumnName("READ");
-
-            entity.Property(e => e.ThumbnailUrl)
-                .HasMaxLength(1024)
-                .IsUnicode(false)
-                .HasColumnName("THUMBNAIL_URL");
-
-            entity.Property(e => e.Title)
-                .IsRequired()
-                .HasMaxLength(255)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("TITLE");
-        });
-
-        modelBuilder.Entity<Booksauthorslink>(entity =>
-        {
-            entity.HasKey(e => new { e.Bookid, e.Authorid, e.Ownerid })
-                .HasName("PK_BOOKSAUTHORS");
-
-            entity.ToTable("BOOKSAUTHORSLINK");
-
-            entity.Property(e => e.Bookid)
-                .HasPrecision(10)
-                .HasColumnName("BOOKID");
-
-            entity.Property(e => e.Authorid)
-                .HasPrecision(10)
-                .HasColumnName("AUTHORID");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("CREATEDATE");
-
-            entity.HasOne(d => d.Author)
-                .WithMany(p => p.Booksauthorslinks)
-                .HasForeignKey(d => new { d.Authorid, d.Ownerid })
-                .HasConstraintName("FK_BOOK_AUTHOR");
-
-            entity.HasOne(d => d.Book)
-                .WithMany(p => p.Booksauthorslinks)
-                .HasForeignKey(d => new { d.Bookid, d.Ownerid })
-                .HasConstraintName("FK_AUTHOR_BOOK");
-        });
-
-        modelBuilder.Entity<Booksgenrelink>(entity =>
-        {
-            entity.HasKey(e => new { e.Bookid, e.Genreid, e.Ownerid })
-                .HasName("PK_GENRELINK");
-
-            entity.ToTable("BOOKSGENRELINK");
-
-            entity.Property(e => e.Bookid)
-                .HasPrecision(10)
-                .HasColumnName("BOOKID");
-
-            entity.Property(e => e.Genreid)
-                .HasPrecision(10)
-                .HasColumnName("GENREID");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("CREATEDATE");
-
-            entity.HasOne(d => d.Book)
-                .WithMany(p => p.Booksgenrelinks)
-                .HasForeignKey(d => new { d.Bookid, d.Ownerid })
-                .HasConstraintName("FK_GENRE_BOOK");
-
-            entity.HasOne(d => d.Genre)
-                .WithMany(p => p.Booksgenrelinks)
-                .HasForeignKey(d => new { d.Genreid, d.Ownerid })
-                .HasConstraintName("FK_BOOK_GENRE");
-        });
-
-        modelBuilder.Entity<Bookslistslink>(entity =>
-        {
-            entity.HasKey(e => new { e.Bookid, e.Listid, e.Ownerid })
-                .HasName("PK_LISTSLINK");
-
-            entity.ToTable("BOOKSLISTSLINK");
-
-            entity.Property(e => e.Bookid)
-                .HasPrecision(10)
-                .HasColumnName("BOOKID");
-
-            entity.Property(e => e.Listid)
-                .HasPrecision(10)
-                .HasColumnName("LISTID");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("CREATEDATE");
-
-            entity.Property(e => e.Moddate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("MODDATE");
-
-            entity.Property(e => e.Rank)
-                .HasPrecision(10)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("RANK");
-
-            entity.HasOne(d => d.Book)
-                .WithMany(p => p.Bookslistslinks)
-                .HasForeignKey(d => new { d.Bookid, d.Ownerid })
-                .HasConstraintName("FK_LIST_BOOK");
-
-            entity.HasOne(d => d.List)
-                .WithMany(p => p.Bookslistslinks)
-                .HasForeignKey(d => new { d.Listid, d.Ownerid })
-                .HasConstraintName("FK_BOOK_LIST");
         });
 
         modelBuilder.Entity<Filter>(entity =>
@@ -506,6 +524,7 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("OWNERID");
             entity.Property(e => e.Createdate)
+                .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
             entity.Property(e => e.Description)
@@ -514,6 +533,7 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("DESCRIPTION");
             entity.Property(e => e.Moddate)
+                .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
             entity.Property(e => e.Query)
@@ -544,7 +564,7 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("OWNERID");
             entity.Property(e => e.Createdate)
-                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
             entity.Property(e => e.GroupName)
@@ -553,103 +573,12 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("GROUP_NAME");
             entity.Property(e => e.Moddate)
-                .ValueGeneratedOnAdd()
+                .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
             entity.Property(e => e.SortOrder)
                 .HasPrecision(10)
                 .HasColumnName("SORT_ORDER");
-        });
-
-        modelBuilder.Entity<Genre>(entity =>
-        {
-            entity.HasKey(e => new { e.Genreid, e.Ownerid })
-                .HasName("PK_GENRE");
-
-            entity.ToTable("GENRES");
-
-            entity.Property(e => e.Genreid)
-                .HasPrecision(10)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("GENREID");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("CREATEDATE");
-
-            entity.Property(e => e.Genrename)
-                .IsRequired()
-                .HasMaxLength(35)
-                .IsUnicode(false)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("GENRENAME");
-
-            entity.Property(e => e.Moddate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("MODDATE");
-        });
-
-        modelBuilder.Entity<List>(entity =>
-        {
-            entity.HasKey(e => new { e.Listid, e.Ownerid })
-                .HasName("PK_LISTID");
-
-            entity.ToTable("LISTS");
-
-            entity.HasIndex(e => new { e.Listname, e.Ownerid }, "IDX_LISTNAME")
-                .IsUnique();
-
-            entity.Property(e => e.Listid)
-                .HasPrecision(10)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("LISTID");
-
-            entity.Property(e => e.Ownerid)
-                .HasMaxLength(256)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("OWNERID");
-
-            entity.Property(e => e.Createdate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("CREATEDATE");
-
-            entity.Property(e => e.Description)
-                .HasMaxLength(255)
-                .IsUnicode(false)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("DESCRIPTION");
-
-            entity.Property(e => e.Listname)
-                .IsRequired()
-                .HasMaxLength(10)
-                .IsUnicode(false)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("LISTNAME");
-
-            entity.Property(e => e.Listurl)
-                .HasMaxLength(255)
-                .IsUnicode(false)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("LISTURL");
-
-            entity.Property(e => e.Moddate)
-                .HasColumnType("DATE")
-                .ValueGeneratedOnAdd()
-                .HasColumnName("MODDATE");
-
-            entity.Property(e => e.Status)
-                .HasMaxLength(25)
-                .IsUnicode(false)
-                .HasColumnName("STATUS");
-
         });
 
         modelBuilder.Entity<Sort>(entity =>

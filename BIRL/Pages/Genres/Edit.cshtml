@@ -10,11 +10,13 @@
 <div style="max-width:450px;" class="mx-auto">
     <div class="clearfix">
         <span style="font-size: smaller; white-space:nowrap; float: right; margin-right:5px;">
-            Created: @Model.genre?.Createdate?.ToString("g")<br />Modified: @Model.genre?.Moddate?.ToString("g")
+            Created: @Model.genre?.Createdate.ToString("g")<br />Modified: @Model.genre?.Moddate.ToString("g")
         </span>
     </div>
     <form method="post">
         <input hidden type="checkbox" asp-for="IsDirty" checked="@Model.IsDirty" />
+        <input type="hidden" asp-for="genre.Createdate" />
+        <input type="hidden" asp-for="genre.Moddate" />
         <div class="row row-cols-auto">
             @if (User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole))
             {

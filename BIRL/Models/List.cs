@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Models;
 
@@ -26,13 +28,13 @@ public partial class List
 
     public string Ownerid { get; set; }
 
-    public DateTime? Createdate { get; set; }
+    public DateTime Createdate { get; set; }
 
-    public DateTime? Moddate { get; set; }
+    public DateTime Moddate { get; set; }
 
     [Display(Name = "Completed")]
     [MaxLength(25)]
     public string Status { get; set; }
-    public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; }
 
+    public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; } = new List<Bookslistslink>();
 }

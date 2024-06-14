@@ -1,4 +1,4 @@
-﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
+﻿prompt PL/SQL Developer Export User Objects for user BIRL@DEV
 prompt Created by keith on Friday, June 14, 2024
 set define off
 spool BIRL_Create.log
@@ -53,8 +53,8 @@ create table AUTHORS
   died        VARCHAR2(25),
   description NCLOB,
   ownerid     NVARCHAR2(256) not null,
-  createdate  DATE default sysdate,
-  moddate     DATE default sysdate
+  createdate  DATE default sysdate not null,
+  moddate     DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10
@@ -117,8 +117,8 @@ create table BOOKS
   thumbnail_url  VARCHAR2(1024),
   preview_url    VARCHAR2(1024),
   ownerid        NVARCHAR2(256) not null,
-  createdate     DATE default sysdate,
-  moddate        DATE default sysdate
+  createdate     DATE default sysdate not null,
+  moddate        DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10
@@ -167,7 +167,7 @@ create table BOOKSAUTHORSLINK
   bookid     NUMBER(10) not null,
   authorid   NUMBER(10) not null,
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE default sysdate
+  createdate DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10
@@ -210,8 +210,8 @@ create table GENRES
   genreid    NUMBER(10) not null,
   genrename  VARCHAR2(35) not null,
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE default sysdate,
-  moddate    DATE default sysdate
+  createdate DATE default sysdate not null,
+  moddate    DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10
@@ -260,7 +260,7 @@ create table BOOKSGENRELINK
   bookid     NUMBER(10) not null,
   genreid    NUMBER(10) not null,
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE default sysdate
+  createdate DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10
@@ -305,8 +305,8 @@ create table LISTS
   description VARCHAR2(255),
   listurl     VARCHAR2(255),
   ownerid     NVARCHAR2(256) not null,
-  createdate  DATE default sysdate,
-  moddate     DATE default sysdate,
+  createdate  DATE default sysdate not null,
+  moddate     DATE default sysdate not null,
   status      VARCHAR2(25)
 )
 tablespace USERS
@@ -357,8 +357,8 @@ create table BOOKSLISTSLINK
   listid     NUMBER(10) not null,
   rank       NUMBER(10),
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE default sysdate,
-  moddate    DATE default sysdate
+  createdate DATE default sysdate not null,
+  moddate    DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10
@@ -439,8 +439,8 @@ create table FILTER_GROUPS
   sort_order NUMBER(10) not null,
   group_name VARCHAR2(50) not null,
   ownerid    VARCHAR2(256) not null,
-  createdate DATE default sysdate,
-  moddate    DATE default sysdate
+  createdate DATE default sysdate not null,
+  moddate    DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10
@@ -480,8 +480,8 @@ create table FILTERS
   description VARCHAR2(50) not null,
   query       VARCHAR2(2048) not null,
   ownerid     VARCHAR2(256) not null,
-  createdate  DATE default sysdate,
-  moddate     DATE default sysdate
+  createdate  DATE default sysdate not null,
+  moddate     DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10
@@ -545,8 +545,8 @@ create table OPTIONS
   config_key     VARCHAR2(25) not null,
   config_value   VARCHAR2(2048),
   ownerid        NVARCHAR2(256) not null,
-  createdate     DATE default sysdate,
-  moddate        DATE default sysdate
+  createdate     DATE default sysdate not null,
+  moddate        DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10
@@ -585,8 +585,8 @@ create table SORT
   desc_order VARCHAR2(2048) not null,
   colorder   NUMBER(10),
   ownerid    NVARCHAR2(256) not null,
-  createdate DATE default sysdate,
-  moddate    DATE default sysdate
+  createdate DATE default sysdate not null,
+  moddate    DATE default sysdate not null
 )
 tablespace USERS
   pctfree 10

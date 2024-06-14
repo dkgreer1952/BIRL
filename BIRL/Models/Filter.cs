@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.Collections.Generic;
 
 namespace BIRL.Models;
 
@@ -7,23 +8,18 @@ public partial class Filter
     public int Filterid { get; set; }
 
     public int Groupid { get; set; }
-    
-    [Display(Name = "Order")]
+
     public int SortOrder { get; set; }
 
-    [Required]
-    [MaxLength(50)]
     public string Description { get; set; }
 
-    [Required]
-    [MaxLength(2048)]
     public string Query { get; set; }
 
     public string Ownerid { get; set; }
 
-    public DateTime? Createdate { get; set; }
+    public DateTime Createdate { get; set; }
 
-    public DateTime? Moddate { get; set; }
+    public DateTime Moddate { get; set; }
 
     public virtual FilterGroup FilterGroup { get; set; }
 }

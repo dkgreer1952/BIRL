@@ -10,7 +10,7 @@ public partial class Option
 
     public string Ownerid { get; set; }
 
-    public DateTime? Createdate { get; set; }
+    public DateTime Createdate { get; set; }
 
-    public DateTime? Moddate { get; set; }
+    public DateTime Moddate { get; set; }
 }

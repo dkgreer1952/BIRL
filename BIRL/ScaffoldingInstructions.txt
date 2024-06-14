@@ -9,8 +9,8 @@ Update-Database -Context BIRLSecurityContext
 
 To scaffold the application tables & views:
 
-Scaffold-DbContext -context BIRLContext -connection "User Id=birl;Password=books220;Data Source=pdbdev2;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables ACTIVITY_LOG,AUTHORS,BOOKS,LISTS,GENRES,BOOKSAUTHORSLINK,BOOKSGENRELINK,BOOKSLISTSLINK,FILTERS,FILTER_GROUPS,SORT,OPTIONS,BIRL_TITLESANDAUTHORS  -Force 
-Scaffold-DbContext -context LogContext -connection "User Id=birl;Password=books220;Data Source=pdbdev2;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables ERR_LOG  -Force 
+Scaffold-DbContext -context BIRLContext -connection "User Id=birl;Password=books220;Data Source=dev;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables ACTIVITY_LOG,AUTHORS,BOOKS,LISTS,GENRES,BOOKSAUTHORSLINK,BOOKSGENRELINK,BOOKSLISTSLINK,FILTERS,FILTER_GROUPS,SORT,OPTIONS,BIRL_TITLESANDAUTHORS  -Force 
+Scaffold-DbContext -context LogContext -connection "User Id=birl;Password=books220;Data Source=dev;" -provider Oracle.EntityFrameworkCore -OutputDir Models -tables ERR_LOG  -Force 
 optional: -DataAnnotations -NoPluralize
 
 Optional Packages:
