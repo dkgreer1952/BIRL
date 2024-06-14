@@ -60,7 +60,7 @@
             put a placeholder in the Title field to appease the Title Required client-side validation.
             The search should return the proper Title and replace the placeholder.
             *@
-            if ($('#Book_Title').val().trim() == '') {
+                if ($('#Book_Title').val().trim() == '') {
             $('#Book_Title').val('Searching for Title')
         }
     }
@@ -78,7 +78,7 @@
                 setDirty();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: AssignAuthor");
             }
         })
     }
@@ -94,7 +94,7 @@
                 setDirty();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: UnassignAuthor");
             }
         })
     }
@@ -109,7 +109,7 @@
                 ShowAuthorsList();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: RefreshAssignedAuthors");
             }
         })
     }
@@ -126,7 +126,7 @@
                 setDirty();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: AssignList");
             }
         })
     }
@@ -142,7 +142,7 @@
                 setDirty();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: UnassignList");
             }
         })
     }
@@ -150,6 +150,7 @@
     function RankChanged(id, listid) {
         let jsonLists = $('#jsonAssignedLists').val();
         const rankElem = $(`#${id.id}`);
+
         let rank = rankElem.val();
 
         $.ajax({
@@ -159,7 +160,7 @@
                 setDirty();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: RankChanged");
             }
         })
     }
@@ -174,7 +175,7 @@
                 ShowListsList();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: RefreshAssignedLists");
             }
         })
     }
@@ -191,10 +192,9 @@
                 setDirty();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: AssignGenre");
             }
         })
-
     }
 
     function UnassignGenre(id) {
@@ -208,7 +208,7 @@
                 setDirty();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: UnassignGenre");
             }
         })
     }
@@ -223,7 +223,7 @@
                 ShowGenresList();
             },
             error: function (error) {
-                alert("Error: " + error);
+                console.log("Error calling: RefreshAssignedGenres");
             }
         })
     }
@@ -245,7 +245,7 @@
         query += '+goodreads'
 
     @* Reuse an existing window if open *@
-            if (GoogleWindow == null || GoogleWindow.closed) {
+                if (GoogleWindow == null || GoogleWindow.closed) {
             GoogleWindow = window.open(url + query)
         }
         else {

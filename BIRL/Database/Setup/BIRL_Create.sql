@@ -1,5 +1,5 @@
-﻿prompt PL/SQL Developer Export User Objects for user BIRL@DEV
-prompt Created by keith on Thursday, June 13, 2024
+﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
+prompt Created by keith on Friday, June 14, 2024
 set define off
 spool BIRL_Create.log
 
@@ -724,6 +724,7 @@ create or replace trigger TRG_EDITAUTHORID
 declare
   -- local variables here
 begin
+  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   :new.authorname := TRIM(REGEXP_REPLACE(:new.authorname,'( ){2,}', ' '));
   :new.authorname := REPLACE(:new.authorname, '’', '''');
@@ -742,6 +743,7 @@ create or replace trigger TRG_EDITBOOKID
 declare
   -- local variables here
 begin
+  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   :new.title := TRIM(REGEXP_REPLACE(:new.title,'( ){2,}', ' '));
   :new.title := REPLACE(:new.title, '’', '''');
@@ -760,6 +762,7 @@ create or replace trigger TRG_EDITOPTION
 declare
   -- local variables here
 begin
+  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDITOPTION;
 /
@@ -775,6 +778,7 @@ create or replace trigger TRG_EDITSORT
 declare
   -- local variables here
 begin
+  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDITSORT;
 /
@@ -790,6 +794,7 @@ create or replace trigger TRG_EDIT_FILTERS
 declare
   -- local variables here
 begin
+  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDIT_FILTERS;
 /
@@ -805,6 +810,7 @@ create or replace trigger TRG_EDIT_FILTER_GROUP
 declare
   -- local variables here
 begin
+  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDIT_FILTER_GROUP;
 /
@@ -974,6 +980,7 @@ create or replace trigger TRG_UPDATEBOOKSLISTSLNK
 declare
   -- local variables here
 begin
+  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   if(:new.rank = 0) then
     :new.rank := null;
@@ -993,6 +1000,7 @@ declare
   -- local variables here
 
 begin
+  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   :new.genrename := TRIM(REGEXP_REPLACE(:new.genrename,'( ){2,}', ' '));
 end TRG_UPDATEGENRE;
@@ -1010,6 +1018,7 @@ declare
   -- local variables here
 
 begin
+  :new.createdate := :old.createdate;
   :new.moddate := sysdate;
   :new.listname := TRIM(REGEXP_REPLACE(:new.listname,'( ){2,}', ' '));
   :new.description := TRIM(REGEXP_REPLACE(:new.description,'( ){2,}', ' '));
