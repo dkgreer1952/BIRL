@@ -6,11 +6,6 @@ namespace BIRL.Models;
 
 public partial class List
 {
-    public List()
-    {
-        Bookslistslinks = new HashSet<Bookslistslink>();
-    }
-
     public int Listid { get; set; }
 
     [Required]

@@ -7,13 +7,6 @@ namespace BIRL.Models;
 
 public partial class Book
 {
-    public Book()
-    {
-        Booksauthorslinks = new HashSet<Booksauthorslink>();
-        Booksgenrelinks = new HashSet<Booksgenrelink>();
-        Bookslistslinks = new HashSet<Bookslistslink>();
-    }
-
     public int Bookid { get; set; }
 
     [Required]

@@ -6,11 +6,6 @@ namespace BIRL.Models;
 
 public partial class Genre
 {
-    public Genre()
-    {
-        Booksgenrelinks = new HashSet<Booksgenrelink>();
-    }
-
     public int Genreid { get; set; }
 
     [Required]

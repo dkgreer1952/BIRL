@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@DEV
-prompt Created by keith on Friday, June 14, 2024
+prompt Created by keith on Saturday, June 15, 2024
 set define off
 spool BIRL_Create.log
 
@@ -67,7 +67,7 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index UK_AUTHOR on AUTHORS (UPPER(AUTHORNAME), OWNERID)
+create unique index UK_AUTHOR on AUTHORS (AUTHORNAME, OWNERID)
   tablespace INDX
   pctfree 10
   initrans 2
@@ -224,7 +224,7 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index UK_GENRE on GENRES (UPPER(GENRENAME), OWNERID)
+create unique index UK_GENRE on GENRES (GENRENAME, OWNERID)
   tablespace INDX
   pctfree 10
   initrans 2
