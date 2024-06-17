@@ -1,5 +1,6 @@
 using BIRL_Lib;
 using Oracle.ManagedDataAccess.Client;
+using System.Text.Json;
 
 namespace BIRL.Pages.Books;
 
@@ -7,6 +8,41 @@ public class EditModel : BaseBooksPageModel
 {
     public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
         : base(context, configuration, authorizationService, options) { }
+
+    private async Task GetAssignmentsAsync()
+    {
+        var qryAssignedAuthors = from l in _context.Booksauthorslinks
+                                   .Include(l => l.Author).AsNoTracking()
+                                 where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
+                                 orderby l.Author.Authorname
+                                 select new Authors { Id = l.Authorid, Name = l.Author.Authorname, OwnerId = l.Ownerid };
+
+        AssignedAuthors = await qryAssignedAuthors.ToListAsync();
+
+        jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
+
+        var qryAssignedLists = from l in _context.Bookslistslinks
+                               .Include(l => l.List).AsNoTracking()
+                               where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
+                               orderby l.List.Listname
+                               select new Booklist(l.List, l.Rank, false, false);
+
+        AssignedLists = await qryAssignedLists.ToListAsync();
+
+        jsonAssignedLists = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedLists));
+
+        var qryAssignedGenres = from g in _context.Booksgenrelinks
+                                  .Include(g => g.Genre).AsNoTracking()
+                                where g.Bookid.Equals(Book.Bookid) && g.Ownerid.Equals(Book.Ownerid)
+                                orderby g.Genre.Genrename
+                                select g.Genre;
+
+        AssignedGenres = await qryAssignedGenres.ToListAsync();
+
+        jsonAssignedGenres = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedGenres));
+
+    }
+
     public async Task<IActionResult> OnGetAsync(int BookID, string OwnerId)
     {
         if ((Book = await _context.Books.FindAsync(BookID, OwnerId)) is null)
