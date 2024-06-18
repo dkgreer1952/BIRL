@@ -1,4 +1,5 @@
 using Oracle.ManagedDataAccess.Client;
+using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Configuration;
 
@@ -42,6 +43,11 @@ public class SortingModel : BasePageModel
                 {
                     dbSort.AscOrder = sort.AscOrder;
                     dbSort.DescOrder = sort.DescOrder;
+
+                    if (_context.Entry(dbSort).State == EntityState.Modified)
+                    {
+                        dbSort.Moddate = DateTime.Now;
+                    }
                 }
             }
 

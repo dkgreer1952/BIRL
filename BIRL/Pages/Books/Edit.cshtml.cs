@@ -6,7 +6,7 @@ namespace BIRL.Pages.Books;
 
 public class EditModel : BaseBooksPageModel
 {
-    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
         : base(context, configuration, authorizationService, options) { }
 
     private async Task GetAssignmentsAsync()
@@ -106,6 +106,8 @@ public class EditModel : BaseBooksPageModel
 
         Book.Isbn = Book.Isbn?.Trim();
 
+        Book.Moddate = DateTime.Now;
+
         try
         {
             _context.Attach(Book).State = EntityState.Modified;
@@ -169,7 +171,11 @@ public class EditModel : BaseBooksPageModel
             {
                 if (OrigLists.Find(l => l.Listid.Equals(list.Listid)) is Bookslistslink FindList)
                 {
-                    FindList.Rank = list.Rank;
+                    if (FindList.Rank != list.Rank)
+                    {
+                        FindList.Rank = list.Rank;
+                        FindList.Moddate = DateTime.Now;
+                    }
                 }
                 else
                 {

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Oracle.ManagedDataAccess.Client;
 using System.Text.Json;
 
@@ -42,7 +43,7 @@ public class FilterEx : Filter
 [RequestFormLimits(ValueCountLimit = 5000)]
 public class FiltersModel : BasePageModel
 {
-    public FiltersModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+    public FiltersModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
         : base(context, configuration, authorizationService, options) { }
     public List<GroupEx> Groups { get; set; }
     public int nextGroupId { get; set; }
@@ -110,6 +111,11 @@ public class FiltersModel : BasePageModel
                 {
                     dbGroup.SortOrder = thegroup.SortOrder;
                     dbGroup.GroupName = thegroup.GroupName;
+
+                    if (_context.Entry(dbGroup).State == EntityState.Modified)
+                    {
+                        dbGroup.Moddate = DateTime.Now;
+                    }
                 }
                 else
                 {
@@ -135,6 +141,11 @@ public class FiltersModel : BasePageModel
                                 dbFilter.SortOrder = filter.SortOrder;
                                 dbFilter.Description = filter.Description;
                                 dbFilter.Query = filter.Query;
+
+                                if(_context.Entry(dbFilter).State == EntityState.Modified)
+                                {
+                                    dbFilter.Moddate = DateTime.Now;
+                                }
                             }
                             else
                             {

@@ -1,6 +1,7 @@
 using Oracle.ManagedDataAccess.Client;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Configuration;
 
@@ -63,6 +64,10 @@ public class OptionsValues : IOptionsValues
             if (qryOptions.Where(o => o.ConfigKey == "MaxAuthors").FirstOrDefault() is Option MaxAuthors)
             {
                 MaxAuthors.ConfigValue = value.ToString();
+                if (_context.Entry(MaxAuthors).State == EntityState.Modified)
+                {
+                    MaxAuthors.Moddate = DateTime.Now;
+                }
             }
             else
             {
@@ -106,6 +111,10 @@ public class OptionsValues : IOptionsValues
             if (qryOptions.Where(o => o.ConfigKey == "MaxBooks").FirstOrDefault() is Option MaxBooks)
             {
                 MaxBooks.ConfigValue = value.ToString();
+                if (_context.Entry(MaxBooks).State == EntityState.Modified)
+                {
+                    MaxBooks.Moddate = DateTime.Now;
+                }
             }
             else
             {
@@ -147,6 +156,10 @@ public class OptionsValues : IOptionsValues
             if (popup is not null)
             {
                 popup.ConfigValue = value ? "X" : null;
+                if (_context.Entry(popup).State == EntityState.Modified)
+                {
+                    popup.Moddate = DateTime.Now;
+                }
             }
             else
             {
@@ -189,6 +202,10 @@ public class OptionsValues : IOptionsValues
             if (popup is not null)
             {
                 popup.ConfigValue = value ? "X" : null;
+                if (_context.Entry(popup).State == EntityState.Modified)
+                {
+                    popup.Moddate = DateTime.Now;
+                }
             }
             else
             {
@@ -231,6 +248,10 @@ public class OptionsValues : IOptionsValues
             if (bookcover is not null)
             {
                 bookcover.ConfigValue = value ? "X" : null;
+                if (_context.Entry(bookcover).State == EntityState.Modified)
+                {
+                    bookcover.Moddate = DateTime.Now;
+                }
             }
             else
             {
@@ -279,6 +300,10 @@ public class OptionsValues : IOptionsValues
             if (bookFilter is not null)
             {
                 bookFilter.ConfigValue = JsonSerializer.Serialize(value);
+                if (_context.Entry(bookFilter).State == EntityState.Modified)
+                {
+                    bookFilter.Moddate = DateTime.Now;
+                }
             }
             else
             {
@@ -295,14 +320,15 @@ public class OptionsValues : IOptionsValues
 
         }
     }
-    public int? MaxModAge 
-    { get
+    public int? MaxModAge
+    {
+        get
         {
             var qryMaxModAge = from o in _context.Options
-                              where o.Configcategory.Equals("OPTION")
-                              && o.ConfigKey.Equals("MaxModAge")
-                              && o.Ownerid == _owner
-                              select o.ConfigValue;
+                               where o.Configcategory.Equals("OPTION")
+                               && o.ConfigKey.Equals("MaxModAge")
+                               && o.Ownerid == _owner
+                               select o.ConfigValue;
 
             if (int.TryParse(qryMaxModAge.AsNoTracking().FirstOrDefault(), out int MaxModAge))
             {
@@ -321,6 +347,10 @@ public class OptionsValues : IOptionsValues
             if (qryOptions.Where(o => o.ConfigKey == "MaxModAge").FirstOrDefault() is Option MaxModAge)
             {
                 MaxModAge.ConfigValue = value.ToString();
+                if (_context.Entry(MaxModAge).State == EntityState.Modified)
+                {
+                    MaxModAge.Moddate = DateTime.Now;
+                }
             }
             else
             {
@@ -363,6 +393,10 @@ public class OptionsValues : IOptionsValues
             if (banner is not null)
             {
                 banner.ConfigValue = value;
+                if (_context.Entry(banner).State == EntityState.Modified)
+                {
+                    banner.Moddate = DateTime.Now;
+                }
             }
             else
             {
@@ -406,6 +440,10 @@ public class OptionsValues : IOptionsValues
             if (qryOptions.Where(o => o.ConfigKey == "ShowColumnCounts").FirstOrDefault() is Option ShowCounts)
             {
                 ShowCounts.ConfigValue = value.ToString();
+                if (_context.Entry(ShowCounts).State == EntityState.Modified)
+                {
+                    ShowCounts.Moddate = DateTime.Now;
+                }
             }
             else
             {
