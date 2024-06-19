@@ -1,5 +1,4 @@
 using Oracle.ManagedDataAccess.Client;
-using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Configuration;
 
