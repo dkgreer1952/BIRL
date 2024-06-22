@@ -153,7 +153,12 @@
         let jsonLists = $('#jsonAssignedLists').val();
         const rankElem = $(`#${id.id}`);
 
-        let rank = rankElem.val();
+        let rank = parseInt(rankElem.val(), 10);
+
+        if (isNaN(rank)) {
+            rankElem.val('')
+            rank = 0;
+        }
 
         $.ajax({
             url: `?handler=RankChanged&id=${listid}&rank=${rank}&jsonAssignedLists=${jsonLists}`,
