@@ -14,7 +14,7 @@
         </span>
     </div>
     <form method="post">
-        <input hidden type="checkbox" asp-for="IsDirty" aria-label="Is Dirty" checked="@Model.IsDirty" />
+        <input hidden type="checkbox" asp-for="IsDirty" checked="@Model.IsDirty" tabindex="-1" aria-hidden="true" />
         <input type="hidden" asp-for="genre.Createdate" />
         <input type="hidden" asp-for="genre.Moddate" />
         <div class="row row-cols-auto">
