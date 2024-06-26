@@ -320,7 +320,7 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index IDX_LISTNAME on LISTS (LISTNAME, OWNERID)
+create unique index UK_LISTNAME on LISTS (LISTNAME, OWNERID)
   tablespace INDX
   pctfree 10
   initrans 2
