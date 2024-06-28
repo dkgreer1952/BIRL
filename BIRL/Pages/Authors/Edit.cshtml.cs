@@ -1,4 +1,5 @@
 using BIRL_Lib;
+using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Authors;
 public class EditModel : BaseAuthorsPageModel
@@ -34,19 +35,6 @@ public class EditModel : BaseAuthorsPageModel
         Author.Authorname = StringOps.Process(Author.Authorname);
         Author.Moddate = DateTime.Now;
 
-        var qryAuthors = from a in _context.Authors
-                         where a.Authorname.Equals(Author.Authorname) &&
-                         !a.Authorid.Equals(Author.Authorid) &&
-                         a.Ownerid.Equals(Author.Ownerid)
-                         select a;
-
-        if (await qryAuthors.AnyAsync())
-        {
-            ModelState.AddModelError("Author.Authorname", "Author already exists");
-            SetDirty();
-            return Page();
-        }
-
         try
         {
             _context.Attach(Author).State = EntityState.Modified;
@@ -60,7 +48,23 @@ public class EditModel : BaseAuthorsPageModel
         }
         catch (DbUpdateException ex)
         {
-            ReportError(ex.Message, ex.InnerException.Message);
+            if (ex.GetBaseException() is OracleException exInner)
+            {
+                if (exInner.Number == 1)
+                {
+                    ModelState.AddModelError("Author.Authorname", "Author already exists");
+                    SetDirty();
+                    return Page();
+                }
+                else
+                {
+                    ReportError(ex.Message, ex.InnerException.Message);
+                }
+            }
+            else
+            {
+                ReportError(ex.Message, ex.InnerException.Message);
+            }
 
             return Page();
         }

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Oracle.ManagedDataAccess.Client;
 namespace BIRL.Pages.Booklists;
 
 public class AddModel : BooklistBasePageModel
@@ -34,18 +35,6 @@ public class AddModel : BooklistBasePageModel
             return Page();
         }
 
-        var qryBooklists = from l in _context.Lists
-                           where l.Listname.Equals(booklist.Listname) && l.Ownerid.Equals(booklist.Ownerid)
-                           select l;
-
-        if (await qryBooklists.AnyAsync())
-        {
-            ModelState.AddModelError("booklist.Listname", "Booklist name already exists");
-            SetDirty();
-
-            return Page();
-        }
-
         try
         {
             await _context.Lists.AddAsync(booklist);
@@ -54,7 +43,23 @@ public class AddModel : BooklistBasePageModel
         }
         catch (DbUpdateException ex)
         {
-            ReportError(ex.Message, ex.InnerException.Message);
+            if (ex.GetBaseException() is OracleException exInner)
+            {
+                if (exInner.Number == 1)
+                {
+                    ModelState.AddModelError("booklist.Listname", "Booklist name already exists");
+                    SetDirty();
+                    return Page();
+                }
+                else
+                {
+                    ReportError(ex.Message, ex.InnerException.Message);
+                }
+            }
+            else
+            {
+                ReportError(ex.Message, ex.InnerException.Message);
+            }
 
             return Page();
         }

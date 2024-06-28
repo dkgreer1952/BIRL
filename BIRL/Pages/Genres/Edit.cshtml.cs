@@ -1,3 +1,5 @@
+using Oracle.ManagedDataAccess.Client;
+
 namespace BIRL.Pages.Genres;
 
 public class EditModel : BasePageModel
@@ -39,21 +41,6 @@ public class EditModel : BasePageModel
             return Page();
         }
 
-        //Preclude duplicate genre names
-
-        var qryGenres = from g in _context.Genres
-                        where g.Genrename.Equals(genre.Genrename) &&
-                        !g.Genreid.Equals(genre.Genreid) &&
-                        g.Ownerid.Equals(genre.Ownerid)
-                        select g;
-
-        if (await qryGenres.AnyAsync())
-        {
-            ModelState.AddModelError("genre.Genrename", "Genre already exists");
-            SetDirty();
-            return Page();
-        }
-
         genre.Moddate = DateTime.Now;
 
         try
@@ -76,7 +63,23 @@ public class EditModel : BasePageModel
         }
         catch (DbUpdateException ex)
         {
-            ReportError(ex.Message, ex.InnerException.Message);
+            if (ex.GetBaseException() is OracleException exInner)
+            {
+                if (exInner.Number == 1)
+                {
+                    ModelState.AddModelError("genre.Genrename", "Genre already exists");
+                    SetDirty();
+                    return Page();
+                }
+                else
+                {
+                    ReportError(ex.Message, ex.InnerException.Message);
+                }
+            }
+            else
+            {
+                ReportError(ex.Message, ex.InnerException.Message);
+            }
 
             return Page();
         }
