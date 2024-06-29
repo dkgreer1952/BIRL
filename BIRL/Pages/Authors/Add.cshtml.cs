@@ -34,12 +34,10 @@ public class AddModel : BaseAuthorsPageModel
                 if (exInner.Number == 1)
                 {
                     ModelState.AddModelError("Author.Authorname", "Author already exists");
-                    SetDirty();
-                    return Page();
                 }
                 else
                 {
-                    ReportError(ex.Message, ex.InnerException.Message);
+                    ReportError(ex.Message, exInner.Message);
                 }
             }
             else
