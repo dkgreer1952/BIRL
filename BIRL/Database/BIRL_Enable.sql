@@ -2,10 +2,13 @@
 alter table books enable constraint pk_bookid;
 --
 alter table authors enable constraint pk_authorid;
+alter table authors enable constraint uk_authorname;
 --
 alter table genres enable constraint pk_genre;
+alter table genres enable constraint uk_genre;
 --
 alter table lists enable constraint pk_listid;
+alter table lists enable constraint uk_listname;
 --
 alter table booksauthorslink enable constraint fk_book_author;
 alter table booksauthorslink enable constraint fk_author_book;

@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@DEV
-prompt Created by keith on Saturday, June 15, 2024
+prompt Created by keith on Sunday, June 30, 2024
 set define off
 spool BIRL_Create.log
 
@@ -67,18 +67,6 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index UK_AUTHOR on AUTHORS (AUTHORNAME, OWNERID)
-  tablespace INDX
-  pctfree 10
-  initrans 2
-  maxtrans 255
-  storage
-  (
-    initial 64K
-    next 1M
-    minextents 1
-    maxextents unlimited
-  );
 alter table AUTHORS
   add constraint PK_AUTHORID primary key (AUTHORID, OWNERID)
   using index 
@@ -89,6 +77,20 @@ alter table AUTHORS
   storage
   (
     initial 192K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+alter table AUTHORS
+  add constraint UK_AUTHORNAME unique (AUTHORNAME, OWNERID)
+  using index 
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -224,8 +226,10 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index UK_GENRE on GENRES (GENRENAME, OWNERID)
-  tablespace INDX
+alter table GENRES
+  add constraint PK_GENRE primary key (GENREID, OWNERID)
+  using index 
+  tablespace USERS
   pctfree 10
   initrans 2
   maxtrans 255
@@ -237,7 +241,7 @@ create unique index UK_GENRE on GENRES (GENRENAME, OWNERID)
     maxextents unlimited
   );
 alter table GENRES
-  add constraint PK_GENRE primary key (GENREID, OWNERID)
+  add constraint UK_GENRE unique (GENRENAME, OWNERID)
   using index 
   tablespace USERS
   pctfree 10
@@ -320,8 +324,10 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index UK_LISTNAME on LISTS (LISTNAME, OWNERID)
-  tablespace INDX
+alter table LISTS
+  add constraint PK_LISTID primary key (LISTID, OWNERID)
+  using index 
+  tablespace USERS
   pctfree 10
   initrans 2
   maxtrans 255
@@ -333,7 +339,7 @@ create unique index UK_LISTNAME on LISTS (LISTNAME, OWNERID)
     maxextents unlimited
   );
 alter table LISTS
-  add constraint PK_LISTID primary key (LISTID, OWNERID)
+  add constraint UK_LISTNAME unique (LISTNAME, OWNERID)
   using index 
   tablespace USERS
   pctfree 10
