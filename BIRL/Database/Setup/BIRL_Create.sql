@@ -1,7 +1,7 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@DEV
 prompt Created by keith on Sunday, June 30, 2024
 set define off
-spool BIRL_Create.log
+spool BIRL_Create_QA.log
 
 prompt
 prompt Creating table ACTIVITY_LOG
@@ -29,7 +29,7 @@ tablespace USERS
 alter table ACTIVITY_LOG
   add constraint PK_LOG primary key (ID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -67,24 +67,22 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-alter table AUTHORS
-  add constraint PK_AUTHORID primary key (AUTHORID, OWNERID)
-  using index 
-  tablespace USERS
+create unique index UK_AUTHOR on AUTHORS (AUTHORNAME, OWNERID)
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
   storage
   (
-    initial 192K
+    initial 512K
     next 1M
     minextents 1
     maxextents unlimited
   );
 alter table AUTHORS
-  add constraint UK_AUTHORNAME unique (AUTHORNAME, OWNERID)
+  add constraint PK_AUTHORID primary key (AUTHORID, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -95,6 +93,8 @@ alter table AUTHORS
     minextents 1
     maxextents unlimited
   );
+alter table AUTHORS
+  add constraint UK_AUTHORNAME unique (AUTHORNAME, OWNERID);
 
 prompt
 prompt Creating table BOOKS
@@ -148,13 +148,13 @@ create index IDX_TITLE on BOOKS (TITLE, OWNERID)
 alter table BOOKS
   add constraint PK_BOOKID primary key (BOOKID, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
   storage
   (
-    initial 384K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -185,13 +185,13 @@ tablespace USERS
 alter table BOOKSAUTHORSLINK
   add constraint PK_BOOKSAUTHORS primary key (BOOKID, AUTHORID, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
   storage
   (
-    initial 448K
+    initial 64K
     next 1M
     minextents 1
     maxextents unlimited
@@ -229,7 +229,7 @@ tablespace USERS
 alter table GENRES
   add constraint PK_GENRE primary key (GENREID, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -243,7 +243,7 @@ alter table GENRES
 alter table GENRES
   add constraint UK_GENRE unique (GENRENAME, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -277,8 +277,10 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index PK_BOOKGENRE on BOOKSGENRELINK (BOOKID, GENREID, OWNERID)
-  tablespace USERS
+alter table BOOKSGENRELINK
+  add constraint PK_GENRELINK primary key (BOOKID, GENREID, OWNERID)
+  using index 
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -289,8 +291,6 @@ create unique index PK_BOOKGENRE on BOOKSGENRELINK (BOOKID, GENREID, OWNERID)
     minextents 1
     maxextents unlimited
   );
-alter table BOOKSGENRELINK
-  add constraint PK_GENRELINK primary key (BOOKID, GENREID, OWNERID);
 alter table BOOKSGENRELINK
   add constraint FK_BOOK_GENRE foreign key (GENREID, OWNERID)
   references GENRES (GENREID, OWNERID) on delete cascade;
@@ -327,7 +327,7 @@ tablespace USERS
 alter table LISTS
   add constraint PK_LISTID primary key (LISTID, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -341,7 +341,7 @@ alter table LISTS
 alter table LISTS
   add constraint UK_LISTNAME unique (LISTNAME, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -377,8 +377,10 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index PK_BOOKSLISTS on BOOKSLISTSLINK (BOOKID, LISTID, OWNERID)
-  tablespace USERS
+alter table BOOKSLISTSLINK
+  add constraint PK_LISTSLINK primary key (BOOKID, LISTID, OWNERID)
+  using index 
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -389,8 +391,6 @@ create unique index PK_BOOKSLISTS on BOOKSLISTSLINK (BOOKID, LISTID, OWNERID)
     minextents 1
     maxextents unlimited
   );
-alter table BOOKSLISTSLINK
-  add constraint PK_LISTSLINK primary key (BOOKID, LISTID, OWNERID);
 alter table BOOKSLISTSLINK
   add constraint FK_BOOK_LIST foreign key (LISTID, OWNERID)
   references LISTS (LISTID, OWNERID) on delete cascade;
@@ -423,7 +423,7 @@ tablespace USERS
 alter table ERR_LOG
   add constraint PK_ERR primary key (ID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -462,7 +462,7 @@ tablespace USERS
 alter table FILTER_GROUPS
   add constraint PK_FILTER_GROUPS primary key (GROUPID, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -503,7 +503,7 @@ tablespace USERS
 alter table FILTERS
   add constraint PK_FILTERS primary key (FILTERID, GROUPID, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -568,7 +568,7 @@ tablespace USERS
 alter table OPTIONS
   add constraint PK_OPTIONS primary key (CONFIGCATEGORY, CONFIG_KEY, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
@@ -608,7 +608,7 @@ tablespace USERS
 alter table SORT
   add constraint PK_SORT primary key (SORTCOL, OWNERID)
   using index 
-  tablespace USERS
+  tablespace INDX
   pctfree 10
   initrans 2
   maxtrans 255
