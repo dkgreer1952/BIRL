@@ -82,6 +82,6 @@ public class EditModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Genre, Action = DataActions.Updated });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Genre, Action = DataActions.Updated, Id = genre.Genreid, Owner = genre.Ownerid });
     }
 }

@@ -8,6 +8,7 @@ using System.Data.Common;
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
+using BIRL.Models;
 
 namespace BIRL.Pages.Books;
 
@@ -354,6 +355,8 @@ public partial class BooksModel : BasePageModel
     public string FilterDescription { get; set; }
 
     public BookEx[] books;
+
+    public BookEx book;
 
     [BindProperty(SupportsGet = true)]
     public string sortOrder { get; set; }
@@ -1159,6 +1162,54 @@ public partial class BooksModel : BasePageModel
     public async Task<IActionResult> OnPostAsync()
     {
         return await OnGetAsync();
+    }
+    public IActionResult OnGetAuthorName(int id, string owner)
+    {
+        var author = _context.Authors.Find(id, owner);
+        return new JsonResult(author.Authorname);
+    }
+
+    public IActionResult OnGetGenreName(int id, string owner)
+    {
+        var genre = _context.Genres.Find(id, owner);
+        return new JsonResult(genre.Genrename);
+    }
+
+    public PartialViewResult OnGetBookRowPartial(int id, string owner)
+    {
+        book = _context.BirlTitlesandauthors.AsNoTracking()
+            .Where(b => b.Ownerid == owner && b.Bookid == id)
+            .Select(b => new BookEx(b)).FirstOrDefault();
+
+        var qryAuthorsAndBooks = from a in _context.Booksauthorslinks.AsNoTracking()
+                                 .Where(l => l.Ownerid == owner && l.Bookid == id)
+                                 .Include(authors => authors.Author)
+                                 select new AuthorBooks(a.Authorid, a.Author.Authorname, a.Bookid, a.Ownerid);
+
+        var qryGenresAndBooks = from g in _context.Booksgenrelinks.AsNoTracking()
+                                .Where(l => l.Ownerid == owner && l.Bookid == id)
+                                .Include(genres => genres.Genre)
+                                select new GenreBooks(g.Genreid, g.Genre.Genrename, g.Bookid, g.Ownerid);
+
+        var qryListsAndBooks = from l in _context.Bookslistslinks.AsNoTracking()
+                               .Where(l => l.Ownerid == owner && l.Bookid == id && l.Listid == Listid)
+                                .Include(lists => lists.List)
+                               select new ListBooks(l.Bookid, l.Listid, l.Rank, l.List.Listname, l.Ownerid);
+
+
+        if (book is not null)
+        {
+            book.Authors = qryAuthorsAndBooks.ToList();
+            book.Genres = qryGenresAndBooks.ToList();
+
+            if (Listid != 0)
+            {
+                book.List = qryListsAndBooks.FirstOrDefault();
+            }
+        }
+
+
+        return Partial("_BookRowPartial", this);
     }
 
 }

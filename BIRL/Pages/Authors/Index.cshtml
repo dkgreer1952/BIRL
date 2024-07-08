@@ -223,33 +223,34 @@
                 {"AuthorId", ""},
                 {"OwnerId", "" }
                 };
-                        StringBuilder EditTarget = new();
+                        StringBuilder AuthorId = new();
 
                         foreach (var author in Model.authors)
                         {
                             dAuthor["AuthorId"] = author.AuthorId.ToString();
                             dAuthor["OwnerId"] = author.Ownerid;
 
-                            EditTarget.Clear();
-                            EditTarget.Append($"EditAuthorTab{author.AuthorId.ToString()}");
-                            <tr>
-                                <td>
-                                    <a asp-page="./Edit" asp-all-route-data="dAuthor" target=@EditTarget.ToString() title="Edit">@author.AuthorId</a>
-                                </td>
-                                <td>
-                                    <div class="clearfix">
-                                        <button type="button" class="btn-wiki float-end" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia"><svg class="icon"><use href="#wiki"></use></svg></button>
-                                        @author.AuthorName
-                                    </div>
-                                </td>
-                                <td class="hide-sm">@author.Born</td>
-                                <td class="hide-sm">@author.Died</td>
-                                <td class="hide-md">@author.Description</td>
-                                <td>
-                                    <a asp-page="/Books/Index" asp-all-route-data="dAuthor" target="_blank" title="View these books">@author.NumBooks</a>
-                                </td>
-                                <td><a asp-page="./Delete" asp-all-route-data="dAuthor" target="_blank" title="Delete author"><svg class="icon"><use href="#trash"></use></svg></a></td>
-                            </tr>
+
+                            AuthorId.Clear();
+                            AuthorId.Append($"AuthorId{author.AuthorId.ToString()}");
+                                                    <tr id="@AuthorId.ToString()">
+                                                        <td>
+                                                            <a asp-page="./Edit" asp-all-route-data="dAuthor" target=@AuthorId.ToString() title="Edit">@author.AuthorId</a>
+                                                        </td>
+                                                        <td>
+                                                            <div class="clearfix">
+                                                                <button type="button" class="btn-wiki float-end" onclick="WikiName(`@author.AuthorName`);" title="Look up author on Wikipedia"><svg class="icon"><use href="#wiki"></use></svg></button>
+                                                                @author.AuthorName
+                                                            </div>
+                                                        </td>
+                                                        <td class="hide-sm">@author.Born</td>
+                                                        <td class="hide-sm">@author.Died</td>
+                                                        <td class="hide-md">@author.Description</td>
+                                                        <td>
+                                                            <a asp-page="/Books/Index" asp-all-route-data="dAuthor" target="_blank" title="View these books">@author.NumBooks</a>
+                                                        </td>
+                                                        <td><a asp-page="./Delete" asp-all-route-data="dAuthor" target="_blank" title="Delete author"><svg class="icon"><use href="#trash"></use></svg></a></td>
+                                                    </tr>
                         }
                     }
                 }
@@ -268,11 +269,49 @@
             const data = messageEvent.data;
             switch (data.type) {
                 case '@DataItems.DataOwner':
-                case '@DataItems.Book':
-                case '@DataItems.Author': location.reload(); break;
+                case '@DataItems.Book': location.reload(); break;
+                case '@DataItems.Author':
+                    if (data.action == '@DataActions.Added') {
+                        AddAuthor(data.id, data.owner);
+                    }
+                    else if (data.action == '@DataActions.Deleted') {
+                        DeleteAuthor(data.id, data.owner);
+                    }
+                    else if (data.action == '@DataActions.Updated') {
+                        UpdateAuthor(data.id, data.owner);
+                    }
+                    break;
                 default:
             };
         };
+
+        function AddAuthor(id, owner) {
+            let rowid = `AuthorId${id}`
+            let theTable = $('#tblAuthors>tbody')
+
+            theTable.prepend(`<tr id='${rowid}'></tr>`)
+            const theRow = $(`#${rowid}`)
+
+            theRow.load(`?handler=AuthorRowPartial&id=${id}&owner=${owner}`);
+        }
+
+        function DeleteAuthor(id, owner) {
+            let rowid = `AuthorId${id}`
+            const theRow = $(`#${rowid}`)
+
+            if (theRow.length > 0) {
+                theRow.remove()
+            }
+        }
+
+        function UpdateAuthor(id, owner) {
+            let rowid = `AuthorId${id}`
+            const theRow = $(`#${rowid}`)
+
+            if (theRow.length > 0) {
+                theRow.load(`?handler=AuthorRowPartial&id=${id}&owner=${owner}`);
+            }
+        }
 
     </script>
 

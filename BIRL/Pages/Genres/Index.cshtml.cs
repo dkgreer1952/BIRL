@@ -1,3 +1,4 @@
+using BIRL.Models;
 using BIRL.Pages.Reports;
 
 namespace BIRL.Pages.Genres;
@@ -34,6 +35,7 @@ public class IndexModel : BasePageModel
     public string sortOrder { get; set; }
 
     public GenreReport[] genres;
+    public GenreReport genre;
     public async Task<IActionResult> OnGetAsync()
     {
         IQueryable<GenreReport> qryGenreReport = from g in _context.Genres
@@ -105,5 +107,24 @@ public class IndexModel : BasePageModel
                 $"{header}.xlsx");
 
         }
+    }
+
+    public PartialViewResult OnGetGenreRowPartial(int id, string owner)
+    {
+        IQueryable<GenreReport> qryGenreReport = from g in _context.Genres
+                                                 .Where(g => g.Genreid == id && g.Ownerid == owner)
+                                                 .Include(g => g.Booksgenrelinks)
+                                                 orderby g.Genrename, g.Ownerid
+                                                 select new GenreReport
+                                                 {
+                                                     GenreId = g.Genreid,
+                                                     GenreName = g.Genrename,
+                                                     OwnerId = g.Ownerid,
+                                                     NumBooks = g.Booksgenrelinks.Count
+                                                 };
+
+        genre = qryGenreReport.AsNoTracking().FirstOrDefault();
+
+        return Partial("_GenreRowPartial", genre);
     }
 }

@@ -48,7 +48,12 @@ public class AddModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Genre, Action = DataActions.Added });
+        if (_context.Genres.Where(g => g.Ownerid == genre.Ownerid && g.Genrename == genre.Genrename).FirstOrDefault() is Genre theGenre)
+        {
+            genre.Genreid = theGenre.Genreid;
+        }
+
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Genre, Action = DataActions.Added, Id = genre.Genreid, Owner = genre.Ownerid });
     }
 
 }

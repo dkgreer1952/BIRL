@@ -47,7 +47,7 @@ public class DeleteModel : BasePageModel
         }
 
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Author, Action = DataActions.Deleted });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Author, Action = DataActions.Deleted, Id = Author.Authorid, Owner = Author.Ownerid });
     }
 }
 

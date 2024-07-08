@@ -82,6 +82,8 @@ public partial class AuthorsModel : BasePageModel
 
     public AuthorItem[] authors;
 
+    public AuthorItem author { get; set; }
+
     [GeneratedRegex(
     @"(\[(\d)+\]|\[[a-z]\]|\[\s*\bcitation\s+\bneeded\b\s*\]|\[\s*\bcircular\s+\breference\b\s*\])         # Find all references
         (?=(?:[^""]*""[^""]*"")*[^""]*\Z)               # that are NOT inside quoted strings
@@ -249,6 +251,26 @@ public partial class AuthorsModel : BasePageModel
         NumAuthors = authors.Length;
 
         return Page();
+    }
+
+    public PartialViewResult OnGetAuthorRowPartial(int id, string owner)
+    {
+        IQueryable<AuthorItem> qryAuthor = from a in _context.Authors
+                                           .Where(a => a.Ownerid == owner && a.Authorid == id)
+                                            select new AuthorItem
+                                            {
+                                                AuthorId = a.Authorid,
+                                                AuthorName = a.Authorname,
+                                                Born = a.Born,
+                                                Died = a.Died,
+                                                Description = a.Description,
+                                                Ownerid = a.Ownerid,
+                                                NumBooks = a.Booksauthorslinks.Count
+                                            };
+
+        author = qryAuthor.AsNoTracking().FirstOrDefault();
+
+        return Partial("_AuthorRowPartial", author);
     }
     public async Task<IActionResult> OnPostAsync()
     {

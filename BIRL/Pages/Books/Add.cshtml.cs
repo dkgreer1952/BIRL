@@ -131,7 +131,8 @@ public class AddModel : BaseBooksPageModel
 
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Book, Action = DataActions.Added });
+
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Book, Action = DataActions.Added, Id = Book.Bookid, Owner = Book.Ownerid });
 
     }
 }
