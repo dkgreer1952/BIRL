@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
-    <Version>3.0</Version>
+    <Version>3.5</Version>
     <Authors>Keith Greer</Authors>
     <Product>Book Inventory and Reading List</Product>
     <Description>A management system for tracking book inventory, and reading history and priority.</Description>
