@@ -4,7 +4,7 @@ namespace BIRL.Pages.Booklists;
 
 public class AddModel : BooklistBasePageModel
 {
-    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
         : base(context, configuration, authorizationService, options) { }
     public IActionResult OnGet()
     {
@@ -62,7 +62,12 @@ public class AddModel : BooklistBasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Booklist, Action = DataActions.Added });
+        if (_context.Lists.Where(l => l.Ownerid == booklist.Ownerid && l.Listname == booklist.Listname).FirstOrDefault() is List theList)
+        {
+            booklist.Listid = theList.Listid;
+        }
+
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Booklist, Action = DataActions.Added, Id = booklist.Listid, Owner = booklist.Ownerid });
     }
 
 }
