@@ -9,6 +9,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 using BIRL.Models;
+using System.Linq;
 
 namespace BIRL.Pages.Books;
 
@@ -434,6 +435,7 @@ public partial class BooksModel : BasePageModel
         Query.cmdParams = [];
     }
 
+
     private string GetSort(string Column, string Dir)
     {
         //Look up the sort query for this column from the SORT table
@@ -671,6 +673,229 @@ public partial class BooksModel : BasePageModel
 
         return result.ToString();
     }
+    private void SetFilter()
+    {
+        //Check filter parameters in the following priority order...
+        if (!string.IsNullOrEmpty(Search))
+        {
+            //In case a search was originated on a page previously used to display the books on a book list,
+            //force the list id back to 0 to remove the Rank column and preclude subsequent errors.
+
+            Listid = 0;
+
+
+            //Build the filter syntax.
+            StringBuilder sbFilter;
+
+            int i = 0;
+
+            if (SearchIn == SearchCol.BookID)
+            {
+                char[] separators = [',', '|', ';'];
+                string[] arIDs = Search.Split(separators, StringSplitOptions.TrimEntries);
+
+                sbFilter = new("\n\tbookid in (");
+
+                foreach (string id in arIDs)
+                {
+                    if (int.TryParse(id, out int BookID))
+                    {
+                        Query.cmdParams.Add(new($":search_{i}", BookID));
+
+                        if (i > 0)
+                        {
+                            sbFilter.Append(", ");
+                        }
+
+                        sbFilter.Append($":search_{i}");
+                    }
+
+                    i++;
+                }
+
+                sbFilter.Append(')');
+
+            }
+            else
+            {
+                sbFilter = new();
+
+                char[] separators = ['|', ';'];
+                string[] arFilters = Search.Split(separators, StringSplitOptions.TrimEntries);
+
+                foreach (string search in arFilters)
+                {
+                    if (i > 0)
+                    {
+                        sbFilter.Append("\n\tor");
+                    }
+
+                    Query.cmdParams.Add(new($":search_{i}", search));
+
+                    string SearchQry = SearchIn switch
+                    {
+                        SearchCol.Title => $"\n\tinstr(title, :search_{i}) > 0 ",
+                        SearchCol.Author => $"\n\tinstr(authorname, :search_{i}) > 0 ",
+                        SearchCol.Genre => $"\n\tinstr(genre, :search_{i}) > 0 ",
+                        SearchCol.FirstPublished => $"\n\tinstr(firstpublished, :search_{i}) > 0 ",
+                        SearchCol.Acquired => $"\n\tinstr(acquired, :search_{i}) > 0 ",
+                        SearchCol.Comments => $"\n\tinstr(comments, :search_{i}) > 0 ",
+                        SearchCol.Description => $"\n\tinstr(description, :search_{i}) > 0 ",
+                        _ => $"\n\tinstr(authorname, :search_{i}) > 0 " +
+                                $"\n\tor instr(title, :search_{i}) > 0"
+                    };
+
+                    sbFilter.Append(SearchQry);
+
+                    i++;
+                }
+            }
+
+            Query.cmdParams.Add(new(":OwnerId", OwnerId));
+
+            if (!DataOwner.Equals("All"))
+            {
+                Query.cmd = $"\n({sbFilter}\n)\nand OwnerId = :OwnerId";
+            }
+            else
+            {
+                Query.cmd = sbFilter.ToString();
+            }
+
+            PageTitle = $"Search: {Search}";
+            SearchIn ??= "Author or Title";
+            FilterDescription = $"{SearchIn} contains: {Search}";
+
+        }
+        else if (AuthorID != 0) //Default routing parameter value
+        {
+            //Verify that this author id is still in the AUTHORS table
+
+            if (_context.Authors.Find(AuthorID, OwnerId) is Author theAuthor)
+            {
+                Query.cmdParams.Add(new(":OwnerId", OwnerId));
+                Query.cmdParams.Add(new(":AuthorId", AuthorID));
+
+                Query.cmd = """
+                    BOOKID IN
+                    (
+                        select bookid from booksauthorslink where authorid = :AuthorId
+                        and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId
+                    )
+                    and OwnerId = :OwnerId
+                    """;
+
+                PageTitle = $"Author: {theAuthor.Authorname}";
+
+                FilterDescription = PageTitle;
+            }
+            //else
+            //{
+            //    ReportError($"Author ID {AuthorID} was deleted by another process.");
+            //    PageTitle = "ERROR";
+            //    return Page();
+            //}
+        }
+        else if (Genreid != 0) //Default routing parameter value
+        {
+            //Verify that this Genre is still in the GENRES table
+
+            if (_context.Genres.Find(Genreid, OwnerId) is Genre theGenre)
+            {
+                Query.cmdParams.Add(new(":OwnerId", OwnerId));
+                Query.cmdParams.Add(new(":GenreId", Genreid));
+
+                Query.cmd = """
+                    BOOKID IN
+                    (
+                        select bookid from booksgenrelink where genreid = :GenreId and ownerid=BIRL_TITLESANDAUTHORS.OwnerId
+                    )
+                    and ownerid=:OwnerId
+                    """;
+
+
+                PageTitle = $"Genre: {theGenre.Genrename}";
+
+                FilterDescription = PageTitle;
+            }
+            //else
+            //{
+            //    ReportError($"Genreid {Genreid} was deleted by another process.");
+            //    PageTitle = "ERROR";
+            //    return Page();
+            //}
+        }
+        else if (Listid != 0)
+        {
+            //Verify that this booklist is still in the LISTS table
+
+            if (_context.Lists.Find(Listid, OwnerId) is List theList)
+            {
+                Query.cmdParams.Add(new(":OwnerId", OwnerId));
+                Query.cmdParams.Add(new(":ListId", Listid));
+
+                Query.cmd = """
+                    BOOKID IN
+                    (
+                        select bookid from bookslistslink where listid = :ListId
+                        and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId
+                    )
+                    and ownerid=:OwnerId
+                    """;
+
+                PageTitle = $"Booklist: {theList.Listname}";
+                FilterDescription = $"Booklist: {theList.Description}";
+            }
+            //else
+            //{
+            //    ReportError($"Booklist with Listid {Listid} was not found.");
+            //    PageTitle = "ERROR";
+            //    return Page();
+            //}
+        }
+        else if (YearAcquired != 0)
+        {
+            Query.cmdParams.Add(new(":OwnerId", OwnerId));
+            Query.cmdParams.Add(new(":YearAcquired", YearAcquired));
+
+            if (Media == "Physical")
+            {
+                Query.cmd = "EXTRACT(YEAR from acquired) =:YearAcquired and (Hardcover is not null or Paperback is not null) and ownerid=:OwnerId";
+                PageTitle = $"Year acquired: {YearAcquired}";
+                FilterDescription = PageTitle + " (Physical)";
+            }
+            else if (Media == "Digital")
+            {
+                Query.cmd = "EXTRACT(YEAR from acquired) =:YearAcquired and (Kindle is not null or Nook is not null) and ownerid=:OwnerId";
+                PageTitle = $"Year acquired: {YearAcquired}";
+                FilterDescription = PageTitle + " (Digital)";
+            }
+            else
+            {
+                Query.cmd = "EXTRACT(YEAR from acquired) =:YearAcquired and ownerid=:OwnerId";
+                PageTitle = $"Year acquired: {YearAcquired}";
+                FilterDescription = PageTitle;
+            }
+        }
+        else //No filter parameter passed.  Apply the user-selected filter
+        {
+            Query.cmd = BuildFilter((CurrentFilter = GetCurrentFilter).Query);
+
+            if (!DataOwner.Equals("All"))
+            {
+                Query.cmdParams.Add(new(":OwnerId", OwnerId));
+
+                if (!string.IsNullOrEmpty(Query.cmd))
+                {
+                    Query.cmd += "\r\nand OwnerId = :OwnerId";
+                }
+                else
+                {
+                    Query.cmd = "OwnerId = :OwnerId";
+                }
+            }
+        }
+    }
     public async Task<IActionResult> OnPostExportAsync()
     {
         //Build and return an Excel spreadsheet
@@ -787,228 +1012,10 @@ public partial class BooksModel : BasePageModel
 ,
             ];
 
-            //Check filter parameters in the following priority order...
-            if (!string.IsNullOrEmpty(Search))
-            {
-                //In case a search was originated on a page previously used to display the books on a book list,
-                //force the list id back to 0 to remove the Rank column and preclude subsequent errors.
-
-                Listid = 0;
-
-
-                //Build the filter syntax.
-                StringBuilder sbFilter;
-
-                int i = 0;
-
-                if (SearchIn == SearchCol.BookID)
-                {
-                    char[] separators = [',', '|', ';'];
-                    string[] arIDs = Search.Split(separators, StringSplitOptions.TrimEntries);
-
-                    sbFilter = new("\n\tbookid in (");
-
-                    foreach (string id in arIDs)
-                    {
-                        if (int.TryParse(id, out int BookID))
-                        {
-                            Query.cmdParams.Add(new($":search_{i}", BookID));
-
-                            if (i > 0)
-                            {
-                                sbFilter.Append(", ");
-                            }
-
-                            sbFilter.Append($":search_{i}");
-                        }
-
-                        i++;
-                    }
-
-                    sbFilter.Append(')');
-
-                }
-                else
-                {
-                    sbFilter = new();
-
-                    char[] separators = ['|', ';'];
-                    string[] arFilters = Search.Split(separators, StringSplitOptions.TrimEntries);
-
-                    foreach (string search in arFilters)
-                    {
-                        if (i > 0)
-                        {
-                            sbFilter.Append("\n\tor");
-                        }
-
-                        Query.cmdParams.Add(new($":search_{i}", search));
-
-                        string SearchQry = SearchIn switch
-                        {
-                            SearchCol.Title => $"\n\tinstr(title, :search_{i}) > 0 ",
-                            SearchCol.Author => $"\n\tinstr(authorname, :search_{i}) > 0 ",
-                            SearchCol.Genre => $"\n\tinstr(genre, :search_{i}) > 0 ",
-                            SearchCol.FirstPublished => $"\n\tinstr(firstpublished, :search_{i}) > 0 ",
-                            SearchCol.Acquired => $"\n\tinstr(acquired, :search_{i}) > 0 ",
-                            SearchCol.Comments => $"\n\tinstr(comments, :search_{i}) > 0 ",
-                            SearchCol.Description => $"\n\tinstr(description, :search_{i}) > 0 ",
-                            _ => $"\n\tinstr(authorname, :search_{i}) > 0 " +
-                                    $"\n\tor instr(title, :search_{i}) > 0"
-                        };
-
-                        sbFilter.Append(SearchQry);
-
-                        i++;
-                    }
-                }
-
-                Query.cmdParams.Add(new(":OwnerId", OwnerId));
-
-                if (!DataOwner.Equals("All"))
-                {
-                    Query.cmd = $"\n({sbFilter}\n)\nand OwnerId = :OwnerId";
-                }
-                else
-                {
-                    Query.cmd = sbFilter.ToString();
-                }
-
-                PageTitle = $"Search: {Search}";
-                SearchIn ??= "Author or Title";
-                FilterDescription = $"{SearchIn} contains: {Search}";
-
-            }
-            else if (AuthorID != 0) //Default routing parameter value
-            {
-                //Verify that this author id is still in the AUTHORS table
-
-                if (_context.Authors.Find(AuthorID, OwnerId) is Author theAuthor)
-                {
-                    Query.cmdParams.Add(new(":OwnerId", OwnerId));
-                    Query.cmdParams.Add(new(":AuthorId", AuthorID));
-
-                    Query.cmd = """
-                    BOOKID IN
-                    (
-                        select bookid from booksauthorslink where authorid = :AuthorId
-                        and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId
-                    )
-                    and OwnerId = :OwnerId
-                    """;
-
-                    PageTitle = $"Author: {theAuthor.Authorname}";
-
-                    FilterDescription = PageTitle;
-                }
-                else
-                {
-                    ReportError($"Author ID {AuthorID} was deleted by another process.");
-                    PageTitle = "ERROR";
-                    return Page();
-                }
-            }
-            else if (Genreid != 0) //Default routing parameter value
-            {
-                //Verify that this Genre is still in the GENRES table
-
-                if (_context.Genres.Find(Genreid, OwnerId) is Genre theGenre)
-                {
-                    Query.cmdParams.Add(new(":OwnerId", OwnerId));
-                    Query.cmdParams.Add(new(":GenreId", Genreid));
-
-                    Query.cmd = """
-                    BOOKID IN
-                    (
-                        select bookid from booksgenrelink where genreid = :GenreId and ownerid=BIRL_TITLESANDAUTHORS.OwnerId
-                    )
-                    and ownerid=:OwnerId
-                    """;
-
-
-                    PageTitle = $"Genre: {theGenre.Genrename}";
-
-                    FilterDescription = PageTitle;
-                }
-                else
-                {
-                    ReportError($"Genreid {Genreid} was deleted by another process.");
-                    PageTitle = "ERROR";
-                    return Page();
-                }
-            }
-            else if (Listid != 0)
-            {
-                //Verify that this booklist is still in the LISTS table
-
-                if (_context.Lists.Find(Listid, OwnerId) is List theList)
-                {
-                    Query.cmdParams.Add(new(":OwnerId", OwnerId));
-                    Query.cmdParams.Add(new(":ListId", Listid));
-
-                    Query.cmd = """
-                    BOOKID IN
-                    (
-                        select bookid from bookslistslink where listid = :ListId
-                        and OwnerId = BIRL_TITLESANDAUTHORS.OwnerId
-                    )
-                    and ownerid=:OwnerId
-                    """;
-
-                    PageTitle = $"Booklist: {theList.Listname}";
-                    FilterDescription = $"Booklist: {theList.Description}";
-                }
-                else
-                {
-                    ReportError($"Booklist with Listid {Listid} was not found.");
-                    PageTitle = "ERROR";
-                    return Page();
-                }
-            }
-            else if (YearAcquired != 0)
-            {
-                Query.cmdParams.Add(new(":OwnerId", OwnerId));
-                Query.cmdParams.Add(new(":YearAcquired", YearAcquired));
-
-                if (Media == "Physical")
-                {
-                    Query.cmd = "EXTRACT(YEAR from acquired) =:YearAcquired and (Hardcover is not null or Paperback is not null) and ownerid=:OwnerId";
-                    PageTitle = $"Year acquired: {YearAcquired}";
-                    FilterDescription = PageTitle + " (Physical)";
-                }
-                else if (Media == "Digital")
-                {
-                    Query.cmd = "EXTRACT(YEAR from acquired) =:YearAcquired and (Kindle is not null or Nook is not null) and ownerid=:OwnerId";
-                    PageTitle = $"Year acquired: {YearAcquired}";
-                    FilterDescription = PageTitle + " (Digital)";
-                }
-                else
-                {
-                    Query.cmd = "EXTRACT(YEAR from acquired) =:YearAcquired and ownerid=:OwnerId";
-                    PageTitle = $"Year acquired: {YearAcquired}";
-                    FilterDescription = PageTitle;
-                }
-            }
-            else //No filter parameter passed.  Apply the user-selected filter
-            {
-                Query.cmd = BuildFilter((CurrentFilter = GetCurrentFilter).Query);
-
-                if (!DataOwner.Equals("All"))
-                {
-                    Query.cmdParams.Add(new(":OwnerId", OwnerId));
-
-                    if (!string.IsNullOrEmpty(Query.cmd))
-                    {
-                        Query.cmd += "\r\nand OwnerId = :OwnerId";
-                    }
-                    else
-                    {
-                        Query.cmd = "OwnerId = :OwnerId";
-                    }
-                }
-            }
+            SetFilter();
 
             //end filtering
+
 
             //Handle sorting
 
@@ -1210,6 +1217,22 @@ public partial class BooksModel : BasePageModel
 
 
         return Partial("_BookRowPartial", this);
+    }
+
+    public IActionResult OnGetApplyFilter(int Bookid, string owner, string aSearch)
+    {
+        OwnerId = owner;
+        Search = aSearch;
+
+        SetFilter();
+
+        string sql = $"select * from BIRL_TITLESANDAUTHORS where {Query.cmd}";
+
+        OracleParameter[] Params = [.. Query.cmdParams];
+
+        var IsVisible = _context.BirlTitlesandauthors.FromSqlRaw(sql, Params).Any(b => b.Bookid == Bookid);
+
+        return new JsonResult(IsVisible);
     }
 
 }
