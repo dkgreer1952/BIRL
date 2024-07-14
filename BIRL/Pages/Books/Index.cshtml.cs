@@ -789,12 +789,10 @@ public partial class BooksModel : BasePageModel
 
                 FilterDescription = PageTitle;
             }
-            //else
-            //{
-            //    ReportError($"Author ID {AuthorID} was deleted by another process.");
-            //    PageTitle = "ERROR";
-            //    return Page();
-            //}
+            else
+            {
+                throw new DataException($"Author ID {AuthorID} was not found.");
+            }
         }
         else if (Genreid != 0) //Default routing parameter value
         {
@@ -818,12 +816,10 @@ public partial class BooksModel : BasePageModel
 
                 FilterDescription = PageTitle;
             }
-            //else
-            //{
-            //    ReportError($"Genreid {Genreid} was deleted by another process.");
-            //    PageTitle = "ERROR";
-            //    return Page();
-            //}
+            else
+            {
+                throw new DataException($"Genreid {Genreid} was not found.");
+            }
         }
         else if (Listid != 0)
         {
@@ -846,12 +842,10 @@ public partial class BooksModel : BasePageModel
                 PageTitle = $"Booklist: {theList.Listname}";
                 FilterDescription = $"Booklist: {theList.Description}";
             }
-            //else
-            //{
-            //    ReportError($"Booklist with Listid {Listid} was not found.");
-            //    PageTitle = "ERROR";
-            //    return Page();
-            //}
+            else
+            {
+                throw new DataException($"Booklist with Listid {Listid} was not found.");
+            }
         }
         else if (YearAcquired != 0)
         {
@@ -1012,7 +1006,16 @@ public partial class BooksModel : BasePageModel
 ,
             ];
 
-            SetFilter();
+            try
+            {
+                SetFilter();
+            }
+            catch (Exception ex)
+            {
+                ReportError(ex.Message);
+                PageTitle = "ERROR";
+                return Page();
+            }
 
             //end filtering
 
@@ -1224,7 +1227,14 @@ public partial class BooksModel : BasePageModel
         OwnerId = owner;
         Search = aSearch;
 
-        SetFilter();
+        try
+        {
+            SetFilter();
+        }
+        catch (Exception)
+        {
+            return new JsonResult(false);
+        }
 
         string sql = $"select * from BIRL_TITLESANDAUTHORS where {Query.cmd}";
 
