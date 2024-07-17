@@ -1,3 +1,4 @@
+using BIRL.Models;
 using BIRL_Lib;
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
@@ -11,6 +12,7 @@ public partial class BaseAuthorsPageModel : BasePageModel
 
     [BindProperty(SupportsGet = true)]
     public Author Author { get; set; }
+    public int NumBooks { get; set; }
 
     [Display(Name = "Original Description")]
     public string OriginalDescription { get; set; }
@@ -68,6 +70,13 @@ public partial class BaseAuthorsPageModel : BasePageModel
         DeleteReferences();
 
         ModelState["Author.Description"].AttemptedValue = Author.Description; //Allow the TextArea to receive the update
+    }
+
+    public PartialViewResult OnGetNumBooksPartial()
+    {
+        NumBooks =  _context.Booksauthorslinks.AsNoTracking().Where(l => l.Ownerid == Author.Ownerid && l.Authorid == Author.Authorid).Count();
+
+        return Partial("_NumBooksPartial", this);
     }
 
 }

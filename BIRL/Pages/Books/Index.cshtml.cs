@@ -13,6 +13,7 @@ using System.Linq;
 
 namespace BIRL.Pages.Books;
 
+#region classes
 public class AuthorBooks
 {
     public AuthorBooks() { }
@@ -259,12 +260,12 @@ internal static class SortCol
     public static readonly string Acquired = "ACQUIRED";
     public static readonly string Read = "READ";
 }
-
 internal static class SortDir
 {
     public static readonly string Asc = "ASC";
     public static readonly string Desc = "DESC";
 }
+#endregion
 
 public partial class BooksModel : BasePageModel
 {
@@ -1178,13 +1179,11 @@ public partial class BooksModel : BasePageModel
         var author = _context.Authors.Find(id, owner);
         return new JsonResult(author.Authorname);
     }
-
     public IActionResult OnGetGenreName(int id, string owner)
     {
         var genre = _context.Genres.Find(id, owner);
         return new JsonResult(genre.Genrename);
     }
-
     public PartialViewResult OnGetBookRowPartial(int id, string owner)
     {
         book = _context.BirlTitlesandauthors.AsNoTracking()
@@ -1221,7 +1220,6 @@ public partial class BooksModel : BasePageModel
 
         return Partial("_BookRowPartial", this);
     }
-
     public IActionResult OnGetApplyFilter(int Bookid, string owner, string aSearch)
     {
         OwnerId = owner;
