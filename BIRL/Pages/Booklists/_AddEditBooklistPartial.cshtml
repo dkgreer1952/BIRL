@@ -10,7 +10,7 @@
         @if ((string)ViewData["Mode"] == "Edit")
         {
             <div class="clearfix">
-                <span style="font-size: smaller; white-space:nowrap; float: right; margin-right:5px;">
+                <span class="record-date">
                     Created: @Model.booklist?.Createdate.ToString("g")<br>Modified: @Model.booklist?.Moddate.ToString("g")
                 </span>
                 <input type="hidden" asp-for="booklist.Createdate" />
