@@ -242,7 +242,7 @@
     }
 
     function ShowAuthorsList() {
-        let pattern = encodeURIComponent($('#AuthorPattern').val().trim());
+        let pattern = encodeURIComponent($('#AuthorPattern').val());
         let jsonAuthors = $('#jsonAssignedAuthors').val();
         $('#AuthorsPlaceholder').load(`?handler=AuthorsPartial&OwnerId=@Model.Book.Ownerid&authorPattern=${pattern}&jsonAssignedAuthors=${jsonAuthors}`);
     }
