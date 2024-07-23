@@ -239,6 +239,7 @@
     </div>
     <table id="tblHeader" class="table table-sm mx-auto book_headers mb-0">
         <thead>
+            <partial name="_BookHeaderRowPartial" />
         </thead>
     </table>
 </div>
@@ -262,7 +263,6 @@
                     const string DateFormat = "MM/dd/yyyy";
                     string rankclass = Model.Listid == 0 ? "rank" : string.Empty;
 
-
                     foreach (var book in Model.books)
                     {
                         dBook["BookID"] = book.Bookid.ToString();
@@ -272,6 +272,7 @@
 
                         EditTarget.Clear();
                         EditTarget.Append($"BookId{book.Bookid.ToString()}");
+
                         <tr id="@EditTarget.ToString()">
                             <td>
                                 <a asp-page="./Edit" asp-all-route-data="dBook" target=@EditTarget.ToString() title="Edit">@book.Bookid</a>
@@ -443,7 +444,6 @@
 
         $(function () {
             $('[data-bs-toggle="tooltip"]').tooltip()
-            ShowHeaderRow()
         })
 
         bcDataChanged.onmessage = (messageEvent) => {
@@ -634,7 +634,10 @@
 
         function ShowHeaderRow() {
             let search = encodeURIComponent('@Model.Search')
-            $('#tblHeader>thead').load(`?handler=BookHeaderRowPartial&owner=@Model.OwnerId&search=${search}&searchIn=@Model.SearchIn`)
+            let counts = '@Model.columnCounts.ShowColumnCounts'
+            if (counts == 'True') {
+                $('#tblHeader>thead').load(`?handler=BookHeaderRowPartial&owner=@Model.OwnerId&search=${search}&searchIn=@Model.SearchIn`)
+            }
         }
 
     </script>
