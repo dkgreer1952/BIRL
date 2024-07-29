@@ -40,7 +40,11 @@ public class DeleteModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Book, Action = DataActions.Deleted, Id = book.Bookid, Owner = book.Ownerid });
+        int idx = book.Title.IndexOf('\n');
+
+        string title = idx == -1 ? book.Title : book.Title.Substring(0, idx - 1);
+
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Book, Action = DataActions.Deleted, Id = book.Bookid, Owner = book.Ownerid, Message = title });
     }
 
 }

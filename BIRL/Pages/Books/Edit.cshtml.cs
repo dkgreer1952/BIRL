@@ -1,6 +1,8 @@
 using BIRL_Lib;
 using Oracle.ManagedDataAccess.Client;
+using System.Net;
 using System.Text.Json;
+using System.Web;
 
 namespace BIRL.Pages.Books;
 
@@ -278,7 +280,11 @@ public class EditModel : BaseBooksPageModel
 
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Book, Action = DataActions.Updated, Id = Book.Bookid, Owner = Book.Ownerid });
+        int idx = Book.Title.IndexOf('\n');
+
+        string title = idx == -1 ? Book.Title : Book.Title.Substring(0, idx - 1);
+
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Book, Action = DataActions.Updated, Id = Book.Bookid, Owner = Book.Ownerid, Message = title });
 
     }
 }
