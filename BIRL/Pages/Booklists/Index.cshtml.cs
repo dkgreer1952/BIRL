@@ -2,9 +2,19 @@ using BIRL.Pages.Reports;
 
 namespace BIRL.Pages.Booklists;
 
+public class BooklistItem
+{
+    public int Listid { get; set; }
+    public string Listname { get; set; }
+    public string Description { get; set; }
+    public string Listurl { get; set; }
+    public string Ownerid { get; set; }
+    public string Status { get; set; }
+    public int NumBooks { get; set; }
+}
 public class IndexModel : BasePageModel
 {
-    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
         : base(context, configuration, authorizationService, options) { }
     static public class ColSort
     {
@@ -32,14 +42,23 @@ public class IndexModel : BasePageModel
     public string sortOrder { get; set; }
 
 
-    public List[] booklists;
-    public List booklist;
+    public BooklistItem[] booklists;
+    public BooklistItem booklist;
     public async Task<IActionResult> OnGetAsync()
     {
-        IQueryable<List> qryListReport = from l in _context.Lists
+        IQueryable<BooklistItem> qryListReport = from l in _context.Lists
                                     .Include(l => l.Bookslistslinks)
-                                         orderby l.Listname
-                                         select l;
+                                                 orderby l.Listname
+                                                 select new BooklistItem
+                                                 {
+                                                     Listid = l.Listid,
+                                                     Listname = l.Listname,
+                                                     Description = l.Description,
+                                                     Listurl = l.Listurl,
+                                                     Status = l.Status,
+                                                     Ownerid = l.Ownerid,
+                                                     NumBooks = l.Bookslistslinks.Count
+                                                 };
 
         if (!DataOwner.Equals("All"))
         {
@@ -67,8 +86,8 @@ public class IndexModel : BasePageModel
                 ColSort.Description_Desc_Sort => qryListReport.OrderByDescending(l => l.Description),
                 ColSort.Completed_Asc_Sort => qryListReport.OrderBy(l => l.Status == null).ThenBy(l => l.Status).ThenBy(l => l.Listname),
                 ColSort.Completed_Desc_Sort => qryListReport.OrderByDescending(l => l.Status != null).ThenByDescending(l => l.Status).ThenBy(l => l.Listname),
-                ColSort.NumBooks_Asc_Sort => qryListReport.OrderBy(l => l.Bookslistslinks.Count),
-                ColSort.NumBooks_Desc_Sort => qryListReport.OrderByDescending(l => l.Bookslistslinks.Count),
+                ColSort.NumBooks_Asc_Sort => qryListReport.OrderBy(l => l.NumBooks),
+                ColSort.NumBooks_Desc_Sort => qryListReport.OrderByDescending(l => l.NumBooks),
                 _ => null //sortOrder parameter is invalid
             };
         }
@@ -86,7 +105,21 @@ public class IndexModel : BasePageModel
 
     public PartialViewResult OnGetBooklistRowPartial(int id, string owner)
     {
-        booklist = _context.Lists.Find(id, owner);
+        IQueryable<BooklistItem> qryListRow = from l in _context.Lists
+                                              .Where(l => l.Listid == id && l.Ownerid == owner)
+                                              select new BooklistItem
+                                              {
+                                                  Listid = l.Listid,
+                                                  Listname = l.Listname,
+                                                  Description = l.Description,
+                                                  Listurl = l.Listurl,
+                                                  Status = l.Status,
+                                                  Ownerid = l.Ownerid,
+                                                  NumBooks = l.Bookslistslinks.Count
+                                              };
+
+        booklist = qryListRow.AsNoTracking().FirstOrDefault();
+
         return Partial("_BooklistRowPartial", booklist);
     }
 

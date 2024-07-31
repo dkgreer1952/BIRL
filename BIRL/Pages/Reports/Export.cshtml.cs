@@ -1,4 +1,5 @@
 using BIRL.Pages.Authors;
+using BIRL.Pages.Booklists;
 using BIRL.Pages.Books;
 using BIRL.Pages.Genres;
 using NPOI.HSSF.UserModel;
@@ -1094,7 +1095,7 @@ public static class Export
         return outstream;
 
     }
-    public static MemoryStream ExportExcel(List[] booklists, string Header, string user = "BIRL")
+    public static MemoryStream ExportExcel(BooklistItem[] booklists, string Header, string user = "BIRL")
     {
         if (booklists is null || booklists.Length == 0)
         {
@@ -1184,7 +1185,7 @@ public static class Export
             StatusCell.CellStyle = centerStyle;
 
             ICell BooksCell = row.CreateCell(4);
-            BooksCell.SetCellValue((int)item.Bookslistslinks.Count);
+            BooksCell.SetCellValue((int)item.NumBooks);
             BooksCell.CellStyle = rightStyle;
 
             ICell UrlCell = row.CreateCell(5);
@@ -1222,7 +1223,7 @@ public static class Export
         return outstream;
 
     }
-    public static MemoryStream ExportExcel(GenreReport[] genres, string Header, string user = "BIRL")
+    public static MemoryStream ExportExcel(GenreItem[] genres, string Header, string user = "BIRL")
     {
         if (genres is null || genres.Length == 0)
         {

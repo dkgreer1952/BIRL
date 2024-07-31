@@ -1,4 +1,4 @@
-﻿@model List
+﻿@model BooklistItem
 @{
     var dBooklist = new Dictionary<string, string> {
             {"OwnerId", Model.Ownerid },
@@ -23,7 +23,7 @@
     </td>
     <td class="hide-sm">@Model.Status</td>
     <td>
-        <a asp-page="/Books/Index" asp-all-route-data="dBook" title="View these books" target="_blank">@Model.Bookslistslinks.Count</a>
+        <a asp-page="/Books/Index" asp-all-route-data="dBook" title="View these books" target="_blank">@Model.NumBooks</a>
     </td>
     <td><a asp-page="./Delete" asp-all-route-data="dBooklist" target="_blank" title="Delete booklist"><svg class="icon"><use href="#trash"></use></svg></a></td>
 }
