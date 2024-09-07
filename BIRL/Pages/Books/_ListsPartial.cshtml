@@ -1,4 +1,5 @@
 ﻿@model BaseBooksPageModel
-<select asp-for="SelectedListId" asp-items="Model.UnassignedLists" aria-label="Unassigned lists" onchange="AssignList();" tabindex="16" style="max-width:200px; width:100%;" class="form-select form-select-sm">
+<input type="search" id="filterlists" onblur="filterLists()" class="form-control form-control-sm rounded mb-1" style="max-width:200px; width:100%;" tabindex="16" aria-label="Filter Lists" />
+<select asp-for="SelectedListId" asp-items="Model.UnassignedLists" aria-label="Unassigned lists" onchange="AssignList();" tabindex="17" style="max-width:200px; width:100%;" class="form-select form-select-sm">
     <option value=0>---</option>
 </select>
