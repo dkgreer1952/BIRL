@@ -1,5 +1,4 @@
 ﻿@model BaseBooksPageModel
-<input type="search" id="filtergenres" onblur ="filterGenres()" class="form-control form-control-sm rounded mb-1" style="max-width:200px; width:100%;" tabindex="18" aria-label="Filter Genres" />
-<select tabindex="19" asp-for="SelectedGenreId" asp-items="Model.UnassignedGenres" aria-label="Unassigned genres" onchange="AssignGenre();" style="max-width:200px; width:100%;" class="form-select form-select-sm">
+<select tabindex="19" asp-for="SelectedGenreId" asp-items="Model.UnassignedGenres" aria-label="Unassigned genres" onfocus="filterGenres()" onchange="AssignGenre();" style="max-width:200px; width:100%;" class="form-select form-select-sm">
     <option value=0>---</option>
 </select>

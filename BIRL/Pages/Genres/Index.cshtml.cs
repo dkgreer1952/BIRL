@@ -120,7 +120,7 @@ public class IndexModel : BasePageModel
                                                      OwnerId = g.Ownerid,
                                                      NumBooks = g.Booksgenrelinks.Count
                                                  };
-        qryGenre.AsNoTracking().FirstOrDefault();
+        genre = qryGenre.AsNoTracking().FirstOrDefault();
 
         return Partial("_GenreRowPartial", genre);
     }

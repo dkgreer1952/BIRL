@@ -26,6 +26,22 @@
 
         })
 
+        $('#filterlists').keydown(function (e) {
+            if (e.key === 'Enter') {
+                $('#SelectedListId').focus()
+                return false
+            }
+
+        })
+
+        $('#filtergenres').keydown(function (e) {
+            if (e.key === 'Enter') {
+                $('#SelectedGenreId').focus()
+                return false
+            }
+
+        })
+
         ShowAssignedAuthors()
         ShowAssignedLists()
         ShowListsList()
