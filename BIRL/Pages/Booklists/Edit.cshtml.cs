@@ -78,7 +78,7 @@ public class EditModel : BooklistBasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Booklist, Action = DataActions.Updated, Id = booklist.Listid, Owner = booklist.Ownerid });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Booklist, Action = DataActions.Updated, Id = booklist.Listid, Owner = booklist.Ownerid, Message = booklist.Listname });
 
     }
 }

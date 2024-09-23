@@ -67,7 +67,7 @@ public class AddModel : BooklistBasePageModel
             booklist.Listid = theList.Listid;
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Booklist, Action = DataActions.Added, Id = booklist.Listid, Owner = booklist.Ownerid });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Booklist, Action = DataActions.Added, Id = booklist.Listid, Owner = booklist.Ownerid, Message = booklist.Listname });
     }
 
 }

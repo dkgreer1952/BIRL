@@ -53,7 +53,7 @@ public class AddModel : BasePageModel
             genre.Genreid = theGenre.Genreid;
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Genre, Action = DataActions.Added, Id = genre.Genreid, Owner = genre.Ownerid });
+        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Genre, Action = DataActions.Added, Id = genre.Genreid, Owner = genre.Ownerid, Message = genre.Genrename });
     }
 
 }
