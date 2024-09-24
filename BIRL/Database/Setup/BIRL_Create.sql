@@ -1,7 +1,7 @@
-﻿prompt PL/SQL Developer Export User Objects for user BIRL@DEV
-prompt Created by keith on Sunday, June 30, 2024
+﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
+prompt Created by keith on Tuesday, September 24, 2024
 set define off
-spool BIRL_Create_QA.log
+spool BIRL_Create.log
 
 prompt
 prompt Creating table ACTIVITY_LOG
@@ -67,7 +67,7 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-create unique index UK_AUTHOR on AUTHORS (AUTHORNAME, OWNERID)
+create unique index UK_AUTHOR on AUTHORS (UPPER(AUTHORNAME), OWNERID)
   tablespace INDX
   pctfree 10
   initrans 2
@@ -88,13 +88,11 @@ alter table AUTHORS
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 256K
     next 1M
     minextents 1
     maxextents unlimited
   );
-alter table AUTHORS
-  add constraint UK_AUTHORNAME unique (AUTHORNAME, OWNERID);
 
 prompt
 prompt Creating table BOOKS
@@ -154,7 +152,7 @@ alter table BOOKS
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 448K
     next 1M
     minextents 1
     maxextents unlimited
@@ -191,7 +189,7 @@ alter table BOOKSAUTHORSLINK
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 512K
     next 1M
     minextents 1
     maxextents unlimited
@@ -226,9 +224,7 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-alter table GENRES
-  add constraint PK_GENRE primary key (GENREID, OWNERID)
-  using index 
+create unique index UK_GENRE on GENRES (UPPER(GENRENAME), OWNERID)
   tablespace INDX
   pctfree 10
   initrans 2
@@ -241,7 +237,7 @@ alter table GENRES
     maxextents unlimited
   );
 alter table GENRES
-  add constraint UK_GENRE unique (GENRENAME, OWNERID)
+  add constraint PK_GENRE primary key (GENREID, OWNERID)
   using index 
   tablespace INDX
   pctfree 10
@@ -286,7 +282,7 @@ alter table BOOKSGENRELINK
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 640K
     next 1M
     minextents 1
     maxextents unlimited
@@ -324,9 +320,7 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
-alter table LISTS
-  add constraint PK_LISTID primary key (LISTID, OWNERID)
-  using index 
+create unique index UK_LISTNAME on LISTS (UPPER(LISTNAME), OWNERID)
   tablespace INDX
   pctfree 10
   initrans 2
@@ -339,7 +333,7 @@ alter table LISTS
     maxextents unlimited
   );
 alter table LISTS
-  add constraint UK_LISTNAME unique (LISTNAME, OWNERID)
+  add constraint PK_LISTID primary key (LISTID, OWNERID)
   using index 
   tablespace INDX
   pctfree 10
@@ -386,7 +380,7 @@ alter table BOOKSLISTSLINK
   maxtrans 255
   storage
   (
-    initial 64K
+    initial 960K
     next 1M
     minextents 1
     maxextents unlimited
