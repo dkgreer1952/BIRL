@@ -4,7 +4,7 @@ namespace BIRL.Pages.Genres;
 
 public class EditModel : BasePageModel
 {
-    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
         : base(context, configuration, authorizationService, options) { }
 
     [BindProperty(SupportsGet = true)]
@@ -51,15 +51,8 @@ public class EditModel : BasePageModel
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            if (!_context.Genres.Any(g => g.Genreid.Equals(genre.Genreid) && g.Ownerid.Equals(genre.Ownerid)))
-            {
-                ReportError($"Genre with id: {genre.Genreid} was deleted by another process.", ex.Message);
-                return Page();
-            }
-            else
-            {
-                throw;
-            }
+            ReportError($"Genre with id: {genre.Genreid} was deleted by another process.", ex.Message);
+            return Page();
         }
         catch (DbUpdateException ex)
         {
