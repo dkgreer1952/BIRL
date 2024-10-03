@@ -1,4 +1,5 @@
 using BIRL_Lib;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Oracle.ManagedDataAccess.Client;
 using System.Net;
 using System.Text.Json;
@@ -31,7 +32,7 @@ public class EditModel : BaseBooksPageModel
 
         AssignedLists = await qryAssignedLists.ToListAsync();
 
-        jsonAssignedLists = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedLists));
+        jsonAssignedLists = JsonSerializer.Serialize(AssignedLists);
 
         var qryAssignedGenres = from g in _context.Booksgenrelinks
                                   .Include(g => g.Genre).AsNoTracking()
