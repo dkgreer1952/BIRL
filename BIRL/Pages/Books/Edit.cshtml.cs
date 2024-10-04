@@ -22,7 +22,7 @@ public class EditModel : BaseBooksPageModel
 
         AssignedAuthors = await qryAssignedAuthors.ToListAsync();
 
-        jsonAssignedAuthors = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedAuthors));
+        jsonAssignedAuthors = JsonSerializer.Serialize(AssignedAuthors);
 
         var qryAssignedLists = from l in _context.Bookslistslinks
                                .Include(l => l.List).AsNoTracking()
@@ -42,7 +42,7 @@ public class EditModel : BaseBooksPageModel
 
         AssignedGenres = await qryAssignedGenres.ToListAsync();
 
-        jsonAssignedGenres = Uri.EscapeDataString(JsonSerializer.Serialize(AssignedGenres));
+        jsonAssignedGenres = JsonSerializer.Serialize(AssignedGenres);
 
     }
 
