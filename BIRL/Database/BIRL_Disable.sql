@@ -28,13 +28,10 @@ alter table bookslistslink disable constraint pk_listslink;
 alter table books disable constraint pk_bookid;
 --
 alter table authors disable constraint pk_authorid;
-alter table authors disable constraint uk_authorname;
 --
 alter table genres disable constraint pk_genre;
-alter table genres disable constraint uk_genre;
 --
 alter table lists disable constraint pk_listid;
-alter table lists disable constraint uk_listname;
 --
 alter table filters disable constraint pk_filters;
 alter table filters disable constraint fk_filters_groups; 
