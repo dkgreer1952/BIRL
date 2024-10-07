@@ -252,7 +252,6 @@
                     StringBuilder AuthorId = new();
                     StringBuilder GenreId = new();
 
-                    const string DateFormat = "MM/dd/yyyy";
                     string rankclass = Model.Listid == 0 ? "rank" : string.Empty;
 
                     foreach (var book in Model.books)
@@ -335,10 +334,10 @@
                                 @book.Nook
                             </td>
                             <td class="hide-sm">
-                                @book.Acquired?.ToString(DateFormat)
+                                @book.Acquired?.ToString(StringOps.DateFormat)
                             </td>
                             <td class="hide-md">
-                                @book.Read?.ToString(DateFormat)
+                                @book.Read?.ToString(StringOps.DateFormat)
                             </td>
                             <td class="@rankclass">
                                 @if (book.List is not null && book.List.Rank != 0)

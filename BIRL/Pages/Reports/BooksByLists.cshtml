@@ -209,8 +209,6 @@
                 {"OwnerId", ""}
                 };
 
-                const string DateFormat = "MM/dd/yyyy";
-
                 foreach (var item in Model.Items)
                 {
                     dBook["BookID"] = item.Bookid.ToString();
@@ -234,8 +232,8 @@
                         </td>
                         <td class="hide-sm">@item.Firstpublished</td>
                         <td>@item.Numlists</td>
-                        <td class="hide-md">@item.Acquired?.ToString(DateFormat)</td>
-                        <td class="hide-md">@item.Read?.ToString(DateFormat)</td>
+                        <td class="hide-md">@item.Acquired?.ToString(StringOps.DateFormat)</td>
+                        <td class="hide-md">@item.Read?.ToString(StringOps.DateFormat)</td>
                     </tr>
                 }
             }

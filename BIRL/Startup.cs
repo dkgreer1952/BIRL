@@ -1,6 +1,5 @@
 global using BIRL.Models;
 global using Microsoft.EntityFrameworkCore;
-using BIRL_Lib;
 
 // Site security references to investigate
 // https://stackoverflow.com/questions/48113243/asp-net-core-authorize-ad-groups-through-web-config

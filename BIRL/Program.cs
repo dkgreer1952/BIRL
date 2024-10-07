@@ -1,4 +1,6 @@
 global using System;
+global using BIRL_Lib;
+
 global using BIRL.Authorization;
 
 namespace BIRL;
