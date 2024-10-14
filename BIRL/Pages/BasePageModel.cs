@@ -14,9 +14,6 @@ public static class DataItems
     public const string Genre = "Genre";
     public const string Configuration = "Configuration";
     public const string FilterGroup = "FilterGroup";
-    public const string BookAuthorLink = "BookAuthorLink";
-    public const string BooklistLink = "BooklistLink";
-    public const string BookGenreLink = "BookGenreLink";
 }
 
 public static class DataActions
@@ -24,7 +21,6 @@ public static class DataActions
     public const string Added = "Added";
     public const string Updated = "Updated";
     public const string Deleted = "Deleted";
-    public const string Canceled = "Canceled";
 }
 
 public class BasePageModel : PageModel

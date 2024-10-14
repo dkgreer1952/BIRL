@@ -1,5 +1,6 @@
 using BIRL.Pages.Reports;
 using System.Data;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Authors;
@@ -23,7 +24,7 @@ public class AuthorItem
 }
 public partial class AuthorsModel : BasePageModel
 {
-    public AuthorsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+    public AuthorsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
         : base(context, configuration, authorizationService, options) { }
     static public class SearchCol
     {
@@ -257,20 +258,42 @@ public partial class AuthorsModel : BasePageModel
     {
         IQueryable<AuthorItem> qryAuthor = from a in _context.Authors
                                            .Where(a => a.Ownerid == owner && a.Authorid == id)
-                                            select new AuthorItem
-                                            {
-                                                AuthorId = a.Authorid,
-                                                AuthorName = a.Authorname,
-                                                Born = a.Born,
-                                                Died = a.Died,
-                                                Description = a.Description,
-                                                Ownerid = a.Ownerid,
-                                                NumBooks = a.Booksauthorslinks.Count
-                                            };
+                                           select new AuthorItem
+                                           {
+                                               AuthorId = a.Authorid,
+                                               AuthorName = a.Authorname,
+                                               Born = a.Born,
+                                               Died = a.Died,
+                                               Description = a.Description,
+                                               Ownerid = a.Ownerid,
+                                               NumBooks = a.Booksauthorslinks.Count
+                                           };
 
         author = qryAuthor.AsNoTracking().FirstOrDefault();
 
         return Partial("_AuthorRowPartial", author);
+    }
+
+    private class JsonAuthorBooks
+    {
+        public int AuthorId { get; set; }
+        public string Ownerid { get; set; }
+        public int NumBooks { get; set; }
+    }
+    public IActionResult OnPostUpdateBooks()
+    {
+        JsonAuthorBooks[] jsonAuthorsBooks = [.. _context.Authors.AsNoTracking()
+            .Where(a => a.Ownerid == DataOwner)
+            .OrderBy(a => a.Authorid)
+            .Select(a => new JsonAuthorBooks
+            {
+                AuthorId = a.Authorid,
+                Ownerid = a.Ownerid,
+                NumBooks = a.Booksauthorslinks.Count
+            }
+            )];
+
+        return new JsonResult(JsonSerializer.Serialize(jsonAuthorsBooks));
     }
     public async Task<IActionResult> OnPostAsync()
     {
