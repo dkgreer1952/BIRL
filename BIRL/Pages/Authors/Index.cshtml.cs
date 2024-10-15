@@ -274,27 +274,30 @@ public partial class AuthorsModel : BasePageModel
         return Partial("_AuthorRowPartial", author);
     }
 
-    private class JsonAuthorBooks
+    public class JsonAuthorBooks
     {
         public int AuthorId { get; set; }
         public string Ownerid { get; set; }
         public int NumBooks { get; set; }
     }
-    public IActionResult OnPostUpdateBooks()
+    public IActionResult OnPostUpdateBooks([FromBody] JsonAuthorBooks theData)
     {
-        JsonAuthorBooks[] jsonAuthorsBooks = [.. _context.Authors.AsNoTracking()
-            .Where(a => a.Ownerid == DataOwner)
-            .OrderBy(a => a.Authorid)
-            .Select(a => new JsonAuthorBooks
+        JsonAuthorBooks jsonAuthorsBooks = null;
+
+        if (theData is not null)
+        {
+            jsonAuthorsBooks = new()
             {
-                AuthorId = a.Authorid,
-                Ownerid = a.Ownerid,
-                NumBooks = a.Booksauthorslinks.Count
-            }
-            )];
+                AuthorId = theData.AuthorId,
+                Ownerid = DataOwner,
+                NumBooks = _context.Booksauthorslinks.Where(a => a.Ownerid == DataOwner && a.Authorid == theData.AuthorId).Count()
+            };
+
+        }
 
         return new JsonResult(JsonSerializer.Serialize(jsonAuthorsBooks));
     }
+
     public async Task<IActionResult> OnPostAsync()
     {
         FetchAll = true;
