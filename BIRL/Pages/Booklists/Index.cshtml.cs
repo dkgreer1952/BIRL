@@ -125,25 +125,26 @@ public class IndexModel : BasePageModel
         return Partial("_BooklistRowPartial", booklist);
     }
 
-    private class JsonListBooks
+    public class JsonListBooks
     {
         public int ListId { get; set; }
         public string Ownerid { get; set; }
         public int NumBooks { get; set; }
     }
 
-    public IActionResult OnPostUpdateBooks()
+    public IActionResult OnPostUpdateBooks([FromBody] JsonListBooks theData)
     {
-        JsonListBooks[] jsonListsBooks = [.. _context.Lists.AsNoTracking()
-            .Where(l => l.Ownerid == DataOwner)
-            .OrderBy(l => l.Listid)
-            .Select(l => new JsonListBooks
+        JsonListBooks jsonListsBooks = null;
+
+        if(theData is not null)
+        {
+            jsonListsBooks = new()
             {
-               ListId = l.Listid,
-                Ownerid = l.Ownerid,
-                NumBooks = l.Bookslistslinks.Count
-            }
-            )];
+                ListId = theData.ListId,
+                Ownerid = DataOwner,
+                NumBooks = _context.Bookslistslinks.Where(l => l.Ownerid == DataOwner && l.Listid == theData.ListId).Count()
+            };
+        }
 
         return new JsonResult(JsonSerializer.Serialize(jsonListsBooks));
     }

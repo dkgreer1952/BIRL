@@ -143,20 +143,20 @@
                             ListId.Clear();
                             ListId.Append($"ListID{booklist.Listid.ToString()}");
 
-                            <tr id="@ListId.ToString()">
-                                <td>
-                                    <a asp-page="./Edit" asp-all-route-data="dBooklist" target=@ListId.ToString() title="Edit">@booklist.Listid</a>
-                                </td>
-                                <td>@booklist.Listname</td>
-                                <td>
-                                    <a href="@booklist.Listurl" rel="noreferrer nofollow noopener external" target="_blank">@booklist.Description</a>
-                                </td>
-                                <td class="hide-sm">@booklist.Status</td>
-                                <td>
-                                    <a asp-page="/Books/Index" asp-all-route-data="dBook" title="View these books" target="_blank">@booklist.NumBooks</a>
-                                </td>
-                                <td><a asp-page="./Delete" asp-all-route-data="dBooklist" target="_blank" title="Delete booklist"><svg class="icon"><use href="#trash"></use></svg></a></td>
-                            </tr>
+                                        <tr id="@ListId.ToString()">
+                                            <td>
+                                                <a asp-page="./Edit" asp-all-route-data="dBooklist" target=@ListId.ToString() title="Edit">@booklist.Listid</a>
+                                            </td>
+                                            <td>@booklist.Listname</td>
+                                            <td>
+                                                <a href="@booklist.Listurl" rel="noreferrer nofollow noopener external" target="_blank">@booklist.Description</a>
+                                            </td>
+                                            <td class="hide-sm">@booklist.Status</td>
+                                            <td>
+                                                <a asp-page="/Books/Index" asp-all-route-data="dBook" title="View these books" target="_blank">@booklist.NumBooks</a>
+                                            </td>
+                                            <td><a asp-page="./Delete" asp-all-route-data="dBooklist" target="_blank" title="Delete booklist"><svg class="icon"><use href="#trash"></use></svg></a></td>
+                                        </tr>
                         }
                     }
                 }
@@ -174,26 +174,35 @@
                 case '@DataItems.DataOwner': location.reload(); break;
                 case '@DataItems.Book':
 
-                    $.ajax({
-                        url: `?handler=UpdateBooks`,
-                        type: 'POST',
-                        contentType: 'application/json; charset=utf-8',
-                        headers: {
-                            RequestVerificationToken:
-                                $('input:hidden[name="__RequestVerificationToken"]').val()
-                        },
-                    })
-                        .done(function (data) {
-                            let listBooks = JSON.parse(data)
+                    if (data.action == '@DataActions.Added' || data.action == '@DataActions.Updated') {
+                        let theRows = $(`[data-updatebooks]`)
+                        $.each(theRows, function (i, item) {
+                            let listId = item.getAttribute('data-updatebooks')
+                            let theData = { "ListId": listId, "Ownerid": "", "NumBooks": 0 }
 
-                            $.each(listBooks, function (i, item) {
-                                let booksElem = $(`#ListID${item.ListId} td:nth-child(5)>a`)
-                                booksElem.text(item.NumBooks)
+                            $.ajax({
+                                url: `?handler=UpdateBooks`,
+                                type: 'POST',
+                                contentType: 'application/json; charset=utf-8',
+                                headers: {
+                                    RequestVerificationToken:
+                                        $('input:hidden[name="__RequestVerificationToken"]').val()
+                                },
+                                data: JSON.stringify(theData)
                             })
+                                .done(function (data) {
+                                    let result = JSON.parse(data)
+                                    item.cells[4].firstElementChild.innerHTML = result.NumBooks
+                                    item.removeAttribute("data-updatebooks")
+                                })
+                                .fail(function (jqXHR, textStatus, errorThrown) {
+                                    console.log("Error calling: UpdateBooks");
+                                });
                         })
-                        .fail(function (jqXHR, textStatus, errorThrown) {
-                            console.log("Error calling: UpdateBooks");
-                        });
+                    }
+                    else if (data.action == '@DataActions.Deleted') {
+                        location.reload()
+                    }
 
                     break;
                 case '@DataItems.Booklist':
@@ -206,6 +215,10 @@
                     else if (data.action == '@DataActions.Updated') {
                         UpdateBooklist(data.id, data.owner);
                     }
+                    break;
+                case '@DataItems.BooksListsLink':
+                    let booksElem = $(`#ListID${data.id}`)
+                    booksElem.attr('data-updatebooks', data.id)
                     break;
                 default:
             };
