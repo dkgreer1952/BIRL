@@ -234,7 +234,18 @@
 
                     <tr>
                         <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target=@EditTarget.ToString() title="Edit">@book.BookId</a></td>
-                        <td>@book.Title</td>
+                        <td>
+                                @{
+                                    string lastName = string.Empty;
+                                    if (book.Authors is not null && book.Authors.Count() > 0)
+                                    {
+                                        int comma = book.Authors[0].Authorname.IndexOf(',');
+                                        lastName = comma != -1 ? book.Authors[0].Authorname.Substring(0, comma) : book.Authors[0].Authorname;
+                                    }
+
+                                    <span class="link-span" onclick="GoodReads(`@book.Title`, `@lastName`);" title="Look up on Goodreads">@book.Title</span>
+                                }
+                        </td>
                         <td class="hide-sm">
                             @foreach (var author in book.Authors)
                             {
@@ -278,6 +289,7 @@
 </div>
 
 @section Scripts {
+    <partial name="_LookUpsPartial" />
     <script>
 
         let bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
