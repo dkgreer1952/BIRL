@@ -5,7 +5,7 @@ namespace BIRL.Pages;
 [AllowAnonymous]
 public class IndexModel : BasePageModel
 {
-    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
         : base(context, configuration, authorizationService, options) { }
 
     public int NumBooks;
@@ -52,12 +52,7 @@ public class IndexModel : BasePageModel
                 }
                 ReadPercentage = $"{percent:F1}%";
 
-                if (books
-                    .OrderByDescending(b => b.Moddate)
-                    .FirstOrDefault() is Book book)
-                {
-                    dtRecentActivity = book.Moddate;
-                }
+                dtRecentActivity = books.Max(b => (DateTime?)b.Moddate);
             }
             else
             {
