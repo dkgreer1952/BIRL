@@ -723,10 +723,11 @@ public partial class BaseBooksPageModel : BasePageModel
         {
             ModelState.AddModelError("Book.Isbn", "No record selected");
         }
-
-        //These two lines are required to get the html textarea fields to update properly.
-        //Comments is also a textarea, but is never updated by server-side code.
-
+        /*
+                These two lines are required to get the html textarea fields to update properly.
+                Comments is also a textarea, but is never updated by server-side code.
+                See: https://github.com/dotnet/aspnetcore/issues/3193
+        */
         ModelState["Book.Title"].AttemptedValue = Book.Title;
         ModelState["Book.Description"].AttemptedValue = Book.Description;
 
