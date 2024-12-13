@@ -118,6 +118,9 @@
         }
     }
 
+    button.btn-wiki {
+        fill: var(--bs-emphasis-color);
+    }
 
     textarea::-webkit-resizer {
         background-color: var(--bs-dark);
@@ -192,7 +195,7 @@ input[type=number].nospinner {
     text-overflow: unset; /* Prevent floating labels from truncating and displaying ellipses */
 }
 
-$floating-label-color:  rgba(var(--bs-body-color-rgb), 0.85); /* Override Bootstrap to make floating labels just a shade darker */
+$floating-label-color: rgba(var(--bs-body-color-rgb), 0.85); /* Override Bootstrap to make floating labels just a shade darker */
 
 .form-floating > .form-select ~ label {
     color: $floating-label-color;
@@ -202,7 +205,7 @@ $floating-label-color:  rgba(var(--bs-body-color-rgb), 0.85); /* Override Bootst
     &:focus ~ label,
     &:not(:placeholder-shown) ~ label,
     &-plaintext ~ label {
-        color: $floating-label-color; 
+        color: $floating-label-color;
     }
 }
 

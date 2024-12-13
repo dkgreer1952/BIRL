@@ -12,7 +12,7 @@ public enum RefDataType
 
 public class BooksWithoutModel : BasePageModel
 {
-    public BooksWithoutModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
+    public BooksWithoutModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
         : base(context, configuration, authorizationService, options) { }
 
     [BindProperty(SupportsGet = true)]
@@ -33,7 +33,7 @@ public class BooksWithoutModel : BasePageModel
             RefDataType.Authors => qry.Where(a => a.Booksauthorslinks.Count == 0),
             RefDataType.Genres => qry.Where(g => g.Booksgenrelinks.Count == 0),
             RefDataType.Lists => qry.Where(l => l.Bookslistslinks.Count == 0),
-            RefDataType.Description => qry.Where(d => d.Description == null),
+            RefDataType.Description => qry.Where(d => string.IsNullOrEmpty(d.Description)),
             _ => throw new ArgumentException("Invalid type", nameof(refDataType))
         };
 
