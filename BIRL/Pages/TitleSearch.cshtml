@@ -141,7 +141,8 @@
         <div style="overflow: hidden;">
             <table id="tblBooks" class="table table-sm table-striped table-borderless the-table fixed_headers">
                 @{
-                    var d1 = new Dictionary<string, string> {
+                    Dictionary<string, string> d1 = new()
+                    {
                 {"sortOrder", ""},
                 {"Title", Model.Title},
                 {"Author", Model.Author},
@@ -180,26 +181,22 @@
                             <tr>
                                 <td>@Model.Items[i].Title<input type="hidden" asp-for="Items[i].Title" value="@Model.Items[i].Title" /></td>
                                 <td>
-                                    @{
-                                        for (int j = 0; j < Model.Items[i].ISBN?.Count(); j++)
-                                        {
-                                            <div>
-                                                @Model.Items[i].ISBN[j].type:<span class="link-span" onclick="copyToClipboard(`@Model.Items[i].ISBN[j].isbn`)" title="Copy to Clipboard">@Model.Items[i].ISBN[j].isbn</span>
-                                            </div>
-                                            <input type="hidden" asp-for="Items[i].ISBN[j].type" value="@Model.Items[i].ISBN[j].type" />
-                                            <input type="hidden" asp-for="Items[i].ISBN[j].isbn" value="@Model.Items[i].ISBN[j].isbn" />
-                                        }
+                                    @for (int j = 0; j < Model.Items[i].ISBN?.Count(); j++)
+                                    {
+                                        <div>
+                                            @Model.Items[i].ISBN[j].type:<span class="link-span" onclick="copyToClipboard(`@Model.Items[i].ISBN[j].isbn`)" title="Copy to Clipboard">@Model.Items[i].ISBN[j].isbn</span>
+                                        </div>
+                                        <input type="hidden" asp-for="Items[i].ISBN[j].type" value="@Model.Items[i].ISBN[j].type" />
+                                        <input type="hidden" asp-for="Items[i].ISBN[j].isbn" value="@Model.Items[i].ISBN[j].isbn" />
                                     }
                                 </td>
                                 <td>
-                                    @{
-                                        for (int j = 0; j < Model.Items[i].Authors?.Count(); j++)
-                                        {
-                                            <div>
-                                                @Model.Items[i].Authors[j]
-                                                <input type="hidden" asp-for="Items[i].Authors[j]" value="@Model.Items[i].Authors[j]" />
-                                            </div>
-                                        }
+                                    @for (int j = 0; j < Model.Items[i].Authors?.Count(); j++)
+                                    {
+                                        <div>
+                                            @Model.Items[i].Authors[j]
+                                            <input type="hidden" asp-for="Items[i].Authors[j]" value="@Model.Items[i].Authors[j]" />
+                                        </div>
                                     }
                                 </td>
                                 <td>@Model.Items[i].Description<input type="hidden" asp-for="Items[i].Description" value="@Model.Items[i].Description" /></td>
