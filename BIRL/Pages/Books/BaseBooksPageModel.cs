@@ -564,10 +564,10 @@ public partial class BaseBooksPageModel : BasePageModel
 
         BookInfo volume = null;
 
-        if (Volumes is not null && SelectedVolume is not null && SelectedVolume < Volumes.Length)
+        if (Volumes is not null && SelectedVolume.HasValue && SelectedVolume.Value < Volumes.Length)
         {
 
-            volume = Volumes[(int)SelectedVolume];
+            volume = Volumes[SelectedVolume.Value];
 
             if (string.IsNullOrEmpty(Book.Title.Trim()) || Book.Title.Equals("Searching for Title"))
             {
