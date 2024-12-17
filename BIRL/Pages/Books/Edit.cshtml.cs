@@ -74,9 +74,9 @@ public class EditModel : BaseBooksPageModel
         return Page();
     }
 
-    private bool BookExists(int BookID, string ownerId)
+    private async Task<bool> BookExistsAsync(int BookID, string ownerId)
     {
-        return _context.Books.Any(b => b.Bookid.Equals(BookID) && b.Ownerid.Equals(ownerId));
+        return await _context.Books.AnyAsync(b => b.Bookid.Equals(BookID) && b.Ownerid.Equals(ownerId));
     }
 
 
@@ -243,7 +243,7 @@ public class EditModel : BaseBooksPageModel
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            if (!BookExists(Book.Bookid, Book.Ownerid))
+            if (!await BookExistsAsync(Book.Bookid, Book.Ownerid))
             {
                 ReportError($"BookID: {Book.Bookid} was deleted by another process.", ex.Message);
                 return Page();
