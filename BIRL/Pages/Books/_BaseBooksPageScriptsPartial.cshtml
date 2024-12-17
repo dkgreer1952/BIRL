@@ -74,6 +74,11 @@
         }
     }
 
+    function EnableAssignVolume()
+    {
+        $('#assignVolume').prop('disabled', false)
+    }
+
     function AssignAuthor() {
         let theId = $('#SelectedAuthorId').val();
         let jsonAuthors = $('#jsonAssignedAuthors').val();
