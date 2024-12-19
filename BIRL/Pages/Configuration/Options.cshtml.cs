@@ -12,7 +12,7 @@ public class OptionBookFilter
 
 public interface IOptionsValues
 {
-    void Initialize(BIRLContext context, string Owner);
+    void Initialize(string Owner);
     int? MaxAuthors { get; set; }
     int? MaxBooks { get; set; }
     bool QueryPopup { get; set; }
@@ -25,15 +25,15 @@ public interface IOptionsValues
 }
 public class OptionsValues : IOptionsValues
 {
-    private BIRLContext _context;
+    private readonly BIRLContext _context;
     private string _owner;
-    public OptionsValues()
-    {
-    }
-
-    public void Initialize(BIRLContext context, string Owner)
+    public OptionsValues(BIRLContext context)
     {
         _context = context;
+    }
+
+    public void Initialize(string Owner)
+    {
         _owner = Owner;
     }
     public int? MaxAuthors
@@ -510,7 +510,7 @@ public class OptionsModel : BasePageModel
     {
         Response.Cookies.Delete(_cookieBanner);
 
-        _options.Initialize(_context, FormOwner);
+        _options.Initialize(FormOwner);
 
         try
         {
