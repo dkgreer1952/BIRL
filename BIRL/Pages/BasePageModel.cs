@@ -53,9 +53,6 @@ public class BasePageModel : PageModel
         _configuration = configuration;
         _settings = _configuration.GetSection("AppSettings").Get<AppSettings>();
         _authorizationService = authorizationService;
-
-        _cookie = "BIRL_DataOwner";
-
     }
 
     public async override Task OnPageHandlerExecutionAsync(PageHandlerExecutingContext context, PageHandlerExecutionDelegate next)
@@ -134,26 +131,22 @@ public class BasePageModel : PageModel
     }
     private void SetDataOwner()
     {
-        if (User.Identity.Name is null) //User logged out. Expire the cookie
+        if (User.Identity.Name is null) //User logged out.
         {
-            Response.Cookies.Delete(_cookie);
+            HttpContext.Session.Remove(DataItems.DataOwner);
             return;
         }
 
-        var cDataOwner = Request.Cookies[_cookie];
+        var sDataOwner = HttpContext.Session.GetString(DataItems.DataOwner);
 
-        cDataOwner ??= User.Identity.Name.ToUpper();
+        sDataOwner ??= User.Identity.Name.ToUpper();
 
-        DataOwner ??= cDataOwner;
+        DataOwner ??= sDataOwner;
 
-        if (cDataOwner != DataOwner)
+        if (sDataOwner != DataOwner)
         {
-            //Update the cookie
-            var cookieOptions = new CookieOptions
-            {
-                Expires = DateTime.Now.AddMinutes(_settings.DataOwnerExpiration)
-            };
-            Response.Cookies.Append(_cookie, DataOwner, cookieOptions);
+            //Update the session variable
+            HttpContext.Session.SetString(DataItems.DataOwner, DataOwner);
         }
 
         if (User.IsInRole(Constants.AdministratorsRole))
