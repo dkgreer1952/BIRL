@@ -3,8 +3,8 @@ using Oracle.ManagedDataAccess.Client;
 namespace BIRL.Pages.Authors;
 public class AddModel : BaseAuthorsPageModel
 {
-    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
-        : base(context, configuration, authorizationService, options) { }
+    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
+        : base(context, configuration, authorizationService) { }
     public void OnGet()
     {
         Author.Ownerid = ConfigOwner;
@@ -47,7 +47,7 @@ public class AddModel : BaseAuthorsPageModel
             return Page();
         }
 
-        if(_context.Authors.Where(a => a.Authorname == Author.Authorname && a.Ownerid == Author.Ownerid).FirstOrDefault() is Author author)
+        if (_context.Authors.Where(a => a.Authorname == Author.Authorname && a.Ownerid == Author.Ownerid).FirstOrDefault() is Author author)
         {
             Author.Authorid = author.Authorid; //Fetch the id assigned by the database insert
         }

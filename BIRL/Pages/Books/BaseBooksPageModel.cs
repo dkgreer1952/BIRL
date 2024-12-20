@@ -41,8 +41,9 @@ public partial class BaseBooksPageModel : BasePageModel
         IConfiguration configuration,
         IAuthorizationService authorizationService,
         IOptionsValues options)
-        : base(context, configuration, authorizationService, options)
+        : base(context, configuration, authorizationService)
     {
+        _options = options;
     }
 
     // The DateValidator implementation below is adequate for server-side validation at post
@@ -73,6 +74,8 @@ public partial class BaseBooksPageModel : BasePageModel
     }
 
     #region Properties
+
+    protected IOptionsValues _options;
 
     [BindProperty]
     public string msgInfo { get; set; }

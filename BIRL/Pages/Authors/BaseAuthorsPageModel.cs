@@ -5,8 +5,8 @@ namespace BIRL.Pages.Authors;
 
 public partial class BaseAuthorsPageModel : BasePageModel
 {
-    public BaseAuthorsPageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
-        : base(context, configuration, authorizationService, options) { }
+    public BaseAuthorsPageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
+        : base(context, configuration, authorizationService) { }
 
     [BindProperty(SupportsGet = true)]
     public Author Author { get; set; }
@@ -72,7 +72,7 @@ public partial class BaseAuthorsPageModel : BasePageModel
 
     public PartialViewResult OnGetNumBooksPartial()
     {
-        NumBooks =  _context.Booksauthorslinks.AsNoTracking().Where(l => l.Ownerid == Author.Ownerid && l.Authorid == Author.Authorid).Count();
+        NumBooks = _context.Booksauthorslinks.AsNoTracking().Where(l => l.Ownerid == Author.Ownerid && l.Authorid == Author.Authorid).Count();
 
         return Partial("_NumBooksPartial", this);
     }

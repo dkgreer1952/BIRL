@@ -12,8 +12,8 @@ public class GenreItem
 }
 public class IndexModel : BasePageModel
 {
-    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
-        : base(context, configuration, authorizationService, options) { }
+    public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
+        : base(context, configuration, authorizationService) { }
 
     public int NumGenres;
 

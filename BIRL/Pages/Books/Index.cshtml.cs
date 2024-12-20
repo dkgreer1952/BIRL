@@ -427,11 +427,14 @@ public partial class BooksModel : BasePageModel
 
     public ColumnCounts columnCounts { get; set; } = new();
 
+    private readonly IOptionsValues _options;
+
     #endregion
     public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
-        : base(context, configuration, authorizationService, options)
+        : base(context, configuration, authorizationService)
     {
         Query.cmdParams = [];
+        _options = options;
     }
 
 
@@ -985,12 +988,16 @@ public partial class BooksModel : BasePageModel
     }
     public IActionResult OnPostFilter(int GroupId, int FilterId)
     {
+        _options.Initialize(ConfigOwner);
+
         _options.BookFilter = new() { GroupId = GroupId, FilterId = FilterId };
 
         return LocalRedirect("~/Books/Index"); //Employ PRG pattern to avoid form resubmit on refresh
     }
     public async Task<IActionResult> OnGetAsync()
     {
+        _options.Initialize(DataOwner);
+
         if (OwnerId.Equals("*"))
         {
             OwnerId = DataOwner.Equals("All") ? ConfigOwner : DataOwner;

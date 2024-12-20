@@ -2,8 +2,8 @@ namespace BIRL.Pages.Genres;
 
 public class DeleteModel : BasePageModel
 {
-    public DeleteModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options) 
-        : base(context, configuration, authorizationService, options) { }
+    public DeleteModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
+        : base(context, configuration, authorizationService) { }
 
     [BindProperty(SupportsGet = true)]
     public Genre genre { get; set; }
@@ -40,7 +40,7 @@ public class DeleteModel : BasePageModel
             _context.Genres.Remove(genre);
             await _context.SaveChangesAsync();
         }
-        catch(DbUpdateConcurrencyException exConcurrency)
+        catch (DbUpdateConcurrencyException exConcurrency)
         {
             ReportError($"Genre with Id: {genre.Genreid} already deleted", exConcurrency.Message);
             return Page();
