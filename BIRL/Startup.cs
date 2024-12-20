@@ -94,7 +94,6 @@ public class Startup(IConfiguration configuration)
 
         app.UseHttpsRedirection();
         app.UseStaticFiles();
-        app.UseSession();
         app.UseStatusCodePagesWithReExecute("/errors/{0}");
         app.UseRouting();
 
