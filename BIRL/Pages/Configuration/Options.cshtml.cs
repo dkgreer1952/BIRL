@@ -530,8 +530,6 @@ public class OptionsModel : BasePageModel
             _options.MaxBooks = MaxBooksFetch;
             _options.Banner = Banner;
             _options.ShowColumnCounts = ShowColumnCounts;
-
-            HttpContext.Session.SetString(OptionsConfig.BannerKey, string.IsNullOrEmpty(Banner) ? OptionsConfig.NoBanner : Banner);
         }
         catch (DbUpdateException ex)
         {

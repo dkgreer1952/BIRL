@@ -33,9 +33,6 @@ public class BasePageModel : PageModel
     protected readonly AppSettings _settings;
     protected readonly IAuthorizationService _authorizationService;
 
-    private readonly string _cookie;
-    public string msgBanner { get; set; }
-
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Data Owner:")]
     public string DataOwner { get; set; }
@@ -63,8 +60,7 @@ public class BasePageModel : PageModel
         {
             if (theMethod.StartsWith("OnGet") || theMethod.StartsWith("OnPost"))
             {
-                SetDataOwner();
-                GetBanner();
+                InitPage();
             }
         }
 
@@ -102,35 +98,9 @@ public class BasePageModel : PageModel
         {
         }
     }
-
-    private void GetBanner()
+    private void InitPage()
     {
-        string banner = HttpContext.Session.GetString(OptionsConfig.BannerKey);
-
-        if (string.IsNullOrEmpty(banner)) //Initial startup
-        {
-            //See if there's a banner set in the options
-            var options = HttpContext.RequestServices.GetRequiredService<IOptionsValues>();
-            banner = options.Banner;
-            if (!string.IsNullOrEmpty(banner))
-            {
-                HttpContext.Session.SetString(OptionsConfig.BannerKey, banner);
-                msgBanner = banner;
-            }
-            else
-            {
-                HttpContext.Session.SetString(OptionsConfig.BannerKey, OptionsConfig.NoBanner);
-                msgBanner = null;
-            }
-        }
-        else
-        {
-            msgBanner = banner != OptionsConfig.NoBanner ? banner : null;
-        }
-
-    }
-    private void SetDataOwner()
-    {
+        //DataOwner processing
         if (User.Identity.Name is null) //User logged out.
         {
             HttpContext.Session.Remove(DataItems.DataOwner);
@@ -159,6 +129,13 @@ public class BasePageModel : PageModel
             //otherwise, the ConfigOwner is always the logged-in user
             ConfigOwner = User.Identity.Name.ToUpper();
         }
+    }
+
+    public IActionResult OnPostBanner([FromServices] IOptionsValues options)
+    {
+        string banner = options.Banner;
+        banner ??= "None";
+        return new JsonResult(banner);
     }
 
     protected void SetDirty()
