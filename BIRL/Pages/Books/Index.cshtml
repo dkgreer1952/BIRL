@@ -523,17 +523,20 @@
 
         function UpdateAuthor(id, owner) {
             let authorid = `AuthorId${id}`
+            let theData = {"Id": id, "OwnerId": owner}
 
-            $.ajax({
-                url: `?handler=AuthorName&id=${id}&owner=${owner}`,
-                type: 'GET'
-            })
-                .done(function (data) {
-                    $(`*[data-authorid="${authorid}"]>a`).text(data);
-                })
-                .fail(function (jqXHR, textStatus, errorThrown) {
-                    console.log("Error calling: AuthorName");
-                });
+            fetch('/api/books/authorname', {
+                method: 'post',
+                headers: {
+                    "Content-type": "application/json",
+                },
+                body: JSON.stringify(theData)
+            }).then((response) => {
+                return response.text()
+            }).then((data) => {
+                console.log(data)
+                $(`*[data-authorid="${authorid}"]>a`).text(data);
+            });
         }
 
         function DeleteGenre(id, owner) {
@@ -544,17 +547,20 @@
 
         function UpdateGenre(id, owner) {
             let genreid = `GenreId${id}`
+            let theData = {"Id": id, "OwnerId": owner}
 
-            $.ajax({
-                url: `?handler=GenreName&id=${id}&owner=${owner}`,
-                type: 'GET'
-            })
-                .done(function (data) {
-                    $(`*[data-genreid="${genreid}"]>a`).text(data);
-                })
-                .fail(function (jqXHR, textStatus, errorThrown) {
-                    console.log("Error calling: GenreName");
-                });
+            fetch('/api/books/genrename', {
+                method: 'post',
+                headers: {
+                    "Content-type": "application/json",
+                },
+                body: JSON.stringify(theData)
+            }).then((response) => {
+                return response.text()
+            }).then((data) => {
+                console.log(data)
+                $(`*[data-genreid="${genreid}"]>a`).text(data);
+            });
         }
 
         function applyFilter(id, owner) {

@@ -125,7 +125,6 @@ public class BookEx
     public DateTime? Acquired { get; set; }
     [Display(Name = "Published")]
     public string Firstpublished { get; set; }
-    [Display(Name = "Published")]
     public string Published { get; set; }
     [Display(Name = "ISBN")]
     public string Isbn { get; set; }
@@ -1210,17 +1209,6 @@ public partial class BooksModel : BasePageModel
     {
         return await OnGetAsync();
     }
-    public IActionResult OnGetAuthorName(int id, string owner)
-    {
-        var author = _context.Authors.Find(id, owner);
-        return new JsonResult(author.Authorname);
-    }
-    public IActionResult OnGetGenreName(int id, string owner)
-    {
-        var genre = _context.Genres.Find(id, owner);
-        return new JsonResult(genre.Genrename);
-    }
-
     public PartialViewResult OnGetBookHeaderRowPartial(string owner, string search, string searchIn)
     {
         OwnerId = owner;

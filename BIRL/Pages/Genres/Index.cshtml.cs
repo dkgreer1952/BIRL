@@ -1,5 +1,4 @@
 using BIRL.Pages.Reports;
-using System.Text.Json;
 
 namespace BIRL.Pages.Genres;
 
@@ -10,6 +9,14 @@ public class GenreItem
     public int NumBooks { get; set; }
     public string OwnerId { get; set; }
 }
+
+public class JsonGenreBooks
+{
+    public int GenreId { get; set; }
+    public string Ownerid { get; set; }
+    public int NumBooks { get; set; }
+}
+
 public class IndexModel : BasePageModel
 {
     public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
@@ -123,28 +130,5 @@ public class IndexModel : BasePageModel
         return Partial("_GenreRowPartial", genre);
     }
 
-    public class JsonGenreBooks
-    {
-        public int GenreId { get; set; }
-        public string Ownerid { get; set; }
-        public int NumBooks { get; set; }
-    }
-    public IActionResult OnPostUpdateBooks([FromBody] JsonGenreBooks theData)
-    {
-
-        JsonGenreBooks jsonGenresBooks = null;
-
-        if (theData != null)
-        {
-            jsonGenresBooks = new()
-            {
-                GenreId = theData.GenreId,
-                Ownerid = DataOwner,
-                NumBooks = _context.Booksgenrelinks.Where(g => g.Ownerid == DataOwner && g.Genreid == theData.GenreId).Count()
-            };
-        }
-
-        return new JsonResult(JsonSerializer.Serialize(jsonGenresBooks));
-    }
 
 }
