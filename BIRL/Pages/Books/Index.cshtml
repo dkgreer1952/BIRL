@@ -8,157 +8,157 @@
     <style>
 
         [data-bs-theme]:not([data-bs-theme=dark]) .offcanvas {
-        --bs-offcanvas-bg: var(--bs-primary-border-subtle);
+            --bs-offcanvas-bg: var(--bs-primary-border-subtle);
         }
 
         .btn-group {
-        display: block;
+            display: block;
         }
 
-        .btn-group .btn:before {
-        content: "· ";
-        font-size: large;
-        }
+            .btn-group .btn:before {
+                content: "· ";
+                font-size: large;
+            }
 
-        .btn-group .btn {
-        display: block;
-        text-align: left;
-        text-indent: -1em;
-        }
+            .btn-group .btn {
+                display: block;
+                text-align: left;
+                text-indent: -1em;
+            }
 
         /* Rank column is hidden by default.  It is shown only when Booklist is passed */
         th.rank, td.rank {
-        display: none;
-        width: 0;
-        height: 0;
-        opacity: 0;
-        visibility: collapse;
+            display: none;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            visibility: collapse;
         }
 
         thead th {
-        vertical-align: bottom;
+            vertical-align: bottom;
         }
 
         .book_headers {
-        width: 100%;
-        table-layout: fixed;
+            width: 100%;
+            table-layout: fixed;
         }
 
-        .book_headers th {
-        border-bottom: solid 2px;
-        }
+            .book_headers th {
+                border-bottom: solid 2px;
+            }
 
-        .book_headers td:nth-child(1), .book_headers th:nth-child(1) {
-        width: 3em;
-        }
+                .book_headers td:nth-child(1), .book_headers th:nth-child(1) {
+                    width: 3em;
+                }
 
-        .book_headers td:nth-child(2), .book_headers th:nth-child(2) {
-        width: 12em;
-        }
+                .book_headers td:nth-child(2), .book_headers th:nth-child(2) {
+                    width: 12em;
+                }
 
-        .book_headers td:nth-child(2) > a {
-        white-space: pre-line;
-        }
+                    .book_headers td:nth-child(2) > a {
+                        white-space: pre-line;
+                    }
 
-        .book_headers td:nth-child(3), .book_headers th:nth-child(3) {
-        width: 8em;
-        }
+                .book_headers td:nth-child(3), .book_headers th:nth-child(3) {
+                    width: 8em;
+                }
 
-        .book_headers td:nth-child(4), .book_headers th:nth-child(4) {
-        width: 7em;
-        }
+                .book_headers td:nth-child(4), .book_headers th:nth-child(4) {
+                    width: 7em;
+                }
 
-        .book_headers td:nth-child(5), .book_headers th:nth-child(5) {
-        width: 4em;
-        overflow: hidden;
-        text-align: center;
-        }
+                .book_headers td:nth-child(5), .book_headers th:nth-child(5) {
+                    width: 4em;
+                    overflow: hidden;
+                    text-align: center;
+                }
 
-        .book_headers td:nth-child(6), .book_headers th:nth-child(6) {
-        width: 3em;
-        text-align: right;
-        padding-right: 1em;
-        }
+                .book_headers td:nth-child(6), .book_headers th:nth-child(6) {
+                    width: 3em;
+                    text-align: right;
+                    padding-right: 1em;
+                }
 
-        .book_headers td:nth-child(7), .book_headers th:nth-child(7) {
-        width: 1.5em;
-        text-align: center;
-        }
+                .book_headers td:nth-child(7), .book_headers th:nth-child(7) {
+                    width: 1.5em;
+                    text-align: center;
+                }
 
-        .book_headers td:nth-child(7) {
-        border-left: 1px solid;
-        }
+            .book_headers td:nth-child(7) {
+                border-left: 1px solid;
+            }
 
-        .book_headers td:nth-child(8), .book_headers th:nth-child(8) {
-        width: 1.5em;
-        text-align: center;
-        }
+            .book_headers td:nth-child(8), .book_headers th:nth-child(8) {
+                width: 1.5em;
+                text-align: center;
+            }
 
-        .book_headers td:nth-child(8) {
-        border-left: 1px solid;
-        }
+            .book_headers td:nth-child(8) {
+                border-left: 1px solid;
+            }
 
-        .book_headers td:nth-child(9), .book_headers th:nth-child(9) {
-        width: 1.5em;
-        text-align: center;
-        }
+            .book_headers td:nth-child(9), .book_headers th:nth-child(9) {
+                width: 1.5em;
+                text-align: center;
+            }
 
-        .book_headers td:nth-child(9) {
-        border-left: 1px solid;
-        }
+            .book_headers td:nth-child(9) {
+                border-left: 1px solid;
+            }
 
-        .book_headers td:nth-child(10), .book_headers th:nth-child(10) {
-        width: 1.5em;
-        text-align: center;
-        }
+            .book_headers td:nth-child(10), .book_headers th:nth-child(10) {
+                width: 1.5em;
+                text-align: center;
+            }
 
-        .book_headers td:nth-child(10) {
-        border-left: 1px solid;
-        border-right: 1px solid;
-        }
+            .book_headers td:nth-child(10) {
+                border-left: 1px solid;
+                border-right: 1px solid;
+            }
 
-        .book_headers td:nth-child(11), .book_headers th:nth-child(11) {
-        width: 6em;
-        text-align: center;
-        }
+            .book_headers td:nth-child(11), .book_headers th:nth-child(11) {
+                width: 6em;
+                text-align: center;
+            }
 
-        .book_headers td:nth-child(12), .book_headers th:nth-child(12) {
-        width: 6em;
-        text-align: center;
-        }
+            .book_headers td:nth-child(12), .book_headers th:nth-child(12) {
+                width: 6em;
+                text-align: center;
+            }
 
-        .book_headers td:nth-child(13), .book_headers th:nth-child(13) {
-        width: 3em;
-        text-align: right;
-        padding-right: 10px;
-        }
+            .book_headers td:nth-child(13), .book_headers th:nth-child(13) {
+                width: 3em;
+                text-align: right;
+                padding-right: 10px;
+            }
 
-        .book_headers td:nth-child(14), .book_headers th:nth-child(14) {
-        width: 1.5em;
-        text-align: right;
-        }
+            .book_headers td:nth-child(14), .book_headers th:nth-child(14) {
+                width: 1.5em;
+                text-align: right;
+            }
 
         .scroll-area {
-        position: relative;
-        top: 5rem;
-        z-index: 1;
+            position: relative;
+            top: 5rem;
+            z-index: 1;
         }
 
         @@media (min-width: 576px) {
-        .scroll-area {
-        top: 6rem;
-        }
+            .scroll-area {
+                top: 6rem;
+            }
         }
 
         @@media (min-width: 768px) {
-        .scroll-area {
-        top: 6.8rem;
-        }
+            .scroll-area {
+                top: 6.8rem;
+            }
         }
 
         .header-count {
-        font-size: smaller;
-        font-weight: 400;
+            font-size: smaller;
+            font-weight: 400;
         }
 
     </style>
@@ -361,7 +361,7 @@
     <div class="offcanvas-body">
         <form method="post">
             @{
-                Dictionary<string, string> dFilter = new() 
+                Dictionary<string, string> dFilter = new()
             {
             {"GroupId", "0"},
             {"FilterId", "0"}
@@ -563,38 +563,34 @@
             });
         }
 
-        function applyFilter(id, owner) {
-            let search = encodeURIComponent('@Model.Search')
-            return $.ajax({
-                url: `?handler=ApplyFilter&Bookid=${id}&owner=${owner}&search=${search}&searchIn=@Model.SearchIn`,
-                type: 'GET'
-            });
-        }
-
         function AddBook(id, owner) {
-            applyFilter(id, owner)
-                .done(function (IsVisible) {
-                    if (IsVisible) {
+            let search = encodeURIComponent('@Model.Search')
+            fetch(`?handler=ApplyFilter&Bookid=${id}&owner=${owner}&search=${search}&searchIn=@Model.SearchIn`)
+            .then((response) => {
+                return response.json()
+            }).then((IsVisible) => {
+                if (IsVisible) {
+                    let rowid = `BookId${id}`
+                    let theTable = $('#tblBooks>tbody')
 
-                        let rowid = `BookId${id}`
-                        let theTable = $('#tblBooks>tbody')
+                    theTable.prepend(`<tr id='${rowid}'></tr>`)
+                    const theRow = $(`#${rowid}`)
 
-                        theTable.prepend(`<tr id='${rowid}'></tr>`)
-                        const theRow = $(`#${rowid}`)
-
-                        theRow.load(`?handler=BookRowPartial&id=${id}&owner=${owner}`)
-                    }
-                })
-                .fail(function (jqXHR, textStatus, errorThrown) {
-                    console.log("Error calling: ApplyFilter");
-                });
+                    theRow.load(`?handler=BookRowPartial&id=${id}&owner=${owner}`)
+                }
+            });
         }
 
         function UpdateBook(id, owner) {
             let rowid = `BookId${id}`;
             let theRow = $(`#${rowid}`);
-            applyFilter(id, owner)
-                .done(function (IsVisible) {
+            let search = encodeURIComponent('@Model.Search')
+
+            fetch(`?handler=ApplyFilter&Bookid=${id}&owner=${owner}&search=${search}&searchIn=@Model.SearchIn`)
+            .then((response) => {
+                return response.json()
+            }).then((IsVisible) => {
+                if (IsVisible) {
                     if (IsVisible) {
                         if (theRow.length > 0) {
                             theRow.load(`?handler=BookRowPartial&id=${id}&owner=${owner}`);
@@ -606,13 +602,11 @@
                             theRow.load(`?handler=BookRowPartial&id=${id}&owner=${owner}`);
                         }
                     }
-                    else if (theRow.length > 0) {
-                        theRow.remove()
-                    }
-                })
-                .fail(function (jqXHR, textStatus, errorThrown) {
-                    console.log("Error calling: ApplyFilter");
-                });
+                }
+                else if (theRow.length > 0) {
+                    theRow.remove()
+                }
+            });
         }
 
         function DeleteBook(id, owner) {
