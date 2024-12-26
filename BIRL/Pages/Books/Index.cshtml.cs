@@ -407,12 +407,12 @@ public partial class BooksModel : BasePageModel
 
             if (booksFilter != null)
             {
-                if (_context.FilterGroups.AsNoTracking().Where(g => g.Groupid == booksFilter.GroupId && g.Ownerid == OwnerId).FirstOrDefault() is FilterGroup group)
+                if (_context.FilterGroups.AsNoTracking().Where(g => g.Groupid == booksFilter.GroupId && g.Ownerid == ConfigOwner).FirstOrDefault() is FilterGroup group)
                 {
                     groupName = group.GroupName;
                 }
 
-                if (_context.Filters.AsNoTracking().Where(f => f.Filterid == booksFilter.FilterId && f.Groupid == booksFilter.GroupId && f.Ownerid == OwnerId).FirstOrDefault() is Filter filter)
+                if (_context.Filters.AsNoTracking().Where(f => f.Filterid == booksFilter.FilterId && f.Groupid == booksFilter.GroupId && f.Ownerid == ConfigOwner).FirstOrDefault() is Filter filter)
                 {
                     filterName = filter.Description;
                     filterQuery = filter.Query;
@@ -991,15 +991,16 @@ public partial class BooksModel : BasePageModel
 
         _options.BookFilter = new() { GroupId = GroupId, FilterId = FilterId };
 
-        return LocalRedirect("~/Books/Index"); //Employ PRG pattern to avoid form resubmit on refresh
+        //Employ PRG pattern to avoid form resubmit on refresh
+        return RedirectToPage("/Books/Index");
     }
     public async Task<IActionResult> OnGetAsync()
     {
-        _options.Initialize(DataOwner);
+        _options.Initialize(ConfigOwner);
 
         if (OwnerId.Equals("*"))
         {
-            OwnerId = DataOwner.Equals("All") ? ConfigOwner : DataOwner;
+            OwnerId = DataOwner;
         }
 
         //Verify that this is a valid registered user
@@ -1041,7 +1042,7 @@ public partial class BooksModel : BasePageModel
             [
                 .. _context.FilterGroups.AsNoTracking()
                                 .Include(g => g.Filters.OrderBy(f => f.SortOrder).ThenBy(f => f.Description)).AsNoTracking()
-                                .Where(g => g.Ownerid == OwnerId)
+                                .Where(g => g.Ownerid == ConfigOwner)
                                 .OrderBy(g => g.SortOrder).ThenBy(g => g.GroupName)
 ,
             ];
@@ -1192,22 +1193,11 @@ public partial class BooksModel : BasePageModel
         return Page();
 
         //end data fetch
-
-        //Original EF code for reference
-
-        //var qryBooks = from b in _context.Books
-        //                                    .Include(authors => authors.Booksauthorslink)
-        //                                        .ThenInclude(a => a.Author)
-        //                                    .Include(genres => genres.Booksgenrelink)
-        //                                    where b.Moddate >= DateTime.Now.AddDays(-90)
-        //                                    orderby b.Moddate descending
-        //                                    select b;
-
-        //bookList = qryBooks.ToList();
     }
-    public async Task<IActionResult> OnPostAsync()
+    public IActionResult OnPost()
     {
-        return await OnGetAsync();
+        //Employ PRG pattern to avoid form resubmit on refresh
+        return RedirectToPage($"/Books/Index", new { Search, SearchIn });
     }
     public PartialViewResult OnGetBookHeaderRowPartial(string owner, string search, string searchIn)
     {
