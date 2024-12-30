@@ -77,28 +77,15 @@ public class BasePageModel : PageModel
         ErrorMsg = Message;
         ErrorDetailsMsg = Details;
 
-        //Since ReportError is often called in the context of a DbException involving BIRLContext,
-        //we cannot use BIRLContext for logging the error here.  We will thus use a context
-        //dedicated to logging.
+        var logger = HttpContext.RequestServices.GetRequiredService<IDBLogger>();
 
-        var ctxOptions = new DbContextOptionsBuilder<LogContext>()
-            .UseOracle(_configuration.GetConnectionString("BIRLContext"))
-            .Options;
-
-        var ctx = new LogContext(ctxOptions);
-
-        try
+        if (!string.IsNullOrEmpty(Details))
         {
-            ctx.ErrLogs.Add(new ErrLog
-            {
-                Message = Message,
-                ErrDetails = Details
-            });
-
-            ctx.SaveChanges();
+            logger.LogError(Message + " Details: {details}", Details);
         }
-        catch //Just swallow it if something went wrong.  All bets are off.
+        else
         {
+            logger.LogError(Message);
         }
     }
     private void InitPage()

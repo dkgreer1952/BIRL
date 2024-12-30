@@ -1,3 +1,4 @@
+global using BIRL.Logger;
 global using BIRL.Models;
 global using Microsoft.EntityFrameworkCore;
 using BIRL.Pages.Authors;
@@ -61,12 +62,20 @@ public class Startup(IConfiguration configuration)
             )
         );
 
+        services.AddDbContext<LogContext>(options =>
+            options.UseOracle(Configuration.GetConnectionString("BIRLContext"),
+            b => b.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion21)
+            )
+        );
+
         var appSettings = Configuration.GetSection("AppSettings").Get<AppSettings>();
 
         services.AddSingleton<IBookService>(o =>
             new BookService(appSettings.Google.ApplicationName, appSettings.Google.APIKey));
 
         services.AddScoped<IOptionsValues, OptionsValues>();
+
+        services.AddScoped<IDBLogger, DBLogger>();
 
         //services.AddMvc().AddSessionStateTempDataProvider();
         //services.AddSession(options =>
@@ -100,7 +109,7 @@ public class Startup(IConfiguration configuration)
         }
         else
         {
-            app.UseExceptionHandler("/errors/ServerException");
+            app.UseExceptionHandler("/errors/error");
 
             app.UseHsts();
         }

@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Tuesday, September 24, 2024
+prompt Created by keith on Monday, December 30, 2024
 set define off
 spool BIRL_Create.log
 
@@ -28,7 +28,7 @@ tablespace USERS
   );
 alter table ACTIVITY_LOG
   add constraint PK_LOG primary key (ID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -81,7 +81,7 @@ create unique index UK_AUTHOR on AUTHORS (UPPER(AUTHORNAME), OWNERID)
   );
 alter table AUTHORS
   add constraint PK_AUTHORID primary key (AUTHORID, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -145,7 +145,7 @@ create index IDX_TITLE on BOOKS (TITLE, OWNERID)
   );
 alter table BOOKS
   add constraint PK_BOOKID primary key (BOOKID, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -182,7 +182,7 @@ tablespace USERS
   );
 alter table BOOKSAUTHORSLINK
   add constraint PK_BOOKSAUTHORS primary key (BOOKID, AUTHORID, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -238,7 +238,7 @@ create unique index UK_GENRE on GENRES (UPPER(GENRENAME), OWNERID)
   );
 alter table GENRES
   add constraint PK_GENRE primary key (GENREID, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -275,7 +275,7 @@ tablespace USERS
   );
 alter table BOOKSGENRELINK
   add constraint PK_GENRELINK primary key (BOOKID, GENREID, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -334,7 +334,7 @@ create unique index UK_LISTNAME on LISTS (UPPER(LISTNAME), OWNERID)
   );
 alter table LISTS
   add constraint PK_LISTID primary key (LISTID, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -373,7 +373,7 @@ tablespace USERS
   );
 alter table BOOKSLISTSLINK
   add constraint PK_LISTSLINK primary key (BOOKID, LISTID, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -391,43 +391,6 @@ alter table BOOKSLISTSLINK
 alter table BOOKSLISTSLINK
   add constraint FK_LIST_BOOK foreign key (BOOKID, OWNERID)
   references BOOKS (BOOKID, OWNERID) on delete cascade;
-
-prompt
-prompt Creating table ERR_LOG
-prompt ======================
-prompt
-create table ERR_LOG
-(
-  id          NUMBER(10) not null,
-  message     VARCHAR2(2048) not null,
-  err_details VARCHAR2(2048),
-  err_date    DATE
-)
-tablespace USERS
-  pctfree 10
-  initrans 1
-  maxtrans 255
-  storage
-  (
-    initial 64K
-    next 1M
-    minextents 1
-    maxextents unlimited
-  );
-alter table ERR_LOG
-  add constraint PK_ERR primary key (ID)
-  using index 
-  tablespace INDX
-  pctfree 10
-  initrans 2
-  maxtrans 255
-  storage
-  (
-    initial 64K
-    next 1M
-    minextents 1
-    maxextents unlimited
-  );
 
 prompt
 prompt Creating table FILTER_GROUPS
@@ -455,7 +418,7 @@ tablespace USERS
   );
 alter table FILTER_GROUPS
   add constraint PK_FILTER_GROUPS primary key (GROUPID, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -496,7 +459,7 @@ tablespace USERS
   );
 alter table FILTERS
   add constraint PK_FILTERS primary key (FILTERID, GROUPID, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -536,6 +499,83 @@ tablespace USERS
   );
 
 prompt
+prompt Creating table LOGS
+prompt ===================
+prompt
+create table LOGS
+(
+  log_id     NUMBER(10) not null,
+  category   VARCHAR2(100) default 'BIRL' not null,
+  log_level  VARCHAR2(100) not null,
+  event_id   NUMBER(10),
+  message    CLOB,
+  source     VARCHAR2(2048) default 'BIRL',
+  stacktrace CLOB,
+  log_date   DATE default sysdate not null
+)
+tablespace USERS
+  pctfree 10
+  initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+create index IDX_CATEGORY on LOGS (CATEGORY)
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+create index IDX_EVENT_ID on LOGS (EVENT_ID)
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+create index IDX_LEVEL on LOGS (LOG_LEVEL)
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+alter table LOGS
+  add constraint PK_LOGS primary key (LOG_ID)
+  using index
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+
+prompt
 prompt Creating table OPTIONS
 prompt ======================
 prompt
@@ -561,7 +601,7 @@ tablespace USERS
   );
 alter table OPTIONS
   add constraint PK_OPTIONS primary key (CONFIGCATEGORY, CONFIG_KEY, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -601,7 +641,7 @@ tablespace USERS
   );
 alter table SORT
   add constraint PK_SORT primary key (SORTCOL, OWNERID)
-  using index 
+  using index
   tablespace INDX
   pctfree 10
   initrans 2
@@ -652,13 +692,12 @@ prompt
 prompt Creating trigger TRG_AUTHORID
 prompt =============================
 prompt
-create or replace trigger TRG_AUTHORID
+create or replace trigger trg_authorid
   before insert
   on AUTHORS
   for each row
 declare
   new_id number(10) null;
-
 begin
   select (select max(authorid)+1 from authors where ownerid = :new.ownerid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.authorid from dual;
@@ -666,7 +705,7 @@ begin
   :new.authorname := REPLACE(:new.authorname, '’', '''');
   :new.authorname := REPLACE(:new.authorname, '‘', '''');
   :new.Ownerid := UPPER(:new.Ownerid);
-end TRG_AUTHORID;
+end trg_authorid;
 /
 
 prompt
@@ -921,23 +960,6 @@ end TRG_INSERTSORT;
 /
 
 prompt
-prompt Creating trigger TRG_INSERT_ERR
-prompt ===============================
-prompt
-create or replace trigger TRG_INSERT_ERR
-  before insert
-  on ERR_LOG
-  for each row
-declare
-  new_id number(10) null;
-begin
-  select (select max(id)+1 from err_log) into new_id from dual;
-  select decode(new_id, null, 1, new_id) into :new.id from dual;
-  select decode(:new.err_date, null, sysdate, :new.err_date) into :new.err_date from dual;
-end TRG_INSERT_ERR;
-/
-
-prompt
 prompt Creating trigger TRG_INSERT_LOG
 prompt ===============================
 prompt
@@ -952,6 +974,22 @@ begin
   select decode(new_id, null, 1, new_id) into :new.id from dual;
   select decode(:new.log_date, null, sysdate, :new.log_date) into :new.log_date from dual;
 end TRG_INSERT_LOG;
+/
+
+prompt
+prompt Creating trigger TRG_LOGS
+prompt =========================
+prompt
+create or replace trigger TRG_LOGS
+  before insert
+  on LOGS
+  for each row
+declare
+  new_id number(10) null;
+begin
+  select (select max(log_id)+1 from logs) into new_id from dual;
+  select decode(new_id, null, 1, new_id) into :new.log_id from dual;
+end TRG_LOGS;
 /
 
 prompt
