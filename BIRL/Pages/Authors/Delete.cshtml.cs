@@ -35,12 +35,13 @@ public class DeleteModel : BasePageModel
         }
         catch (DbUpdateConcurrencyException exConcurrency)
         {
-            ReportError($"Author with Id: {Author.Authorid} already deleted", exConcurrency.Message);
+            ReportError($"Author with Id: {Author.Authorid} already deleted", typeof(DeleteModel).ToString(),
+                BIRLEventId.DbUpdateConcurrencyException, exConcurrency, exConcurrency.Message);
             return Page();
         }
         catch (Exception ex)
         {
-            ReportError(ex.Message, ex.StackTrace);
+            ReportError(ex.Message, typeof(DeleteModel).ToString(), BIRLEventId.None, ex, ex.StackTrace);
 
             return Page();
 

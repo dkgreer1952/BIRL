@@ -262,17 +262,19 @@ public class EditModel : BaseBooksPageModel
             {
                 if (exInner.Number == 2291)
                 {
-                    ReportError("Book not saved.  Integrity constraint violated.", exInner.Message);
+                    ReportError("Book not saved.  Integrity constraint violated.", typeof(EditModel).ToString(),
+                        BIRLEventId.DbUpdateException, ex, exInner.Message);
                 }
                 else
                 {
-                    ReportError(ex.Message, exInner.Message);
+                    ReportError(exInner.Message, typeof(EditModel).ToString(), BIRLEventId.DbUpdateException,
+                        exInner, exInner.StackTrace);
                 }
 
             }
             else
             {
-                ReportError(ex.Message, ex.StackTrace);
+                ReportError(ex.Message, typeof(EditModel).ToString(), BIRLEventId.None, ex, ex.StackTrace);
             }
 
             return Page();

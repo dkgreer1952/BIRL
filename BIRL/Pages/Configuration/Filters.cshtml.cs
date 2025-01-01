@@ -200,18 +200,20 @@ public class FiltersModel : BasePageModel
         {
             if (ex.GetBaseException() is OracleException exInner)
             {
-                ReportError(ex.Message, exInner.Message);
+                ReportError(exInner.Message, typeof(FiltersModel).ToString(), BIRLEventId.DbUpdateException,
+                    exInner, exInner.StackTrace);
             }
             else
             {
-                ReportError(ex.Message, ex.InnerException?.Message);
+                ReportError(ex.Message, typeof(FiltersModel).ToString(), BIRLEventId.DbUpdateException,
+                    ex, ex.StackTrace);
             }
 
             return Page();
         }
         catch (Exception ex)
         {
-            ReportError(ex.Message, ex.InnerException.Message);
+            ReportError(ex.Message, typeof(FiltersModel).ToString(), BIRLEventId.DbUpdateException, ex, ex.StackTrace);
 
             return Page();
         }

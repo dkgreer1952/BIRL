@@ -36,12 +36,12 @@ public class AddModel : BaseAuthorsPageModel
                 }
                 else
                 {
-                    ReportError(ex.Message, exInner.Message);
+                    ReportError(ex.Message, typeof(AddModel).ToString(), BIRLEventId.DbUpdateException, ex, exInner.Message);
                 }
             }
             else
             {
-                ReportError(ex.Message, ex.InnerException.Message);
+                ReportError(ex.Message, typeof(AddModel).ToString(), BIRLEventId.DbUpdateException, ex, ex.InnerException.Message);
             }
 
             return Page();

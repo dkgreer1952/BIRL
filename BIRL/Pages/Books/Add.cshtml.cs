@@ -119,13 +119,13 @@ public class AddModel : BaseBooksPageModel
                 }
                 else
                 {
-                    ReportError(ex.Message, exInner.Message);
+                    ReportError(exInner.Message, typeof(AddModel).ToString(), BIRLEventId.DbUpdateException, exInner, exInner.StackTrace);
                 }
 
             }
             else
             {
-                ReportError(ex.Message, ex.StackTrace);
+                ReportError(ex.Message, typeof(AddModel).ToString(), BIRLEventId.DbUpdateException, ex, ex.StackTrace);
             }
 
             return Page();

@@ -547,18 +547,19 @@ public class OptionsModel : BasePageModel
         {
             if (ex.GetBaseException() is OracleException exInner)
             {
-                ReportError(ex.Message, exInner.Message);
+                ReportError(exInner.Message, typeof(OptionsModel).ToString(), BIRLEventId.DbUpdateException, exInner, exInner.StackTrace);
             }
             else
             {
-                ReportError(ex.Message, ex.InnerException?.Message);
+                ReportError(ex.Message, typeof(OptionsModel).ToString(), BIRLEventId.DbUpdateException,
+                    ex, ex.StackTrace);
             }
 
             return Page();
         }
         catch (Exception ex)
         {
-            ReportError(ex.Message, ex.InnerException.Message);
+            ReportError(ex.Message, typeof(OptionsModel).ToString(), BIRLEventId.None, ex, ex.StackTrace);
 
             return Page();
         }

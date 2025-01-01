@@ -51,7 +51,8 @@ public class EditModel : BasePageModel
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            ReportError($"Genre with id: {genre.Genreid} was deleted by another process.", ex.Message);
+            ReportError($"Genre with id: {genre.Genreid} was deleted by another process.", typeof(EditModel).ToString(),
+               BIRLEventId.DbUpdateConcurrencyException, ex, ex.Message);
             return Page();
         }
         catch (DbUpdateException ex)
@@ -64,12 +65,14 @@ public class EditModel : BasePageModel
                 }
                 else
                 {
-                    ReportError(ex.Message, exInner.Message);
+                    ReportError(exInner.Message, typeof(EditModel).ToString(), BIRLEventId.DbUpdateException,
+                       exInner, exInner.StackTrace);
                 }
             }
             else
             {
-                ReportError(ex.Message, ex.InnerException.Message);
+                ReportError(ex.Message, typeof(EditModel).ToString(), BIRLEventId.DbUpdateException,
+                   ex, ex.StackTrace);
             }
 
             return Page();

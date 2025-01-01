@@ -27,7 +27,7 @@ public class AddLogModel(BIRLContext context, IConfiguration configuration, IAut
         }
         catch (DbUpdateException ex)
         {
-            ReportError(ex.Message, ex.InnerException.Message);
+            ReportError(ex.Message, typeof(AddLogModel).ToString(), BIRLEventId.DbUpdateException, ex, ex.StackTrace);
 
             return Page();
         }
