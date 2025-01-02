@@ -43,7 +43,7 @@ public partial class LogContext : DbContext
                 .HasColumnName("LOG_ID");
             entity.Property(e => e.Category)
                 .IsRequired()
-                .HasMaxLength(100)
+                .HasMaxLength(2048)
                 .IsUnicode(false)
                 .HasDefaultValueSql("'BIRL' ")
                 .HasColumnName("CATEGORY");

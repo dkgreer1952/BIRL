@@ -505,7 +505,7 @@ prompt
 create table LOGS
 (
   log_id     NUMBER(10) not null,
-  category   VARCHAR2(100) default 'BIRL' not null,
+  category   VARCHAR2(2048) default 'BIRL' not null,
   log_level  VARCHAR2(100) not null,
   event_id   NUMBER(10),
   message    CLOB,
