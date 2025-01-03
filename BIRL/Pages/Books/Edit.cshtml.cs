@@ -5,8 +5,8 @@ namespace BIRL.Pages.Books;
 
 public class EditModel : BaseBooksPageModel
 {
-    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
-        : base(context, configuration, authorizationService, options) { }
+    public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<EditModel> logger, IOptionsValues options)
+        : base(context, configuration, authorizationService, logger, options) { }
 
     private async Task GetAssignmentsAsync()
     {
@@ -48,7 +48,7 @@ public class EditModel : BaseBooksPageModel
 
         if ((Book = await _context.Books.FindAsync(BookID, OwnerId)) is null)
         {
-            ReportError($"Book with id: {BookID} was not found!");
+            ShowError($"Book with id: {BookID} was not found!");
             return Page();
         }
 
@@ -247,7 +247,7 @@ public class EditModel : BaseBooksPageModel
         {
             if (!await BookExistsAsync(Book.Bookid, Book.Ownerid))
             {
-                ReportError($"BookID: {Book.Bookid} was deleted by another process.", ex.Message);
+                ShowError($"BookID: {Book.Bookid} was deleted by another process.", ex.Message);
                 return Page();
             }
             else
@@ -262,19 +262,21 @@ public class EditModel : BaseBooksPageModel
             {
                 if (exInner.Number == 2291)
                 {
-                    ReportError("Book not saved.  Integrity constraint violated.", typeof(EditModel).ToString(),
-                        BIRLEventId.DbUpdateException, ex, exInner.Message);
+                    ShowError("Book not saved.  Integrity constraint violated.", exInner.Message);
                 }
                 else
                 {
-                    ReportError(exInner.Message, typeof(EditModel).ToString(), BIRLEventId.DbUpdateException,
-                        exInner, exInner.StackTrace);
+                    ShowError(exInner.Message, exInner.InnerException?.Message);
                 }
 
+                _logger.LogError(BIRLEventId.DbUpdateException, exInner, exInner.Message + " Details: {details}", exInner.InnerException?.Message);
             }
             else
             {
-                ReportError(ex.Message, typeof(EditModel).ToString(), BIRLEventId.None, ex, ex.StackTrace);
+                ShowError(ex.Message, ex.InnerException?.Message);
+
+                _logger.LogError(BIRLEventId.DbUpdateException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
+
             }
 
             return Page();

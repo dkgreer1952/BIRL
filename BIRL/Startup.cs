@@ -1,4 +1,3 @@
-global using BIRL.Logger;
 global using BIRL.Models;
 global using Microsoft.EntityFrameworkCore;
 using BIRL.Pages.Authors;
@@ -56,17 +55,24 @@ public class Startup(IConfiguration configuration)
     // This method gets called by the runtime. Use this method to add services to the container.
     public void ConfigureServices(IServiceCollection services)
     {
+        var connectionString = Configuration.GetConnectionString("BIRLContext");
+
         services.AddDbContext<BIRLContext>(options =>
-            options.UseOracle(Configuration.GetConnectionString("BIRLContext"),
+            options.UseOracle(connectionString,
             b => b.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion21)
             )
         );
 
         services.AddDbContext<LogContext>(options =>
-            options.UseOracle(Configuration.GetConnectionString("BIRLContext"),
+            options.UseOracle(connectionString,
             b => b.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion21)
             )
         );
+
+        services.AddLogging(options =>
+            options.ClearProviders().AddDBLogger(options =>
+                options.ConnectionString = connectionString
+        ));
 
         var appSettings = Configuration.GetSection("AppSettings").Get<AppSettings>();
 
@@ -74,8 +80,6 @@ public class Startup(IConfiguration configuration)
             new BookService(appSettings.Google.ApplicationName, appSettings.Google.APIKey));
 
         services.AddScoped<IOptionsValues, OptionsValues>();
-
-        services.AddScoped<IDBLogger, DBLogger>();
 
         //services.AddMvc().AddSessionStateTempDataProvider();
         //services.AddSession(options =>

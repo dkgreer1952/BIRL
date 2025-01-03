@@ -2,8 +2,8 @@ namespace BIRL.Pages.Authors;
 
 public class DeleteModel : BasePageModel
 {
-    public DeleteModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
-        : base(context, configuration, authorizationService) { }
+    public DeleteModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<DeleteModel> logger)
+        : base(context, configuration, authorizationService, logger) { }
 
     [BindProperty(SupportsGet = true)]
     public Author Author { get; set; }
@@ -11,7 +11,7 @@ public class DeleteModel : BasePageModel
     {
         if ((Author = await _context.Authors.FindAsync(AuthorId, OwnerId)) is null)
         {
-            ReportError($"Author with ID: {AuthorId} was deleted by another process.");
+            ShowError($"Author with ID: {AuthorId} was deleted by another process.");
             return Page();
         }
 
@@ -35,14 +35,14 @@ public class DeleteModel : BasePageModel
         }
         catch (DbUpdateConcurrencyException exConcurrency)
         {
-            ReportError($"Author with Id: {Author.Authorid} already deleted", typeof(DeleteModel).ToString(),
-                BIRLEventId.DbUpdateConcurrencyException, exConcurrency, exConcurrency.Message);
+            ShowError($"Author with Id: {Author.Authorid} already deleted");
+            _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, exConcurrency, exConcurrency.Message + " Details: {details}", exConcurrency.InnerException?.Message);
             return Page();
         }
         catch (Exception ex)
         {
-            ReportError(ex.Message, typeof(DeleteModel).ToString(), BIRLEventId.None, ex, ex.StackTrace);
-
+            ShowError(ex.Message, ex.InnerException?.Message);
+            _logger.LogError(ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
             return Page();
 
         }

@@ -1,6 +1,6 @@
 namespace BIRL.Pages;
-public class AddLogModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
-    : BasePageModel(context, configuration, authorizationService)
+public class AddLogModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<AddLogModel> logger)
+    : BasePageModel(context, configuration, authorizationService, logger)
 {
     [BindProperty(SupportsGet = true)]
     public ActivityLog TheEntry { get; set; }
@@ -27,7 +27,8 @@ public class AddLogModel(BIRLContext context, IConfiguration configuration, IAut
         }
         catch (DbUpdateException ex)
         {
-            ReportError(ex.Message, typeof(AddLogModel).ToString(), BIRLEventId.DbUpdateException, ex, ex.StackTrace);
+            ShowError(ex.Message, ex.InnerException?.Message);
+            _logger.LogError(ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
 
             return Page();
         }

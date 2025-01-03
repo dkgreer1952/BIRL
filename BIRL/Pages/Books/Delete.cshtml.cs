@@ -2,8 +2,8 @@ namespace BIRL.Pages.Books;
 
 public class DeleteModel : BasePageModel
 {
-    public DeleteModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
-        : base(context, configuration, authorizationService) { }
+    public DeleteModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<DeleteModel> logger)
+        : base(context, configuration, authorizationService, logger) { }
 
     [BindProperty(SupportsGet = true)]
     public Book book { get; set; }
@@ -11,7 +11,7 @@ public class DeleteModel : BasePageModel
     {
         if ((book = await _context.Books.FindAsync(BookID, OwnerId)) is null)
         {
-            ReportError($"Book with ID: {BookID} was not found.");
+            ShowError($"Book with ID: {BookID} was not found.");
             return Page();
         }
 
@@ -36,7 +36,7 @@ public class DeleteModel : BasePageModel
         }
         else
         {
-            ReportError($"Book with ID: {book.Bookid} was deleted by another process.");
+            ShowError($"Book with ID: {book.Bookid} was deleted by another process.");
             return Page();
         }
 

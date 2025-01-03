@@ -3,8 +3,8 @@ using Oracle.ManagedDataAccess.Client;
 namespace BIRL.Pages.Authors;
 public class AddModel : BaseAuthorsPageModel
 {
-    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
-        : base(context, configuration, authorizationService) { }
+    public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<AddModel> logger)
+        : base(context, configuration, authorizationService, logger) { }
     public void OnGet()
     {
         Author.Ownerid = ConfigOwner;
@@ -36,12 +36,14 @@ public class AddModel : BaseAuthorsPageModel
                 }
                 else
                 {
-                    ReportError(ex.Message, typeof(AddModel).ToString(), BIRLEventId.DbUpdateException, ex, exInner.Message);
+                    ShowError(exInner.Message, exInner.InnerException?.Message);
+                    _logger.LogError(BIRLEventId.DbUpdateException, exInner, exInner.Message + " Details: {details}", exInner.InnerException?.Message);
                 }
             }
             else
             {
-                ReportError(ex.Message, typeof(AddModel).ToString(), BIRLEventId.DbUpdateException, ex, ex.InnerException.Message);
+                ShowError(ex.Message, ex.InnerException?.Message);
+                _logger.LogError(BIRLEventId.DbUpdateException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
             }
 
             return Page();

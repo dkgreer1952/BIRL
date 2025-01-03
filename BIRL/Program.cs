@@ -1,18 +1,17 @@
-global using System;
-global using BIRL_Lib;
-
 global using BIRL.Authorization;
+global using BIRL.Logger;
+global using BIRL_Lib;
 
 namespace BIRL;
 public class Program
 {
     public static void Main(string[] args)
     {
+
         var host = CreateHostBuilder(args).Build();
         using (var scope = host.Services.CreateScope())
         {
             var services = scope.ServiceProvider;
-
             try
             {
                 var adminUserPw = "BIRLAdminchangeme2!";

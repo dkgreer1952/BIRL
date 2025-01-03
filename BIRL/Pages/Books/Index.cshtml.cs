@@ -429,8 +429,8 @@ public partial class BooksModel : BasePageModel
     private readonly IOptionsValues _options;
 
     #endregion
-    public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options)
-        : base(context, configuration, authorizationService)
+    public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<BooksModel> logger, IOptionsValues options)
+        : base(context, configuration, authorizationService, logger)
     {
         Query.cmdParams = [];
         _options = options;
@@ -932,7 +932,7 @@ public partial class BooksModel : BasePageModel
 
         if (DataOwner.Equals("All"))
         {
-            ReportError("Select a specific user before exporting.");
+            ShowError("Select a specific user before exporting.");
             return Page();
         }
         else
@@ -1126,7 +1126,7 @@ public partial class BooksModel : BasePageModel
         }
         catch (DbException ex)
         {
-            ReportError(ex.Message, typeof(BooksModel).ToString(), BIRLEventId.None, ex, ex.InnerException?.Message);
+            ShowError(ex.Message, ex.InnerException?.Message);
             return Page();
         }
         //Fetch the data
@@ -1170,12 +1170,13 @@ public partial class BooksModel : BasePageModel
         }
         catch (InvalidOperationException ex)
         {
-            ReportError(ex.Message, typeof(BooksModel).ToString(), BIRLEventId.InvalidOperationException, ex, ex.InnerException?.Message);
+            ShowError(ex.Message, ex.InnerException?.Message);
+            _logger.LogError(BIRLEventId.InvalidOperationException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
             return Page();
         }
         catch (Exception ex)
         {
-            ReportError(ex.Message, typeof(BooksModel).ToString(), BIRLEventId.None, ex, ex.InnerException?.Message);
+            ShowError(ex.Message, ex.InnerException?.Message);
             return Page();
         }
 

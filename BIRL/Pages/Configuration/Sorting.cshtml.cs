@@ -5,8 +5,8 @@ namespace BIRL.Pages.Configuration;
 [BindProperties]
 public class SortingModel : BasePageModel
 {
-    public SortingModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
-        : base(context, configuration, authorizationService) { }
+    public SortingModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<SortingModel> logger)
+        : base(context, configuration, authorizationService, logger) { }
     public List<Sort> SortList { get; set; }
     public async Task<IActionResult> OnGetAsync()
     {
@@ -54,20 +54,22 @@ public class SortingModel : BasePageModel
         {
             if (ex.GetBaseException() is OracleException exInner)
             {
-                ReportError(ex.Message, typeof(SortingModel).ToString(), BIRLEventId.DbUpdateException,
-                    exInner, exInner.StackTrace);
+                ShowError(exInner.Message, exInner.InnerException?.Message);
+                _logger.LogError(BIRLEventId.DbUpdateException, exInner, exInner.Message + " Details: {details}", exInner.InnerException?.Message);
             }
             else
             {
-                ReportError(ex.Message, typeof(SortingModel).ToString(), BIRLEventId.DbUpdateException,
-                   ex, ex.StackTrace);
+                ShowError(ex.Message, ex.InnerException?.Message);
+                _logger.LogError(BIRLEventId.DbUpdateException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
+
             }
 
             return Page();
         }
         catch (Exception ex)
         {
-            ReportError(ex.Message, typeof(SortingModel).ToString(), BIRLEventId.None, ex, ex.StackTrace);
+            ShowError(ex.Message, ex.InnerException?.Message);
+            _logger.LogError(BIRLEventId.DbUpdateException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
 
             return Page();
         }

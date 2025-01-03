@@ -2,8 +2,8 @@ namespace BIRL.Pages.Booklists;
 
 public class DeleteModel : BasePageModel
 {
-    public DeleteModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService)
-        : base(context, configuration, authorizationService) { }
+    public DeleteModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<DeleteModel> logger)
+        : base(context, configuration, authorizationService, logger) { }
 
     [BindProperty(SupportsGet = true)]
     public List booklist { get; set; }
@@ -12,13 +12,13 @@ public class DeleteModel : BasePageModel
     {
         if (Listid == 0 || OwnerId == null)
         {
-            ReportError("No Booklist or OwnerId name passed");
+            ShowError("No Booklist or OwnerId name passed");
             return Page();
         }
 
         if ((booklist = await _context.Lists.FindAsync(Listid, OwnerId)) is null)
         {
-            ReportError($"Booklist with Listid: {Listid} was deleted by another process.");
+            ShowError($"Booklist with Listid: {Listid} was deleted by another process.");
             return Page();
         }
 
@@ -41,13 +41,14 @@ public class DeleteModel : BasePageModel
         }
         catch (DbUpdateConcurrencyException exConcurrency)
         {
-            ReportError($"Booklist with Id: {booklist.Listid} already deleted", typeof(DeleteModel).ToString(),
-                BIRLEventId.DbUpdateConcurrencyException, exConcurrency, exConcurrency.Message);
+            ShowError($"Booklist with Id: {booklist.Listid} already deleted");
+            _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, exConcurrency, exConcurrency.Message + " Details: {details}", exConcurrency.InnerException?.Message);
             return Page();
         }
         catch (Exception ex)
         {
-            ReportError(ex.Message, typeof(DeleteModel).ToString(), BIRLEventId.None, ex, ex.StackTrace);
+            ShowError(ex.Message, ex.InnerException?.Message);
+            _logger.LogError(ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
             return Page();
         }
 
