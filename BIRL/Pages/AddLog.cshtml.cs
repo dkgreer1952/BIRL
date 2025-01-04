@@ -9,7 +9,7 @@ public class AddLogModel(BIRLContext context, IConfiguration configuration, IAut
     {
         if (!(User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole)))
         {
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         await Task.CompletedTask;

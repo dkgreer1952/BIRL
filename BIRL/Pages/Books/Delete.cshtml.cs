@@ -21,7 +21,7 @@ public class DeleteModel : BasePageModel
 
         if (!isAuthorized.Succeeded)
         {
-            return RedirectToPage("/Errors/Forbid");
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         return Page();

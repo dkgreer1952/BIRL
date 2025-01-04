@@ -9,7 +9,7 @@ public class EditLogModel(BIRLContext context, IConfiguration configuration, IAu
     {
         if (!(User.IsInRole(Constants.AdministratorsRole) || User.IsInRole(Constants.ManagersRole)))
         {
-            return Forbid();
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         if ((TheEntry = await _context.ActivityLogs.FindAsync(Id)) is null)

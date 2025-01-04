@@ -19,7 +19,7 @@ public class DeleteGroupModel : BasePageModel
         {
             //Someone is trying to hack the url
 
-            return RedirectToPage("/Errors/Forbid");
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         Group = _context.FilterGroups.Where(g => g.Ownerid == OwnerId && g.Groupid == GroupId).FirstOrDefault();

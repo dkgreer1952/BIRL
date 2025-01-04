@@ -20,7 +20,7 @@ public class EditModel : BooklistBasePageModel
                                         BIRLOperations.Update);
         if (!isAuthorized.Succeeded)
         {
-            return RedirectToPage("/Errors/Forbid");
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         IQueryable<String> qryStatus = from l in _context.Lists

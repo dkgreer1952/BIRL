@@ -18,7 +18,7 @@ public class EditModel : BaseAuthorsPageModel
                                         BIRLOperations.Update);
         if (!isAuthorized.Succeeded)
         {
-            return RedirectToPage("/Errors/Forbid");
+            return StatusCode(StatusCodes.Status403Forbidden);
         }
 
         return Page();

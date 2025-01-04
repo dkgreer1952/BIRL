@@ -1030,7 +1030,7 @@ public partial class BooksModel : BasePageModel
 
                 if (!isAuthorized.Succeeded)
                 {
-                    return RedirectToPage("/Errors/Forbid");
+                    return StatusCode(StatusCodes.Status403Forbidden);
                 }
             }
 
@@ -1177,6 +1177,7 @@ public partial class BooksModel : BasePageModel
         catch (Exception ex)
         {
             ShowError(ex.Message, ex.InnerException?.Message);
+            _logger.LogError(ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
             return Page();
         }
 

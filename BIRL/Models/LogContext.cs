@@ -60,7 +60,6 @@ public partial class LogContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("LOG_LEVEL");
             entity.Property(e => e.Message)
-                .HasMaxLength(2048)
                 .HasColumnType("CLOB")
                 .HasColumnName("MESSAGE");
             entity.Property(e => e.Source)
