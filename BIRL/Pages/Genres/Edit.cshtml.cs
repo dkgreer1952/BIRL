@@ -51,7 +51,7 @@ public class EditModel : BasePageModel
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            ShowError($"Genre with id: {genre.Genreid} was deleted by another process.", ex.Message);
+            ShowError($"Genre with id: {genre.Genreid} was deleted by another process.", ex.InnerException?.Message);
             _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
 
             return Page();

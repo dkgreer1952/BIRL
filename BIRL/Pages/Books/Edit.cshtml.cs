@@ -262,7 +262,7 @@ public class EditModel : BaseBooksPageModel
             {
                 if (exInner.Number == 2291)
                 {
-                    ShowError("Book not saved.  Integrity constraint violated.", exInner.Message);
+                    ShowError("Book not saved.  Integrity constraint violated.", exInner.InnerException?.Message);
                 }
                 else
                 {
