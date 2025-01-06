@@ -8,7 +8,7 @@
     <Description>A management system for tracking book inventory, and reading history and priority.</Description>
     <Copyright>© 2023 by Keith Greer</Copyright>
     <PackageIcon></PackageIcon>
-    <ApplicationIcon>wwwroot\images\Book-Stack.ico</ApplicationIcon>
+    <ApplicationIcon>wwwroot\favicon.ico</ApplicationIcon>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <UserSecretsId>60f8c143-5a52-4707-adcc-459b833837c4</UserSecretsId>
