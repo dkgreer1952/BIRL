@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Oracle.ManagedDataAccess.Client;
-using System.Text.Json;
 
 namespace BIRL.Pages.Configuration;
 
@@ -42,8 +41,13 @@ public class FilterEx : Filter
 [RequestFormLimits(ValueCountLimit = 5000)]
 public class FiltersModel : BasePageModel
 {
-    public FiltersModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<FiltersModel> logger)
-        : base(context, configuration, authorizationService, logger) { }
+    public FiltersModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<FiltersModel> logger, IOptionsValues options)
+        : base(context, configuration, authorizationService, logger)
+    {
+        _options = options;
+    }
+
+    private readonly IOptionsValues _options;
     public List<GroupEx> Groups { get; set; }
     public int nextGroupId { get; set; }
 
@@ -254,22 +258,18 @@ public class FiltersModel : BasePageModel
     }
     public void OnPostDeleteFilter(int GroupId, int FilterId)
     {
-        var configFilter = _context.Options.Where(f => f.Configcategory == "FILTER" && f.ConfigKey == "BOOKS" && f.Ownerid == ConfigOwner).FirstOrDefault()?.ConfigValue;
+        _options.Initialize(ConfigOwner);
 
-        if (!string.IsNullOrEmpty(configFilter))
+        if (_options.BookFilter is OptionBookFilter bookFilter)
         {
-            if (JsonSerializer.Deserialize<OptionBookFilter>(configFilter) is OptionBookFilter bookFilter)
+            if (bookFilter.GroupId == GroupId && bookFilter.FilterId == FilterId)
             {
-                if (bookFilter.GroupId == GroupId && bookFilter.FilterId == FilterId)
-                {
-                    //This is the active filter.  Warn the user and abort.
-                    ShowError("Cannot delete the currently active filter.");
+                //This is the active filter.  Warn the user and abort.
+                ShowError("Cannot delete the currently active filter.");
 
-                    RebuildGroupSelects();
+                RebuildGroupSelects();
 
-                    return;
-                }
-
+                return;
             }
         }
 

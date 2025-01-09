@@ -989,7 +989,7 @@ public partial class BooksModel : BasePageModel
     {
         _options.Initialize(ConfigOwner);
 
-        _options.BookFilter = new() { GroupId = GroupId, FilterId = FilterId };
+        _options.BookFilter = GroupId == 0 && FilterId == 0 ? null : new() { GroupId = GroupId, FilterId = FilterId };
 
         //Employ PRG pattern to avoid form resubmit on refresh
         return RedirectToPage("/Books/Index");
