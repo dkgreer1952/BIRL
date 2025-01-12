@@ -6,7 +6,7 @@ public partial class LogContext : DbContext
     {
         base.OnConfiguring(optionsBuilder);
 #if DEBUG
-        //optionsBuilder.EnableSensitiveDataLogging();
+        optionsBuilder.EnableSensitiveDataLogging();
 #endif
     }
 

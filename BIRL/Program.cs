@@ -11,6 +11,7 @@ using BIRL.Pages.Booklists;
 using BIRL.Pages.Books;
 using BIRL.Pages.Genres;
 using IdentitySample.Logger;
+using Microsoft.Extensions.Logging.EventLog;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +26,10 @@ builder.Services.AddDbContext<LogContext>(options =>
     options.UseOracle(connectionString,
         b => b.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion21)));
 
+builder.Logging.ClearProviders();
+
+builder.Logging.AddDebug();
+
 builder.Logging.AddColorConsoleLogger();
 
 //builder.Logging.AddColorConsoleLogger(configuration =>
@@ -37,6 +42,13 @@ builder.Logging.AddColorConsoleLogger();
 
 builder.Logging.AddDBLogger(options =>
         options.ConnectionString = connectionString
+);
+
+builder.Logging.AddEventLog(new EventLogSettings()
+{
+    SourceName = "BIRL",
+    LogName = "BIRL_Oracle"
+}
 );
 
 var appSettings = builder.Configuration.GetSection("AppSettings").Get<AppSettings>();
