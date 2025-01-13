@@ -57,8 +57,6 @@ public partial class BooksAndListsModel : BasePageModel
         _options = options;
     }
 
-    private readonly IOptionsValues _options;
-
     public BooksAndLists[] books;
 
     [BindProperty]
@@ -72,8 +70,6 @@ public partial class BooksAndListsModel : BasePageModel
     public string SearchIn { get; set; }
     public async Task<IActionResult> OnGetAsync(int BookID)
     {
-        _options.Initialize(ConfigOwner);
-
         maxModAge = _options.MaxModAge;
 
         IQueryable<BooksAndLists> qryBooks = from books in _context.Books.OrderByDescending(b => b.Moddate).AsSplitQuery()
@@ -338,8 +334,6 @@ public partial class BooksAndListsModel : BasePageModel
 
     public IActionResult OnPostSaveAge()
     {
-        _options.Initialize(ConfigOwner);
-
         try
         {
             _options.MaxModAge = maxModAge;

@@ -8,6 +8,7 @@ public partial class BaseAuthorsPageModel : BasePageModel
     public BaseAuthorsPageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger logger)
         : base(context, configuration, authorizationService, logger) { }
 
+
     [BindProperty(SupportsGet = true)]
     public Author Author { get; set; }
     public int NumBooks { get; set; }
@@ -68,13 +69,6 @@ public partial class BaseAuthorsPageModel : BasePageModel
         DeleteReferences();
 
         ModelState["Author.Description"].AttemptedValue = Author.Description; //Allow the TextArea to receive the update
-    }
-
-    public PartialViewResult OnGetNumBooksPartial()
-    {
-        NumBooks = _context.Booksauthorslinks.AsNoTracking().Where(l => l.Ownerid == Author.Ownerid && l.Authorid == Author.Authorid).Count();
-
-        return Partial("_NumBooksPartial", this);
     }
 
 }

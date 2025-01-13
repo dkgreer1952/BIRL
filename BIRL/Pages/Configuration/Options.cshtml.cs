@@ -554,7 +554,6 @@ public class OptionsModel : BasePageModel
     }
 
     #region Properties
-    private readonly IOptionsValues _options;
     public bool chkDescriptions { get; set; }
     public bool chkQueries { get; set; }
     public bool chkBookCover { get; set; }
@@ -571,8 +570,6 @@ public class OptionsModel : BasePageModel
     #endregion
     public IActionResult OnGet()
     {
-        _options.Initialize(ConfigOwner);
-
         //Options
 
         chkDescriptions = _options.DescPopup;
@@ -595,9 +592,6 @@ public class OptionsModel : BasePageModel
 
     public IActionResult OnPostSave()
     {
-
-        _options.Initialize(ConfigOwner);
-
         try
         {
             //Save the options

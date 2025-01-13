@@ -23,6 +23,8 @@ public class EditModel : BaseAuthorsPageModel
             return StatusCode(StatusCodes.Status403Forbidden);
         }
 
+        NumBooks = _context.Booksauthorslinks.AsNoTracking().Where(l => l.Ownerid == Author.Ownerid && l.Authorid == Author.Authorid).Count();
+
         return Page();
     }
 

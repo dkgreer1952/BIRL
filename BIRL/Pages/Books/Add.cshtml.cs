@@ -9,8 +9,6 @@ public class AddModel : BaseBooksPageModel
 
     public IActionResult OnGet()
     {
-        _options.Initialize(ConfigOwner);
-
         Book.Ownerid = ConfigOwner;
 
         chkBookCover = _options.BookCover;

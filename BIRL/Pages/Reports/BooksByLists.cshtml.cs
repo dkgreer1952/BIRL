@@ -44,8 +44,6 @@ public class BooksByListsModel : BasePageModel
     public const string Read_Asc_Sort = "Read_Asc_Sort";
     public const string Read_Desc_Sort = "Read_Desc_Sort";
 
-    private readonly IOptionsValues _options;
-
     [BindProperty(SupportsGet = true)]
     public HaveReadType HaveType { get; set; }
 
@@ -78,8 +76,6 @@ public class BooksByListsModel : BasePageModel
     #endregion
     public async Task<IActionResult> OnGetAsync()
     {
-        _options.Initialize(ConfigOwner);
-
         IQueryable<BooksAndAuthors> qryReport =
             from b in _context.Books.AsNoTracking().Include(al => al.Booksauthorslinks).ThenInclude(a => a.Author)
             .Include(bl => bl.Bookslistslinks)
