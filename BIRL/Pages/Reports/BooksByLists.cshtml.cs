@@ -11,7 +11,6 @@ public class BooksAndAuthors
 {
     public int Bookid { get; set; }
     public string Title { get; set; }
-    public string Authorname { get; set; }
     public Author[] authors { get; set; }
     public string Firstpublished { get; set; }
     public DateTime? Acquired { get; set; }
@@ -83,8 +82,12 @@ public class BooksByListsModel : BasePageModel
             {
                 Bookid = b.Bookid,
                 Title = b.Title,
-                Authorname = b.Booksauthorslinks.Select(a => a.Author).OrderBy(a => a.Authorname).FirstOrDefault().Authorname,
-                authors = b.Booksauthorslinks.Select(a => a.Author).OrderBy(a => a.Authorname).ToArray(),
+                authors = b.Booksauthorslinks.Select(a => new Author
+                {
+                    Authorid = a.Authorid,
+                    Authorname = a.Author.Authorname,
+                    Ownerid = a.Ownerid
+                }).OrderBy(a => a.Authorname).ToArray(),
                 Firstpublished = b.Firstpublished,
                 Acquired = b.Acquired,
                 Read = b.Read,
@@ -149,12 +152,12 @@ public class BooksByListsModel : BasePageModel
                 BookID_Desc_Sort => qryReport.OrderByDescending(i => i.Bookid),
                 Title_Asc_Sort => qryReport.OrderBy(i => i.Title),
                 Title_Desc_Sort => qryReport.OrderByDescending(i => i.Title),
-                Author_Asc_Sort => qryReport.OrderBy(i => i.Authorname).ThenByDescending(i => i.Numlists).ThenBy(i => i.Title),
-                Author_Desc_Sort => qryReport.OrderByDescending(i => i.Authorname).ThenByDescending(i => i.Numlists).ThenBy(i => i.Title),
-                Published_Asc_Sort => qryReport.OrderBy(i => i.Firstpublished).ThenBy(i => i.Authorname).ThenBy(i => i.Title),
-                Published_Desc_Sort => qryReport.OrderByDescending(i => i.Firstpublished).ThenBy(i => i.Authorname).ThenBy(i => i.Title),
-                NumLists_Asc_Sort => qryReport.OrderBy(i => i.Numlists).ThenBy(i => i.Authorname).ThenBy(i => i.Title),
-                NumLists_Desc_Sort => qryReport.OrderByDescending(i => i.Numlists).ThenBy(i => i.Authorname).ThenBy(i => i.Title),
+                Author_Asc_Sort => qryReport.OrderBy(i => i.authors[0].Authorname).ThenByDescending(i => i.Numlists).ThenBy(i => i.Title),
+                Author_Desc_Sort => qryReport.OrderByDescending(i => i.authors[0].Authorname).ThenByDescending(i => i.Numlists).ThenBy(i => i.Title),
+                Published_Asc_Sort => qryReport.OrderBy(i => i.Firstpublished).ThenBy(i => i.authors[0].Authorname).ThenBy(i => i.Title),
+                Published_Desc_Sort => qryReport.OrderByDescending(i => i.Firstpublished).ThenBy(i => i.authors[0].Authorname).ThenBy(i => i.Title),
+                NumLists_Asc_Sort => qryReport.OrderBy(i => i.Numlists).ThenBy(i => i.authors[0].Authorname).ThenBy(i => i.Title),
+                NumLists_Desc_Sort => qryReport.OrderByDescending(i => i.Numlists).ThenBy(i => i.authors[0].Authorname).ThenBy(i => i.Title),
                 Acquired_Asc_Sort => qryReport.OrderBy(i => i.Acquired).ThenByDescending(i => i.Numlists),
                 Acquired_Desc_Sort => qryReport.OrderByDescending(i => i.Acquired).ThenByDescending(i => i.Numlists),
                 Read_Asc_Sort => qryReport.OrderBy(i => i.Read).ThenByDescending(i => i.Numlists),
@@ -164,7 +167,7 @@ public class BooksByListsModel : BasePageModel
         }
         else //default sort
         {
-            qryReport = qryReport.OrderByDescending(b => b.Numlists).ThenBy(b => b.Authorname).ThenBy(b => b.Title);
+            qryReport = qryReport.OrderByDescending(b => b.Numlists).ThenBy(b => b.authors[0].Authorname).ThenBy(b => b.Title);
         }
 
         //end sorting

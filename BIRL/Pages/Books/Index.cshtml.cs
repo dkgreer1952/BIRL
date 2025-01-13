@@ -167,16 +167,14 @@ public static class BIRLBooksView
 
         return sql;
     }
-    public static async Task<BookEx[]> GetBooks(string Sql, BIRLContext context, IOptionsValues options, OracleParameter[] p, int Listid = 0)
+    public static async Task<BookEx[]> GetBooks(string Sql, BIRLContext context, int? MaxBooks, OracleParameter[] p, int Listid = 0)
     {
         BookEx[] books = null;
 
-        int? MaxBooksFetch = options.MaxBooks;
-
         try
         {
-            books = MaxBooksFetch.HasValue ?
-                await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).Take(MaxBooksFetch.Value).AsNoTracking().Select(b => new BookEx(b)).ToArrayAsync() :
+            books = MaxBooks.HasValue ?
+                await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).Take(MaxBooks.Value).AsNoTracking().Select(b => new BookEx(b)).ToArrayAsync() :
                 await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).AsNoTracking().Select(b => new BookEx(b)).ToArrayAsync();
 
             //We're going to hit the database once for the links,
@@ -1144,7 +1142,7 @@ public partial class BooksModel : BasePageModel
 
             var stopWatch = Stopwatch.StartNew();
 
-            books = await BIRLBooksView.GetBooks(Sql, _context, _options, Params, Listid);
+            books = await BIRLBooksView.GetBooks(Sql, _context, _options.MaxBooks, Params, Listid);
 
             stopWatch.Stop();
 
