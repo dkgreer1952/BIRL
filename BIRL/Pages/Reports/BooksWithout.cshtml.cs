@@ -37,6 +37,8 @@ public class BooksWithoutModel : BasePageModel
             _ => throw new ArgumentException("Invalid type", nameof(refDataType))
         };
 
+        _logger.LogInformation("OnGet BooksWithOut:\n{sql}", qry.ToQueryString());
+
         Books = await qry.ToListAsync();
 
         return Page();
