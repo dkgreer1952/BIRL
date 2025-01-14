@@ -76,8 +76,7 @@ public class BooksByListsModel : BasePageModel
     public async Task<IActionResult> OnGetAsync()
     {
         IQueryable<BooksAndAuthors> qryReport =
-            from b in _context.Books.AsNoTracking().Include(al => al.Booksauthorslinks).ThenInclude(a => a.Author)
-            .Include(bl => bl.Bookslistslinks)
+            from b in _context.Books.AsNoTracking()
             select new BooksAndAuthors
             {
                 Bookid = b.Bookid,

@@ -22,19 +22,55 @@ public class DuplicateTitlesModel : BasePageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        //More readable join than the alternative below.  The generated DB SQL is identical.
+        /*
+         
+            LINQ generated query:
 
+            SELECT "b0"."BOOKID" "Bookid", "b0"."TITLE" "Title", "b0"."OWNERID" "Ownerid", "b0"."EDITION" "Edition", "b0"."FIRSTPUBLISHED" "Firstpublished", "b0"."ACQUIRED" "Acquired", "b0"."ISBN" "Isbn", "b0"."AUTHORNAME" "Authorname"
+            FROM (
+                SELECT "b"."TITLE" "Title", "b"."OWNERID" "Ownerid", "b"."AUTHORNAME" "Authorname"
+                FROM "BIRL"."BIRL_TITLESANDAUTHORS" "b"
+                GROUP BY "b"."TITLE", "b"."OWNERID", "b"."AUTHORNAME"
+                HAVING COUNT(*) > 1
+            ) "b1"
+            CROSS APPLY "BIRL"."BIRL_TITLESANDAUTHORS" "b0"
+            WHERE (((((("b0"."TITLE" = "b1"."Title") AND ("b0"."OWNERID" = "b1"."Ownerid"))) AND ((("b0"."AUTHORNAME" = "b1"."Authorname") OR ("b0"."AUTHORNAME" IS NULL AND "b1"."Authorname" IS NULL))))) AND ("b0"."OWNERID" = :DataOwner_0))
+            ORDER BY "b1"."Title"
+
+            Fluent generated query:
+
+            SELECT "b0"."BOOKID" "Bookid", "b0"."TITLE" "Title", "b0"."OWNERID" "Ownerid", "b0"."EDITION" "Edition", "b0"."FIRSTPUBLISHED" "Firstpublished", "b0"."ACQUIRED" "Acquired", "b0"."ISBN" "Isbn", "b0"."AUTHORNAME" "Authorname"
+            FROM (
+                SELECT "b"."TITLE" "Title", "b"."OWNERID" "Ownerid", "b"."AUTHORNAME" "Authorname"
+                FROM "BIRL"."BIRL_TITLESANDAUTHORS" "b"
+                GROUP BY "b"."TITLE", "b"."OWNERID", "b"."AUTHORNAME"
+                HAVING COUNT(*) > 1
+            ) "b1"
+            INNER JOIN "BIRL"."BIRL_TITLESANDAUTHORS" "b0" ON (((("b1"."Title" = "b0"."TITLE") AND ("b1"."Ownerid" = "b0"."OWNERID"))) AND ((("b1"."Authorname" = "b0"."AUTHORNAME") OR ("b1"."Authorname" IS NULL AND "b0"."AUTHORNAME" IS NULL))))
+            WHERE "b0"."OWNERID" = :DataOwner_0
+            ORDER BY "b0"."TITLE"
+         */
+
+        //More readable LINQ (aka query syntax) than the alternative below.
         //Find the records we want...
-        var qryGroup = _context.BirlTitlesandauthors
-            .GroupBy(x => new { x.Title, x.Ownerid, x.Authorname })
-            .Where(x => x.Count() > 1)
-            .Select(x => new { x.Key.Title, x.Key.Ownerid, x.Key.Authorname });
+
+        var qryGroup = from book in _context.BirlTitlesandauthors
+                       group book by new { book.Title, book.Ownerid, book.Authorname }
+                       into grp
+                       where grp.Count() > 1
+                       select new
+                       {
+                           grp.Key.Title,
+                           grp.Key.Ownerid,
+                           grp.Key.Authorname
+                       };
 
         //...and join them to the table
         IQueryable<DuplicateTitleItem> qryItems =
-            from grp in qryGroup.OrderBy(x => x.Title)
+            from grp in qryGroup
             from row in _context.BirlTitlesandauthors
-            .Where(b => b.Title == grp.Title && b.Ownerid == grp.Ownerid && b.Authorname == grp.Authorname)
+            where row.Title == grp.Title && row.Ownerid == grp.Ownerid && row.Authorname == grp.Authorname
+            orderby grp.Title
             select new DuplicateTitleItem
             {
                 Bookid = row.Bookid,
@@ -47,9 +83,9 @@ public class DuplicateTitlesModel : BasePageModel
                 Authorname = row.Authorname
             };
 
-        // Alternative implementation.  More obtuse IMO
+        // Alternative Fluent API (aka method syntax) implementation.
 
-        //IQueryable< DuplicateTitleItem > qryItems = _context.BirlTitlesandauthors
+        //IQueryable<DuplicateTitleItem> qryItems = _context.BirlTitlesandauthors
         //                                          .GroupBy(x => new { x.Title, x.Ownerid, x.Authorname })
         //                                          .Where(x => x.Count() > 1)
         //                                          .Select(x => new
