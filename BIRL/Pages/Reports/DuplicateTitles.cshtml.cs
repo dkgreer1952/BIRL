@@ -51,10 +51,10 @@ public class DuplicateTitlesModel : BasePageModel
             ORDER BY "b0"."TITLE"
          */
 
-        //More readable LINQ (aka query syntax) than the alternative below.
-        //Find the records we want...
+        //LINQ (aka query syntax)
 
-        var qryGroup = from book in _context.BirlTitlesandauthors
+        //Find the records we want...
+        var qryItems = from book in _context.BirlTitlesandauthors
                        group book by new { book.Title, book.Ownerid, book.Authorname }
                        into grp
                        where grp.Count() > 1
@@ -63,25 +63,23 @@ public class DuplicateTitlesModel : BasePageModel
                            grp.Key.Title,
                            grp.Key.Ownerid,
                            grp.Key.Authorname
+                       } into grp
+                       //...and join them to the table
+                       from row in _context.BirlTitlesandauthors
+                       where row.Title == grp.Title && row.Ownerid == grp.Ownerid && row.Authorname == grp.Authorname
+                       orderby grp.Title
+                       select new DuplicateTitleItem
+                       {
+                           Bookid = row.Bookid,
+                           Title = row.Title,
+                           Ownerid = row.Ownerid,
+                           Edition = row.Edition,
+                           Firstpublished = row.Firstpublished,
+                           Acquired = row.Acquired,
+                           Isbn = row.Isbn,
+                           Authorname = row.Authorname
                        };
 
-        //...and join them to the table
-        IQueryable<DuplicateTitleItem> qryItems =
-            from grp in qryGroup
-            from row in _context.BirlTitlesandauthors
-            where row.Title == grp.Title && row.Ownerid == grp.Ownerid && row.Authorname == grp.Authorname
-            orderby grp.Title
-            select new DuplicateTitleItem
-            {
-                Bookid = row.Bookid,
-                Title = row.Title,
-                Ownerid = row.Ownerid,
-                Edition = row.Edition,
-                Firstpublished = row.Firstpublished,
-                Acquired = row.Acquired,
-                Isbn = row.Isbn,
-                Authorname = row.Authorname
-            };
 
         // Alternative Fluent API (aka method syntax) implementation.
 
