@@ -43,7 +43,6 @@ public class IndexModel : BasePageModel
     public async Task<IActionResult> OnGetAsync()
     {
         IQueryable<GenreItem> qryGenre = from g in _context.Genres
-                                                 .Include(g => g.Booksgenrelinks)
                                          orderby g.Genrename, g.Ownerid
                                          select new GenreItem
                                          {
