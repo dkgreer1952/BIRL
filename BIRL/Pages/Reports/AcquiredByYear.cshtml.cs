@@ -57,15 +57,15 @@ public class AcquiredByYearModel : BasePageModel
             qry = qry.Where(o => o.Ownerid.Equals(DataOwner));
         }
 
-        IQueryable<AcquiredByYearModelItems> qryReport = qry
-                                                        .GroupBy(x => new { ((DateTime)x.Acquired).Year, x.Ownerid })
-                                                        .OrderBy(x => x.Key.Year)
-                                                        .Select(x => new AcquiredByYearModelItems
-                                                        {
-                                                            Year = x.Key.Year,
-                                                            Numbooks = x.Count(),
-                                                            Ownerid = x.Key.Ownerid
-                                                        });
+        var qryReport = from b in qry
+                        group b by new { b.Acquired.Value.Year, b.Ownerid } into grp
+                        orderby grp.Key.Year
+                        select new AcquiredByYearModelItems
+                        {
+                            Year = grp.Key.Year,
+                            Numbooks = grp.Count(),
+                            Ownerid = grp.Key.Ownerid
+                        };
 
         if (!string.IsNullOrEmpty(sortOrder))
         {
