@@ -78,8 +78,8 @@ public class IndexModel : BasePageModel
 
     }
 
-    public void OnPost()
+    public IActionResult OnPost()
     {
-        OnGet();
+        return LocalRedirect("~/Index"); //PRG pattern to avoid reposts
     }
 }
