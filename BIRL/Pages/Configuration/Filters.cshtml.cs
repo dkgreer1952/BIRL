@@ -49,6 +49,7 @@ public class FiltersModel : BasePageModel
     public List<GroupEx> Groups { get; set; }
     public int nextGroupId { get; set; }
 
+    [BindProperty]
     public OptionBookFilter currentBookFilter { get; set; }
 
     public async Task<IActionResult> OnGetAsync()
