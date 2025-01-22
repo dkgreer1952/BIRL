@@ -116,7 +116,7 @@ public class FiltersModel : BasePageModel
 
                     if (_context.Entry(dbGroup).State == EntityState.Modified)
                     {
-                        dbGroup.Moddate = DateTime.Now;
+                        //dbGroup.Moddate = DateTime.Now;
                     }
                 }
                 else
@@ -146,7 +146,7 @@ public class FiltersModel : BasePageModel
 
                                 if (_context.Entry(dbFilter).State == EntityState.Modified)
                                 {
-                                    dbFilter.Moddate = DateTime.Now;
+                                    //dbFilter.Moddate = DateTime.Now;
                                 }
                             }
                             else

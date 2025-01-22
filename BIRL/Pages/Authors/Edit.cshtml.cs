@@ -45,7 +45,7 @@ public class EditModel : BaseAuthorsPageModel
         }
 
         Author.Authorname = StringOps.Process(Author.Authorname);
-        Author.Moddate = DateTime.Now;
+        //Author.Moddate = DateTime.Now;
 
         try
         {

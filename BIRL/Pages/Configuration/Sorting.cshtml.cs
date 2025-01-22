@@ -43,7 +43,7 @@ public class SortingModel : BasePageModel
 
                     if (_context.Entry(dbSort).State == EntityState.Modified)
                     {
-                        dbSort.Moddate = DateTime.Now;
+                        //dbSort.Moddate = DateTime.Now;
                     }
                 }
             }

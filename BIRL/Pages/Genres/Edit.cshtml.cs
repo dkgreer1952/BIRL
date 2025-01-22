@@ -51,7 +51,7 @@ public class EditModel : BasePageModel
             return Page();
         }
 
-        genre.Moddate = DateTime.Now;
+        //genre.Moddate = DateTime.Now;
 
         try
         {

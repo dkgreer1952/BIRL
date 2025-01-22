@@ -189,7 +189,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                 popup.ConfigValue = value ? "X" : null;
                 if (_context.Entry(popup).State == EntityState.Modified)
                 {
-                    popup.Moddate = DateTime.Now;
+                    //popup.Moddate = DateTime.Now;
                 }
             }
             else
@@ -245,7 +245,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                 popup.ConfigValue = value ? "X" : null;
                 if (_context.Entry(popup).State == EntityState.Modified)
                 {
-                    popup.Moddate = DateTime.Now;
+                    //popup.Moddate = DateTime.Now;
                 }
             }
             else
@@ -301,7 +301,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                 bookcover.ConfigValue = value ? "X" : null;
                 if (_context.Entry(bookcover).State == EntityState.Modified)
                 {
-                    bookcover.Moddate = DateTime.Now;
+                    //bookcover.Moddate = DateTime.Now;
                 }
             }
             else
@@ -364,7 +364,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                 if (_context.Entry(bookFilter).State == EntityState.Modified)
 
                 {
-                    bookFilter.Moddate = DateTime.Now;
+                    //bookFilter.Moddate = DateTime.Now;
                 }
             }
             else if (value != null)
@@ -421,7 +421,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                 MaxModAge.ConfigValue = value.ToString();
                 if (_context.Entry(MaxModAge).State == EntityState.Modified)
                 {
-                    MaxModAge.Moddate = DateTime.Now;
+                    //MaxModAge.Moddate = DateTime.Now;
                 }
             }
             else
@@ -467,7 +467,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                 banner.ConfigValue = value;
                 if (_context.Entry(banner).State == EntityState.Modified)
                 {
-                    banner.Moddate = DateTime.Now;
+                    //banner.Moddate = DateTime.Now;
                 }
             }
             else
@@ -523,7 +523,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                 ShowCounts.ConfigValue = value.ToString();
                 if (_context.Entry(ShowCounts).State == EntityState.Modified)
                 {
-                    ShowCounts.Moddate = DateTime.Now;
+                    //ShowCounts.Moddate = DateTime.Now;
                 }
             }
             else

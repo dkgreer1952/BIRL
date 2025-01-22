@@ -115,7 +115,7 @@ public class EditModel : BaseBooksPageModel
 
         Book.Isbn = Book.Isbn?.Trim();
 
-        Book.Moddate = DateTime.Now;
+        //Book.Moddate = DateTime.Now;
 
         try
         {
@@ -183,7 +183,7 @@ public class EditModel : BaseBooksPageModel
                     if (FindList.Rank != list.Rank)
                     {
                         FindList.Rank = list.Rank;
-                        FindList.Moddate = DateTime.Now;
+                        //FindList.Moddate = DateTime.Now;
                     }
                 }
                 else

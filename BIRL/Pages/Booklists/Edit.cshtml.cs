@@ -54,7 +54,7 @@ public class EditModel : BooklistBasePageModel
             return Page();
         }
 
-        booklist.Moddate = DateTime.Now;
+        //booklist.Moddate = DateTime.Now;
 
         try
         {
