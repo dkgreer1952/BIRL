@@ -88,7 +88,7 @@ public partial class BooksAndListsModel : BasePageModel
                                                  Book_CreateDate = books.Createdate.Date,
                                                  Book_Moddate = books.Moddate.Date,
                                                  Book_List = books.Bookslistslinks
-                                                .OrderByDescending(l => l.Moddate.Date).ThenBy(l => l.List.Listname).Select(l =>
+                                                .OrderByDescending(l => l.Createdate.Date).ThenBy(l => l.List.Listname).Select(l =>
                                                 new BookList
                                                 {
                                                     ListId = l.Listid,
