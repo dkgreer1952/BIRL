@@ -156,31 +156,17 @@ public partial class BaseBooksPageModel : BasePageModel
 
     #region Authors
 
-    public class JsonAssignedAuthors
+    public PartialViewResult OnPostAssignedAuthorsPartial([FromBody] List<Authors> authors)
     {
-        public string jsonAssignedAuthors { get; set; }
-        public string authorPattern { get; set; }
-        public int id { get; set; }
-        public string DataOwner { get; set; }
-    }
-    public PartialViewResult OnPostAssignedAuthorsPartial([FromBody] JsonAssignedAuthors theData)
-    {
-        if (!string.IsNullOrEmpty(theData.jsonAssignedAuthors))
-        {
-            AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(theData.jsonAssignedAuthors);
-        }
+        AssignedAuthors = authors;
 
         return Partial("_AssignedAuthorsPartial", this);
     }
-    public PartialViewResult OnPostAuthorsPartial([FromBody] JsonAssignedAuthors theData)
+    public PartialViewResult OnPostAuthorsPartial(string authorPattern, [FromBody] List<Authors> authors)
     {
-        List<int> assignedAuthorIds = [];
+        AssignedAuthors = authors;
 
-        if (!string.IsNullOrEmpty(theData.jsonAssignedAuthors))
-        {
-            AssignedAuthors = JsonSerializer.Deserialize<List<Authors>>(theData.jsonAssignedAuthors);
-            assignedAuthorIds = AssignedAuthors.Select(a => a.Id).ToList();
-        }
+        List<int> assignedAuthorIds = AssignedAuthors.Select(a => a.Id).ToList();
 
         // Refresh authors dropist
         var qryUnassignedAuthors = from a in _context.Authors.AsNoTracking()
@@ -188,9 +174,9 @@ public partial class BaseBooksPageModel : BasePageModel
                                    orderby a.Authorname
                                    select new Authors { Id = a.Authorid, Name = a.Authorname, OwnerId = a.Ownerid };
 
-        if (!string.IsNullOrEmpty(theData.authorPattern))
+        if (!string.IsNullOrEmpty(authorPattern))
         {
-            qryUnassignedAuthors = qryUnassignedAuthors.Where(a => a.Name.Contains(theData.authorPattern));
+            qryUnassignedAuthors = qryUnassignedAuthors.Where(a => a.Name.Contains(authorPattern));
         }
 
         if (assignedAuthorIds.Count > 0)
@@ -207,25 +193,13 @@ public partial class BaseBooksPageModel : BasePageModel
 
     #region Lists
 
-    public class JsonAssignedLists
-    {
-        public string jsonAssignedLists { get; set; }
-        public int id { get; set; }
-        public int rank { get; set; }
-        public string DataOwner { get; set; }
-        public string SortCol { get; set; }
-        public string SortDir { get; set; }
-    }
-    public PartialViewResult OnPostListsPartial([FromBody] JsonAssignedLists theData)
+    public PartialViewResult OnPostListsPartial([FromBody] List<Booklist> lists)
     {
         //Refresh booklists droplist
-        List<int> assignedListIds = [];
 
-        if (!string.IsNullOrEmpty(theData.jsonAssignedLists))
-        {
-            AssignedLists = JsonSerializer.Deserialize<List<Booklist>>(theData.jsonAssignedLists);
-            assignedListIds = AssignedLists.Select(l => l.Listid).ToList();
-        }
+        AssignedLists = lists;
+
+        List<int> assignedListIds = AssignedLists.Select(l => l.Listid).ToList();
 
         IQueryable<List> qryUnassignedLists = from l in _context.Lists.AsNoTracking()
                                               where l.Ownerid.Equals(DataOwner)
@@ -243,16 +217,13 @@ public partial class BaseBooksPageModel : BasePageModel
 
         return Partial("_ListsPartial", this);
     }
-    public PartialViewResult OnPostAssignedListsPartial([FromBody] JsonAssignedLists theData)
+    public PartialViewResult OnPostAssignedListsPartial(string SortCol, string SortDir, [FromBody] List<Booklist> lists)
     {
-        if (!string.IsNullOrEmpty(theData.jsonAssignedLists))
-        {
-            AssignedLists = JsonSerializer.Deserialize<List<Booklist>>(theData.jsonAssignedLists);
-        }
+        AssignedLists = lists;
 
-        if (theData.SortCol == "Name")
+        if (SortCol == "Name")
         {
-            if (theData.SortDir == "Asc")
+            if (SortDir == "Asc")
             {
                 AssignedLists.Sort((a, b) => a.ListName.CompareTo(b.ListName));
             }
@@ -261,10 +232,10 @@ public partial class BaseBooksPageModel : BasePageModel
                 AssignedLists.Sort((b, a) => a.ListName.CompareTo(b.ListName));
             }
         }
-        else if (theData.SortCol == "Date")
+        else if (SortCol == "Date")
         {
             //Note: Newly added lists will not have a CreateDate, so use Nullable compare to avoid fault
-            if (theData.SortDir == "Asc")
+            if (SortDir == "Asc")
             {
                 AssignedLists.Sort((a, b) =>
                 {
@@ -292,31 +263,18 @@ public partial class BaseBooksPageModel : BasePageModel
 
     #region Genres
 
-    public class JsonAssignedGenres
+    public PartialViewResult OnPostAssignedGenresPartial([FromBody] List<Genre> genres)
     {
-        public string jsonAssignedGenres { get; set; }
-        public int id { get; set; }
-        public string DataOwner { get; set; }
-    }
-    public PartialViewResult OnPostAssignedGenresPartial([FromBody] JsonAssignedGenres theData)
-    {
-        if (!string.IsNullOrEmpty(theData.jsonAssignedGenres))
-        {
-            AssignedGenres = JsonSerializer.Deserialize<List<Genre>>(theData.jsonAssignedGenres);
-        }
+        AssignedGenres = genres;
 
         return Partial("_AssignedGenresPartial", this);
 
     }
-    public PartialViewResult OnPostGenresPartial([FromBody] JsonAssignedGenres theData)
+    public PartialViewResult OnPostGenresPartial([FromBody] List<Genre> genres)
     {
-        List<int> assignedGenreIds = [];
+        AssignedGenres = genres;
 
-        if (!string.IsNullOrEmpty(theData.jsonAssignedGenres))
-        {
-            AssignedGenres = JsonSerializer.Deserialize<List<Genre>>(theData.jsonAssignedGenres);
-            assignedGenreIds = AssignedGenres.Select(g => g.Genreid).ToList();
-        }
+        List<int> assignedGenreIds = AssignedGenres.Select(g => g.Genreid).ToList();
 
         //Refresh Genres droplist
 
@@ -325,10 +283,7 @@ public partial class BaseBooksPageModel : BasePageModel
                                                 orderby g.Genrename
                                                 select g;
 
-        if (AssignedGenres is not null)
-        {
-            qryUnassignedGenres = qryUnassignedGenres.Where(g => !assignedGenreIds.ToList().Contains(g.Genreid));
-        }
+        qryUnassignedGenres = qryUnassignedGenres.Where(g => !assignedGenreIds.ToList().Contains(g.Genreid));
 
         UnassignedGenres = new SelectList(qryUnassignedGenres.ToList(), nameof(Genre.Genreid), nameof(Genre.Genrename));
 
