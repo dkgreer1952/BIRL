@@ -283,7 +283,10 @@ public partial class BaseBooksPageModel : BasePageModel
                                                 orderby g.Genrename
                                                 select g;
 
-        qryUnassignedGenres = qryUnassignedGenres.Where(g => !assignedGenreIds.ToList().Contains(g.Genreid));
+        if (assignedGenreIds.Count > 0)
+        {
+            qryUnassignedGenres = qryUnassignedGenres.Where(g => !assignedGenreIds.ToList().Contains(g.Genreid));
+        }
 
         UnassignedGenres = new SelectList(qryUnassignedGenres.ToList(), nameof(Genre.Genreid), nameof(Genre.Genrename));
 
