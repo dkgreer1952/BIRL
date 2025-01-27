@@ -125,6 +125,8 @@ var genreGrp = apiGrp.MapGroup("/genres");
 //Called from _BaseBooksPageScriptsPartial during Author assignment
 bookGrp.MapPut("/addauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Authors> AssignedAuthors, BIRLContext context) =>
 {
+    AssignedAuthors ??= [];
+
     if (context.Authors.Find(id, DataOwner) is Author theAuthor)
     {
         AssignedAuthors.Add(new() { Id = theAuthor.Authorid, Name = theAuthor.Authorname, OwnerId = theAuthor.Ownerid });
@@ -146,7 +148,7 @@ bookGrp.MapDelete("/removeauthor/{id:min(1)}/{DataOwner}", (int id, string DataO
 //Called from _BaseBooksPageScriptsPartial during Author refresh
 bookGrp.MapPost("/refreshauthors", (List<Authors> AssignedAuthors, BIRLContext context) =>
 {
-    for (int i = 0; i < AssignedAuthors.Count; i++)
+    for (int i = 0; i < AssignedAuthors?.Count; i++)
     {
         if (context.Authors.Find(AssignedAuthors[i].Id, AssignedAuthors[i].OwnerId) is Author refAuthor)
         {
@@ -179,6 +181,8 @@ bookGrp.MapPost("/authorlastname", (List<Authors> AssignedAuthors) =>
 //Called from _BaseBooksPageScriptsPartial during List assignment
 bookGrp.MapPut("/addlist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Booklist> AssignedLists, BIRLContext context) =>
 {
+    AssignedLists ??= [];
+
     if (context.Lists.Find(id, DataOwner) is List theList)
     {
         AssignedLists.Add(new(theList, null, null, true, true));
@@ -212,7 +216,7 @@ bookGrp.MapPut("/rankchanged/{id:min(1)}/{Ownerid}/{rank:int}", (int id, string 
 //Called from _BaseBooksPageScriptsPartial during Lists refresh
 bookGrp.MapPost("/refreshlists", (List<Booklist> AssignedLists, BIRLContext context) =>
 {
-    for (int i = 0; i < AssignedLists.Count; i++)
+    for (int i = 0; i < AssignedLists?.Count; i++)
     {
         if (context.Lists.Find(AssignedLists[i].Listid, AssignedLists[i].Ownerid) is List refList)
         {
@@ -231,6 +235,8 @@ bookGrp.MapPost("/refreshlists", (List<Booklist> AssignedLists, BIRLContext cont
 //Called from _BaseBooksPageScriptsPartial during Genre assignment
 bookGrp.MapPut("/addgenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Genre> AssignedGenres, BIRLContext context) =>
 {
+    AssignedGenres ??= [];
+
     if (context.Genres.Find(id, DataOwner) is Genre theGenre)
     {
         AssignedGenres.Add(theGenre);
@@ -252,7 +258,7 @@ bookGrp.MapDelete("/removegenre/{id:min(1)}/{DataOwner}", (int id, string DataOw
 //Called from _BaseBooksPageScriptsPartial during Genre refresh
 bookGrp.MapPost("/refreshgenres", (List<Genre> AssignedGenres, BIRLContext context) =>
 {
-    for (int i = 0; i < AssignedGenres.Count; i++)
+    for (int i = 0; i < AssignedGenres?.Count; i++)
     {
         if (context.Genres.Find(AssignedGenres[i].Genreid, AssignedGenres[i].Ownerid) is Genre refGenre)
         {
