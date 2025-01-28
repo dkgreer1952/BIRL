@@ -1,23 +1,25 @@
 using BIRL.Pages.Reports;
+using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Authors;
 
+public enum AuthorFilterType
+{
+    All,
+    References,
+    [Display(Name = "No Description")]
+    NoDescription
+}
+
 public class AuthorItem
 {
-    private readonly int _truncLength = 400;
-    private string _description;
     public int AuthorId { get; set; }
     public string AuthorName { get; set; }
     public string Born { get; set; }
     public string Died { get; set; }
-    public string Description
-    {
-        get => _description is null || _description.Length < _truncLength ? _description : _description + '…';
-
-        set => _description = value is null || value.Length <= _truncLength ? value : value[.._truncLength];
-    }
+    public string Description { get; set; }
     public string Ownerid { get; set; }
     public int NumBooks { get; set; }
 }
@@ -69,13 +71,10 @@ public partial class AuthorsModel : BasePageModel
     public string Search { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public bool FetchAll { get; set; }
+    public bool IsSearch { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public bool chkRefs { get; set; }
-
-    [BindProperty(SupportsGet = true)]
-    public bool chkNoDescription { get; set; }
+    public AuthorFilterType authorFilter { get; set; }
 
     [BindProperty(SupportsGet = true)]
     public int? MinBooks { get; set; }
@@ -99,7 +98,7 @@ public partial class AuthorsModel : BasePageModel
 
     #endregion
 
-    IQueryable<AuthorItem> GetQuery(string DataOwner, string Search, string SearchIn, BIRLContext context)
+    IQueryable<AuthorItem> GetQuery(string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn, BIRLContext context)
     {
         char[] separators = [',', '|', ';'];
 
@@ -123,8 +122,23 @@ public partial class AuthorsModel : BasePageModel
             qryAuthors = qryAuthors.Where(a => a.Ownerid.Equals(DataOwner));
         }
 
+        if (MinBooks.HasValue)
+        {
+            IsSearch = true;
+
+            qryAuthors = qryAuthors.Where(a => a.NumBooks >= MinBooks);
+        }
+
+        if (MaxBooks.HasValue)
+        {
+            IsSearch = true;
+            qryAuthors = qryAuthors.Where(a => a.NumBooks <= MaxBooks);
+        }
+
         if (!string.IsNullOrEmpty(Search))
         {
+            IsSearch = true;
+
             IQueryable<AuthorItem> qryIds()
             {
                 string[] arIds = Search.Split(separators, StringSplitOptions.TrimEntries);
@@ -178,17 +192,7 @@ public partial class AuthorsModel : BasePageModel
     }
     public async Task<IActionResult> OnGetAsync()
     {
-        var qryAuthors = GetQuery(DataOwner, Search, SearchIn, _context);
-
-        if (MinBooks.HasValue)
-        {
-            qryAuthors = qryAuthors.Where(a => a.NumBooks >= MinBooks);
-        }
-
-        if (MaxBooks.HasValue)
-        {
-            qryAuthors = qryAuthors.Where(a => a.NumBooks <= MaxBooks);
-        }
+        var qryAuthors = GetQuery(DataOwner, MinBooks, MaxBooks, Search, SearchIn, _context);
 
         //End filtering
 
@@ -226,7 +230,7 @@ public partial class AuthorsModel : BasePageModel
 
         //End sorting
 
-        if (chkRefs)
+        if (authorFilter == AuthorFilterType.References)
         {
             /*
             * Cannot use regular expressions within a server-side LINQ query,
@@ -235,60 +239,50 @@ public partial class AuthorsModel : BasePageModel
             */
 
             var AuthorList = (await qryAuthors.Where(a => !string.IsNullOrEmpty(a.Description)).ToListAsync())
-                .FindAll(a => RegexReferences().Matches(a.Description).Count > 0);
-
-            _logger.LogInformation("OnGet Authors:\n{sql}", qryAuthors.ToQueryString());
+            .FindAll(a => RegexReferences().Matches(a.Description).Count > 0);
 
             authors = [.. AuthorList];
         }
-        else if (FetchAll) //Search requested
+        else
         {
-            if (chkNoDescription)
+
+            if (authorFilter == AuthorFilterType.NoDescription)
             {
+                IsSearch = true;
                 qryAuthors = qryAuthors.Where(a => string.IsNullOrEmpty(a.Description));
             }
 
-            _logger.LogInformation("OnGet Authors:\n{sql}", qryAuthors.ToQueryString());
+            if (IsSearch) //Search requested
+            {
+                authors = await qryAuthors.ToArrayAsync();
+            }
+            else //Initial get. Cap the records fetched.
+            {
+                int? MaxAuthors = _options.MaxAuthors;
 
-            authors = await qryAuthors.ToArrayAsync();
+                authors = MaxAuthors.HasValue ? await qryAuthors.Take(MaxAuthors.Value).ToArrayAsync() : await qryAuthors.ToArrayAsync();
+            }
         }
-        else //Initial get
-        {
-            int? MaxAuthors = _options.MaxAuthors;
 
-            _logger.LogInformation("OnGet Authors:\n{sql}", qryAuthors.ToQueryString());
-
-            authors = MaxAuthors.HasValue ? await qryAuthors.Take(MaxAuthors.Value).ToArrayAsync() : await qryAuthors.ToArrayAsync();
-
-        }
+        _logger.LogInformation("OnGet Authors:\n{sql}", qryAuthors.ToQueryString());
 
         NumAuthors = authors.Length;
 
         return Page();
     }
-
-    public class IsVisibleParams
-    {
-        public int AuthorId { get; set; }
-        public string OwnerId { get; set; }
-        public string Search { get; set; }
-        public string SearchIn { get; set; }
-        public bool chkRefs { get; set; }
-        public bool chkDescription { get; set; }
-    }
-    public IActionResult OnPostIsVisible([FromBody] IsVisibleParams theParams, [FromServices] BIRLContext context)
+    public IActionResult OnPostIsVisible(int AuthorId, string OwnerId, int? MinBooks, int? MaxBooks, string Search, string SearchIn, int authorFilter, [FromServices] BIRLContext context)
     {
         bool isVisible = false;
 
-        IQueryable<AuthorItem> qry = GetQuery(theParams.OwnerId, theParams.Search, theParams.SearchIn, context);
+        IQueryable<AuthorItem> qry = GetQuery(OwnerId, MinBooks, MaxBooks, Search, SearchIn, context);
 
-        if (qry.AsNoTracking().Where(a => a.AuthorId == theParams.AuthorId).FirstOrDefault() is AuthorItem author)
+        if (qry.AsNoTracking().Where(a => a.AuthorId == AuthorId).FirstOrDefault() is AuthorItem author)
         {
-            if (theParams.chkRefs)
+            if (authorFilter == (int)AuthorFilterType.References)
             {
                 isVisible = !string.IsNullOrEmpty(author?.Description) && RegexReferences().IsMatch(author.Description);
             }
-            else if (theParams.chkDescription)
+            else if (authorFilter == (int)AuthorFilterType.NoDescription)
             {
                 isVisible = string.IsNullOrEmpty(author.Description);
             }
@@ -322,7 +316,8 @@ public partial class AuthorsModel : BasePageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        FetchAll = true;
+        IsSearch = false;
+
         if (MinBooks.HasValue && MaxBooks.HasValue && MaxBooks < MinBooks)
         {
             ModelState.AddModelError("MaxBooks", "Max must be >= Min books");
@@ -332,6 +327,7 @@ public partial class AuthorsModel : BasePageModel
     }
     public async Task<IActionResult> OnPostExportAsync()
     {
+        IsSearch = false;
 
         //Build and return an Excel spreadsheet
 
@@ -342,17 +338,23 @@ public partial class AuthorsModel : BasePageModel
         }
         else
         {
-            FetchAll = true;
-
             await OnGetAsync();
+        }
 
-            string header = "Authors";
+        string header = "Authors";
 
+        if (authors.Length > 0)
+        {
             return File(Export.ExportExcel(authors, header, User.Identity.Name),
                 Export.MIMETypes.Spreadsheet,
                 $"{header}.xlsx");
-
         }
+        else
+        {
+            ShowError("No records to export");
+            return Page();
+        }
+
     }
 }
 

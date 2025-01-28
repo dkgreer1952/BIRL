@@ -294,7 +294,7 @@ authorGrp.MapGet("/updatebooks/{AuthorId:min(1)}/{Ownerid}", (int AuthorId, stri
 {
     int NumBooks = context.Booksauthorslinks.Where(a => a.Ownerid == Ownerid && a.Authorid == AuthorId).Count();
 
-    return Results.Text(NumBooks.ToString());
+    return Results.Ok(NumBooks);
 });
 
 //Called from Booklists/Index.cshtml to update the number of books for each list
@@ -302,7 +302,7 @@ listGrp.MapGet("/updatebooks/{ListId:min(1)}/{Ownerid}", (int ListId, string Own
 {
     int NumBooks = context.Bookslistslinks.Where(l => l.Ownerid == Ownerid && l.Listid == ListId).Count();
 
-    return Results.Text(NumBooks.ToString());
+    return Results.Ok(NumBooks);
 });
 
 //Called from Genres/Index.cshtml to update the number of books for each genre
@@ -310,7 +310,7 @@ genreGrp.MapGet("/updatebooks/{GenreId:min(1)}/{Ownerid}", (int GenreId, string 
 {
     int NumBooks = context.Booksgenrelinks.Where(g => g.Ownerid == Ownerid && g.Genreid == GenreId).Count();
 
-    return Results.Text(NumBooks.ToString());
+    return Results.Ok(NumBooks);
 });
 
 #endregion
