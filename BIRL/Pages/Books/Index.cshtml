@@ -582,8 +582,7 @@
                     theTable.prepend(`<tr id='${rowid}'></tr>`)
                     const theRow = $(`#${rowid}`)
                     theRow.load(`?handler=BookRowPartial&id=${id}&owner=${owner}`)
-                    numbooks += 1
-                    $('#btnSql').text(numbooks)
+                    $('#btnSql').text(++numbooks)
                 }
             });
         }
@@ -606,15 +605,13 @@
                             theTable.prepend(`<tr id='${rowid}'></tr>`)
                             theRow = $(`#${rowid}`)
                             theRow.load(`?handler=BookRowPartial&id=${id}&owner=${owner}`);
-                            numbooks += 1
-                            $('#btnSql').text(numbooks)
+                            $('#btnSql').text(++numbooks)
                         }
                     }
                 }
                 else if (theRow.length > 0) {
                     theRow.remove()
-                    numbooks -= 1
-                    $('#btnSql').text(numbooks)
+                    $('#btnSql').text(--numbooks)
                 }
             });
         }
@@ -626,8 +623,7 @@
 
             if (theRow.length > 0) {
                 theRow.remove()
-                numbooks -= 1
-                $('#btnSql').text(numbooks)
+                $('#btnSql').text(--numbooks)
           }
 
         }
