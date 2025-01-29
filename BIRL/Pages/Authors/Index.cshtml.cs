@@ -84,8 +84,6 @@ public partial class AuthorsModel : BasePageModel
 
     public AuthorItem[] authors;
 
-    public AuthorItem author { get; set; }
-
     [GeneratedRegex(
     @"(\[(\d)+\]|\[[a-z]\]|\[\s*\bcitation\s+\bneeded\b\s*\]|\[\s*\bcircular\s+\breference\b\s*\])         # Find all references
         (?=(?:[^""]*""[^""]*"")*[^""]*\Z)               # that are NOT inside quoted strings
@@ -270,13 +268,13 @@ public partial class AuthorsModel : BasePageModel
 
         return Page();
     }
-    public IActionResult OnPostIsVisible(int AuthorId, string OwnerId, int? MinBooks, int? MaxBooks, string Search, string SearchIn, int authorFilter, [FromServices] BIRLContext context)
+    public IActionResult OnPostIsVisible(int AuthorId, string OwnerId, int? MinBooks, int? MaxBooks, string Search, string SearchIn, int authorFilter)
     {
         bool isVisible = false;
 
-        IQueryable<AuthorItem> qry = GetQuery(OwnerId, MinBooks, MaxBooks, Search, SearchIn, context);
+        IQueryable<AuthorItem> qry = GetQuery(OwnerId, MinBooks, MaxBooks, Search, SearchIn, _context);
 
-        if (qry.AsNoTracking().Where(a => a.AuthorId == AuthorId).FirstOrDefault() is AuthorItem author)
+        if (qry.Where(a => a.AuthorId == AuthorId).FirstOrDefault() is AuthorItem author)
         {
             if (authorFilter == (int)AuthorFilterType.References)
             {
@@ -309,9 +307,7 @@ public partial class AuthorsModel : BasePageModel
                                                NumBooks = a.Booksauthorslinks.Count
                                            };
 
-        author = qryAuthor.AsNoTracking().FirstOrDefault();
-
-        return Partial("_AuthorRowPartial", author);
+        return Partial("_AuthorRowPartial", qryAuthor.AsNoTracking().FirstOrDefault());
     }
 
     public async Task<IActionResult> OnPostAsync()
