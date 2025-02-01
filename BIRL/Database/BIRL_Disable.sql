@@ -11,7 +11,6 @@ alter table filter_groups disable all triggers;
 alter table options disable all triggers;
 alter table sort disable all triggers;
 alter table activity_log disable all triggers;
-alter table err_log disable all triggers;
 --
 alter table booksauthorslink disable constraint fk_book_author;
 alter table booksauthorslink disable constraint fk_author_book;

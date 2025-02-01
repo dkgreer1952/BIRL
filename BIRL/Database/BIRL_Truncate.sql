@@ -10,4 +10,3 @@ truncate table sort;
 truncate table genres;
 truncate table lists;
 truncate table activity_log;
-truncate table err_log;

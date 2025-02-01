@@ -1,5 +1,5 @@
-prompt PL/SQL Developer Export User Objects for user BIRL@PDBPROD
-prompt Created by keith on Wednesday, March 27, 2024
+﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
+prompt Created by keith on Saturday, February 1, 2025
 set define off
 spool Custom_Views.log
 
@@ -381,6 +381,32 @@ select l.listid, l.listname, l.description from BIRL.lists l
       )
       and l.ownerid='kathy'
   order by l.listname;
+
+prompt
+prompt Creating view VW_FILTERS
+prompt ========================
+prompt
+CREATE OR REPLACE FORCE VIEW VW_FILTERS AS
+SELECT     FILTER_GROUPS.GROUP_NAME, FILTER_GROUPS.SORT_ORDER AS Group_Order, FILTERS.FILTERID, FILTERS.SORT_ORDER AS Filter_Order, FILTERS.DESCRIPTION, FILTERS.QUERY, FILTER_GROUPS.OWNERID
+  FROM        FILTERS, FILTER_GROUPS
+  WHERE     FILTERS.GROUPID(+) = FILTER_GROUPS.GROUPID AND FILTERS.OWNERID(+) = FILTER_GROUPS.OWNERID
+  ORDER BY Ownerid,Group_Order, FILTER_GROUPS.GROUP_NAME, Filter_Order, FILTERS.DESCRIPTION;
+
+prompt
+prompt Creating view VW_LOGS
+prompt =====================
+prompt
+create or replace force view vw_logs as
+select
+t.log_id,
+t.category,
+t.log_level,
+t.event_id,
+dbms_lob.substr(t.message) as message,
+t.source,
+t.stacktrace,
+t.log_date
+from logs t;
 
 
 prompt Done

@@ -40,5 +40,4 @@ alter table filter_groups enable all triggers;
 alter table options enable all triggers;
 alter table sort enable all triggers;
 alter table activity_log enable all triggers;
-alter table err_log enable all triggers;
 

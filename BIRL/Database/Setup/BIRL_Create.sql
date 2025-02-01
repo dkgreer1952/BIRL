@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Monday, December 30, 2024
+prompt Created by keith on Saturday, February 1, 2025
 set define off
 spool BIRL_Create.log
 
@@ -833,6 +833,17 @@ create or replace trigger TRG_EDIT_FILTERS
 declare
   -- local variables here
 begin
+insert into filters_recycle
+( description,
+  query,
+  ownerid,
+  createdate )
+VALUES
+(
+  :old.description,
+  :old.query,
+  :old.ownerid,
+  sysdate );
   :new.createdate := :old.createdate;
   :new.moddate := sysdate;
 end TRG_EDIT_FILTERS;
