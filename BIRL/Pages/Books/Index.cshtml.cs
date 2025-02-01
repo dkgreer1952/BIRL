@@ -368,8 +368,6 @@ public partial class BooksModel : BasePageModel
 
     public BookEx[] books = [];
 
-    public BookEx book;
-
     [BindProperty(SupportsGet = true)]
     public string sortOrder { get; set; }
 
@@ -1250,7 +1248,7 @@ public partial class BooksModel : BasePageModel
         if (_context.BirlTitlesandauthors.AsNoTracking()
             .Where(b => b.Ownerid == owner && b.Bookid == id).FirstOrDefault() is BirlTitlesandauthor theBook)
         {
-            book = new(theBook, !string.IsNullOrEmpty(theBook.Description));
+            BookEx book = new(theBook, _options.DescPopup);
 
             var qryAuthorsAndBooks = from a in _context.Booksauthorslinks.AsNoTracking()
                                      .Where(l => l.Ownerid == owner && l.Bookid == id)
@@ -1275,9 +1273,11 @@ public partial class BooksModel : BasePageModel
 
                 book.List = qryListsAndBooks.FirstOrDefault();
             }
+
+            return Partial("_BookRowPartial", book);
         }
 
-        return Partial("_BookRowPartial", book);
+        return default;
     }
     public IActionResult OnGetApplyFilter(int Bookid, string owner, string search, string searchIn)
     {
