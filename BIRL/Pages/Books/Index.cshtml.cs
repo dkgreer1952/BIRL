@@ -191,12 +191,16 @@ public static class BIRLBooksView
 
             if (books.Length > 0)
             {
+                var bookids = books.Select(b => b.Bookid).ToArray();
+
                 var qryAuthorsAndBooks = from a in context.Booksauthorslinks
                                          .Include(authors => authors.Author)
+                                          .Where(l => bookids.Contains(l.Bookid) && l.Ownerid == books[0].Ownerid)
                                          select new AuthorBooks(a.Authorid, a.Author.Authorname, a.Bookid, a.Ownerid);
 
                 var qryGenresAndBooks = from g in context.Booksgenrelinks
                                         .Include(genres => genres.Genre)
+                                        .Where(l => bookids.Contains(l.Bookid) && l.Ownerid == books[0].Ownerid)
                                         select new GenreBooks(g.Genreid, g.Genre.Genrename, g.Bookid, g.Ownerid);
 
                 var AuthorBooksList = await qryAuthorsAndBooks.AsNoTracking().ToListAsync();
@@ -454,8 +458,8 @@ public partial class BooksModel : BasePageModel
 
         return Dir switch
         {
-            Asc => qrySort.FirstOrDefault().AscOrder,
-            Desc => qrySort.FirstOrDefault().DescOrder,
+            Asc => sort.AscOrder,
+            Desc => sort.DescOrder,
             _ => throw new ArgumentException("Invalid sort direction", Dir)
         };
     }
