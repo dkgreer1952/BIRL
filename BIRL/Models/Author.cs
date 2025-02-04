@@ -26,6 +26,5 @@ public partial class Author
 
     public DateTime Moddate { get; set; }
 
-    public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; }
-
+    public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; } = new List<Booksauthorslink>();
 }
