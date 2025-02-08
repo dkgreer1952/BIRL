@@ -4,6 +4,7 @@ namespace BIRL.Models;
 
 public partial class List
 {
+    [Display(Name = "Id")]
     public int Listid { get; set; }
 
     [Required]
@@ -29,5 +30,5 @@ public partial class List
     [MaxLength(25)]
     public string Status { get; set; }
 
-    public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; } = new List<Bookslistslink>();
+    public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; } = [];
 }

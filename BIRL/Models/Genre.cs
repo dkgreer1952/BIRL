@@ -18,5 +18,5 @@ public partial class Genre
 
     public DateTime Moddate { get; set; }
 
-    public virtual ICollection<Booksgenrelink> Booksgenrelinks { get; set; } = new List<Booksgenrelink>();
+    public virtual ICollection<Booksgenrelink> Booksgenrelinks { get; set; } = [];
 }

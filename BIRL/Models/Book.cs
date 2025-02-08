@@ -17,7 +17,7 @@ public partial class Book
 
     [MaxLength(20)]
     [Display(Name = "First Published")]
-   public string Firstpublished { get; set; }
+    public string Firstpublished { get; set; }
 
     [MaxLength(20)]
     public string Published { get; set; }
@@ -54,9 +54,9 @@ public partial class Book
 
     public DateTime Moddate { get; set; }
 
-    public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; } = new List<Booksauthorslink>();
+    public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; } = [];
 
-    public virtual ICollection<Booksgenrelink> Booksgenrelinks { get; set; } = new List<Booksgenrelink>();
+    public virtual ICollection<Booksgenrelink> Booksgenrelinks { get; set; } = [];
 
-    public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; } = new List<Bookslistslink>();
+    public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; } = [];
 }
