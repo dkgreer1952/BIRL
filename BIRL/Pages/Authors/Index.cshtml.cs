@@ -128,7 +128,7 @@ public partial class AuthorsModel : BasePageModel
             {
                 grp1.Key.Authorid,
                 grp1.Key.Ownerid,
-                numbooks = grp1.Select(g => g.link).Count(a => a != null),
+                numbooks = grp1.Count(g => g.link != null)
             } into grp2
             join author in _context.Authors on new { grp2.Authorid, grp2.Ownerid } equals new { author.Authorid, author.Ownerid }
             orderby author.Moddate descending

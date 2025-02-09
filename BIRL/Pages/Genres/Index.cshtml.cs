@@ -26,7 +26,7 @@ public class IndexModel : BasePageModel
 
     public string GenreIdSort { get; set; } = GenreId_Asc_Sort;
     public string GenreNameSort { get; set; } = GenreName_Asc_Sort;
-    public string NumBooksSort { get; set; } = NumBooks_Asc_Sort;
+    public string NumBooksSort { get; set; } = NumBooks_Desc_Sort;
 
     [BindProperty(SupportsGet = true)]
     public string sortOrder { get; set; }
@@ -35,15 +35,38 @@ public class IndexModel : BasePageModel
     public GenreItem genre;
     public async Task<IActionResult> OnGetAsync()
     {
-        IQueryable<GenreItem> qryGenre = from g in _context.Genres
-                                         orderby g.Genrename, g.Ownerid
-                                         select new GenreItem
-                                         {
-                                             GenreId = g.Genreid,
-                                             GenreName = g.Genrename,
-                                             OwnerId = g.Ownerid,
-                                             NumBooks = g.Booksgenrelinks.Count
-                                         };
+        //IQueryable<GenreItem> qryGenre = from g in _context.Genres
+        //                                 orderby g.Genrename, g.Ownerid
+        //                                 select new GenreItem
+        //                                 {
+        //                                     GenreId = g.Genreid,
+        //                                     GenreName = g.Genrename,
+        //                                     OwnerId = g.Ownerid,
+        //                                     NumBooks = g.Booksgenrelinks.Count
+        //                                 };
+
+        IQueryable<GenreItem> qryGenre =
+            from genres in _context.Genres.Select(g => new { g.Genreid, g.Ownerid })
+            join genreLinks in _context.Booksgenrelinks
+            on new { genres.Ownerid, genres.Genreid } equals new { genreLinks.Ownerid, genreLinks.Genreid } into linksGrp
+            from link in linksGrp.DefaultIfEmpty()
+            select new { genres, link } into genreGrp
+            group genreGrp by new { genreGrp.genres.Genreid, genreGrp.genres.Ownerid } into grp1
+            select new
+            {
+                grp1.Key.Genreid,
+                grp1.Key.Ownerid,
+                numbooks = grp1.Count(g => g.link != null)
+            } into grp2
+            join genre in _context.Genres on new { grp2.Genreid, grp2.Ownerid } equals new { genre.Genreid, genre.Ownerid }
+            orderby genre.Genrename
+            select new GenreItem
+            {
+                GenreId = genre.Genreid,
+                GenreName = genre.Genrename,
+                OwnerId = genre.Ownerid,
+                NumBooks = grp2.numbooks
+            };
 
         if (!DataOwner.Equals("All"))
         {
@@ -57,7 +80,7 @@ public class IndexModel : BasePageModel
 
             GenreIdSort = sortOrder == GenreId_Asc_Sort ? GenreId_Desc_Sort : GenreId_Asc_Sort;
             GenreNameSort = sortOrder == GenreName_Asc_Sort ? GenreName_Desc_Sort : GenreName_Asc_Sort;
-            NumBooksSort = sortOrder == NumBooks_Asc_Sort ? NumBooks_Desc_Sort : NumBooks_Asc_Sort;
+            NumBooksSort = sortOrder == NumBooks_Desc_Sort ? NumBooks_Asc_Sort : NumBooks_Desc_Sort;
 
             qryGenre = sortOrder switch
             {
