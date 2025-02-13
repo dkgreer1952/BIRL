@@ -8,10 +8,8 @@ global using Microsoft.EntityFrameworkCore;
 using BIRL;
 using BIRL.Pages.Books;
 using IdentitySample.Logger;
-using System.Text.Json;
-#if WINDOWS
 using Microsoft.Extensions.Logging.EventLog;
-#endif
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,22 +41,14 @@ builder.Logging.AddDBLogger(options =>
         options.ConnectionString = connectionString
 );
 
-//if (OperatingSystem.IsWindows()) //Runtime OS detection
-//{
-//    builder.Logging.AddEventLog(new EventLogSettings()
-//    {
-//        SourceName = "BIRL",
-//        LogName = "BIRL_Oracle"
-//    });
-//}
-
-#if WINDOWS
-builder.Logging.AddEventLog(new EventLogSettings()
+if (OperatingSystem.IsWindows()) //Runtime OS detection
 {
-    SourceName = "BIRL",
-    LogName = "BIRL_Oracle"
-});
-#endif
+    builder.Logging.AddEventLog(new EventLogSettings()
+    {
+        SourceName = "BIRL",
+        LogName = "BIRL_Oracle"
+    });
+}
 
 var appSettings = builder.Configuration.GetSection("AppSettings").Get<AppSettings>();
 
@@ -70,14 +60,14 @@ builder.Services.AddScoped<IOptionsValues, OptionsValues>();
 #if DEBUG
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 #else
-        // The default HSTS value is 30 days. See https://aka.ms/aspnetcore-hsts.
-        builder.Services.AddHsts(options =>
-        {
-            options.Preload = true;
-            options.IncludeSubDomains = true;
-            options.MaxAge = TimeSpan.FromDays(730);
-        }
-       );
+// The default HSTS value is 30 days. See https://aka.ms/aspnetcore-hsts.
+builder.Services.AddHsts(options =>
+{
+    options.Preload = true;
+    options.IncludeSubDomains = true;
+    options.MaxAge = TimeSpan.FromDays(730);
+}
+);
 #endif
 
 builder.Services.AddRazorPages();
