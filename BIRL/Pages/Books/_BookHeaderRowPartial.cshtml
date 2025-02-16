@@ -10,7 +10,7 @@
         <a asp-page="./Index" asp-route-sortOrder="@Model.TitleSort">@Html.DisplayNameFor(model => model.books[0].Title)</a>
     </th>
     <th class=@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, BooksModel.Author_Asc_Sort, BooksModel.Author_Desc_Sort)>
-        <a asp-page="./Index" asp-route-sortOrder="Model.AuthorSort">@Html.DisplayNameFor(model => model.books[0].Authors)</a>
+        <a asp-page="./Index" asp-route-sortOrder="@Model.AuthorSort">@Html.DisplayNameFor(model => model.books[0].Authors)</a>
     </th>
     <th class="@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, BooksModel.Genre_Asc_Sort, BooksModel.Genre_Desc_Sort) hide-md">
         <a asp-page="./Index" asp-route-sortOrder="@Model.GenreSort">@Html.DisplayNameFor(model => model.books[0].Genres)</a>
