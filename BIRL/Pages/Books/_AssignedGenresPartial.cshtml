@@ -1,15 +1,15 @@
-﻿@model BaseBooksPageModel
+﻿@model List<Genre>
 <table id="tblGenres" class="w-100">
-    @if (Model.AssignedGenres is not null)
+    @if (Model is not null)
     {
-        for (int i = 0; i < Model.AssignedGenres.Count; i++)
+        for (int i = 0; i < Model.Count; i++)
         {
-            string deleteLabel = "Unassign " + Model.AssignedGenres[i].Genrename;
+            string deleteLabel = "Unassign " + Model[i].Genrename;
             <tr>
                 <td style="width:90%;">
-                    @Model.AssignedGenres[i].Genrename
+                    @Model[i].Genrename
                 </td>
-                <td class="text-end"><button type="button" class="btn-trash" role="button" aria-label="@deleteLabel" title="Unassign this genre" onclick="UnassignGenre(@Model.AssignedGenres[i].Genreid, `@Model.AssignedGenres[i].Ownerid`);"><svg class="icon"><use href="#trash"></use></svg></button></td>
+                <td class="text-end"><button type="button" class="btn-trash" role="button" aria-label="@deleteLabel" title="Unassign this genre" onclick="UnassignGenre(@Model[i].Genreid, `@Model[i].Ownerid`);"><svg class="icon"><use href="#trash"></use></svg></button></td>
             </tr>
         }
     }

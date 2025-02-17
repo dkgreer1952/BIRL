@@ -158,9 +158,7 @@ public partial class BaseBooksPageModel : BasePageModel
 
     public PartialViewResult OnPostAssignedAuthorsPartial([FromBody] List<Authors> authors)
     {
-        AssignedAuthors = authors;
-
-        return Partial("_AssignedAuthorsPartial", this);
+        return Partial("_AssignedAuthorsPartial", authors);
     }
     public PartialViewResult OnPostAuthorsPartial(string authorPattern, [FromBody] List<Authors> authors)
     {
@@ -262,10 +260,7 @@ public partial class BaseBooksPageModel : BasePageModel
 
     public PartialViewResult OnPostAssignedGenresPartial([FromBody] List<Genre> genres)
     {
-        AssignedGenres = genres;
-
-        return Partial("_AssignedGenresPartial", this);
-
+        return Partial("_AssignedGenresPartial", genres);
     }
     public PartialViewResult OnPostGenresPartial([FromBody] List<Genre> genres)
     {
@@ -456,8 +451,7 @@ public partial class BaseBooksPageModel : BasePageModel
                                 //Verify that the author just found is not already in AssignedAuthors
                                 //before we add them.
 
-                                if (!AssignedAuthors.Any(a => a.Id.Equals(ExistingAuthor.Authorid)
-                                                                            && a.OwnerId.Equals(ExistingAuthor.Ownerid)))
+                                if (!AssignedAuthors.Any(a => a.Id.Equals(ExistingAuthor.Authorid) && a.OwnerId.Equals(ExistingAuthor.Ownerid)))
                                 {
                                     AssignedAuthors.Add(new()
                                     {
@@ -468,7 +462,7 @@ public partial class BaseBooksPageModel : BasePageModel
                                     );
 
                                     jsonAssignedAuthors = JsonSerializer.Serialize(AssignedAuthors);
-                                };
+                                }
                             }
                             else
                             {
