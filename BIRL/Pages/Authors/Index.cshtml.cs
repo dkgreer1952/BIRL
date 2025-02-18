@@ -346,6 +346,7 @@ public partial class AuthorsModel : BasePageModel
                                            {
                                                AuthorId = a.Authorid,
                                                AuthorName = a.Authorname,
+                                               Aka = a.Aka,
                                                Born = a.Born,
                                                Died = a.Died,
                                                Description = a.Description,

@@ -68,6 +68,7 @@ public partial class BooksAndListsModel : BasePageModel
 
     [BindProperty(SupportsGet = true)]
     public string SearchIn { get; set; }
+    public bool chkAllLists { get; set; }
     public async Task<IActionResult> OnGetAsync(int BookID)
     {
         maxModAge = _options.MaxModAge;
