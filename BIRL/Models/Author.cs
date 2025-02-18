@@ -26,5 +26,8 @@ public partial class Author
 
     public DateTime Moddate { get; set; }
 
+    [Display(Name = "AKA")]
+    public string Aka { get; set; }
+
     public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; } = [];
 }

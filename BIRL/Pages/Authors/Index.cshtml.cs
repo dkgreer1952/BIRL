@@ -18,6 +18,7 @@ public class AuthorItem
 {
     public int AuthorId { get; set; }
     public string AuthorName { get; set; }
+    public string Aka { get; set; }
     public string Born { get; set; }
     public string Died { get; set; }
     public string Description { get; set; }
@@ -137,6 +138,7 @@ public partial class AuthorsModel : BasePageModel
             {
                 AuthorId = author.Authorid,
                 AuthorName = author.Authorname,
+                Aka = author.Aka,
                 Born = author.Born,
                 Died = author.Died,
                 Description = author.Description,
@@ -206,14 +208,19 @@ public partial class AuthorsModel : BasePageModel
                     qryAuthors.Where(a => a.Died == Search);
             }
 
+            IQueryable<AuthorItem> qryName()
+            {
+                return qryAuthors.Where(a => a.AuthorName.Contains(Search) || a.Aka.Contains(Search));
+            }
+
             qryAuthors = SearchIn switch
             {
                 SearchCol.AuthorID => qryIds(),
-                SearchCol.AuthorName => qryAuthors.Where(a => a.AuthorName.Contains(Search)),
+                SearchCol.AuthorName => qryName(),
                 SearchCol.Born => qryBorn(),
                 SearchCol.Died => qryDied(),
                 SearchCol.Description => qryAuthors.Where(a => a.Description.Contains(Search)),
-                _ => qryAuthors.Where(a => a.AuthorName.Contains(Search))
+                _ => qryName()
             };
         }
 

@@ -7,6 +7,8 @@
                     {"AuthorId", Model.AuthorId.ToString()},
                     {"OwnerId", Model.Ownerid }
                 };
+
+    string noAKA = string.IsNullOrEmpty(Model.Aka) ? "d-none" : "";
 }
 <td>
     <a asp-page="./Edit" asp-all-route-data="dAuthor" target=@EditTarget title="Edit">@Model.AuthorId</a>
@@ -14,7 +16,7 @@
 <td>
     <div class="clearfix">
         <button type="button" class="btn-wiki float-end" onclick="WikiName(`@Model.AuthorName`);" title="Look up author on Wikipedia"><svg class="icon"><use href="#wiki"></use></svg></button>
-        @Model.AuthorName
+        @Model.AuthorName<div class="hide-md @noAKA">(aka @Model.Aka)</div>
     </div>
 </td>
 <td class="hide-sm">@Model.Born</td>

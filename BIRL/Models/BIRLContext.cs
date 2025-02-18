@@ -105,6 +105,9 @@ public partial class BIRLContext : DbContext
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
+            entity.Property(e => e.Aka)
+                .HasMaxLength(255)
+                .HasColumnName("AKA");
         });
 
         modelBuilder.Entity<BirlTitlesandauthor>(entity =>

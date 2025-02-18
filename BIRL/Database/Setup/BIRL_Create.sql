@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Saturday, February 1, 2025
+prompt Created by keith on Tuesday, February 18, 2025
 set define off
 spool BIRL_Create.log
 
@@ -54,7 +54,8 @@ create table AUTHORS
   description NCLOB,
   ownerid     NVARCHAR2(256) not null,
   createdate  DATE default sysdate not null,
-  moddate     DATE default sysdate not null
+  moddate     DATE default sysdate not null,
+  aka         NVARCHAR2(255)
 )
 tablespace USERS
   pctfree 10
@@ -67,6 +68,8 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
+comment on column AUTHORS.aka
+  is 'Alias or nom de plume';
 create unique index UK_AUTHOR on AUTHORS (UPPER(AUTHORNAME), OWNERID)
   tablespace INDX
   pctfree 10
@@ -671,7 +674,7 @@ select b.bookid, b.title, sgenres.genre, sauthors.authorname, b.edition,
        trunc(sysdate - b.moddate) as Age
    From BOOKS b,
    (
-      select b2.bookid, b2.ownerid, listagg(cast(authorname as varchar2(255)), '; ') within group (order by authorname) as authorname
+      select b2.bookid, b2.ownerid, listagg(cast(concat(concat(authorname, ' '),aka) as varchar2(255)), '; ') within group (order by authorname) as authorname
       from books b2, booksauthorslink al, authors a
       where
       al.ownerid=b2.ownerid and al.bookid=b2.bookid
