@@ -11,6 +11,7 @@ public class BookList
     public DateTime? CreateDate { get; set; }
     public DateTime? ModDate { get; set; }
     public int? Rank { get; set; }
+    public string OwnerId { get; set; }
 }
 
 public class BooksAndLists
@@ -97,7 +98,8 @@ public partial class BooksAndListsModel : BasePageModel
                                                     Description = l.List.Description,
                                                     CreateDate = l.Createdate.Date,
                                                     ModDate = l.Moddate.Date,
-                                                    Rank = l.Rank
+                                                    Rank = l.Rank,
+                                                    OwnerId = l.Ownerid
                                                 }).ToArray()
                                              };
 

@@ -43,7 +43,10 @@
                 <span asp-validation-for="Author.Authorname" class="text-danger"></span>
             </div>
             <div style="padding-top:10px; padding-bottom:10px;">
-                <button type="button" class="btn btn-info btn-sm rounded" onclick="WikiName('Author_Authorname');"
+                @{
+                    string nameId = $"{nameof(Model.Author)}_{nameof(Model.Author.Authorname)}";
+                }
+                <button type="button" class="btn btn-info btn-sm rounded" onclick="WikiName('@nameId');"
                         title="Look up author on Wikipedia">
                     <i class="fa-brands fa-wikipedia-w fa-2x"></i>
                 </button>
