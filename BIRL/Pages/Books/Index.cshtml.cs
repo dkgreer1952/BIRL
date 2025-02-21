@@ -69,9 +69,8 @@ public class BookEx
 {
     public BookEx() { }
 
-    public BookEx(BirlTitlesandauthor inBook, bool getDescription)
+    public BookEx(BirlTitlesandauthor inBook)
     {
-        _getDescription = getDescription;
         Bookid = inBook.Bookid;
         Title = inBook.Title;
         AuthorsConcat = inBook.Authorname;
@@ -91,9 +90,9 @@ public class BookEx
         Numlists = inBook.Numlists;
         Ownerid = inBook.Ownerid;
     }
+
     private string _description;
     private readonly int _truncLength = 400;
-    private readonly bool _getDescription;
 
     [Display(Name = "ID")]
     public int Bookid { get; set; }
@@ -137,10 +136,7 @@ public class BookEx
 
         set
         {
-            if (_getDescription)
-            {
-                _description = value is null || value.Length <= _truncLength ? value : value[.._truncLength];
-            }
+            _description = value is null || value.Length <= _truncLength ? value : value[.._truncLength];
         }
     }
 
@@ -153,25 +149,29 @@ public class BookEx
 }
 public static class BIRLBooksView
 {
-    public static string GetSql(string Filter, string Sort)
+    public static string GetSql(string Filter, string Sort, bool bGetDescriptions)
     {
         string sql;
+        string Cols = bGetDescriptions ? "*" :
+            "BOOKID, TITLE, GENRE, AUTHORNAME, EDITION, " +
+            "HARDCOVER, PAPERBACK, KINDLE, NOOK, ACQUIRED, READ, FIRSTPUBLISHED, PUBLISHED, " +
+            "MODDATE, OWNERID, NUMLISTS";
 
         if (!string.IsNullOrEmpty(Filter) && !string.IsNullOrEmpty(Sort))
         {
-            sql = $"select * from BIRL_TITLESANDAUTHORS where {Filter}\r\norder by {Sort}";
+            sql = $"select {Cols} from BIRL_TITLESANDAUTHORS where {Filter}\r\norder by {Sort}";
         }
         else if (!string.IsNullOrEmpty(Filter) && string.IsNullOrEmpty(Sort))
         {
-            sql = $"select * from BIRL_TITLESANDAUTHORS where {Filter}";
+            sql = $"select {Cols} from BIRL_TITLESANDAUTHORS where {Filter}";
         }
         else if (string.IsNullOrEmpty(Filter) && !string.IsNullOrEmpty(Sort))
         {
-            sql = $"select * from BIRL_TITLESANDAUTHORS\r\norder by {Sort}";
+            sql = $"select {Cols} from BIRL_TITLESANDAUTHORS\r\norder by {Sort}";
         }
         else
         {
-            sql = $"select * from BIRL_TITLESANDAUTHORS";
+            sql = $"select {Cols} from BIRL_TITLESANDAUTHORS";
         }
 
         return sql;
@@ -180,11 +180,42 @@ public static class BIRLBooksView
     {
         BookEx[] books = null;
 
+        IQueryable<BirlTitlesandauthor> qryBooks = context.BirlTitlesandauthors.FromSqlRaw(Sql, p);
+
+        if (MaxBooks.HasValue)
+        {
+            qryBooks = qryBooks.Take(MaxBooks.Value);
+        }
+
         try
         {
-            books = MaxBooks.HasValue ?
-                await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).Take(MaxBooks.Value).AsNoTracking().Select(b => new BookEx(b, getDescriptions)).ToArrayAsync() :
-                await context.BirlTitlesandauthors.FromSqlRaw(Sql, p).AsNoTracking().Select(b => new BookEx(b, getDescriptions)).ToArrayAsync();
+            if (getDescriptions)
+            {
+                books = await qryBooks.Select(b => new BookEx(b)).ToArrayAsync();
+            }
+            else
+            {
+                books = await qryBooks
+                .Select(b => new BookEx
+                {
+                    Bookid = b.Bookid,
+                    Title = b.Title,
+                    GenresConcat = b.Genre,
+                    AuthorsConcat = b.Authorname,
+                    Edition = b.Edition,
+                    Hardcover = b.Hardcover,
+                    Paperback = b.Paperback,
+                    Kindle = b.Kindle,
+                    Nook = b.Nook,
+                    Acquired = b.Acquired,
+                    Read = b.Read,
+                    Firstpublished = b.Firstpublished,
+                    Published = b.Published,
+                    Moddate = b.Moddate,
+                    Ownerid = b.Ownerid,
+                    Numlists = b.Numlists
+                }).ToArrayAsync();
+            }
 
             //Because BirlTitlesandauthors is a view and therefore un-keyed, we cannot employ conventional Entity Framework techniques to 
             //join the many-to-many linking tables and their respective references to the view.
@@ -1150,7 +1181,7 @@ public partial class BooksModel : BasePageModel
 
         try
         {
-            Sql = BIRLBooksView.GetSql(Query.cmd, Sort);
+            Sql = BIRLBooksView.GetSql(Query.cmd, Sort, chkDescriptions);
 
             OracleParameter[] Params = [.. Query.cmdParams];
             StringBuilder sb = new();
@@ -1248,10 +1279,10 @@ public partial class BooksModel : BasePageModel
     }
     public PartialViewResult OnGetBookRowPartial(int id, string owner)
     {
-        if (_context.BirlTitlesandauthors.AsNoTracking()
+        if (_context.BirlTitlesandauthors
             .Where(b => b.Ownerid == owner && b.Bookid == id).FirstOrDefault() is BirlTitlesandauthor theBook)
         {
-            BookEx book = new(theBook, _options.DescPopup);
+            BookEx book = new(theBook);
 
             var qryAuthorsAndBooks = _context.Booksauthorslinks.AsNoTracking()
                                      .Where(l => l.Ownerid == owner && l.Bookid == id)
