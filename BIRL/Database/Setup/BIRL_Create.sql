@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Tuesday, February 18, 2025
+prompt Created by keith on Saturday, February 22, 2025
 set define off
 spool BIRL_Create.log
 
@@ -669,9 +669,9 @@ select b.bookid, b.title, sgenres.genre, sauthors.authorname, b.edition,
        --dbms_lob.substr(b.description,500) as description,
        b.description,
        b.thumbnail_url, b.preview_url, b.createdate, b.moddate, b.OwnerId,
-       (select(count(*)) from BOOKSLISTSLINK bl
-       where bl.bookid = b.bookid and bl.ownerid = b.ownerid) as NumLists,
-       trunc(sysdate - b.moddate) as Age
+       cast((select(count(*)) from BOOKSLISTSLINK bl
+       where bl.bookid = b.bookid and bl.ownerid = b.ownerid) as number(10)) NumLists,
+       cast(trunc(sysdate - b.moddate) as number(10)) Age
    From BOOKS b,
    (
       select b2.bookid, b2.ownerid, listagg(cast(concat(concat(authorname, ' '),aka) as varchar2(255)), '; ') within group (order by authorname) as authorname

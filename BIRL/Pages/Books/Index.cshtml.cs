@@ -109,8 +109,6 @@ public class BookEx
     public IList<ListBooks> Lists { get; set; } //Only used for Excel export
     public ListBooks List { get; set; }
 
-    [Display(Name = "Read")]
-    public DateTime? Read { get; set; }
     [Display(Name = "Edition")]
     public string Edition { get; set; }
     [Display(Name = "H")]
@@ -124,6 +122,10 @@ public class BookEx
 
     [Display(Name = "Acquired")]
     public DateTime? Acquired { get; set; }
+
+    [Display(Name = "Read")]
+    public DateTime? Read { get; set; }
+
     [Display(Name = "Published")]
     public string Firstpublished { get; set; }
     public string Published { get; set; }
@@ -141,9 +143,10 @@ public class BookEx
     }
 
     [Display(Name = "ModDate")]
-    public DateTime? Moddate { get; set; }
+    public DateTime Moddate { get; set; }
+
     [Display(Name = "Lists")]
-    public decimal? Numlists { get; set; }
+    public int? Numlists { get; set; }
     public string Ownerid { get; set; }
 
 }

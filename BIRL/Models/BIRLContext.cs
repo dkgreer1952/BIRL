@@ -120,7 +120,7 @@ public partial class BIRLContext : DbContext
                 .HasColumnType("DATE")
                 .HasColumnName("ACQUIRED");
             entity.Property(e => e.Age)
-                .HasColumnType("NUMBER")
+                .HasPrecision(10)
                 .HasColumnName("AGE");
             entity.Property(e => e.Authorname)
                 .IsUnicode(false)
@@ -171,7 +171,7 @@ public partial class BIRLContext : DbContext
                 .IsFixedLength()
                 .HasColumnName("NOOK");
             entity.Property(e => e.Numlists)
-                .HasColumnType("NUMBER")
+                .HasPrecision(10)
                 .HasColumnName("NUMLISTS");
             entity.Property(e => e.Ownerid)
                 .IsRequired()
