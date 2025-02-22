@@ -152,7 +152,10 @@ public static class BIRLBooksView
     public static string GetSql(string Filter, string Sort, bool bGetDescriptions)
     {
         string sql;
-        string Cols = bGetDescriptions ? "*" :
+        string Cols = bGetDescriptions ? "BOOKID, TITLE, GENRE, AUTHORNAME, EDITION, " +
+            "HARDCOVER, PAPERBACK, KINDLE, NOOK, ACQUIRED, READ, FIRSTPUBLISHED, PUBLISHED, " +
+            "DESCRIPTION, MODDATE, OWNERID, NUMLISTS"
+            :
             "BOOKID, TITLE, GENRE, AUTHORNAME, EDITION, " +
             "HARDCOVER, PAPERBACK, KINDLE, NOOK, ACQUIRED, READ, FIRSTPUBLISHED, PUBLISHED, " +
             "MODDATE, OWNERID, NUMLISTS";
@@ -189,33 +192,49 @@ public static class BIRLBooksView
 
         try
         {
-            if (getDescriptions)
-            {
-                books = await qryBooks.Select(b => new BookEx(b)).ToArrayAsync();
-            }
-            else
-            {
-                books = await qryBooks
-                .Select(b => new BookEx
-                {
-                    Bookid = b.Bookid,
-                    Title = b.Title,
-                    GenresConcat = b.Genre,
-                    AuthorsConcat = b.Authorname,
-                    Edition = b.Edition,
-                    Hardcover = b.Hardcover,
-                    Paperback = b.Paperback,
-                    Kindle = b.Kindle,
-                    Nook = b.Nook,
-                    Acquired = b.Acquired,
-                    Read = b.Read,
-                    Firstpublished = b.Firstpublished,
-                    Published = b.Published,
-                    Moddate = b.Moddate,
-                    Ownerid = b.Ownerid,
-                    Numlists = b.Numlists
-                }).ToArrayAsync();
-            }
+            books = getDescriptions ? await qryBooks
+                                        .Select(b => new BookEx
+                                        {
+                                            Bookid = b.Bookid,
+                                            Title = b.Title,
+                                            GenresConcat = b.Genre,
+                                            AuthorsConcat = b.Authorname,
+                                            Edition = b.Edition,
+                                            Hardcover = b.Hardcover,
+                                            Paperback = b.Paperback,
+                                            Kindle = b.Kindle,
+                                            Nook = b.Nook,
+                                            Acquired = b.Acquired,
+                                            Read = b.Read,
+                                            Firstpublished = b.Firstpublished,
+                                            Published = b.Published,
+                                            Description = b.Description,
+                                            Moddate = b.Moddate,
+                                            Ownerid = b.Ownerid,
+                                            Numlists = b.Numlists
+                                        }
+                                        ).ToArrayAsync()
+                                        :
+                                        await qryBooks
+                                        .Select(b => new BookEx
+                                        {
+                                            Bookid = b.Bookid,
+                                            Title = b.Title,
+                                            GenresConcat = b.Genre,
+                                            AuthorsConcat = b.Authorname,
+                                            Edition = b.Edition,
+                                            Hardcover = b.Hardcover,
+                                            Paperback = b.Paperback,
+                                            Kindle = b.Kindle,
+                                            Nook = b.Nook,
+                                            Acquired = b.Acquired,
+                                            Read = b.Read,
+                                            Firstpublished = b.Firstpublished,
+                                            Published = b.Published,
+                                            Moddate = b.Moddate,
+                                            Ownerid = b.Ownerid,
+                                            Numlists = b.Numlists
+                                        }).ToArrayAsync();
 
             //Because BirlTitlesandauthors is a view and therefore un-keyed, we cannot employ conventional Entity Framework techniques to 
             //join the many-to-many linking tables and their respective references to the view.
