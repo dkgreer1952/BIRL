@@ -46,14 +46,6 @@ public class EditModel : BooklistBasePageModel
             return Page();
         }
 
-        //Check the record in the database to make sure it hasn't been updated since this form was loaded
-        if (_context.Lists.AsNoTracking().Where(l => l.Listid == booklist.Listid && l.Ownerid == booklist.Ownerid).FirstOrDefault()
-            is List currentList && currentList.Moddate > booklist.Moddate)
-        {
-            ShowError("This record has been updated since this form was loaded. Cancel this form and re-edit.");
-            return Page();
-        }
-
         //booklist.Moddate = DateTime.Now;
 
         try
@@ -62,10 +54,11 @@ public class EditModel : BooklistBasePageModel
 
             await _context.SaveChangesAsync();
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (DbUpdateConcurrencyException)
         {
-            ShowError($"Booklist: {booklist.Listname} was deleted by another process.");
-            _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
+            ShowError("This record has been updated or deleted since this form was loaded. Cancel this form and re-edit.");
+            _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, "Concurrency error while attempting to save List id: {id} ownerid: {owner}", booklist.Listid, booklist.Ownerid);
+
             return Page();
         }
         catch (DbUpdateException ex)

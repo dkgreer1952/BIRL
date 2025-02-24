@@ -35,14 +35,7 @@ public class EditModel : BaseAuthorsPageModel
             return Page();
         }
 
-        //Check the record in the database to make sure it hasn't been updated since this form was loaded
-        if (_context.Authors.AsNoTracking()
-            .Where(a => a.Authorid == Author.Authorid && a.Ownerid == Author.Ownerid).FirstOrDefault()
-            is Author currentAuthor && currentAuthor.Moddate > Author.Moddate)
-        {
-            ShowError("This record has been updated since this form was loaded. Cancel this form and re-edit.");
-            return Page();
-        }
+        string error = null;
 
         Author.Authorname = StringOps.Process(Author.Authorname);
         //Author.Moddate = DateTime.Now;
@@ -55,8 +48,15 @@ public class EditModel : BaseAuthorsPageModel
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            ShowError($"Author with id: {Author.Authorid} was deleted by another process.");
-            _logger.LogError(ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
+            //var entry = ex.Entries.Single();
+            //error = HandleAuthorConcurrency(_context, entry);
+
+            //if (error == null)
+            //    _context.SaveChanges();
+
+            ShowError("This record has been updated or deleted since this form was loaded. Cancel this form and re-edit.");
+            _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, "Concurrency error while attempting to save author id: {id} ownerid: {owner}", Author.Authorid, Author.Ownerid);
+
             return Page();
         }
         catch (DbUpdateException ex)
@@ -88,7 +88,45 @@ public class EditModel : BaseAuthorsPageModel
 
     }
 
+    //public static string HandleAuthorConcurrency(BIRLContext context, EntityEntry entry)
+    //{
+    //    var author = entry.Entity as Author ?? throw new NotSupportedException("Don't know how to handle concurrency conflicts for " +
+    //        entry.Metadata.Name);
+
+    //    var whatTheDatabaseHasNow =
+    //         context.Set<Author>().AsNoTracking()
+    //         .Where(p => p.Authorid == author.Authorid && p.Ownerid == author.Ownerid)
+    //         .SingleOrDefault();
+    //    if (whatTheDatabaseHasNow == null)
+    //        return "Unable to save changes.The author was deleted by another user.";
+
+    //    var otherUserData =
+    //        context.Entry(whatTheDatabaseHasNow);
+
+    //    foreach (var property in entry.Metadata.GetProperties())
+    //    {
+    //        var theOriginalValue = entry
+    //            .Property(property.Name).OriginalValue;
+    //        var otherUserValue = otherUserData
+    //            .Property(property.Name).CurrentValue;
+    //        var whatIWantedItToBe = entry
+    //            .Property(property.Name).CurrentValue;
+
+    //        // TODO: Logic to decide which value should be written to database
+    //        //    if (property.Name ==
+    //        //        nameof(Author.Authorname))
+    //        //    {
+    //        //        entry.Property(property.Name).CurrentValue =
+    //        //        //... your code to pick which PublishedOn to use
+    //        //}
+
+    //        entry.Property(property.Name).OriginalValue =
+    //            otherUserData.Property(property.Name)
+    //                .CurrentValue;
+    //    }
+
+    //    return null;
+    //}
+
 }
-
-
 

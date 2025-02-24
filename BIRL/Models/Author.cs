@@ -24,6 +24,7 @@ public partial class Author
 
     public DateTime Createdate { get; set; }
 
+    [ConcurrencyCheck]
     public DateTime Moddate { get; set; }
 
     [Display(Name = "AKA")]

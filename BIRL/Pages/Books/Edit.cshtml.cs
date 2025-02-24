@@ -97,14 +97,6 @@ public class EditModel : BaseBooksPageModel
             return Page();
         }
 
-        //Check the record in the database to make sure it hasn't been updated since this form was loaded
-        if (_context.Books.AsNoTracking().Where(b => b.Bookid == Book.Bookid && b.Ownerid == Book.Ownerid).FirstOrDefault()
-            is Book currentBook && currentBook.Moddate > Book.Moddate)
-        {
-            ShowError("This record has been updated since this form was loaded. Cancel this form and re-edit.");
-            return Page();
-        }
-
         Book.Title = StringOps.Process(Book.Title);
 
         if (!string.IsNullOrWhiteSpace(AcquiredStr)) Book.Acquired = DateTime.Parse(AcquiredStr);
@@ -248,17 +240,12 @@ public class EditModel : BaseBooksPageModel
 
             await _context.SaveChangesAsync();
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (DbUpdateConcurrencyException)
         {
-            if (!await BookExistsAsync(Book.Bookid, Book.Ownerid))
-            {
-                ShowError($"BookID: {Book.Bookid} was deleted by another process.", ex.Message);
-                return Page();
-            }
-            else
-            {
-                throw;
-            }
+            ShowError("This record has been updated or deleted since this form was loaded. Cancel this form and re-edit.");
+            _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, "Concurrency error while attempting to save book id: {id} ownerid: {owner}", Book.Bookid, Book.Ownerid);
+
+            return Page();
         }
         catch (DbUpdateException ex)
         {

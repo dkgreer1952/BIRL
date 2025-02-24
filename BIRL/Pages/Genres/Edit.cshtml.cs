@@ -21,7 +21,7 @@ public class EditModel : BasePageModel
 
         if ((genre = await _context.Genres.FindAsync(Genreid, OwnerId)) is null)
         {
-            ShowError($"Genre with id: {Genreid} was deleted by another process.");
+            ShowError($"Genre with id: {Genreid} was not found");
             return Page();
         }
 
@@ -43,14 +43,6 @@ public class EditModel : BasePageModel
             return Page();
         }
 
-        //Check the record in the database to make sure it hasn't been updated since this form was loaded
-        if (_context.Genres.AsNoTracking().Where(g => g.Genreid == genre.Genreid && g.Ownerid == genre.Ownerid).FirstOrDefault()
-            is Genre currentGenre && currentGenre.Moddate > genre.Moddate)
-        {
-            ShowError("This record has been updated since this form was loaded. Cancel this form and re-edit.");
-            return Page();
-        }
-
         //genre.Moddate = DateTime.Now;
 
         try
@@ -59,10 +51,10 @@ public class EditModel : BasePageModel
 
             await _context.SaveChangesAsync();
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (DbUpdateConcurrencyException)
         {
-            ShowError($"Genre with id: {genre.Genreid} was deleted by another process.", ex.InnerException?.Message);
-            _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
+            ShowError("This record has been updated or deleted since this form was loaded. Cancel this form and re-edit.");
+            _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, "Concurrency error while attempting to save Genre id: {id} ownerid: {owner}", genre.Genreid, genre.Ownerid);
 
             return Page();
         }
