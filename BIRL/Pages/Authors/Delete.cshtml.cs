@@ -30,6 +30,8 @@ public class DeleteModel : BasePageModel
     {
         try
         {
+            Author = await _context.Authors.FindAsync(Author.Authorid, Author.Ownerid);
+
             _context.Authors.Remove(Author);
             await _context.SaveChangesAsync();
         }

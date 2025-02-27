@@ -1,3 +1,5 @@
+global using ErrorType = (string property, string error);
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Authors;
@@ -35,8 +37,6 @@ public class EditModel : BaseAuthorsPageModel
             return Page();
         }
 
-        string error = null;
-
         Author.Authorname = StringOps.Process(Author.Authorname);
         //Author.Moddate = DateTime.Now;
 
@@ -48,16 +48,28 @@ public class EditModel : BaseAuthorsPageModel
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            //var entry = ex.Entries.Single();
-            //error = HandleAuthorConcurrency(_context, entry);
+            var entry = ex.Entries.Single();
+            var errors = HandleAuthorConcurrency(entry);
 
-            //if (error == null)
-            //    _context.SaveChanges();
+            if (errors == null)
+            {
+                ShowError("This record was deleted since this form was loaded");
+                return Page();
+            }
+            else if (errors.Count > 0)
+            {
+                ShowError("This record was updated since this form was loaded");
 
-            ShowError("This record has been updated or deleted since this form was loaded. Cancel this form and re-edit.");
+                foreach (var error in errors)
+                {
+                    ModelState.AddModelError($"Author.{error.property}", error.error);
+                }
+
+                return Page();
+            }
+
             _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, "Concurrency error while attempting to save author id: {id} ownerid: {owner}", Author.Authorid, Author.Ownerid);
 
-            return Page();
         }
         catch (DbUpdateException ex)
         {
@@ -88,45 +100,61 @@ public class EditModel : BaseAuthorsPageModel
 
     }
 
-    //public static string HandleAuthorConcurrency(BIRLContext context, EntityEntry entry)
-    //{
-    //    var author = entry.Entity as Author ?? throw new NotSupportedException("Don't know how to handle concurrency conflicts for " +
-    //        entry.Metadata.Name);
+    public List<ErrorType> HandleAuthorConcurrency(EntityEntry entry)
+    {
+        List<ErrorType> errors = null;
 
-    //    var whatTheDatabaseHasNow =
-    //         context.Set<Author>().AsNoTracking()
-    //         .Where(p => p.Authorid == author.Authorid && p.Ownerid == author.Ownerid)
-    //         .SingleOrDefault();
-    //    if (whatTheDatabaseHasNow == null)
-    //        return "Unable to save changes.The author was deleted by another user.";
+        var author = entry.Entity as Author ?? throw new NotSupportedException("Don't know how to handle concurrency conflicts for " +
+            entry.Metadata.Name);
 
-    //    var otherUserData =
-    //        context.Entry(whatTheDatabaseHasNow);
+        var whatTheDatabaseHasNow =
+             _context.Set<Author>().AsNoTracking()
+             .Where(p => p.Authorid == author.Authorid && p.Ownerid == author.Ownerid)
+             .SingleOrDefault();
+        if (whatTheDatabaseHasNow == null)
+        {
+            return errors;
+        }
 
-    //    foreach (var property in entry.Metadata.GetProperties())
-    //    {
-    //        var theOriginalValue = entry
-    //            .Property(property.Name).OriginalValue;
-    //        var otherUserValue = otherUserData
-    //            .Property(property.Name).CurrentValue;
-    //        var whatIWantedItToBe = entry
-    //            .Property(property.Name).CurrentValue;
+        errors = [];
 
-    //        // TODO: Logic to decide which value should be written to database
-    //        //    if (property.Name ==
-    //        //        nameof(Author.Authorname))
-    //        //    {
-    //        //        entry.Property(property.Name).CurrentValue =
-    //        //        //... your code to pick which PublishedOn to use
-    //        //}
+        var otherUserData =
+            _context.Entry(whatTheDatabaseHasNow);
 
-    //        entry.Property(property.Name).OriginalValue =
-    //            otherUserData.Property(property.Name)
-    //                .CurrentValue;
-    //    }
+        foreach (var property in entry.Metadata.GetProperties())
+        {
+            var theOriginalValue = entry
+                .Property(property.Name).OriginalValue;
+            var otherUserValue = otherUserData
+                .Property(property.Name).CurrentValue;
+            var whatIWantedItToBe = entry
+                .Property(property.Name).CurrentValue;
 
-    //    return null;
-    //}
+            // Logic to decide which value should be written to database
+            if (property.Name == nameof(Author.Moddate))
+            {
+                entry.Property(property.Name).CurrentValue = otherUserValue;
+            }
+            else
+            {
+                if ((whatIWantedItToBe != null && otherUserValue != null) &&
+                    !whatIWantedItToBe.Equals(otherUserValue))
+                {
+                    errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
+                }
+                else if ((whatIWantedItToBe == null && otherUserValue != null) ||
+                    (whatIWantedItToBe != null && otherUserValue == null))
+                {
+                    errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
+                }
+            }
+        }
+
+        return errors;
+        //entry.Property(property.Name).OriginalValue =
+        //    otherUserData.Property(property.Name)
+        //        .CurrentValue;
+    }
 
 }
 

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Booklists;
@@ -54,12 +55,30 @@ public class EditModel : BooklistBasePageModel
 
             await _context.SaveChangesAsync();
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateConcurrencyException ex)
         {
-            ShowError("This record has been updated or deleted since this form was loaded. Cancel this form and re-edit.");
+            var entry = ex.Entries.Single();
+            var errors = HandleListConcurrency(entry);
+
+            if (errors == null)
+            {
+                ShowError("This record was deleted since this form was loaded");
+                return Page();
+            }
+            else if (errors.Count > 0)
+            {
+                ShowError("This record was updated since this form was loaded");
+
+                foreach (var error in errors)
+                {
+                    ModelState.AddModelError($"booklist.{error.property}", error.error);
+                }
+
+                return Page();
+            }
+
             _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, "Concurrency error while attempting to save List id: {id} ownerid: {owner}", booklist.Listid, booklist.Ownerid);
 
-            return Page();
         }
         catch (DbUpdateException ex)
         {
@@ -89,5 +108,63 @@ public class EditModel : BooklistBasePageModel
         return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Booklist, Action = DataActions.Updated, Id = booklist.Listid, Owner = booklist.Ownerid, Message = booklist.Listname });
 
     }
+
+    public List<ErrorType> HandleListConcurrency(EntityEntry entry)
+    {
+        List<ErrorType> errors = null;
+
+        var list = entry.Entity as List ?? throw new NotSupportedException("Don't know how to handle concurrency conflicts for " +
+            entry.Metadata.Name);
+
+        var whatTheDatabaseHasNow =
+             _context.Set<List>().AsNoTracking()
+             .Where(p => p.Listid == list.Listid && p.Ownerid == list.Ownerid)
+             .SingleOrDefault();
+        if (whatTheDatabaseHasNow == null)
+        {
+            return errors;
+        }
+
+        errors = [];
+
+        var otherUserData =
+            _context.Entry(whatTheDatabaseHasNow);
+
+        foreach (var property in entry.Metadata.GetProperties())
+        {
+            var theOriginalValue = entry
+                .Property(property.Name).OriginalValue;
+            var otherUserValue = otherUserData
+                .Property(property.Name).CurrentValue;
+            var whatIWantedItToBe = entry
+                .Property(property.Name).CurrentValue;
+
+            // Logic to decide which value should be written to database
+            if (property.Name == nameof(booklist.Moddate))
+            {
+                entry.Property(property.Name).CurrentValue = otherUserValue;
+                //entry.Property(property.Name).OriginalValue = otherUserValue;
+            }
+            else
+            {
+                if ((whatIWantedItToBe != null && otherUserValue != null) &&
+                    !whatIWantedItToBe.Equals(otherUserValue))
+                {
+                    errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
+                }
+                else if ((whatIWantedItToBe == null && otherUserValue != null) ||
+                    (whatIWantedItToBe != null && otherUserValue == null))
+                {
+                    errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
+                }
+            }
+        }
+
+        return errors;
+        //entry.Property(property.Name).OriginalValue =
+        //    otherUserData.Property(property.Name)
+        //        .CurrentValue;
+    }
+
 }
 
