@@ -106,7 +106,7 @@ public class EditModel : BasePageModel
 
     public List<ErrorType> HandleGenreConcurrency(EntityEntry entry)
     {
-        List<ErrorType> errors = null;
+        List<ErrorType> errors = [];
 
         var genre = entry.Entity as Genre ?? throw new NotSupportedException("Don't know how to handle concurrency conflicts for " +
             entry.Metadata.Name);
@@ -117,38 +117,30 @@ public class EditModel : BasePageModel
              .SingleOrDefault();
         if (whatTheDatabaseHasNow == null)
         {
-            return errors;
+            return null;
         }
-
-        errors = [];
 
         var otherUserData =
             _context.Entry(whatTheDatabaseHasNow);
 
         foreach (var property in entry.Metadata.GetProperties())
         {
-            var theOriginalValue = entry
-                .Property(property.Name).OriginalValue;
-            var otherUserValue = otherUserData
-                .Property(property.Name).CurrentValue;
-            var whatIWantedItToBe = entry
-                .Property(property.Name).CurrentValue;
+            //var theOriginalValue = entry.Property(property.Name).OriginalValue; //.NET Core bug: returns CurrentValue
+            var otherUserValue = otherUserData.Property(property.Name).CurrentValue;
+            var whatIWantedItToBe = entry.Property(property.Name).CurrentValue;
 
-            // Logic to decide which value should be written to database
             if (property.Name == nameof(genre.Moddate))
             {
+                //Sync the ConcurrencyCheck property so the exception is not thrown on next Save
                 entry.Property(property.Name).CurrentValue = otherUserValue;
-                //entry.Property(property.Name).OriginalValue = otherUserValue;
             }
             else
             {
-                if ((whatIWantedItToBe != null && otherUserValue != null) &&
-                    !whatIWantedItToBe.Equals(otherUserValue))
+                if (whatIWantedItToBe != null && otherUserValue != null && !whatIWantedItToBe.Equals(otherUserValue))
                 {
                     errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
                 }
-                else if ((whatIWantedItToBe == null && otherUserValue != null) ||
-                    (whatIWantedItToBe != null && otherUserValue == null))
+                else if (whatIWantedItToBe == null ^ otherUserValue == null) //one is null and the other is not
                 {
                     errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
                 }
@@ -156,9 +148,6 @@ public class EditModel : BasePageModel
         }
 
         return errors;
-        //entry.Property(property.Name).OriginalValue =
-        //    otherUserData.Property(property.Name)
-        //        .CurrentValue;
     }
 
 }

@@ -152,17 +152,7 @@ public class EditModel : BaseBooksPageModel
         }
         catch (DbUpdateException ex)
         {
-            Book book = null;
-
-            foreach (var entry in ex.Entries)
-            {
-                if (entry.Metadata.ClrType == typeof(Book))
-                {
-                    book = entry.Entity as Book;
-                }
-            }
-
-            if (book != null)
+            if (ex.Entries.Where(e => e.Metadata.ClrType == typeof(Book)).FirstOrDefault()?.Entity is Book book)
             {
                 var dbBook =
                      _context.Set<Book>().AsNoTracking()
@@ -363,7 +353,7 @@ public class EditModel : BaseBooksPageModel
     }
     public List<ErrorType> HandleBookConcurrency(EntityEntry entry)
     {
-        List<ErrorType> errors = null;
+        List<ErrorType> errors = [];
 
         var book = entry.Entity as Book ?? throw new NotSupportedException("Don't know how to handle concurrency conflicts for " +
             entry.Metadata.Name);
@@ -372,47 +362,33 @@ public class EditModel : BaseBooksPageModel
              _context.Set<Book>().AsNoTracking()
              .Where(p => p.Bookid == book.Bookid && p.Ownerid == book.Ownerid)
              .SingleOrDefault();
-        if (whatTheDatabaseHasNow == null)
+        if (whatTheDatabaseHasNow == null) //Book was deleted
         {
-            return errors;
+            return null;
         }
-
-        errors = [];
 
         var otherUserData =
             _context.Entry(whatTheDatabaseHasNow);
 
         foreach (var property in entry.Metadata.GetProperties())
         {
-            var theOriginalValue = entry
-                .Property(property.Name).OriginalValue;
-            var otherUserValue = otherUserData
-                .Property(property.Name).CurrentValue;
-            var whatIWantedItToBe = entry
-                .Property(property.Name).CurrentValue;
+            //var theOriginalValue = entry.Property(property.Name).OriginalValue; //.NET Core bug: returns CurrentValue
+            var otherUserValue = otherUserData.Property(property.Name).CurrentValue;
+            var whatIWantedItToBe = entry.Property(property.Name).CurrentValue;
 
-            // Logic to decide which value should be written to database
             if (property.Name == nameof(book.Moddate))
             {
+                //Sync the ConcurrencyCheck property so the exception is not thrown on next Save
                 entry.Property(property.Name).CurrentValue = otherUserValue;
-                entry.Property(property.Name).OriginalValue = otherUserValue;
             }
-            else
+            else if (whatIWantedItToBe != null && otherUserValue != null && !whatIWantedItToBe.Equals(otherUserValue))
             {
-                if ((whatIWantedItToBe != null && otherUserValue != null) &&
-                    !whatIWantedItToBe.Equals(otherUserValue))
-                {
-                    errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
-                }
-                else if ((whatIWantedItToBe == null && otherUserValue != null) ||
-                    (whatIWantedItToBe != null && otherUserValue == null))
-                {
-                    errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
-                }
+                errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
             }
-            //entry.Property(property.Name).OriginalValue =
-            //    otherUserData.Property(property.Name)
-            //        .CurrentValue;
+            else if (whatIWantedItToBe == null ^ otherUserValue == null) //one is null and the other is not
+            {
+                errors.Add(new(property.Name, $"updated to: {otherUserValue}"));
+            }
         }
 
         return errors;
