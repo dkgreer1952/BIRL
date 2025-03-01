@@ -124,6 +124,7 @@ public class EditModel : BaseBooksPageModel
 
             if (errors == null)
             {
+                //Here if a book was deleted which had no Assignments
                 sbErrorMsg.Append("Book was deleted since this form was loaded\n");
             }
             else if (errors.Count > 0)
@@ -154,6 +155,8 @@ public class EditModel : BaseBooksPageModel
         {
             if (ex.Entries.Where(e => e.Metadata.ClrType == typeof(Book)).FirstOrDefault()?.Entity is Book book)
             {
+                //Here if a book which had one or more Assignments was deleted
+                //Note that unlike Oracle, SQL Server throws a DbUpdateConcurrencyException whether the Book had Assignments or not.
                 var dbBook =
                      _context.Set<Book>().AsNoTracking()
                      .Where(p => p.Bookid == book.Bookid && p.Ownerid == book.Ownerid)
