@@ -198,7 +198,7 @@ public class EditModel : BaseBooksPageModel
         return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Book, Action = DataActions.Updated, Id = Book.Bookid, Owner = Book.Ownerid, Message = title });
 
     }
-    bool CreateOrRemoveLinks()
+    private bool CreateOrRemoveLinks()
     {
         bool bChanged = false;
 
@@ -354,7 +354,7 @@ public class EditModel : BaseBooksPageModel
 
         return bChanged;
     }
-    public List<ErrorType> HandleBookConcurrency(EntityEntry entry)
+    private List<ErrorType> HandleBookConcurrency(EntityEntry entry)
     {
         List<ErrorType> errors = [];
 

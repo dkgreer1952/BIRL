@@ -100,7 +100,7 @@ public class EditModel : BaseAuthorsPageModel
 
     }
 
-    public List<ErrorType> HandleAuthorConcurrency(EntityEntry entry)
+    private List<ErrorType> HandleAuthorConcurrency(EntityEntry entry)
     {
         List<ErrorType> errors = [];
 

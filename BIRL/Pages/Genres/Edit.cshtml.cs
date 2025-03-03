@@ -104,7 +104,7 @@ public class EditModel : BasePageModel
         return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Genre, Action = DataActions.Updated, Id = genre.Genreid, Owner = genre.Ownerid, Message = genre.Genrename });
     }
 
-    public List<ErrorType> HandleGenreConcurrency(EntityEntry entry)
+    private List<ErrorType> HandleGenreConcurrency(EntityEntry entry)
     {
         List<ErrorType> errors = [];
 
