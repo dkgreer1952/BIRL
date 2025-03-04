@@ -1,3 +1,4 @@
+global using FilterType = (string GroupName, string FilterName, string Query);
 using Oracle.ManagedDataAccess.Client;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
@@ -24,6 +25,7 @@ public interface IOptionsValues
     bool DescPopup { get; set; }
     bool BookCover { get; set; }
     OptionBookFilter BookFilter { get; set; }
+    FilterType CurrentFilter { get; }
     int? MaxModAge { get; set; }
     string Banner { get; set; }
     bool ShowColumnCounts { get; set; }
@@ -380,6 +382,31 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
 
             _context.SaveChanges();
 
+        }
+    }
+    public FilterType CurrentFilter
+    {
+        get
+        {
+            string groupName = string.Empty;
+            string filterName = "None";
+            string filterQuery = string.Empty;
+
+            if (BookFilter != null)
+            {
+                if (_context.FilterGroups.AsNoTracking().Where(g => g.Groupid == BookFilter.GroupId && g.Ownerid == _owner).FirstOrDefault() is FilterGroup group)
+                {
+                    groupName = group.GroupName;
+                }
+
+                if (_context.Filters.AsNoTracking().Where(f => f.Filterid == BookFilter.FilterId && f.Groupid == BookFilter.GroupId && f.Ownerid == _owner).FirstOrDefault() is Filter filter)
+                {
+                    filterName = filter.Description;
+                    filterQuery = filter.Query;
+                }
+            }
+
+            return (groupName, filterName, filterQuery);
         }
     }
     public int? MaxModAge
