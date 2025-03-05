@@ -918,12 +918,12 @@ public partial class BooksModel : BasePageModel
                     """;
                 }
 
-                PageTitle = Rank.HasValue ? $"Booklist: {theList.Listname}/{Rank.Value}" : $"Booklist: {theList.Listname}";
-                FilterDescription = Rank.HasValue ? $"Booklist: {theList.Description} with Rank: {Rank.Value}" : $"Booklist: {theList.Description}";
+                PageTitle = Rank.HasValue ? $"Book List: {theList.Listname}/{Rank.Value}" : $"Book List: {theList.Listname}";
+                FilterDescription = Rank.HasValue ? $"Book List: {theList.Description} with Rank: {Rank.Value}" : $"Book List: {theList.Description}";
             }
             else
             {
-                throw new DataException($"Booklist id {Listid} was not found.");
+                throw new DataException($"Book List id {Listid} was not found.");
             }
         }
         else if (YearAcquired != 0)
