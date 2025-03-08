@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Saturday, February 22, 2025
+prompt Created by keith on Saturday, March 8, 2025
 set define off
 spool BIRL_Create.log
 
@@ -666,8 +666,9 @@ select b.bookid, b.title, sgenres.genre, sauthors.authorname, b.edition,
        b.hardcover, b.paperback, b.kindle, b.nook,
        b.acquired, b.read, b.firstpublished, b.published, b.isbn,
        b.comments,
-       --dbms_lob.substr(b.description,500) as description,
-       b.description,
+       --b.description,
+       case when length(b.description) > 500 then concat(dbms_lob.substr(b.description,500), '…')
+       else dbms_lob.substr(b.description) end as Description,
        b.thumbnail_url, b.preview_url, b.createdate, b.moddate, b.OwnerId,
        cast((select(count(*)) from BOOKSLISTSLINK bl
        where bl.bookid = b.bookid and bl.ownerid = b.ownerid) as number(10)) NumLists,

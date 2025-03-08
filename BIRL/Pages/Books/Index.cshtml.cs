@@ -89,9 +89,6 @@ public class BookEx
         Ownerid = inBook.Ownerid;
     }
 
-    private string _description;
-    private readonly int _truncLength = 400;
-
     [Display(Name = "ID")]
     public int Bookid { get; set; }
     [Display(Name = "Title")]
@@ -132,15 +129,7 @@ public class BookEx
     public string Isbn { get; set; } //Referenced for Excel exports only
 
     [Display(Name = "Description")]
-    public string Description
-    {
-        get => _description is null || _description.Length < _truncLength ? _description : _description + '…';
-
-        set
-        {
-            _description = value is null || value.Length <= _truncLength ? value : value[.._truncLength];
-        }
-    }
+    public string Description { get; set; }
 
     [Display(Name = "Lists")]
     public int? Numlists { get; set; }
