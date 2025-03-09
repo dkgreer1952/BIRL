@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Saturday, March 8, 2025
+prompt Created by keith on Sunday, March 9, 2025
 set define off
 spool BIRL_Create.log
 
@@ -666,8 +666,7 @@ select b.bookid, b.title, sgenres.genre, sauthors.authorname, b.edition,
        b.hardcover, b.paperback, b.kindle, b.nook,
        b.acquired, b.read, b.firstpublished, b.published, b.isbn,
        b.comments,
-       --b.description,
-       case when length(b.description) > 500 then concat(dbms_lob.substr(b.description,500), '…')
+       case when length(b.description) > 500 then dbms_lob.substr(b.description,500) || '…'
        else dbms_lob.substr(b.description) end as Description,
        b.thumbnail_url, b.preview_url, b.createdate, b.moddate, b.OwnerId,
        cast((select(count(*)) from BOOKSLISTSLINK bl
@@ -675,7 +674,7 @@ select b.bookid, b.title, sgenres.genre, sauthors.authorname, b.edition,
        cast(trunc(sysdate - b.moddate) as number(10)) Age
    From BOOKS b,
    (
-      select b2.bookid, b2.ownerid, listagg(cast(concat(concat(authorname, ' '),aka) as varchar2(255)), '; ') within group (order by authorname) as authorname
+      select b2.bookid, b2.ownerid, listagg(cast(authorname || NVL2(aka, ' (aka ' || aka || ')', null) as varchar2(255)), '; ') within group (order by authorname) as authorname
       from books b2, booksauthorslink al, authors a
       where
       al.ownerid=b2.ownerid and al.bookid=b2.bookid
@@ -689,8 +688,7 @@ select b.bookid, b.title, sgenres.genre, sauthors.authorname, b.edition,
      group by b3.bookid, b3.ownerid
    ) sgenres
    where sauthors.bookid(+) = b.bookid and sauthors.ownerid(+)=b.ownerid
-   and sgenres.bookid(+) = b.bookid and sgenres.ownerid(+)=b.ownerid
-;
+   and sgenres.bookid(+) = b.bookid and sgenres.ownerid(+)=b.ownerid;
 
 prompt
 prompt Creating trigger TRG_AUTHORID
