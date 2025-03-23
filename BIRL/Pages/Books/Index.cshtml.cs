@@ -136,6 +136,11 @@ public class BookEx
     public int? Numlists { get; set; }
     public string Ownerid { get; set; }
 
+    public string FirstAuthorName
+    {
+        get => Authors != null && Authors.Count > 0 ? Authors[0].AuthorName : null;
+    }
+
 }
 public static class BIRLBooksView
 {
