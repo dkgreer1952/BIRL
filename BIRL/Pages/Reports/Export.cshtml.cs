@@ -1387,7 +1387,6 @@ public class BooksExport
     public DateTime? Moddate;
     public string ThumbnailUrl;
     public string PreviewUrl;
-    public string AuthorsConcat;
     public List<AuthorsExport> Authors;
     public List<BookListsExport> Booklists;
     public List<GenresExport> Genres;
@@ -1396,74 +1395,6 @@ public class BooksExport
     {
     }
 
-    public BooksExport(Book book)
-    {
-        Bookid = book.Bookid;
-        Title = book.Title;
-        Edition = book.Edition;
-        Firstpublished = book.Firstpublished;
-        Published = book.Published;
-        Hardcover = book.Hardcover;
-        Paperback = book.Paperback;
-        Kindle = book.Kindle;
-        Nook = book.Nook;
-        Acquired = book.Acquired;
-        Read = book.Read;
-        Isbn = book.Isbn;
-        Comments = book.Comments;
-        Description = book.Description;
-        Moddate = book.Moddate;
-        ThumbnailUrl = book.ThumbnailUrl;
-        PreviewUrl = book.PreviewUrl;
-
-        Authors = [];
-
-        foreach (var author in book.Booksauthorslinks)
-        {
-            Authors.Add(new AuthorsExport
-            {
-                Authorid = author.Author.Authorid,
-                Authorname = author.Author.Authorname,
-                AKA = author.Author.Aka
-            });
-        }
-
-        Booklists = [];
-
-        foreach (var list in book.Bookslistslinks)
-        {
-            Booklists.Add(new BookListsExport
-            {
-                Listid = list.List.Listid,
-                Listname = list.List.Listname,
-                Rank = list.Rank
-            });
-        }
-
-        Genres = [];
-
-        foreach (var genre in book.Booksgenrelinks)
-        {
-            Genres.Add(new GenresExport
-            {
-                Genreid = genre.Genre.Genreid,
-                Genrename = genre.Genre.Genrename
-            });
-        }
-
-        Authors.Sort((a, b) => a.Authorname.CompareTo(b.Authorname));
-        Booklists.Sort((a, b) => a.Listname.CompareTo(b.Listname));
-        Genres.Sort((a, b) => a.Genrename.CompareTo(b.Genrename));
-
-        StringBuilder sbAuthors = new();
-
-        foreach (var author in Authors)
-        {
-            sbAuthors.Append($"{author.Authorname}; ");
-        }
-
-        AuthorsConcat = sbAuthors.ToString();
-    }
 }
 
 public class ExportModel : BasePageModel
@@ -1473,7 +1404,6 @@ public class ExportModel : BasePageModel
     {
         _options = options;
     }
-    public List<BooksExport> BooksExList { get; set; }
 
     private BookEx[] books;
 
@@ -1488,14 +1418,14 @@ public class ExportModel : BasePageModel
                       && s.Sortcol.Equals(Column)
                       select s.AscOrder;
 
-        return qrySort.FirstOrDefault();
+        return qrySort.AsNoTracking().FirstOrDefault();
     }
 
     public async Task<IActionResult> OnGetAsync()
     {
         if (string.IsNullOrEmpty(ExportType))
         {
-            ShowError("Export type is empty.  Must be Booklist or XML.");
+            ShowError("Export type is empty.  Must be BookList or XML.");
             return Page();
         }
 
@@ -1512,26 +1442,27 @@ public class ExportModel : BasePageModel
 
             string Sort = GetSort("DEFAULT", DataOwner);
 
-            string ErrorDetails = string.Empty;
+            OracleParameter[] theParam = [
+                new(":OwnerId", DataOwner)
+            ];
+
+            string Sql = BIRLBooksView.GetSql("Ownerid=:Ownerid", Sort, false);
 
             try
             {
-                OracleParameter[] theParam = [
-                    new(":OwnerId", $"{DataOwner}")
-                ];
 
-                books = await BIRLBooksView.GetBooks($"select * from birl_titlesandauthors where OwnerId = :OwnerId order by {Sort}", _context, _options.MaxBooks, false, theParam);
+                books = await BIRLBooksView.GetBooks(Sql, _context, null, false, theParam);
 
                 IQueryable<ListBooks> qryLists = _context.Bookslistslinks
                             .Include(lists => lists.List)
-                            .Where(l => l.Ownerid.Equals(books[0].Ownerid))
+                            .Where(l => l.Ownerid.Equals(DataOwner))
                             .Select(l => new ListBooks(l));
 
                 var theLists = await qryLists.AsNoTracking().ToListAsync();
 
                 foreach (var book in books)
                 {
-                    book.Lists = theLists.Where(l => l.BookId.Equals(book.Bookid)).ToList();
+                    book.Lists = theLists.Where(l => l.BookId.Equals(book.Bookid)).OrderBy(l => l.ListName).ToList();
                 }
             }
             catch (Exception ex)
@@ -1548,7 +1479,7 @@ public class ExportModel : BasePageModel
         }
         else if (ExportType == "XML")
         {
-            var qryBooks = from b in _context.Books
+            var qryBooks = from b in _context.Books.AsSplitQuery()
                             .Include(authors => authors.Booksauthorslinks)
                                 .ThenInclude(a => a.Author)
                             .Include(lists => lists.Bookslistslinks)
@@ -1556,22 +1487,51 @@ public class ExportModel : BasePageModel
                             .Include(genres => genres.Booksgenrelinks)
                                 .ThenInclude(g => g.Genre)
                            where b.Ownerid.Equals(DataOwner)
-                           select b;
+                           select new BooksExport
+                           {
+                               Bookid = b.Bookid,
+                               Title = b.Title,
+                               Edition = b.Edition,
+                               Firstpublished = b.Firstpublished,
+                               Published = b.Published,
+                               Hardcover = b.Hardcover,
+                               Paperback = b.Paperback,
+                               Kindle = b.Kindle,
+                               Nook = b.Nook,
+                               Acquired = b.Acquired,
+                               Read = b.Read,
+                               Isbn = b.Isbn,
+                               Comments = b.Comments,
+                               Description = b.Description,
+                               Moddate = b.Moddate,
+                               ThumbnailUrl = b.ThumbnailUrl,
+                               PreviewUrl = b.PreviewUrl,
+                               Authors = b.Booksauthorslinks.Select(l =>
+                               new AuthorsExport
+                               {
+                                   Authorid = l.Authorid,
+                                   Authorname = l.Author.Authorname,
+                                   AKA = l.Author.Aka
+                               }).OrderBy(a => a.Authorname).ToList(),
+                               Booklists = b.Bookslistslinks.Select(l =>
+                               new BookListsExport
+                               {
+                                   Listid = l.Listid,
+                                   Listname = l.List.Listname,
+                                   Rank = l.Rank
+                               }
+                               ).OrderBy(l => l.Listname).ToList(),
+                               Genres = b.Booksgenrelinks.Select(l =>
+                               new GenresExport
+                               {
+                                   Genreid = l.Genreid,
+                                   Genrename = l.Genre.Genrename
+                               }).OrderBy(l => l.Genrename).ToList()
+                           };
 
-            var theBooks = qryBooks.ToList();
+            var BooksExList = await qryBooks.AsNoTracking().OrderBy(b => b.Authors[0].Authorname).ThenBy(b => b.Title).ToListAsync();
 
-            BooksExList = [];
-
-            foreach (var book in await qryBooks.ToListAsync())
-            {
-                BooksExList.Add(new BooksExport(book));
-            }
-
-            var qrySortBooks = from b in BooksExList
-                               orderby b.AuthorsConcat, b.Title
-                               select b;
-
-            return File(Export.ExportXML(qrySortBooks.ToList()), Export.MIMETypes.XMLFile, "Booklist.xml");
+            return File(Export.ExportXML(BooksExList), Export.MIMETypes.XMLFile, "Booklist.xml");
         }
         else
         {
