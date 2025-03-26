@@ -13,6 +13,7 @@ using System.Xml;
 
 namespace BIRL.Pages.Reports;
 
+#region Classes
 public static class Export
 {
     //The names of the columns as they appear in the spreadsheet
@@ -1396,7 +1397,7 @@ public class BooksExport
     }
 
 }
-
+#endregion
 public class ExportModel : BasePageModel
 {
     public ExportModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<ExportModel> logger, IOptionsValues options)
@@ -1410,12 +1411,12 @@ public class ExportModel : BasePageModel
     [BindProperty(SupportsGet = true)]
     public string ExportType { get; set; }
 
-    private string GetSort(string Column, string User)
+    private string GetSort()
     {
-        //Look up the sort query for this column from the SORT table
+        //Look up the default sort from the SORT table
         var qrySort = from s in _context.Sorts
-                      where s.Ownerid.Equals(User)
-                      && s.Sortcol.Equals(Column)
+                      where s.Ownerid.Equals(DataOwner)
+                      && s.Sortcol.Equals("DEFAULT")
                       select s.AscOrder;
 
         return qrySort.AsNoTracking().FirstOrDefault();
@@ -1440,13 +1441,11 @@ public class ExportModel : BasePageModel
             //Fetch data
             //No filter, default sort for user
 
-            string Sort = GetSort("DEFAULT", DataOwner);
-
             OracleParameter[] theParam = [
                 new(":OwnerId", DataOwner)
             ];
 
-            string Sql = BIRLBooksView.GetSql("Ownerid=:Ownerid", Sort, false);
+            string Sql = BIRLBooksView.GetSql("Ownerid=:Ownerid", GetSort(), false);
 
             try
             {
