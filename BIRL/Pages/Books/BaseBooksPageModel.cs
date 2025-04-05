@@ -137,11 +137,6 @@ public partial class BaseBooksPageModel : BasePageModel
 
     public bool bLinksChanged { get; set; }
 
-    public string FirstAuthorName
-    {
-        get => AssignedAuthors != null && AssignedAuthors.Count > 0 ? AssignedAuthors[0].Name : null;
-    }
-
     #endregion
 
     #region Methods
