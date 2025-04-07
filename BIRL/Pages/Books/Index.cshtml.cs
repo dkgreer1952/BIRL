@@ -245,9 +245,8 @@ public static class BIRLBooksView
 
                 var qryAuthorsAndBooks = context.Booksauthorslinks
                                          .Include(authors => authors.Author)
-                                         .Select(a => new { a.Authorid, a.Bookid, a.Ownerid, a.Author.Authorname })
                                          .Where(l => bookids.Contains(l.Bookid) && l.Ownerid == books[0].Ownerid)
-                                         .Select(a => new AuthorBooks(a.Authorid, a.Bookid, a.Authorname, a.Ownerid));
+                                         .Select(a => new AuthorBooks(a.Authorid, a.Bookid, a.Author.Authorname, a.Ownerid));
 
                 var qryGenresAndBooks = context.Booksgenrelinks
                                         .Include(genres => genres.Genre)
@@ -272,13 +271,11 @@ public static class BIRLBooksView
                 {
                     //In-memory queries
 
-                    books[i].Authors = AuthorBooksList.Where(b => b.Owner.Equals(books[i].Ownerid) && b.BookId.Equals(books[i].Bookid))
-                                        .OrderBy(a => a.AuthorName).ToList();
+                    books[i].Authors = [.. AuthorBooksList.Where(b => b.Owner.Equals(books[i].Ownerid) && b.BookId.Equals(books[i].Bookid)).OrderBy(a => a.AuthorName)];
 
-                    books[i].Genres = GenresAndBooksList.Where(b => b.Owner.Equals(books[i].Ownerid) && b.BookId.Equals(books[i].Bookid))
-                                     .OrderBy(g => g.GenreName).ToList();
+                    books[i].Genres = [.. GenresAndBooksList.Where(b => b.Owner.Equals(books[i].Ownerid) && b.BookId.Equals(books[i].Bookid)).OrderBy(g => g.GenreName)];
 
-                    books[i].List = ListsAndBooksList.Where(l => l.BookId.Equals(books[i].Bookid)).FirstOrDefault();
+                    books[i].List = ListsAndBooksList.Where(l => l.Owner.Equals(books[i].Ownerid) && l.BookId.Equals(books[i].Bookid)).FirstOrDefault();
                 }
             }
         }
