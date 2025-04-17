@@ -363,3 +363,5 @@ MigrationBackup/
 FodyWeavers.xsd
 /BIRL/README.md
 /BIRL/wwwroot/lib
+/BIRL/wwwroot/css/site.css
+/BIRL/wwwroot/css/site.min.css
