@@ -25,7 +25,7 @@
             <div class="form-floating mb-1">
                 <input asp-for="genre.Genrename" autofocus="autofocus" tabindex="1" oninput="setDirty();" class="@elementclass" />
                 <label asp-for="genre.Genrename" class="@labelclass"></label>
-                <span asp-validation-for="genre.Genrename" class="text-danger"></span>
+                <span asp-validation-for="genre.Genrename"></span>
             </div>
             <div class="mt-2">
                 <button type="submit" tabindex="2" onclick="Save();" class="btn btn-primary btn-sm btn-save rounded me-2">
@@ -37,8 +37,5 @@
     </div>
 </div>
 @section Scripts {
-    <script>
-
-    </script>
     <partial name="_ValidationScriptsPartial" />
 }

@@ -65,6 +65,7 @@
  
   <ItemGroup>
     <Folder Include="Areas\Identity\Pages\Admin\" />
+    <Folder Include="wwwroot\lib\validation\" />
     <Folder Include="wwwroot\Public\" />
   </ItemGroup>
  
