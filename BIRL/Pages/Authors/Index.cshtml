@@ -342,7 +342,7 @@
 
         function UpdateAuthor(id, owner) {
             let rowid = `AuthorId${id}`
-            const row = document.getElementById(rowid)
+            let row = document.getElementById(rowid)
             const tbody = document.getElementById('tblAuthors').tBodies[0]
             let num = parseInt(numAuthors.textContent, 10)
 
