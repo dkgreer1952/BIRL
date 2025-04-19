@@ -1260,15 +1260,15 @@ public partial class BooksModel : BasePageModel
 
         return Partial("_BookHeaderRowPartial", this);
     }
-    public PartialViewResult OnGetBookRowPartial(int id, string owner)
+    public PartialViewResult OnGetBookRowPartial(int id, string owner, bool bDescriptions)
     {
         if (_context.BirlTitlesandauthors
             .Where(b => b.Ownerid == owner && b.Bookid == id).FirstOrDefault() is BirlTitlesandauthor theBook)
         {
-            //if (!chkDescriptions)
-            //{
-            //    theBook.Description = null;
-            //}
+            if (!bDescriptions)
+            {
+                theBook.Description = null;
+            }
 
             BookEx book = new(theBook);
 
