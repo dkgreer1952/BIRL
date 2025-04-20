@@ -16,5 +16,11 @@
     "inputFiles": [
       "wwwroot/js/booklists_index.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/authors_index.min.js",
+    "inputFiles": [
+      "wwwroot/js/authors_index.js"
+    ]
   }
 ]
