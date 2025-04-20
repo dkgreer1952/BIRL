@@ -219,7 +219,7 @@
             let num = parseInt(numLists.textContent, 10)
 
             if (row != null) {
-                row.parentNode.removeChild(row)
+                row.remove()
                 numLists.textContent = --num
             }
         }

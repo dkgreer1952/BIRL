@@ -4,5 +4,11 @@
     "inputFiles": [
       "wwwroot/js/site.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/genres_index.min.js",
+    "inputFiles": [
+      "wwwroot/js/genres_index.js"
+    ]
   }
 ]

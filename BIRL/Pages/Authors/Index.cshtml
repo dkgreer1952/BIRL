@@ -258,7 +258,7 @@
                                     row.removeAttribute('data-updatebooks')
                                 }
                                 else {
-                                    row.parentNode.removeChild(row)
+                                    row.remove()
                                     numAuthors.textContent = --numauthors
                                 }
                             });
@@ -335,7 +335,7 @@
             let num = parseInt(numAuthors.textContent, 10)
 
             if (row != null) {
-                row.parentNode.removeChild(row)
+                row.remove()
                 numAuthors.textContent = --num
             }
         }
@@ -375,7 +375,7 @@
                         });
                     }
                     else {
-                        row.parentNode.removeChild(row)
+                        row.remove()
                         numAuthors.textContent = --num
                     }
              })

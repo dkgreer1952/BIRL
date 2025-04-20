@@ -432,7 +432,7 @@
             let authorid = `AuthorId${id}`
             let authors = document.querySelectorAll(`*[data-authorid="${authorid}"]`)
             authors.forEach(author => {
-                author.parentNode.removeChild(author)
+                author.remove()
             });
         }
 
@@ -455,7 +455,7 @@
             let genreid = `GenreId${id}`
             let genres = document.querySelectorAll(`*[data-genreid="${genreid}"]`)
             genres.forEach(genre => {
-                genre.parentNode.removeChild(genre)
+                genre.remove()
             });
         }
 
@@ -533,7 +533,7 @@
                     });
                 }
                 else if (theRow != null) {
-                    theRow.parentNode.removeChild(theRow)
+                    theRow.remove()
                     btnSql.textContent = --numbooks
                 }
             });
@@ -545,7 +545,7 @@
             let numbooks = parseInt(btnSql.textContent, 10)
 
             if (theRow != null) {
-                theRow.parentNode.removeChild(theRow)
+                theRow.remove()
                 btnSql.textContent = --numbooks
           }
         }
