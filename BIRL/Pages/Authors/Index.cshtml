@@ -103,6 +103,7 @@
     <div class="fixed-headers">
         <form method="post" id="theForm">
             <input type="hidden" asp-for="sortOrder" />
+            <input type="hidden" asp-for="ColSearch" />
             <input type="checkbox" class="d-none" asp-for="IsSearch" aria-label="Fetch all authors" />
             @{
                 const string intclass = "form-control form-control-sm d-inline rounded nospinner";
@@ -228,159 +229,11 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 
-    <script>
-        let bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
-        const numAuthors = document.getElementById('numauthors')
-        const minBooksEl = document.getElementById('MinBooks')
-        const maxBooksEl = document.getElementById('MaxBooks')
-
-        bcDataChanged.onmessage = (messageEvent) => {
-            const data = messageEvent.data;
-            switch (data.type) {
-                case '@DataItems.DataOwner': location.reload(); break;
-                case '@DataItems.Book':
-                    if (data.action == '@DataActions.Added' || data.action == '@DataActions.Updated') {
-                        let rows = document.querySelectorAll('[data-updatebooks]')
-                        rows.forEach(row => {
-                            let authorId = row.getAttribute('data-updatebooks')
-
-                            fetch(`/api/authors/updatebooks/${authorId}/${data.owner}`, {
-                                method: 'get',
-                            }).then((response) => {
-                                return response.json()
-                            }).then((numbooks) => {
-                                let numauthors = parseInt(numAuthors.textContent, 10)
-                                let minBooks = parseInt(minBooksEl.value, 10)
-                                let maxBooks = parseInt(maxBooksEl.value, 10)
-
-                                if((isNaN(minBooks) || numbooks >= minBooks) && (isNaN(maxBooks) || numbooks <= maxBooks))   {
-                                    row.querySelector('a.numbooks').textContent = numbooks
-                                    row.removeAttribute('data-updatebooks')
-                                }
-                                else {
-                                    row.remove()
-                                    numAuthors.textContent = --numauthors
-                                }
-                            });
-                        })
-                    }
-                    else if (data.action == '@DataActions.Deleted') {
-                        location.reload()
-                    }
-
-                    break;
-                case '@DataItems.Author':
-                    if (data.action == '@DataActions.Added') {
-                        AddAuthor(data.id, data.owner);
-                    }
-                    else if (data.action == '@DataActions.Deleted') {
-                        DeleteAuthor(data.id, data.owner);
-                    }
-                    else if (data.action == '@DataActions.Updated') {
-                        UpdateAuthor(data.id, data.owner);
-                    }
-                    break;
-                case '@DataItems.BooksAuthorsLink':
-                    const row = document.getElementById(`AuthorId${data.id}`)
-                    if(row != null) {
-                        row.setAttribute('data-updatebooks', data.id)
-                    }
-                    //else TODO: add author to screen
-                    break;
-                default:
-            };
-        };
-
-        function AuthorFilterChanged() {
-            displayBusyIndicator();
-            document.getElementById('theForm').submit()
-        }
-
-        function AddAuthor(id, owner) {
-            const tbody = document.getElementById('tblAuthors').tBodies[0]
-
-            let authorFilter = document.getElementById('authorFilter').value
-            let minBooks = minBooksEl.value
-            let maxBooks = maxBooksEl.value
-
-            let num = parseInt(numAuthors.textContent, 10)
-
-            const token = document.querySelector('[name="__RequestVerificationToken"]').value
-
-            fetch(`?handler=IsVisible&AuthorId=${id}&OwnerId=${owner}&MinBooks=${minBooks}&MaxBooks=${maxBooks}&Search=${'@Model.Search'}&SearchIn=${'@Model.SearchIn'}&authorFilter=${authorFilter}`, {
-                 method: 'post',
-                 headers: {
-                     "Content-type": "application/json",
-                     "RequestVerificationToken" :token
-                 }
-             }).then((response) => {
-                 return response.json()
-             }).then((isVisible) => {
-                    if(isVisible) {
-                        const row = tbody.insertRow(0)
-                        row.id = `AuthorId${id}`
-                        fetch(`?handler=AuthorRowPartial&id=${id}&owner=${owner}`)
-                        .then(response => {
-                            return response.text()
-                        }).then((html) => {
-                            row.innerHTML = html
-                        });
-                        numAuthors.textContent = ++num
-                     }
-             })
-        }
-
-        function DeleteAuthor(id, owner) {
-            const row = document.getElementById(`AuthorId${id}`)
-            let num = parseInt(numAuthors.textContent, 10)
-
-            if (row != null) {
-                row.remove()
-                numAuthors.textContent = --num
-            }
-        }
-
-        function UpdateAuthor(id, owner) {
-            let rowid = `AuthorId${id}`
-            let row = document.getElementById(rowid)
-            const tbody = document.getElementById('tblAuthors').tBodies[0]
-            let num = parseInt(numAuthors.textContent, 10)
-
-            let authorFilter = document.getElementById('authorFilter').value
-            let minBooks = minBooksEl.value
-            let maxBooks = maxBooksEl.value
-
-            const token = document.querySelector('[name="__RequestVerificationToken"]').value
-
-            fetch(`?handler=IsVisible&AuthorId=${id}&OwnerId=${owner}&MinBooks=${minBooks}&MaxBooks=${maxBooks}&Search=${'@Model.Search'}&SearchIn=${'@Model.SearchIn'}&authorFilter=${authorFilter}`, {
-                 method: 'post',
-                 headers: {
-                     "Content-type": "application/json",
-                     "RequestVerificationToken" :token
-                 }
-             }).then((response) => {
-                 return response.json()
-             }).then((isVisible) => {
-                    if(isVisible) {
-                        if (row == null) {
-                            row = tbody.insertRow(0)
-                            row.id = rowid
-                            numAuthors.textContent = ++num
-                        }
-                        fetch(`?handler=AuthorRowPartial&id=${id}&owner=${owner}`)
-                        .then(response => {
-                            return response.text()
-                        }).then((html) => {
-                            row.innerHTML = html
-                        });
-                    }
-                    else {
-                        row.remove()
-                        numAuthors.textContent = --num
-                    }
-             })
-        }
-
-    </script>
+    <environment include="Development">
+        <script type="module" src="~/js/authors_index.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <script type="module" src="~/js/authors_index.min.js" asp-append-version="true"></script>
+    </environment>
 
 }

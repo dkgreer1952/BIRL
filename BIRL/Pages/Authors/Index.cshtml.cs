@@ -69,6 +69,8 @@ public partial class AuthorsModel : BasePageModel
     [BindProperty(SupportsGet = true)]
     public string SearchIn { get; set; }
 
+    public string ColSearch { get; set; }
+
     [BindProperty(SupportsGet = true)]
     public string Search { get; set; }
 
@@ -100,6 +102,8 @@ public partial class AuthorsModel : BasePageModel
 
     IQueryable<AuthorItem> GetQuery(string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn, BIRLContext context)
     {
+        ColSearch = SearchIn;
+
         char[] separators = [',', '|', ';'];
 
         //Original non-performant code (shorter may appear elegant, but is not always better):
