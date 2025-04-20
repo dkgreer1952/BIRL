@@ -366,3 +366,6 @@ FodyWeavers.xsd
 /BIRL/wwwroot/css/site.css
 /BIRL/wwwroot/css/site.min.css
 /BIRL/wwwroot/js/site.min.js
+/BIRL/wwwroot/js/genres_index.js
+/BIRL/wwwroot/js/genres_index.js.map
+/BIRL/wwwroot/js/genres_index.min.js
