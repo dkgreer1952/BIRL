@@ -51,7 +51,7 @@ bcDataChanged.onmessage = (messageEvent) => {
 
 function AddGenre(id :number, owner :string) {
     const myTable = document.getElementById('tblGenres') as HTMLTableElement
-    const tbody = myTable.tBodies[0] as HTMLTableSectionElement
+    const tbody = myTable.tBodies[0]
     let num = parseInt(numGenres.textContent)
 
     const row = tbody.insertRow(0) as HTMLTableRowElement
