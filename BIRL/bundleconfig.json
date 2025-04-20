@@ -22,5 +22,11 @@
     "inputFiles": [
       "wwwroot/js/authors_index.js"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/js/author_edit.min.js",
+    "inputFiles": [
+      "wwwroot/js/author_edit.js"
+    ]
   }
 ]
