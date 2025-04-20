@@ -377,3 +377,6 @@ FodyWeavers.xsd
 /BIRL/wwwroot/js/declarations.js.map
 /BIRL/wwwroot/js/authors_index.js.map
 /BIRL/wwwroot/js/authors_index.min.js
+/BIRL/wwwroot/js/author_edit.js
+/BIRL/wwwroot/js/author_edit.js.map
+/BIRL/wwwroot/js/author_edit.min.js
