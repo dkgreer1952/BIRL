@@ -16,6 +16,7 @@ public static class DataItems
     public const string BooksAuthorsLink = "BooksAuthorsLink";
     public const string BooksListsLink = "BooksListsLink";
     public const string BooksGenresLink = "BooksGenresLink";
+    public const string bookAttribute = "data-updatebooks";
 }
 
 public static class DataActions

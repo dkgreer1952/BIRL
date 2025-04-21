@@ -17,11 +17,25 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-
-    <environment include="Development">
-        <script type="module" src="~/js/author_edit.js"></script>
-    </environment>
-    <environment exclude="Development">
-        <script type="module" src="~/js/author_edit.min.js" asp-append-version="true"></script>
-    </environment>
+    <script>
+        let bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
+        bcDataChanged.onmessage = (messageEvent) => {
+            const data = messageEvent.data;
+            if (data.type == '@DataItems.Book') {
+                ShowNumBooks();
+            }
+        };
+        function ShowNumBooks() {
+            const theLink = document.getElementById('numBooks');
+            const ownerEl = document.getElementById('Author_Ownerid');
+            const authorEl = document.getElementById('Author_Authorid');
+            fetch(`/api/authors/updatebooks/${authorEl.value}/${ownerEl.value}`, {
+                method: 'get',
+            }).then((response) => {
+                return response.text();
+            }).then((numbooks) => {
+                theLink.textContent = numbooks;
+            });
+        }
+    </script>
 }
