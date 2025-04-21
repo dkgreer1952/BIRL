@@ -237,7 +237,7 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        let bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
+        let bcDataChanged = new BroadcastChannel('@DataItems.broadcastChannel');
 
         bcDataChanged.onmessage = (messageEvent) => {
             const data = messageEvent.data;

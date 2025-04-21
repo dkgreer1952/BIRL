@@ -6,6 +6,7 @@ namespace BIRL.Pages;
 
 public static class DataItems
 {
+    public const string broadcastChannel = "DataChanged"; //Broadcast Channel name
     public const string DataOwner = "DataOwner";
     public const string Book = "Book";
     public const string Author = "Author";
@@ -45,7 +46,6 @@ public class BasePageModel : PageModel
     public bool IsDirty { get; set; }
 
     public static readonly string[] rowStyle = ["row0", "row1"];
-    public static readonly string bc = "DataChanged"; //Broadcast Channel name
 
     public BasePageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger logger) : base()
     {

@@ -136,7 +136,7 @@
 </div>
 @section Scripts {
     <script>
-        let bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
+        let bcDataChanged = new BroadcastChannel('@DataItems.broadcastChannel');
         const numLists = document.getElementById('numlists');
         bcDataChanged.onmessage = (messageEvent) => {
             const data = messageEvent.data;
@@ -146,7 +146,7 @@
                     break;
                 case '@DataItems.Book':
                     if (data.action == '@DataActions.Added' || data.action == '@DataActions.Updated') {
-                        let rows = document.querySelectorAll(`[${'@DataItems.bookAttribute'}]`);
+                        let rows = document.querySelectorAll(`[@DataItems.bookAttribute]`);
                         rows.forEach(row => {
                             let listId = row.getAttribute('@DataItems.bookAttribute');
                             fetch(`/api/lists/updatebooks/${listId}/${data.owner}`, {

@@ -230,7 +230,7 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
+        const bcDataChanged = new BroadcastChannel('@DataItems.broadcastChannel');
         const numAuthors = document.getElementById('numauthors');
         const minBooksEl = document.getElementById('MinBooks');
         const maxBooksEl = document.getElementById('MaxBooks');
@@ -247,7 +247,7 @@
                     break;
                 case '@DataItems.Book':
                     if (data.action == '@DataActions.Added' || data.action == '@DataActions.Updated') {
-                        let rows = document.querySelectorAll(`[${'@DataItems.bookAttribute'}]`);
+                        let rows = document.querySelectorAll(`[@DataItems.bookAttribute]`);
                         rows.forEach(row => {
                             let authorId = row.getAttribute('@DataItems.bookAttribute');
                             fetch(`/api/authors/updatebooks/${authorId}/${data.owner}`, {

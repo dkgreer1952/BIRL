@@ -122,7 +122,7 @@
 </div>
 @section Scripts {
     <script>
-        const bcDataChanged = new BroadcastChannel('@BasePageModel.bc');
+        const bcDataChanged = new BroadcastChannel('@DataItems.broadcastChannel');
         let numGenres = document.getElementById('numgenres');
 
         bcDataChanged.onmessage = (messageEvent) => {
@@ -133,7 +133,7 @@
                     break;
                 case '@DataItems.Book':
                     if (data.action == '@DataActions.Added' || data.action == '@DataActions.Updated') {
-                        let rows = document.querySelectorAll(`[${'@DataItems.bookAttribute'}]`);
+                        let rows = document.querySelectorAll(`[@DataItems.bookAttribute]`);
                         rows.forEach(row => {
                             let genreId = row.getAttribute('@DataItems.bookAttribute');
                             fetch(`/api/genres/updatebooks/${genreId}/${data.owner}`, {
