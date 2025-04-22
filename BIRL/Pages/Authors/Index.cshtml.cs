@@ -69,8 +69,6 @@ public partial class AuthorsModel : BasePageModel
     [BindProperty(SupportsGet = true)]
     public string SearchIn { get; set; }
 
-    public string ColSearch { get; set; }
-
     [BindProperty(SupportsGet = true)]
     public string Search { get; set; }
 
@@ -100,10 +98,8 @@ public partial class AuthorsModel : BasePageModel
 
     #endregion
 
-    IQueryable<AuthorItem> GetQuery(string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn, BIRLContext context)
+    IQueryable<AuthorItem> GetQuery(string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
     {
-        ColSearch = SearchIn;
-
         char[] separators = [',', '|', ';'];
 
         //Original non-performant code (shorter may appear elegant, but is not always better):
@@ -232,7 +228,7 @@ public partial class AuthorsModel : BasePageModel
     }
     public async Task<IActionResult> OnGetAsync()
     {
-        var qryAuthors = GetQuery(DataOwner, MinBooks, MaxBooks, Search, SearchIn, _context);
+        var qryAuthors = GetQuery(DataOwner, MinBooks, MaxBooks, Search, SearchIn);
 
         //End filtering
 
@@ -321,9 +317,9 @@ public partial class AuthorsModel : BasePageModel
     {
         bool isVisible = false;
 
-        IQueryable<AuthorItem> qry = GetQuery(OwnerId, MinBooks, MaxBooks, Search, SearchIn, _context);
+        IQueryable<AuthorItem> qry = GetQuery(OwnerId, MinBooks, MaxBooks, Search, SearchIn);
 
-        if (qry.Where(a => a.AuthorId == AuthorId).FirstOrDefault() is AuthorItem author)
+        if (qry.AsNoTracking().Where(a => a.AuthorId == AuthorId).FirstOrDefault() is AuthorItem author)
         {
             if (authorFilter == (int)AuthorFilterType.References)
             {
