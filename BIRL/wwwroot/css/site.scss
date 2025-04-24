@@ -240,6 +240,12 @@ nav.navbar {
     word-break: break-word;
 }
 
+.table {
+    --bs-table-color: var(--bs-emphasis-color);
+    --bs-table-striped-color: var(--bs-emphasis-color);
+    --bs-table-active-color: var(--bs-emphasis-color);
+    --bs-table-hover-color: var(--bs-emphasis-color);
+}
 
 html {
     font-size: 12px;
