@@ -87,8 +87,11 @@
             }
         }
     }
-
     /* End custom scroll bar styles*/
+
+    ::-webkit-resizer {
+        background-color: rgba(var(--bs-primary-rgb), .8);
+    }
 }
 
 [data-bs-theme=dark] {
@@ -168,11 +171,14 @@
             }
         }
     }
+
+    ::-webkit-resizer {
+        background-color: var(--bs-body-bg);
+    }
 }
 
 ::-webkit-resizer {
     background-image: url(../images/grip-lines.svg);
-    background-color: var(--bs-body-bg);
     background-position: center;
     background-repeat: no-repeat;
 }
@@ -187,7 +193,6 @@
     background-color: var(--bs-navbar-color);
     opacity: 1;
 }
-
 /* Remove the up/down spinner buttons from number inputs */
 input[type=number].nospinner {
     -moz-appearance: textfield; /* Firefox */
@@ -216,7 +221,6 @@ $floating-label-color: rgba(var(--bs-body-color-rgb), 0.85); /* Override Bootstr
         color: $floating-label-color;
     }
 }
-
 /* This is to ensure proper rendering of Font Awesome icons */
 
 .icon {
@@ -244,9 +248,6 @@ nav.navbar {
 
 .table {
     --bs-table-color: var(--bs-emphasis-color);
-    --bs-table-striped-color: var(--bs-emphasis-color);
-    --bs-table-active-color: var(--bs-emphasis-color);
-    --bs-table-hover-color: var(--bs-emphasis-color);
 }
 
 html {
@@ -266,7 +267,6 @@ html {
         font-size: 12px;
     }
 }
-
 /*Override bootstrap padding*/
 .container-fluid {
     --bs-gutter-x: 0;
@@ -301,7 +301,6 @@ span.link-span {
     vertical-align: top;
     /*border-bottom: solid 1px;*/ /* Uncomment if simulated link underlines are desired */
 }
-
 /* For reports that require alternating bands */
 .row0 {
     --bs-table-color-type: var(--bs-table-striped-color);
@@ -371,8 +370,6 @@ $breakpoints: ("xxl":1399.98px, "xl":1199.98px, "lg":991.98px, "md": 767.98px, "
         }
     }
 }
-
-
 /* Ascending / Descending indicators */
 
 $indicators: ("up": "\f062", "down": "\f063", "up-alpha": "\f15e", "down-alpha": "\f881", "up-numeric": "\f163", "down-numeric": "\f886");
@@ -457,7 +454,6 @@ table caption {
     overflow: hidden;
     padding: 5px;
 }
-
 /* Styled checkbox */
 .form-check-input {
     cursor: pointer;
@@ -480,8 +476,8 @@ table caption {
 .ExcelButton {
     height: 24px;
     filter: brightness(85%);
-    background:none;
-    border:none;
+    background: none;
+    border: none;
 
     &:hover {
         filter: brightness(100%);
@@ -524,7 +520,6 @@ table caption {
     -webkit-animation: banner 15s linear infinite;
     animation: banner 15s linear infinite;
 }
-
 /* Move it (define the animation) */
 @-moz-keyframes banner {
     0% {
@@ -559,7 +554,6 @@ table caption {
         transform: translateX(-100%);
     }
 }
-
 /* Absolute Center Wait Spinner */
 .loading {
     position: fixed;
@@ -589,8 +583,6 @@ table caption {
         background-color: rgba(0,0,0,0.3);
     }
 }
-
-
 /* Plain gray spinning dots */
 /*        .loading:after {
             content: '';
