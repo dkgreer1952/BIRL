@@ -336,7 +336,7 @@
 
         document.addEventListener("DOMContentLoaded", () => {
             const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
-            const _ = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+            tooltipTriggerList.forEach(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
         });
 
         bcDataChanged.onmessage = (messageEvent) => {
@@ -431,9 +431,7 @@
         function DeleteAuthor(id, owner) {
             let authorid = `AuthorId${id}`
             let authors = document.querySelectorAll(`*[data-authorid="${authorid}"]`)
-            authors.forEach(author => {
-                author.remove()
-            });
+            authors.forEach(author => author.remove())
         }
 
         function UpdateAuthor(id, owner) {
@@ -445,18 +443,14 @@
                 return response.text()
             }).then((name) => {
                 let authors = document.querySelectorAll(`*[data-authorid="${authorid}"]>a`)
-                authors.forEach(author => {
-                    author.textContent = name
-                });
+                authors.forEach(author => author.textContent = name)
             });
         }
 
         function DeleteGenre(id, owner) {
             let genreid = `GenreId${id}`
             let genres = document.querySelectorAll(`*[data-genreid="${genreid}"]`)
-            genres.forEach(genre => {
-                genre.remove()
-            });
+            genres.forEach(genre => genre.remove())
         }
 
         function UpdateGenre(id, owner) {
@@ -468,9 +462,7 @@
                 return response.text()
             }).then((name) => {
                 let genres = document.querySelectorAll(`*[data-genreid="${genreid}"]>a`)
-                genres.forEach(genre => {
-                    genre.textContent = name
-                });
+                genres.forEach(genre => genre.textContent = name)
             });
         }
 
