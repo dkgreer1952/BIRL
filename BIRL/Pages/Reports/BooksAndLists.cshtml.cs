@@ -68,6 +68,8 @@ public partial class BooksAndListsModel : BasePageModel
     [Display(Name = "Max Age")]
     public int? maxModAge { get; set; }
 
+    public int OldListDays { get; set; } = 30; //Book Moddate - List assigned date in days
+
     [BindProperty(SupportsGet = true)]
     public string Search { get; set; }
 
