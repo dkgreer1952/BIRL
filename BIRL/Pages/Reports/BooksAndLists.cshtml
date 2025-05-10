@@ -7,124 +7,125 @@
 <partial name="_BasePagePartial" />
 
 @section styles {
-<style>
-    .books-lists-container {
-    --thewidth: 85em;
-    max-width: var(--thewidth);
-    width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    }
+    <style>
+        .books-lists-container {
+        --thewidth: 85em;
+        max-width: var(--thewidth);
+        width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+        }
 
-    .fixed-headers {
-    max-width: var(--thewidth);
-    }
+        .fixed-headers {
+        max-width: var(--thewidth);
+        }
 
-    .scroll-area {
-    position: relative;
-    top: 6.5rem;
-    z-index: 1;
-    }
+        .scroll-area {
+        position: relative;
+        top: 6.5rem;
+        z-index: 1;
+        }
 
-    @@media (min-width: 576px) {
-    .scroll-area {
-    top: 6.5rem;
-    }
-    }
+        @@media (min-width: 576px) {
+        .scroll-area {
+        top: 6.5rem;
+        }
+        }
 
-    @@media (min-width: 768px) {
-    .scroll-area {
-    top: 8rem;
-    }
-    }
+        @@media (min-width: 768px) {
+        .scroll-area {
+        top: 8rem;
+        }
+        }
 
-    .books-lists {
-    width: 100%;
-    table-layout: fixed;
-    }
+        .books-lists {
+        width: 100%;
+        table-layout: fixed;
+        }
 
-    .books-lists th {
-    border-bottom: solid 2px;
-    }
+        .books-lists th {
+        border-bottom: solid 2px;
+        }
 
-    .books-lists td:nth-child(1), .books-lists th:nth-child(1) {
-    width: 2%;
-    }
+        .books-lists td:nth-child(1), .books-lists th:nth-child(1) {
+        width: 2%;
+        }
 
-    .books-lists td:nth-child(2), .books-lists th:nth-child(2) {
-    width: 5%;
-    }
+        .books-lists td:nth-child(2), .books-lists th:nth-child(2) {
+        width: 5%;
+        }
 
-    .books-lists td:nth-child(3), .books-lists th:nth-child(3) {
-    width: 5%;
-    }
+        .books-lists td:nth-child(3), .books-lists th:nth-child(3) {
+        width: 5%;
+        }
 
-    .books-lists td:nth-child(4), .books-lists th:nth-child(4) {
-    width: 4%;
-    }
+        .books-lists td:nth-child(4), .books-lists th:nth-child(4) {
+        width: 4%;
+        }
 
-    .books-lists td:nth-child(5), .books-lists th:nth-child(5) {
-    width: 4%;
-    }
+        .books-lists td:nth-child(5), .books-lists th:nth-child(5) {
+        width: 4%;
+        }
 
-    .books-lists td:nth-child(6), .books-lists th:nth-child(6) {
-    width: 12%;
-    }
+        .books-lists td:nth-child(6), .books-lists th:nth-child(6) {
+        width: 12%;
+        }
 
-    .list-table td:nth-child(1), .list-table th:nth-child(1) {
-    width: 8em;
-    }
+        .list-table td:nth-child(1), .list-table th:nth-child(1) {
+        width: 8em;
+        }
 
-    .list-table td:nth-child(2), .list-table th:nth-child(2) {
-    width: 8em;
-    text-align: center;
-    }
+        .list-table td:nth-child(2), .list-table th:nth-child(2) {
+        width: 8em;
+        text-align: center;
+        }
 
-    .list-table td:nth-child(3), .list-table th:nth-child(4) {
-    width: 8em;
-    text-align: center;
-    }
+        .list-table td:nth-child(3), .list-table th:nth-child(4) {
+        width: 8em;
+        text-align: center;
+        }
 
-    .list-table td:nth-child(4), .list-table th:nth-child(4) {
-    width: 5em;
-    text-align: right;
-    }
+        .list-table td:nth-child(4), .list-table th:nth-child(4) {
+        width: 5em;
+        text-align: right;
+        }
 
-    [data-bs-theme]:not([data-bs-theme=dark]) .old-list {
-    background-color: var(--bs-primary);
-    }
+        [data-bs-theme]:not([data-bs-theme=dark]) .old-list {
+        background-color: var(--bs-primary);
+        }
 
-    [data-bs-theme=dark] .old-list {
-    background-color: var(--bs-dark-bg-subtle);
-    }
+        [data-bs-theme=dark] .old-list {
+        background-color: var(--bs-dark-bg-subtle);
+        }
 
-    .old-list {
-    display: none;
-    color: var(--bs-light);
-    }
+        .old-list {
+        display: none;
+        color: var(--bs-light);
+        }
 
-    .menu {
-    width: 100%;
-    table-layout: fixed;
-    }
+        .menu {
+        width: 100%;
+        table-layout: fixed;
+        }
 
-    .menu td:nth-child(1), td:nth-child(2), td:nth-child(3) {
-    width: 30%;
-    }
+        .menu td:nth-child(1), td:nth-child(2), td:nth-child(3) {
+        width: 30%;
+        }
 
-    .menu td:nth-child(2) {
-    text-align: center;
-    }
+        .menu td:nth-child(2) {
+        text-align: center;
+        }
 
-    .menu td:nth-child(3) {
-    text-align: right;
-    }
+        .menu td:nth-child(3) {
+        text-align: right;
+        }
 
-</style>
+    </style>
 }
 
 @{
-    string strTitle = $"Only books modified in the last {@Model.maxModAge.ToString()} days";
+    string BookAgeTitle = $"Show books modified in the last {@Model.maxModAge} days";
+    string ListAgeTitle = $"Lists are considered recent if assigned within {@Model.OldListAge} days of Book moddate";
 }
 
 @functions {
@@ -134,16 +135,16 @@
         string href = $"/Books/{list.OwnerId}/0/0/{list.ListId}"; //Must match the /Books/Index.cshtml routing template
         string ListTarget = $"ListBookTab{list.ListId}";
 
-        <td>
-            <a href="@href" target="@ListTarget" data-bs-title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</a>
-        </td>
-        <td>
+                <td>
+                    <a href="@href" target="@ListTarget" data-bs-title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-container="td">@list.ListName</a>
+                </td>
+                <td>
             @list.CreateDate.ToString(StringOps.DateFormat)
-        </td>
-        <td class="hide-md">
+                </td>
+                <td class="hide-md">
             @list.ModDate.ToString(StringOps.DateFormat)
-        </td>
-        <td>@list.Rank</td>
+                </td>
+                <td>@list.Rank</td>
     }
 }
 <div class="books-lists-container">
@@ -178,14 +179,17 @@
                         <span asp-validation-for="Search"></span>
                     </td>
                     <td class="hide-sm">
-                        @if (string.IsNullOrEmpty(Model.Search))
-                        {
                             <div id="modGroup">
-                                <label asp-for="maxModAge" class="d-inline me-1" data-bs-title=@strTitle data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"></label>
-                                <input asp-for="maxModAge" class="form-control form-control-sm rounded d-inline nospinner me-1" style="width: 4em;" />
+                                <label asp-for="OldListAge" class="d-inline me-1" data-bs-title=@ListAgeTitle data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"></label>
+                                <input asp-for="OldListAge" min="1" class="form-control form-control-sm rounded d-inline nospinner me-1" style="width: 4em;" />
+
+                                @if (string.IsNullOrEmpty(Model.Search))
+                                {
+                                    <label asp-for="maxModAge" class="d-inline me-1" data-bs-title=@BookAgeTitle data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"></label>
+                                    <input asp-for="maxModAge" class="form-control form-control-sm rounded d-inline nospinner me-1" style="width: 4em;" />
+                                }
                                 <button class="btn btn-primary btn-sm btn-save" asp-page-handler="SaveAge" title="Save Age"></button>
-                            </div>
-                        }
+                                </div>
                     </td>
                 </tr>
             </table>
@@ -259,89 +263,89 @@
 
                 EditTarget.Clear().Append($"EditBookTab{book.BookId}");
 
-                <tr>
-                    <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target="@EditTarget" title="Edit">@book.BookId</a></td>
-                    <td>
-                        <span class="link-span" onclick="GoodReads(`@book.Title`, `@book.FirstAuthorName`);" title="Look up on Goodreads">@book.Title</span>
-                    </td>
-                    <td class="hide-sm">
+                    <tr>
+                        <td><a asp-page="/Books/Edit" asp-all-route-data="dBook" target="@EditTarget" title="Edit">@book.BookId</a></td>
+                        <td>
+                            <span class="link-span" onclick="GoodReads(`@book.Title`, `@book.FirstAuthorName`);" title="Look up on Goodreads">@book.Title</span>
+                        </td>
+                        <td class="hide-sm">
                         @foreach (var author in book.Authors)
                         {
                             dAuthorBooks["AuthorID"] = author.Authorid.ToString();
-                            <div>
-                                <a asp-page="/Books/Index" asp-all-route-data="dAuthorBooks" target="_blank" title="Books by this author">@author.Authorname</a>
-                            </div>
+                                    <div>
+                                        <a asp-page="/Books/Index" asp-all-route-data="dAuthorBooks" target="_blank" title="Books by this author">@author.Authorname</a>
+                                    </div>
                         }
-                    </td>
-                    <td class="hide-sm">@book.Book_CreateDate.ToString(StringOps.DateFormat)</td>
-                    <td class="hide-sm">@book.Book_Moddate.ToString(StringOps.DateFormat)</td>
-                    <td>
-                        <table class="list-table">
+                        </td>
+                        <td class="hide-sm">@book.Book_CreateDate.ToString(StringOps.DateFormat)</td>
+                        <td class="hide-sm">@book.Book_Moddate.ToString(StringOps.DateFormat)</td>
+                        <td>
+                            <table class="list-table">
                             @foreach (var list in book.Book_List)
                             {
-                                @if ((book.Book_Moddate - list.CreateDate).Days <= Model.OldListDays)
+                                @if ((book.Book_Moddate - list.CreateDate).Days <= Model.OldListAge)
                                 {
-                                    <tr>
+                                                <tr>
                                         @{
                                             RenderRow(list);
                                         }
-                                    </tr>
+                                                </tr>
                                 }
                                 else
                                 {
-                                    <tr class="old-list">
+                                                <tr class="old-list">
                                         @{
                                             RenderRow(list);
                                         }
-                                    </tr>
+                                                </tr>
                                 }
                             }
-                        </table>
-                    </td>
-                </tr>
+                            </table>
+                        </td>
+                    </tr>
             }
         </table>
     </div>
 </div>
 
 @section Scripts {
-    <script>
+        <script>
 
-        let bcDataChanged = new BroadcastChannel('@DataItems.broadcastChannel');
+            let bcDataChanged = new BroadcastChannel('@DataItems.broadcastChannel');
 
-        function AllListsChanged() {
-            if (document.getElementById('chkAllLists').checked) {
-                let oldLists = document.querySelectorAll('.old-list')
-                oldLists.forEach(list => {
-                    list.style.display = 'table-row'
-                })
-                document.getElementById('heading').textContent = 'Books and All Lists'
+            function AllListsChanged() {
+                if (document.getElementById('chkAllLists').checked) {
+                    let oldLists = document.querySelectorAll('.old-list')
+                    oldLists.forEach(list => {
+                        list.style.display = 'table-row'
+                    })
+                    document.getElementById('heading').textContent = 'Books and All Lists'
+                }
+                else {
+                    let oldLists = document.querySelectorAll('.old-list')
+                    oldLists.forEach(list => {
+                        list.style.display = 'none'
+                    })
+                    document.getElementById('heading').textContent = 'Books and Recent Lists'
+                }
             }
-            else {
-                let oldLists = document.querySelectorAll('.old-list')
-                oldLists.forEach(list => {
-                    list.style.display = 'none'
-                })
-                document.getElementById('heading').textContent = 'Books and Recent Lists'
-            }
-        }
 
-        document.addEventListener("DOMContentLoaded", () => {
-            ActivateTooltips()
-        });
+            document.addEventListener("DOMContentLoaded", () => {
+                ActivateTooltips()
+            });
 
-        bcDataChanged.onmessage = (messageEvent) => {
-            const data = messageEvent.data;
-            switch (data.type) {
-                case '@DataItems.DataOwner':
-                case '@DataItems.Author':
-                case '@DataItems.Booklist':
-                case '@DataItems.Book': location.reload(); break;
-                default:
+            bcDataChanged.onmessage = (messageEvent) => {
+                const data = messageEvent.data;
+                switch (data.type) {
+                    case '@DataItems.DataOwner':
+                    case '@DataItems.Author':
+                    case '@DataItems.Booklist':
+                    case '@DataItems.Book': location.reload(); break;
+                    default:
+                };
             };
-        };
 
 
-    </script>
-    <partial name="_ValidationScriptsPartial" />
+        </script>
+        <partial name="_ValidationScriptsPartial" />
 }

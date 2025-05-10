@@ -65,10 +65,12 @@ public partial class BooksAndListsModel : BasePageModel
     public BooksAndLists[] books = [];
 
     [BindProperty]
-    [Display(Name = "Max Age")]
+    [Display(Name = "Book Age")]
     public int? maxModAge { get; set; }
 
-    public int OldListDays { get; set; } = 30; //Book Moddate - List assigned date in days
+    [BindProperty]
+    [Display(Name = "Recent list age")]
+    public int OldListAge { get; set; } //Book Moddate - List assigned date in days
 
     [BindProperty(SupportsGet = true)]
     public string Search { get; set; }
@@ -78,6 +80,7 @@ public partial class BooksAndListsModel : BasePageModel
     public async Task<IActionResult> OnGetAsync(int BookID)
     {
         maxModAge = _options.MaxModAge;
+        OldListAge = _options.OldListAge;
 
         IQueryable<BooksAndLists> qryBooks = from books in _context.Books.OrderByDescending(b => b.Moddate).AsSplitQuery()
                                              select new BooksAndLists
@@ -350,6 +353,7 @@ public partial class BooksAndListsModel : BasePageModel
         try
         {
             _options.MaxModAge = maxModAge;
+            _options.OldListAge = OldListAge;
 
         }
         catch (DbUpdateException ex)

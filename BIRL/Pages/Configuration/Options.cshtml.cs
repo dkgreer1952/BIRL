@@ -27,6 +27,7 @@ public interface IOptionsValues
     OptionBookFilter BookFilter { get; set; }
     FilterType CurrentFilter { get; }
     int? MaxModAge { get; set; }
+    int OldListAge { get; set; }
     string Banner { get; set; }
     bool ShowColumnCounts { get; set; }
 }
@@ -465,6 +466,64 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             _context.SaveChanges();
 
         }
+    }
+    public int OldListAge
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(_owner))
+            {
+                throw new InvalidOperationException(ExceptionMessage);
+            }
+
+            var qryMaxModAge = from o in _context.Options
+                               where o.Configcategory.Equals("OPTION")
+                               && o.ConfigKey.Equals("OldListAge")
+                               && o.Ownerid == _owner
+                               select o.ConfigValue;
+
+            if (int.TryParse(qryMaxModAge.AsNoTracking().FirstOrDefault(), out int OldListAge))
+            {
+                return OldListAge;
+            }
+            else return 30;
+
+        }
+        set
+        {
+            if (string.IsNullOrEmpty(_owner))
+            {
+                throw new InvalidOperationException(ExceptionMessage);
+            }
+
+            IQueryable<Option> qryOptions = from o in _context.Options
+                                            where o.Configcategory.Equals("OPTION")
+                                            && o.Ownerid.Equals(_owner)
+                                            select o;
+
+            if (qryOptions.Where(o => o.ConfigKey == "OldListAge").FirstOrDefault() is Option OldListAge)
+            {
+                OldListAge.ConfigValue = value.ToString();
+                if (_context.Entry(OldListAge).State == EntityState.Modified)
+                {
+                    //MaxModAge.Moddate = DateTime.Now;
+                }
+            }
+            else
+            {
+                _context.Options.Add(new()
+                {
+                    Configcategory = "OPTION",
+                    ConfigKey = "OldListAge",
+                    ConfigValue = value.ToString(),
+                    Ownerid = _owner
+                });
+            }
+
+            _context.SaveChanges();
+
+        }
+
     }
     public string Banner
     {
