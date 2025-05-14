@@ -4,128 +4,99 @@
     ViewData["Title"] = "Logs";
 }
 @section styles {
-        <style>
-            .logs-container {
-                --thewidth: 100%;
-                max-width: var(--thewidth);
-                width: 100%;
-                margin-left: auto;
-                margin-right: auto;
+    <style>
+
+        .logs {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+            .logs th {
+                border-bottom: solid 2px;
             }
 
-            .fixed-headers {
-                max-width: var(--thewidth);
+            .logs th, .logs td {
+                overflow: hidden;
+                padding-right: 10px;
             }
 
-            .scroll-area {
-                position: relative;
-                top: 2rem;
-                z-index: 1;
-            }
-
-            @@media (min-width: 576px) {
-                .scroll-area {
-                    top:2rem;
-                }
-            }
-
-            @@media (min-width: 768px) {
-                .scroll-area {
-                    top: 2rem;
-                }
-            }
-
-            .logs {
-                width: 100%;
-                table-layout: fixed;
-            }
-
-                .logs th {
-                    border-bottom: solid 2px;
+    @* LogId *@
+                .logs td:nth-child(1), .logs th:nth-child(1) {
+                    width: 2%;
                 }
 
-                .logs th, .logs td {
-                    overflow: hidden;
-                    padding-right: 10px;
+    @* Category *@
+                .logs td:nth-child(2), .logs th:nth-child(2) {
+                    width: 8%;
                 }
 
-        @* LogId *@
-                    .logs td:nth-child(1), .logs th:nth-child(1) {
-                        width: 2%;
-                    }
+    @* LogLevel *@
+                .logs td:nth-child(3), .logs th:nth-child(3) {
+                    width: 3%;
+                }
 
-        @* Category *@
-                    .logs td:nth-child(2), .logs th:nth-child(2) {
-                        width: 8%;
-                    }
+    @* EventId *@
+                .logs td:nth-child(4), .logs th:nth-child(4) {
+                    width: 3%;
+                }
 
-        @* LogLevel *@
-                    .logs td:nth-child(3), .logs th:nth-child(3) {
-                        width: 3%;
-                    }
+    @* Message *@
+                .logs td:nth-child(5), .logs th:nth-child(5) {
+                    width: 15%;
+                }
 
-        @* EventId *@
-                    .logs td:nth-child(4), .logs th:nth-child(4) {
-                        width: 3%;
-                    }
+    @* Source *@
+                .logs td:nth-child(6), .logs th:nth-child(6) {
+                    width: 11%;
+                }
 
-        @* Message *@
-                    .logs td:nth-child(5), .logs th:nth-child(5) {
-                        width: 15%;
-                    }
+    @* Stacktrace *@
+                .logs td:nth-child(7), .logs th:nth-child(7) {
+                    width: 20%;
+                }
 
-        @* Source *@
-                    .logs td:nth-child(6), .logs th:nth-child(6) {
-                        width: 11%;
-                    }
+    @* LogDate *@
+                .logs td:nth-child(8), .logs th:nth-child(8) {
+                    width: 7%;
+                }
 
-        @* Stacktrace *@
-                    .logs td:nth-child(7), .logs th:nth-child(7) {
-                        width: 20%;
-                    }
-
-        @* LogDate *@
-                    .logs td:nth-child(8), .logs th:nth-child(8) {
-                        width: 7%;
-                    }
-
-        </style>
+    </style>
 }
 
-<div class="logs-container">
-    <div class="fixed-headers">
-        <table class="table table-sm logs mb-0">
-            <thead>
+<div>
+    <table class="table table-sm table-striped logs mb-0">
+        <thead>
+            <tr>
+                <th>LogId</th>
+                <th>Category</th>
+                <th>Level</th>
+                <th>EventId</th>
+                <th>Message</th>
+                <th>Source</th>
+                <th class="hide-sm">Stacktrace</th>
+                <th>LogDate</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var log in Model.logs)
+            {
                 <tr>
-                    <th>LogId</th>
-                    <th>Category</th>
-                    <th>Level</th>
-                    <th>EventId</th>
-                    <th>Message</th>
-                    <th>Source</th>
-                    <th class="hide-sm">Stacktrace</th>
-                    <th>LogDate</th>
+                    <td>@log.LogId</td>
+                    <td>@log.Category</td>
+                    <td>@log.LogLevel</td>
+                    <td>@log.EventId</td>
+                    <td>@log.Message</td>
+                    <td>@log.Source</td>
+                    <td class="hide-sm">@log.Stacktrace</td>
+                    <td>@log.LogDate</td>
                 </tr>
-            </thead>
-        </table>
-    </div>
-    <div class="scroll-area">
-        <table class="table table-sm table-striped logs">
-            <tbody>
-                @foreach (var log in Model.logs)
-                {
-                        <tr>
-                            <td>@log.LogId</td>
-                            <td>@log.Category</td>
-                            <td>@log.LogLevel</td>
-                            <td>@log.EventId</td>
-                            <td>@log.Message</td>
-                            <td>@log.Source</td>
-                            <td class="hide-sm">@log.Stacktrace</td>
-                            <td>@log.LogDate</td>
-                        </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+            }
+        </tbody>
+    </table>
 </div>
+<form method="post">
+    @if (User.IsInRole(Constants.AdministratorsRole))
+    {
+        <button type="submit" class="btn btn-danger btn-sm rounded" asp-page-handler="ClearLogs">Clear Logs</button>
+    }
+</form>
