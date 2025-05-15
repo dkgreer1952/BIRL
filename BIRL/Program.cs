@@ -70,7 +70,11 @@ builder.Services.AddHsts(options =>
 );
 #endif
 
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages()
+    .AddViewOptions(options =>
+    {
+        options.HtmlHelperOptions.ClientValidationEnabled = false;
+    });
 
 var app = builder.Build();
 
