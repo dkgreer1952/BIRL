@@ -116,7 +116,7 @@ function WikiName(AuthorName) {
 
     //Do the work of converting the name to Wiki - speak(first_last)
 
-        if (AuthorName.length > 0) {
+    if (AuthorName.length > 0) {
 
         let comma = AuthorName.indexOf(',')
 
@@ -130,13 +130,13 @@ function WikiName(AuthorName) {
         }
 
         //Reuse an existing window on Wiki if open
-            if (WikiWindow == null || WikiWindow.closed) {
-                WikiWindow = window.open(url + encodeURIComponent(fullName))
-            }
-            else {
-                WikiWindow.location = url + encodeURIComponent(fullName)
-                WikiWindow.focus()
-            }
+        if (WikiWindow == null || WikiWindow.closed) {
+            WikiWindow = window.open(url + encodeURIComponent(fullName))
+        }
+        else {
+            WikiWindow.location = url + encodeURIComponent(fullName)
+            WikiWindow.focus()
+        }
     }
 
     return false;
@@ -144,14 +144,14 @@ function WikiName(AuthorName) {
 
 function GoodReads(title, AuthorName) {
     if (AuthorName == null) {
-        const assignedAuthorsInput = document.getElementById('jsonAssignedAuthors')
+        let json = document.getElementById('jsonAssignedAuthors').value.trim()
         try {
-            let authorArray = JSON.parse(assignedAuthorsInput.value)
+            let authorArray = JSON.parse(json)
             if (authorArray.length > 0) {
                 AuthorName = authorArray[0].Name
             }
         }
-        catch {}
+        catch (e) { }
     }
     const url = 'https:////www.google.com/search?q='
     //const url = 'https://www.goodreads.com/search?utf8=%E2%9C%93&query='
