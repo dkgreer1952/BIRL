@@ -8,10 +8,10 @@
 <partial name="_AddEditBooklistPartial" />
 
 @section Scripts {
-<script>
-
-</script>
-<partial name="_ValidationScriptsPartial" />
+    <script>
+        window.addEventListener("beforeunload", BeforeWeGo);
+    </script>
+    <partial name="_ValidationScriptsPartial" />
 }
 
 
