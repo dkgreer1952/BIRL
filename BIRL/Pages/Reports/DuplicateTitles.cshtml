@@ -151,7 +151,7 @@
 
         bcDataChanged.onmessage = (messageEvent) => {
             const data = messageEvent.data;
-            switch (data.type) {
+            switch (data.item) {
                 case '@DataItems.DataOwner':
                 case '@DataItems.Book':
                 case '@DataItems.Author': location.reload(); break;
