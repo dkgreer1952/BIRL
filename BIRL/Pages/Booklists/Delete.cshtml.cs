@@ -54,7 +54,7 @@ public class DeleteModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Booklist, Action = DataActions.Deleted, Id = booklist.Listid, Owner = booklist.Ownerid, Message = booklist.Listname });
+        return RedirectToPage("/ConfirmDatabaseOperation", new BCMessage { Item = DataItems.Booklist, Action = DataActions.Deleted, Id = booklist.Listid, Owner = booklist.Ownerid, Message = booklist.Listname });
     }
 }
 

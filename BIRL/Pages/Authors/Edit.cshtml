@@ -21,7 +21,7 @@
         let bcDataChanged = new BroadcastChannel('@DataItems.broadcastChannel');
         bcDataChanged.onmessage = (messageEvent) => {
             const data = messageEvent.data;
-            if (data.type == '@DataItems.Book') {
+            if (data.item == '@DataItems.Book') {
                 ShowNumBooks();
             }
         };

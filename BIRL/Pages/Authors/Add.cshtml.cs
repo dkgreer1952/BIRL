@@ -56,7 +56,7 @@ public class AddModel : BaseAuthorsPageModel
             Author.Authorid = author.Authorid; //Fetch the id assigned by the database insert
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new { Item = DataItems.Author, Action = DataActions.Added, Id = Author.Authorid, Owner = Author.Ownerid, Message = Author.Authorname });
+        return RedirectToPage("/ConfirmDatabaseOperation", new BCMessage { Item = DataItems.Author, Action = DataActions.Added, Id = Author.Authorid, Owner = Author.Ownerid, Message = Author.Authorname });
 
     }
 
