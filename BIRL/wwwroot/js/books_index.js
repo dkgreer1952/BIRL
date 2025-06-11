@@ -1,10 +1,64 @@
 ﻿import { broadcastChannel, dataItems, dataActions } from "./globals.js";
 const bcDataChanged = new BroadcastChannel(broadcastChannel);
 
-const confirm = 'Confirm: Clear Filter?'
-
 const searchEl = document.getElementById('Search')
 const modelvalsEl = document.getElementById('modelvals')
+
+const confirm = 'Confirm: Clear Filter?'
+
+const clearFilterEl = document.getElementById('clearfilter')
+
+clearFilterEl.addEventListener("click", () => {
+    const clearFilter = document.getElementById('clearfilter')
+    const btnClear = document.getElementById('btnClear')
+    if(clearFilter.textContent == confirm) {
+    btnClear.click()
+    BookFilterChanged()
+    }
+    else {
+    clearFilter.textContent = confirm
+    setTimeout(function () { clearFilter.textContent = 'Clear Filter' }, 3000)
+    }
+})
+function BookFilterChanged() {
+    bcDataChanged.postMessage({ item: dataItems.FilterGroup, action: dataActions.Updated });
+}
+
+const alertPlaceholder = document.getElementById('sqlinfoPlaceholder')
+
+const appendAlert = (message, type) => {
+    if (!document.getElementById('sqlAlert')) {
+        alertPlaceholder.innerHTML = [
+            `<div id="sqlAlert" class="alert alert-${type} alert-dismissible" role="alert">`,
+            `   <button id='copySql' type="button" class="float-end  border-0 bg-transparent d-print-none" title="Copy to clipboard" ><i class="fa-regular fa-copy fa-lg"></i></button>`,
+            `   <pre id="sqlMessage">${message}</pre>`,
+            '   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>',
+            '</div>'
+        ].join('')
+
+        const sqlAlert = document.getElementById('sqlAlert')
+        if (sqlAlert) {
+            sqlAlert.addEventListener('closed.bs.alert', event => {
+                document.getElementById('Search').focus()
+            })
+        }
+    }
+
+    const copySqlEl = document.getElementById('copySql')
+    copySqlEl.addEventListener("click", () => {
+        const theTextItem = document.getElementById("sqlMessage")
+        navigator.clipboard.writeText(theTextItem.textContent)
+
+        const theToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('clipboardToast'))
+
+        theToast.show()
+
+    })
+}
+
+//Set global scope delegates so they can be reached from inline click handlers
+window.BookFilterChanged = BookFilterChanged
+window.appendAlert = appendAlert
 
 document.addEventListener("DOMContentLoaded", () => {
     ActivateTooltips()
@@ -52,52 +106,6 @@ bcDataChanged.onmessage = (messageEvent) => {
     }
 }
 
-const alertPlaceholder = document.getElementById('sqlinfoPlaceholder')
-
-const appendAlert = (message, type) => {
-    if (!document.getElementById('sqlAlert')) {
-        alertPlaceholder.innerHTML = [
-            `<div id="sqlAlert" class="alert alert-${type} alert-dismissible" role="alert">`,
-            `   <button type="button" class="float-end  border-0 bg-transparent d-print-none" title="Copy to clipboard" onclick="copyToClipboard();"><i class="fa-regular fa-copy fa-lg"></i></button>`,
-            `   <pre id="sqlMessage">${message}</pre>`,
-            '   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>',
-            '</div>'
-        ].join('')
-
-        const sqlAlert = document.getElementById('sqlAlert')
-        if (sqlAlert) {
-            sqlAlert.addEventListener('closed.bs.alert', event => {
-                document.getElementById('Search').focus()
-            })
-        }
-    }
-}
-
-function ConfirmClear() {
-    const clearFilter = document.getElementById('clearfilter')
-    const btnClear = document.getElementById('btnClear')
-    if (clearFilter.textContent == confirm) {
-        btnClear.click()
-        BookFilterChanged()
-    }
-    else {
-        clearFilter.textContent = confirm
-        setTimeout(function () { clearFilter.textContent = 'Clear Filter' }, 3000)
-    }
-}
-
-function copyToClipboard() {
-    const theTextItem = document.getElementById("sqlMessage")
-    navigator.clipboard.writeText(theTextItem.textContent)
-
-    const theToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('clipboardToast'))
-
-    theToast.show()
-}
-
-function BookFilterChanged() {
-    bcDataChanged.postMessage({ item: '@DataItems.FilterGroup', action: '@DataActions.Updated' });
-}
 
 function DeleteAuthor(id, owner) {
     let authors = document.querySelectorAll(`*[data-authorid="${id}"]`)
