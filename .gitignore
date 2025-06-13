@@ -375,3 +375,5 @@ FodyWeavers.xsd
 /BIRL/wwwroot/js/globals.*
 /BIRL/wwwroot/js/books_index.min.js
 /BIRL/wwwroot/js/books_addedit.min.js
+/BIRL/wwwroot/js/books_addedit.js
+/BIRL/wwwroot/js/books_addedit.js.map
