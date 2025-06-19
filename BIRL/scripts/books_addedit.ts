@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function AddAssignedAuthorListeners() {
     const authorBtns = document.querySelectorAll(`button[data-authorid]`) as NodeListOf<HTMLButtonElement>
     authorBtns.forEach(btn => {
-        btn.addEventListener('click', () =>  UnassignAuthor(parseInt(btn.dataset.authorid), btn.dataset.owner))
+        btn.addEventListener('click', () => UnassignAuthor(parseInt(btn.dataset.authorid), btn.dataset.owner))
     })
 }
 
@@ -102,7 +102,10 @@ if (isbn.value.trim() != '') {
 };
 
 authorPattern.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === 'Tab') {
+    if (e.key === 'Enter') {
+        ShowAuthorsList()
+    }
+    else if (e.key === 'Tab' && !e.shiftKey) {
         ShowAuthorsList()
         e.preventDefault()
     }
@@ -112,19 +115,11 @@ listPattern.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
         document.getElementById('SelectedListId').focus()
     }
-    else if (e.key === 'Tab') {
-        document.getElementById('SelectedListId').focus()
-        e.preventDefault()
-    }
 })
 
 genrePattern.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
         document.getElementById('SelectedGenreId').focus()
-    }
-    else if (e.key === 'Tab') {
-        document.getElementById('SelectedGenreId').focus()
-        e.preventDefault()
     }
 })
 
