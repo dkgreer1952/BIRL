@@ -1,5 +1,9 @@
 ﻿import { broadcastChannel, BIRLMessage, dataItems, dataActions } from "./globals.js"
 
+declare global {
+    function displayBusyIndicator() : void
+}
+
 const bcDataChanged = new BroadcastChannel(broadcastChannel);
 
 const numAuthors = document.getElementById('numauthors')
@@ -14,6 +18,16 @@ const authorFilterEl = document.getElementById('authorFilter') as HTMLSelectElem
 const form = document.getElementById('theForm') as HTMLFormElement
 authorFilterEl.addEventListener("change", () => {
     form.submit()
+})
+
+const btnSearchIn = document.querySelectorAll('button.dropdown-item') as NodeListOf<HTMLButtonElement>
+btnSearchIn.forEach(btn => {
+    btn.addEventListener('click', displayBusyIndicator)
+})
+
+const btnWikis = document.querySelectorAll(`button.btn-wiki`) as NodeListOf<HTMLButtonElement>
+btnWikis.forEach(btnWiki => {
+    btnWiki.addEventListener('click', () => WikiName(btnWiki.dataset.author))
 })
 
 bcDataChanged.onmessage = (messageEvent) => {

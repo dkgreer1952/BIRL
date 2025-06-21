@@ -11,6 +11,7 @@ declare global {
     function BeforeWeGo(): void
 }
 
+const jsontype = 'application/json'
 const isbn = document.getElementById('Book_Isbn') as HTMLInputElement
 const btnSearchISBN = document.getElementById('btnSearchISBN') as HTMLButtonElement
 const authorPattern = document.getElementById('AuthorPattern') as HTMLInputElement
@@ -61,10 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.addEventListener('click', notLeaving)
     })
 
-    const cancelBtns = document.querySelectorAll(`button.btn-cancel`) as NodeListOf<HTMLButtonElement>
-    cancelBtns.forEach(btn => {
-        btn.addEventListener('click', Cancel)
-    })
+    document.querySelector(`button.btn-cancel`).addEventListener('click', Cancel)
 
     window.addEventListener("beforeunload", BeforeWeGo);
 
@@ -172,7 +170,7 @@ function AssignAuthor(AuthorId: number, DataOwner: string) {
         fetch(`/api/books/addauthor/${AuthorId}/${DataOwner}`, {
             method: 'put',
             headers: {
-                "Content-type": "application/json",
+                "Content-type": jsontype,
             },
             body: assignedAuthorsInput.value
         }).then((response) => {
@@ -199,7 +197,7 @@ function UnassignAuthor(id: number, DataOwner: string) {
     fetch(`/api/books/removeauthor/${id}/${DataOwner}`, {
         method: 'delete',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
         },
         body: assignedAuthorsInput.value
     }).then((response) => {
@@ -218,7 +216,7 @@ function RefreshAuthors(action: string) {
     fetch('/api/books/refreshauthors', {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
         },
         body: assignedAuthorsInput.value
     }).then((response) => {
@@ -237,7 +235,7 @@ function AssignList(ListId: number, DataOwner: string) {
     fetch(`/api/books/addlist/${ListId}/${DataOwner}`, {
         method: 'put',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
         },
         body: assignedListsInput.value
     }).then((response) => {
@@ -257,7 +255,7 @@ function UnassignList(id: number, DataOwner: string) {
     fetch(`/api/books/removelist/${id}/${DataOwner}`, {
         method: 'delete',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
         },
         body: assignedListsInput.value
     }).then((response) => {
@@ -272,16 +270,17 @@ function UnassignList(id: number, DataOwner: string) {
 }
 
 function RankChanged(value: string, listid: number, DataOwner: string) {
-    let rank = parseInt(value)
+    let url = `/api/books/rankchanged/${listid}/${DataOwner}`
+    const rank = parseInt(value)
 
-    if (isNaN(rank)) {
-        rank = 0;
+    if (!isNaN(rank)) {
+        url += `/${rank}`
     }
 
-    fetch(`/api/books/rankchanged/${listid}/${DataOwner}/${rank}`, {
+    fetch(url, {
         method: 'put',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
         },
         body: assignedListsInput.value
     }).then((response) => {
@@ -296,7 +295,7 @@ function RefreshLists(action: string) {
     fetch('/api/books/refreshlists', {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
         },
         body: assignedListsInput.value
     }).then((response) => {
@@ -315,7 +314,7 @@ function AssignGenre(GenreId: number, DataOwner: string) {
     fetch(`/api/books/addgenre/${GenreId}/${DataOwner}`, {
         method: 'put',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
         },
         body: assignedGenresInput.value
     }).then((response) => {
@@ -335,7 +334,7 @@ function UnassignGenre(id: number, DataOwner: string) {
     fetch(`/api/books/removegenre/${id}/${DataOwner}`, {
         method: 'delete',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
         },
         body: assignedGenresInput.value
     }).then((response) => {
@@ -354,7 +353,7 @@ function RefreshGenres(action: string) {
     fetch('/api/books/refreshgenres', {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
         },
         body: assignedGenresInput.value
     }).then((response) => {
@@ -372,7 +371,7 @@ function ShowAuthorsList() {
     fetch(`?handler=AuthorsPartial&authorPattern=${authorPattern.value}`, {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
             "RequestVerificationToken": token
         },
         body: assignedAuthorsInput.value
@@ -391,7 +390,7 @@ function ShowAssignedAuthors() {
     fetch('?handler=AssignedAuthorsPartial', {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
             "RequestVerificationToken": token
         },
         body: assignedAuthorsInput.value
@@ -408,7 +407,7 @@ function ShowListsList() {
     fetch('?handler=ListsPartial', {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
             "RequestVerificationToken": token
         },
         body: assignedListsInput.value
@@ -427,7 +426,7 @@ function ShowAssignedLists(SortCol?: string, SortDir?: string) {
     fetch(`?handler=AssignedListsPartial&SortCol=${SortCol}&SortDir=${SortDir}`, {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
             "RequestVerificationToken": token
         },
         body: assignedListsInput.value
@@ -474,7 +473,7 @@ function ShowGenresList() {
     fetch('?handler=GenresPartial', {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
             "RequestVerificationToken": token
         },
         body: assignedGenresInput.value
@@ -494,7 +493,7 @@ function ShowAssignedGenres() {
     fetch('?handler=AssignedGenresPartial', {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
             "RequestVerificationToken": token
         },
         body: assignedGenresInput.value
