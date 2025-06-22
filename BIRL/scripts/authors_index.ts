@@ -1,4 +1,4 @@
-﻿import { broadcastChannel, BIRLMessage, dataItems, dataActions } from "./globals.js"
+﻿import { broadcastChannel, BIRLMessage, dataItems, dataActions, jsontype } from "./globals.js"
 
 declare global {
     function displayBusyIndicator() : void
@@ -97,7 +97,7 @@ function AddAuthor(id: number, owner: string) {
     fetch(`?handler=IsVisible&AuthorId=${id}&OwnerId=${owner}&MinBooks=${minBooks}&MaxBooks=${maxBooks}&Search=${searchEl.value}&SearchIn=${searchEl.dataset.searchin}&authorFilter=${authorFilter}`, {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
             "RequestVerificationToken": token
         }
     }).then((response) => {
@@ -141,7 +141,7 @@ function UpdateAuthor(id: number, owner: string) {
     fetch(`?handler=IsVisible&AuthorId=${id}&OwnerId=${owner}&MinBooks=${minBooks}&MaxBooks=${maxBooks}&Search=${searchEl.value}&SearchIn=${searchEl.dataset.searchin}&authorFilter=${authorFilter}`, {
         method: 'post',
         headers: {
-            "Content-type": "application/json",
+            "Content-type": jsontype,
             "RequestVerificationToken": token
         }
     }).then((response) => {

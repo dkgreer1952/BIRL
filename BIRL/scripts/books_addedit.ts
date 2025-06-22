@@ -1,4 +1,4 @@
-﻿import { broadcastChannel, dataItems, dataActions, BIRLMessage } from "./globals.js";
+﻿import { broadcastChannel, dataItems, dataActions, BIRLMessage, jsontype } from "./globals.js";
 const bcDataChanged = new BroadcastChannel(broadcastChannel);
 export { };
 
@@ -11,7 +11,6 @@ declare global {
     function BeforeWeGo(): void
 }
 
-const jsontype = 'application/json'
 const isbn = document.getElementById('Book_Isbn') as HTMLInputElement
 const btnSearchISBN = document.getElementById('btnSearchISBN') as HTMLButtonElement
 const authorPattern = document.getElementById('AuthorPattern') as HTMLInputElement
