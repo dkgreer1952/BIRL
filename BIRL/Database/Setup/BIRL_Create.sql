@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Sunday, March 9, 2025
+prompt Created by keith on Monday, June 23, 2025
 set define off
 spool BIRL_Create.log
 
@@ -394,6 +394,9 @@ alter table BOOKSLISTSLINK
 alter table BOOKSLISTSLINK
   add constraint FK_LIST_BOOK foreign key (BOOKID, OWNERID)
   references BOOKS (BOOKID, OWNERID) on delete cascade;
+alter table BOOKSLISTSLINK
+  add constraint CHK_RANK
+  check (rank > 0);
 
 prompt
 prompt Creating table FILTER_GROUPS
@@ -902,23 +905,6 @@ end TRG_FILTER_GROUP;
 /
 
 prompt
-prompt Creating trigger TRG_INSERTBOOKSLISTSLNK
-prompt ========================================
-prompt
-create or replace trigger TRG_INSERTBOOKSLISTSLNK
-  before insert
-  on BOOKSLISTSLINK
-  for each row
-declare
-  -- local variables here
-begin
-  if(:new.rank = 0) then
-    :new.rank := null;
-    end if;
-end TRG_INSERTBOOKSLISTSLNK;
-/
-
-prompt
 prompt Creating trigger TRG_INSERTGENRE
 prompt ================================
 prompt
@@ -1033,9 +1019,6 @@ declare
 begin
   :new.createdate := :old.createdate;
   :new.moddate := sysdate;
-  if(:new.rank = 0) then
-    :new.rank := null;
-    end if;
 end TRG_UPDATEBOOKSLISTSLNK;
 /
 
