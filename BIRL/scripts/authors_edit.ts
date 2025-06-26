@@ -34,12 +34,8 @@ function ShowNumBooks() {
     const url = `/api/authors/updatebooks/${authorEl.value}/${ownerEl.value}`
     fetch(url, {
         method: 'get',
-    }).then((response) => {
-        if (response.ok) {
-            return response.text();
-        }
-        return Promise.reject(FetchError(url, response.status))
-    }).then((numbooks) => {
+    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    ).then((numbooks) => {
         theLink.textContent = numbooks;
     }).catch((error) => {
         console.error(error)

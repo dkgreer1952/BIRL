@@ -18,12 +18,8 @@ bcDataChanged.onmessage = (messageEvent) => {
                     url = `/api/genres/updatebooks/${row.dataset.updatebooks}/${data.owner}`
                     fetch(url, {
                         method: 'get',
-                    }).then((response) => {
-                        if (response.ok) {
-                            return response.json();
-                        }
-                        return Promise.reject(FetchError(url, response.status))
-                    }).then((numbooks) => {
+                    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+                    ).then((numbooks) => {
                         row.querySelector("a.numbooks").textContent = numbooks;
                         row.removeAttribute(dataItems.BookAttribute);
                     }).catch((error) => {
@@ -64,18 +60,14 @@ function AddGenre(id: number, owner: string) {
     const row = tbody.insertRow(0);
     row.id = `GenreId${id}`;
     const url = `?handler=GenreRowPartial&id=${id}&owner=${owner}`
-        fetch(url)
-            .then(response => {
-                if (response.ok) {
-                    return response.text();
-                }
-                return Promise.reject(FetchError(url, response.status))
-            }).then((html) => {
-                row.innerHTML = html;
-            }).catch((error) => {
-                console.error(error)
-                alert(error)
-            });
+    fetch(url)
+        .then(response => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
+        ).then((html) => {
+            row.innerHTML = html;
+        }).catch((error) => {
+            console.error(error)
+            alert(error)
+        });
     numGenres.textContent = (++num).toString();
 }
 function UpdateGenre(id: number, owner: string) {
@@ -83,12 +75,8 @@ function UpdateGenre(id: number, owner: string) {
     const url = `?handler=GenreRowPartial&id=${id}&owner=${owner}`
     if (row != null) {
         fetch(url)
-            .then(response => {
-                if (response.ok) {
-                    return response.text();
-                }
-                return Promise.reject(FetchError(url, response.status))
-            }).then((html) => {
+            .then(response => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
+            ).then((html) => {
                 row.innerHTML = html;
             }).catch((error) => {
                 console.error(error)
