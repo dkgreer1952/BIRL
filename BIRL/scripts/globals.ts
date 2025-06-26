@@ -34,4 +34,8 @@ enum dataActions {
     Deleted = "Deleted"
 }
 
-export { broadcastChannel, BIRLMessage, dataItems, dataActions, jsontype }
+function FetchError(url: string, status: number): string {
+    return `${url} failed with status code: ${status}`
+}
+
+export { broadcastChannel, BIRLMessage, dataItems, dataActions, jsontype, FetchError }
