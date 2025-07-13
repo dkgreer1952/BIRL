@@ -313,7 +313,7 @@ public partial class AuthorsModel : BasePageModel
 
         return Page();
     }
-    public IActionResult OnPostIsVisible(int AuthorId, string OwnerId, int? MinBooks, int? MaxBooks, string Search, string SearchIn, int authorFilter)
+    public IActionResult OnGetIsVisible(int AuthorId, string OwnerId, int? MinBooks, int? MaxBooks, string Search, string SearchIn, int authorFilter)
     {
         bool isVisible = false;
 
