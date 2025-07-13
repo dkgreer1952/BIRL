@@ -9,12 +9,13 @@ public class AddModel : BaseBooksPageModel
 
     public IActionResult OnGet()
     {
+        _logger.LogInformation("AddBook opened");
+
         Book.Ownerid = ConfigOwner;
 
         chkBookCover = _options.BookCover;
 
         return Page();
-
     }
     public async Task<IActionResult> OnPostSaveAsync()
     {
@@ -66,6 +67,7 @@ public class AddModel : BaseBooksPageModel
 
             //Add the author links
 
+            if (AssignedAuthors == null) throw new ArgumentNullException("AssignedAuthors is null!");
             foreach (var author in AssignedAuthors)
             {
                 _context.Booksauthorslinks.Add(new Booksauthorslink
@@ -78,6 +80,7 @@ public class AddModel : BaseBooksPageModel
 
             //Add the Booklists
 
+            if (AssignedLists == null) throw new ArgumentNullException("AssignedLists is null!");
             foreach (var list in AssignedLists)
             {
                 _context.Bookslistslinks.Add(new Bookslistslink
@@ -93,6 +96,7 @@ public class AddModel : BaseBooksPageModel
 
             //Add Genre links
 
+            if (AssignedGenres == null) throw new ArgumentNullException("AssignedGenres is null!");
             foreach (var genre in AssignedGenres)
             {
                 _context.Booksgenrelinks.Add(new Booksgenrelink
@@ -103,8 +107,9 @@ public class AddModel : BaseBooksPageModel
                 });
             }
 
-
             await _context.SaveChangesAsync();
+
+            _logger.LogInformation("BookId: {id} saved", Book.Bookid);
         }
         catch (DbUpdateException ex)
         {

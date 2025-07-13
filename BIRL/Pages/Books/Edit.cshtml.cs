@@ -115,6 +115,8 @@ public class EditModel : BaseBooksPageModel
             bLinksChanged = CreateOrRemoveLinks();
 
             await _context.SaveChangesAsync();
+
+            _logger.LogInformation("BookId: {id} saved", Book.Bookid);
         }
         catch (DbUpdateConcurrencyException ex)
         {
@@ -215,6 +217,7 @@ public class EditModel : BaseBooksPageModel
 
         //Locate any authors not in the original list, and add them
 
+        if (AssignedAuthors == null) throw new ArgumentNullException("AssignedAuthors is null!");
         foreach (var author in AssignedAuthors)
         {
             if (OriginalAuthors.Find(a => a.Authorid.Equals(author.Id)) is null)
@@ -261,6 +264,7 @@ public class EditModel : BaseBooksPageModel
 
         //Locate any list links not in the original set and add them...
 
+        if (AssignedLists == null) throw new ArgumentNullException("AssignedLists is null!");
         foreach (var list in AssignedLists)
         {
             if (OrigLists.Find(l => l.Listid.Equals(list.Listid)) is Bookslistslink FindList)
@@ -317,6 +321,7 @@ public class EditModel : BaseBooksPageModel
 
         //Locate any genres not in the original set and add them
 
+        if (AssignedGenres == null) throw new ArgumentNullException("AssignedGenres is null!");
         foreach (var assignedgenre in AssignedGenres)
         {
             if (OrigGenres.Find(g => g.Genreid.Equals(assignedgenre.Genreid)) is null)

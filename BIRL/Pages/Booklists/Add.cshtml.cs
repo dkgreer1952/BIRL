@@ -8,10 +8,9 @@ public class AddModel : BooklistBasePageModel
         : base(context, configuration, authorizationService, logger) { }
     public IActionResult OnGet()
     {
-        booklist = new()
-        {
-            Ownerid = ConfigOwner
-        };
+        _logger.LogInformation("AddBooklist opened");
+
+        booklist.Ownerid = ConfigOwner;
 
         var qryStatus = from l in _context.Lists
                         where l.Ownerid == ConfigOwner

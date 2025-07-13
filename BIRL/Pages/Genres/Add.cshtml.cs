@@ -11,6 +11,8 @@ public class AddModel : BasePageModel
     public Genre genre { get; set; }
     public void OnGet()
     {
+        _logger.LogInformation("AddGenre opened");
+
         genre.Ownerid = ConfigOwner;
     }
 
