@@ -35,10 +35,4 @@ public class AddLogModel(BIRLContext context, IConfiguration configuration, IAut
 
         return LocalRedirect("~/");
     }
-
-    public LocalRedirectResult OnPostCancel()
-    {
-        return LocalRedirect("~/");
-    }
-
 }
