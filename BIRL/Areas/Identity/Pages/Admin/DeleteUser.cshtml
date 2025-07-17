@@ -7,39 +7,40 @@
     <style>
     </style>
 }
-    <div>
-        <div class="text-danger me-2 float-end" style="width:30%;">
-            <p><em>Consider editing the user and locking out their account instead.</em></p>
-            <p>Before proceeding, you may wish to return to the application and perform an Excel export of the user's data.</p>
-            <p>
-                If you proceed with the Delete, the user's account will be permanently removed, along
-                with their books, authors, genres, and lists.
-            </p>
-        </div>
-        <form id="formdeleteuser" method="post" class="" style="width:30%; margin-left:auto; margin-right:auto;">
-            <h2>Confirm Delete User?</h2>
-            <h3></h3>
-            <hr />
-            <div class="form-floating">
-                <input asp-for="@Model.UserName" disabled class="form-control" />
-                <label asp-for="@Model.UserName" class="form-label"></label>
-            </div>
-            <div class="form-floating">
-                <input asp-for="@Model.Email" disabled class="form-control" />
-                <label asp-for="@Model.Email" class="form-label"></label>
-            </div>
-            <div class="form-floating">
-                <input asp-for="@Model.Phone" disabled class="form-control" />
-                <label asp-for="@Model.Phone" class="form-label"></label>
-            </div>
-            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-            <span onclick="Cancel();" class="btn btn-primary btn-sm btn-cancel rounded" role="button">Cancel</span>
-        </form>
+<div>
+    <div class="text-danger me-2 float-end" style="width:30%;">
+        <p><em>Consider editing the user and locking out their account instead.</em></p>
+        <p>Before proceeding, you may wish to return to the application and perform an Excel export of the user's data.</p>
+        <p>
+            If you proceed with the Delete, the user's account will be permanently removed, along
+            with their books, authors, genres, and lists.
+        </p>
     </div>
+    <form id="formdeleteuser" method="post" class="" style="width:30%; margin-left:auto; margin-right:auto;">
+        <h2>Confirm Delete User?</h2>
+        <h3></h3>
+        <hr />
+        <div class="form-floating">
+            <input asp-for="@Model.UserName" disabled class="form-control" />
+            <label asp-for="@Model.UserName" class="form-label"></label>
+        </div>
+        <div class="form-floating">
+            <input asp-for="@Model.Email" disabled class="form-control" />
+            <label asp-for="@Model.Email" class="form-label"></label>
+        </div>
+        <div class="form-floating">
+            <input asp-for="@Model.Phone" disabled class="form-control" />
+            <label asp-for="@Model.Phone" class="form-label"></label>
+        </div>
+        <button type="submit" class="btn btn-danger btn-delete btn-sm">Delete</button>
+        <button type="button" class="btn btn-primary btn-sm btn-cancel rounded">Cancel</button>
+    </form>
+</div>
 @section Scripts {
-<script>
-    function Cancel() {
-        window.location = '..';
-    };
-</script>
+    <environment include="Development">
+        <script src="~/js/user_edit.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/user_edit.min.js" asp-append-version="true"></script>
+    </environment>
 }
