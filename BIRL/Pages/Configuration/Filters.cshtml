@@ -6,51 +6,51 @@
 @section styles {
     <style>
         label, input {
-        margin-right: 5px;
+            margin-right: 5px;
         }
 
         .accordion-header button {
-        font-size: large;
+            font-size: large;
         }
 
         .filters {
-        width: 100%;
-        margin-left: auto;
-        margin-right: auto;
-        table-layout: fixed;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            table-layout: fixed;
         }
 
-        .filters td:nth-child(1), .filters th:nth-child(1) {
-        width: 5em;
-        }
+            .filters td:nth-child(1), .filters th:nth-child(1) {
+                width: 5em;
+            }
 
-        .filters th:nth-child(1) {
-        overflow: hidden;
-        }
+            .filters th:nth-child(1) {
+                overflow: hidden;
+            }
 
-        .filters td:nth-child(2), .filters th:nth-child(2) {
-        width: 4em;
-        }
+            .filters td:nth-child(2), .filters th:nth-child(2) {
+                width: 4em;
+            }
 
-        .filters th:nth-child(2) {
-        overflow: hidden;
-        }
+            .filters th:nth-child(2) {
+                overflow: hidden;
+            }
 
-        .filters td:nth-child(3), .filters th:nth-child(3) {
-        width: 25%;
-        }
+            .filters td:nth-child(3), .filters th:nth-child(3) {
+                width: 25%;
+            }
 
-        .filters th:nth-child(3) {
-        overflow: hidden;
-        }
+            .filters th:nth-child(3) {
+                overflow: hidden;
+            }
 
-        .filters td:nth-child(4), .filters th:nth-child(4) {
-        width: 50%;
-        }
+            .filters td:nth-child(4), .filters th:nth-child(4) {
+                width: 50%;
+            }
 
-        .filters td:nth-child(5), .filters th:nth-child(5) {
-        width: 4em;
-        }
+            .filters td:nth-child(5), .filters th:nth-child(5) {
+                width: 4em;
+            }
 
     </style>
 }
@@ -86,10 +86,10 @@
             <input type="hidden" asp-for="@Model.nextGroupId" />
             @{
                 var dGroup = new Dictionary<string, string>
-            {
-            {"OwnerId", Model.ConfigOwner},
-            {"GroupId", "0"}
-            };
+                        {
+                        {"OwnerId", Model.ConfigOwner},
+                        {"GroupId", "0"}
+                        };
                 <div class="accordion" id="accordionPanelsStayOpen">
                     @for (int g = 0; g < Model.Groups.Count; g++)
                     {
@@ -174,15 +174,15 @@
                                             </tr>
                                             @{
                                                 var dFilter = new Dictionary<string, string>
-                                                {
-                                                {"GroupId", Model.Groups[g].Groupid.ToString()},
-                                                {"FilterId", "0"}
-                                                };
+                                                                        {
+                                                                        {"GroupId", Model.Groups[g].Groupid.ToString()},
+                                                                        {"FilterId", "0"}
+                                                                        };
                                                 for (int f = 0; f < (Model.Groups[g].LstFilterEx?.Count ?? 0); f++)
                                                 {
                                                     string visibleClass = (Model.Groups[g].Groupid == Model.currentBookFilter?.GroupId &&
-                                                        Model.Groups[g].LstFilterEx[f].Filterid == Model.currentBookFilter?.FilterId)
-                                                        ? "invisible" : string.Empty;
+                                                    Model.Groups[g].LstFilterEx[f].Filterid == Model.currentBookFilter?.FilterId)
+                                                    ? "invisible" : string.Empty;
                                                     string sortLabel = $"Group {g} Filter {f} Sort Order";
                                                     string descLabel = $"Group {g} Filter {f} Description";
                                                     string qryLabel = $"Group {g} Filter {f} Query";
@@ -272,30 +272,35 @@
 
         document.querySelector('button.btn-cancel').addEventListener('click', Cancel)
 
-        const btnCopy = document.querySelectorAll(`[data-group]`)
-        btnCopy.forEach(btn => {
-            btn.addEventListener('click', () => copyToClipboard(btn.dataset.group, btn.dataset.filter))
-        })
-
         const inputEls = document.querySelectorAll('input, textarea, select')
         inputEls.forEach(input => {
             input.addEventListener("change", setDirty)
         })
 
-        function copyToClipboard(GroupId, QueryId) {
+        //Use event delegation to copy any filter query with a single listener and handler
+        //https://www.geeksforgeeks.org/javascript/event-delegation-in-javascript/
 
-            const id = `Groups_${GroupId}__LstFilterEx_${QueryId}__Query`
+        function accordionClicked(evt) {
+           const btn = evt.target.closest(`button[data-group]`)
+           if(btn != null) {
+               const group = btn.dataset.group
+               const filter = btn.dataset.filter
+               if(group != null && filter != null) {
+                    const id = `Groups_${group}__LstFilterEx_${filter}__Query`
+                    const elem = document.getElementById(id)
 
-            const elem = document.getElementById(id)
+                    if (elem != null) {
+                        navigator.clipboard.writeText(elem.value)
 
-            if (elem != null) {
-                navigator.clipboard.writeText(elem.value)
+                        const theToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('clipboardToast'))
 
-                const theToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('clipboardToast'))
-
-                theToast.show()
-            }
+                        theToast.show()
+                    }
+               }
+           }
         }
+
+        document.getElementById('accordionPanelsStayOpen').addEventListener('click', accordionClicked)
 
         window.addEventListener("beforeunload", BeforeWeGo);
     </script>

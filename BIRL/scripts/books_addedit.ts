@@ -87,18 +87,22 @@ function AddAssignedAuthorListeners() {
     })
 }
 
+function HandleUnassignList() {
+    UnassignList(parseInt(this.dataset.listid))
+}
+function HandleRankChanged() {
+    setDirty()
+    if (this.reportValidity()) {
+        RankChanged(parseInt(this.value), parseInt(this.dataset.ranklist))
+    }
+}
 function AddAssignedListListeners() {
     const listBtns = document.querySelectorAll(`button[data-listid]`) as NodeListOf<HTMLButtonElement>
-    listBtns.forEach(btn => btn.addEventListener('click', () => UnassignList(parseInt(btn.dataset.listid))));
+    listBtns.forEach(btn => btn.addEventListener('click', HandleUnassignList));
 
     const rankEls = document.querySelectorAll(`[data-ranklist]`) as NodeListOf<HTMLInputElement>
     rankEls.forEach(rankEl => {
-        rankEl.addEventListener("change", () => {
-            setDirty()
-            if (rankEl.reportValidity()) {
-                RankChanged(parseInt(rankEl.value), parseInt(rankEl.dataset.ranklist))
-            }
-        })
+        rankEl.addEventListener("change", HandleRankChanged)
     })
 
     const sortName = document.getElementById('listname') as HTMLElement
