@@ -22,6 +22,7 @@ function AuthorsClicked(evt) {
     const btn = el.closest(`button[data-author]`) as HTMLButtonElement;
 
     if (btn != null) {
+        evt.stopPropagation();
         WikiName(btn.dataset.author)
     }
 }

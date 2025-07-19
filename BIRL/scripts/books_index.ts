@@ -83,6 +83,7 @@ function BooksClicked(evt) {
         default:
             btn = el.closest(`button[data-author]`);
             if (btn != null) {
+                evt.stopPropagation();
                 WikiName(btn.dataset.author);
             }
     }
@@ -92,6 +93,7 @@ function FilterClicked(evt) {
     const el = evt.target as HTMLElement
     const btn = el.closest(`button[data-filter]`) as HTMLButtonElement;
     if (btn != null) {
+        evt.stopPropagation();
         BookFilterChanged()
     }
 }

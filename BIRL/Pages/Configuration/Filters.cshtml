@@ -290,6 +290,7 @@
                     const elem = document.getElementById(id)
 
                     if (elem != null) {
+                        evt.stopPropagation();
                         navigator.clipboard.writeText(elem.value)
 
                         const theToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('clipboardToast'))
