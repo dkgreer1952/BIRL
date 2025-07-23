@@ -165,11 +165,16 @@ public partial class BaseBooksPageModel : BasePageModel
     {
         return Partial("_AssignedAuthorsPartial", authors);
     }
-    public PartialViewResult OnPostAuthorsPartial(string authorPattern, [FromBody] List<Authors> authors)
+    public PartialViewResult OnPostAuthorsPartial(string authorPattern, [FromBody] List<Authors> authors, bool clearList = false)
     {
-        AssignedAuthors = authors;
+        if (clearList)
+        {
+            List<Authors> empty = [];
+            UnassignedAuthors = new(empty, nameof(Authors.Id), nameof(Authors.Name));
+            return Partial("_AuthorsPartial", this);
+        }
 
-        List<int> assignedAuthorIds = AssignedAuthors != null ? AssignedAuthors.Select(a => a.Id).ToList() : [];
+        List<int> assignedAuthorIds = authors != null ? authors.Select(a => a.Id).ToList() : [];
 
         // Refresh authors dropist
         var qryUnassignedAuthors = from a in _context.Authors.AsNoTracking()
@@ -188,7 +193,7 @@ public partial class BaseBooksPageModel : BasePageModel
         }
 
 
-        UnassignedAuthors = new SelectList(qryUnassignedAuthors.ToList(), nameof(Authors.Id), nameof(Authors.Name));
+        UnassignedAuthors = new(qryUnassignedAuthors.ToList(), nameof(Authors.Id), nameof(Authors.Name));
 
         return Partial("_AuthorsPartial", this);
     }
