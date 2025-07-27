@@ -640,8 +640,13 @@ public class OptionsModel : BasePageModel
     }
 
     #region Properties
+    [Display(Name = "Show popup descriptions on titles")]
     public bool chkDescriptions { get; set; }
+
+    [Display(Name = "Show popup Queries on Filters")]
     public bool chkQueries { get; set; }
+
+    [Display(Name = "Show book covers")]
     public bool chkBookCover { get; set; }
 
     [Display(Name = "Max Authors Fetch")]
@@ -651,7 +656,7 @@ public class OptionsModel : BasePageModel
     public int? MaxBooksFetch { get; set; }
     public string Banner { get; set; }
 
-    [Display(Name = "Display Column Counts")]
+    [Display(Name = "Show Column Counts")]
     public bool ShowColumnCounts { get; set; }
     #endregion
     public IActionResult OnGet()
