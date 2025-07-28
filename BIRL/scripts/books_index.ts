@@ -11,14 +11,14 @@ declare global {
 }
 
 const bcDataChanged = new BroadcastChannel(broadcastChannel),
-searchEl = document.getElementById('Search') as HTMLInputElement,
-modelvalsEl = document.getElementById('modelvals'),
-descriptionsEl = document.getElementById('chkDescriptions') as HTMLInputElement,
-tblBooks = document.getElementById('tblBooks') as HTMLTableElement,
+    searchEl = document.getElementById('Search') as HTMLInputElement,
+    modelvalsEl = document.getElementById('modelvals'),
+    descriptionsEl = document.getElementById('chkDescriptions') as HTMLInputElement,
+    tblBooks = document.getElementById('tblBooks') as HTMLTableElement,
 
-confirm = 'Confirm: Clear Filter?',
+    confirm = 'Confirm: Clear Filter?',
 
-clearFilterEl = document.getElementById('clearfilter');
+    clearFilterEl = document.getElementById('clearfilter');
 
 clearFilterEl.addEventListener("click", () => {
     const clearFilter = document.getElementById('clearfilter')
@@ -75,13 +75,11 @@ const appendAlert = (message: string, type: string) => {
 //https://www.geeksforgeeks.org/javascript/event-delegation-in-javascript/
 
 function BooksClicked(evt) {
-    let btn: HTMLButtonElement;
-    const nodeName = (evt.target.nodeName as string).toLowerCase()
-    const el = evt.target as HTMLElement
+    const nodeName = evt.target.nodeName.toLowerCase(), el = evt.target as HTMLElement
     switch (nodeName) {
         case 'span': GoodReads(el.textContent, el.dataset.authorname); break;
         default:
-            btn = el.closest(`button[data-author]`);
+            const btn = el.closest(`button[data-author]`) as HTMLButtonElement;
             if (btn != null) {
                 WikiName(btn.dataset.author);
             }
@@ -89,8 +87,7 @@ function BooksClicked(evt) {
 }
 
 function FilterClicked(evt) {
-    const el = evt.target as HTMLElement
-    const btn = el.closest(`button[data-filter]`) as HTMLButtonElement;
+    const btn = evt.target.closest(`button[data-filter]`) as HTMLButtonElement;
     if (btn != null) {
         BookFilterChanged()
     }
