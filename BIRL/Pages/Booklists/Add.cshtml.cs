@@ -70,7 +70,7 @@ public class AddModel : BooklistBasePageModel
             booklist.Listid = theList.Listid;
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new BCMessage { Item = DataItems.Booklist, Action = DataActions.Added, Id = booklist.Listid, Owner = booklist.Ownerid, Message = booklist.Listname });
+        return RedirectToPage("/ConfirmDatabaseOperation", new BCMessage(DataItems.Booklist, DataActions.Added, booklist.Listid, booklist.Ownerid, booklist.Listname));
     }
 
 }

@@ -311,9 +311,10 @@
 </div>
 
 @section Scripts {
-    <script>
+    <script type="module">
 
-        let bcDataChanged = new BroadcastChannel('@DataItems.broadcastChannel');
+        import { broadcastChannel, dataItems } from "/js/globals.js"
+        const bcDataChanged = new BroadcastChannel(broadcastChannel);
 
         function BooksClicked(evt) {
             const el = evt.target.closest(`span[data-authorname]`)
@@ -354,11 +355,10 @@
         bcDataChanged.onmessage = (messageEvent) => {
             const data = messageEvent.data;
             switch (data.item) {
-                case '@DataItems.DataOwner':
-                case '@DataItems.Author':
-                case '@DataItems.Booklist':
-                case '@DataItems.Book': location.reload(); break;
-                default:
+                case dataItems.DataOwner:
+                case dataItems.Author:
+                case dataItems.Booklist:
+                case dataItems.Book: location.reload(); break;
             };
         };
 
