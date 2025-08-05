@@ -55,6 +55,7 @@ public class BasePageModel : PageModel
     protected readonly ILogger _logger;
     private readonly string _cookieDataOwner;
     protected IOptionsValues _options;
+    protected const string ConfirmPage = "/ConfirmDatabaseOperation";
 
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Data Owner:")]

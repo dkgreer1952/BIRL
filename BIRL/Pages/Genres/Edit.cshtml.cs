@@ -101,7 +101,7 @@ public class EditModel : BasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new BCMessage(DataItems.Genre, DataActions.Updated, genre.Genreid, genre.Ownerid, genre.Genrename));
+        return RedirectToPage(ConfirmPage, new BCMessage(DataItems.Genre, DataActions.Updated, genre.Genreid, genre.Ownerid, genre.Genrename));
     }
 
     private List<ErrorType> HandleGenreConcurrency(EntityEntry entry)

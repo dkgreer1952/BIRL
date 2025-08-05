@@ -44,7 +44,7 @@ public class DeleteModel : BasePageModel
 
         string title = idx == -1 ? book.Title : book.Title.Substring(0, idx - 1);
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new BCMessage(DataItems.Book, DataActions.Deleted, book.Bookid, book.Ownerid, title));
+        return RedirectToPage(ConfirmPage, new BCMessage(DataItems.Book, DataActions.Deleted, book.Bookid, book.Ownerid, title));
     }
 
 }

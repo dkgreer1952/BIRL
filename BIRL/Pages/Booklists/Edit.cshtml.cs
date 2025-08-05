@@ -105,7 +105,7 @@ public class EditModel : BooklistBasePageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new BCMessage(DataItems.Booklist, DataActions.Updated, booklist.Listid, booklist.Ownerid, booklist.Listname));
+        return RedirectToPage(ConfirmPage, new BCMessage(DataItems.Booklist, DataActions.Updated, booklist.Listid, booklist.Ownerid, booklist.Listname));
 
     }
 

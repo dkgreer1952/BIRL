@@ -96,7 +96,7 @@ public class EditModel : BaseAuthorsPageModel
             return Page();
         }
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new BCMessage(DataItems.Author, DataActions.Updated, Author.Authorid, Author.Ownerid, Author.Authorname));
+        return RedirectToPage(ConfirmPage, new BCMessage(DataItems.Author, DataActions.Updated, Author.Authorid, Author.Ownerid, Author.Authorname));
 
     }
 

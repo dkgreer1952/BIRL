@@ -197,7 +197,7 @@ public class EditModel : BaseBooksPageModel
 
         string title = idx == -1 ? Book.Title : Book.Title.Substring(0, idx - 1);
 
-        return RedirectToPage("/ConfirmDatabaseOperation", new BCMessage(DataItems.Book, DataActions.Updated, Book.Bookid, Book.Ownerid, title));
+        return RedirectToPage(ConfirmPage, new BCMessage(DataItems.Book, DataActions.Updated, Book.Bookid, Book.Ownerid, title));
 
     }
     private bool CreateOrRemoveLinks()
