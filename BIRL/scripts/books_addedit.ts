@@ -163,7 +163,7 @@ btnSearchAuthors.onclick = () => ShowAuthorsList()
 function setAssignedListsHeight(changed?: boolean) {
     if (tblLists.rows.length > 0) {
         const rowHeight = tblLists.rows[0].getBoundingClientRect().height
-        const maxRows = 8, minHeight = maxRows * rowHeight
+        const maxRows = 8, minHeight = maxRows * rowHeight+3  //3px padding on bottom row
         if (tblLists.rows.length > maxRows) {
             if (!changed || tblLists.offsetHeight < minHeight) {
                 tblLists.style.height = `${minHeight}px`
@@ -171,7 +171,7 @@ function setAssignedListsHeight(changed?: boolean) {
             tblLists.style.resize = 'vertical'
         }
         else {
-            tblLists.style.height = `${(tblLists.rows.length * rowHeight)}px`
+            tblLists.style.height = `${(tblLists.rows.length * rowHeight)+3}px`
             tblLists.style.resize = 'none'
         }
     }
