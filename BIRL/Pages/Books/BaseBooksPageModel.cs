@@ -370,7 +370,7 @@ public partial class BaseBooksPageModel : BasePageModel
 
             volume = Volumes[SelectedVolume.Value];
 
-            if (string.IsNullOrEmpty(Book.Title.Trim()) || Book.Title.Equals("Searching for Title"))
+            if (string.IsNullOrEmpty(Book.Title?.Trim()) || Book.Title.Equals("Searching for Title"))
             {
                 Book.Title = volume.Title;
             }
