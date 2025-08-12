@@ -66,4 +66,8 @@ function FetchError(url: string, status: number): string {
     return `${url} failed with status code: ${status}`
 }
 
-export { broadcastChannel, BIRLMessage, Author, dataItems, dataActions, FetchError }
+function getElementById<T extends HTMLElement>(id: string): T | null {
+    return document.getElementById(id) as T | null;
+}
+
+export { broadcastChannel, BIRLMessage, Author, dataItems, dataActions, getElementById, FetchError }
