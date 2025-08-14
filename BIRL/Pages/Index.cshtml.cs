@@ -22,11 +22,13 @@ public class IndexModel : BasePageModel
 
     public SelectList DataOwners { get; set; }
     public IList<ActivityLog> TheLog { get; set; }
+    public int CookieExp { get; set; }
 
     public void OnGet()
     {
         Environment = _settings.Environment;
         Version = _settings.Version;
+        CookieExp = _settings.DataOwnerExpiration * 60 * 1000; //Mins => ms
 
         if (!string.IsNullOrEmpty(ErrorMsg))
             return;
@@ -83,10 +85,5 @@ public class IndexModel : BasePageModel
             throw new Exception(ex.Message);
         }
 
-    }
-
-    public IActionResult OnPost()
-    {
-        return LocalRedirect("~/Index"); //PRG pattern to avoid reposts
     }
 }
