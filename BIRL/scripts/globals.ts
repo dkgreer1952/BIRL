@@ -5,6 +5,7 @@ declare global {
     function setDirty(): void
     function notLeaving(): void
     function Cancel(): void
+    function setBanner(): void
     function BeforeWeGo(): void
     function GetToast(element: any): any
     function GetTooltip(element: any): any

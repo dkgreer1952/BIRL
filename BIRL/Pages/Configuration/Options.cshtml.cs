@@ -8,7 +8,6 @@ namespace BIRL.Pages.Configuration;
 public static class OptionsConfig
 {
     public const string BannerKey = "Banner";
-    public const string NoBanner = "None";
 }
 public class OptionBookFilter
 {
@@ -700,15 +699,14 @@ public class OptionsModel : BasePageModel
                 Expires = DateTime.Now.AddMinutes(_settings.BannerExpiration)
             };
 
-            if (string.IsNullOrEmpty(Banner))
-            {
-                Response.Cookies.Append(OptionsConfig.BannerKey, OptionsConfig.NoBanner, cookieBannerOptions);
-            }
-            else
+            if (!string.IsNullOrEmpty(Banner))
             {
                 Response.Cookies.Append(OptionsConfig.BannerKey, Banner, cookieBannerOptions);
             }
-
+            else
+            {
+                Response.Cookies.Delete(OptionsConfig.BannerKey);
+            }
         }
         catch (DbUpdateException ex)
         {

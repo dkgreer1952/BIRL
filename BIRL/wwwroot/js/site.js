@@ -4,15 +4,7 @@ let WikiWindow;
 let GoogleWindow;
 
 document.addEventListener("DOMContentLoaded", () => {
-    const bannerplaceholder = document.getElementById('bannerplaceholder')
-    if (bannerplaceholder !== null) {
-        let banner = getCookie('Banner')
-        if (banner !== null && banner !== "None") {
-            bannerplaceholder.innerHTML = [
-                `<div class="banner fixed-bottom"><span>${banner}</span></div>`
-            ].join()
-        }
-    }
+    setBanner()
 })
 
 function getCookie(cname) {
@@ -29,6 +21,16 @@ function getCookie(cname) {
         }
     }
     return "";
+}
+
+function setBanner() {
+    const bannerplaceholder = document.getElementById('bannerplaceholder')
+    if (bannerplaceholder != null) {
+        let banner = getCookie('Banner')
+        if (banner != null) {
+            bannerplaceholder.innerHTML = (banner.trim() != '') ? `<div class="banner fixed-bottom"><span>${banner}</span></div>` : ''
+        }
+    }
 }
 
 function setDirty() {

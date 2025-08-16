@@ -96,9 +96,4 @@ public class AcquiredByYearModel : BasePageModel
 
         return Page();
     }
-
-    public async Task<IActionResult> OnPostAsync()
-    {
-        return await OnGetAsync();
-    }
 }

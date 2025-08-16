@@ -2,14 +2,13 @@
 
 const bcDataChanged = new BroadcastChannel(broadcastChannel),
 
-numGenres = getElementById('numgenres');
+    numGenres = getElementById('numgenres');
 
 bcDataChanged.onmessage = (messageEvent) => {
     const data = messageEvent.data as BIRLMessage;
     switch (data.item) {
-        case dataItems.DataOwner:
-            location.reload();
-            break;
+        case dataItems.Configuration: setBanner(); break;
+        case dataItems.DataOwner: location.reload(); break;
         case dataItems.Book:
             if (data.action == dataActions.Added || data.action == dataActions.Updated) {
                 let rows = document.querySelectorAll(`[${dataItems.BookAttribute}]`) as NodeListOf<HTMLTableRowElement>;
