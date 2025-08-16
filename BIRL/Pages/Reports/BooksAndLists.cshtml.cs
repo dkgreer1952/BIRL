@@ -56,10 +56,9 @@ public partial class BooksAndListsModel : BasePageModel
     [BindProperty(SupportsGet = true)]
     public string sortOrder { get; set; }
 
-    public BooksAndListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<BooksAndListsModel> logger, IOptionsValues options)
-        : base(context, configuration, authorizationService, logger)
+    public BooksAndListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger<BooksAndListsModel> logger)
+        : base(context, configuration, authorizationService, options, logger)
     {
-        _options = options;
     }
 
     public BooksAndLists[] books = [];

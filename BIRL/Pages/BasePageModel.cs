@@ -67,12 +67,13 @@ public class BasePageModel : PageModel
 
     public static readonly string[] rowStyle = ["row0", "row1"];
 
-    public BasePageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger logger) : base()
+    public BasePageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger logger) : base()
     {
         _context = context;
         _configuration = configuration;
         _settings = _configuration.GetSection("AppSettings").Get<AppSettings>();
         _authorizationService = authorizationService;
+        _options = options;
         _logger = logger;
 
         _cookieDataOwner = "BIRL_DataOwner";
@@ -136,24 +137,23 @@ public class BasePageModel : PageModel
             ConfigOwner = User.Identity.Name.ToUpper();
         }
 
-        if (_options != null)
+        _options.Initialize(ConfigOwner);
+
+        //Banner initialization
+        var cBanner = Request.Cookies[OptionsConfig.BannerKey];
+
+        if (string.IsNullOrEmpty(cBanner))
         {
-            _options.Initialize(ConfigOwner);
+            var banner = _options.Banner;
 
-            //Banner initialization
-            var cBanner = Request.Cookies[OptionsConfig.BannerKey];
+            banner ??= "None";
 
-            if (string.IsNullOrEmpty(cBanner))
+            if (!string.IsNullOrEmpty(banner))
             {
-                var banner = _options.Banner;
-
-                if (!string.IsNullOrEmpty(banner))
+                Response.Cookies.Append(OptionsConfig.BannerKey, banner, new CookieOptions
                 {
-                    Response.Cookies.Append(OptionsConfig.BannerKey, banner, new CookieOptions
-                    {
-                        Expires = DateTime.Now.AddMinutes(_settings.BannerExpiration)
-                    });
-                }
+                    Expires = DateTime.Now.AddMinutes(_settings.BannerExpiration)
+                });
             }
         }
     }

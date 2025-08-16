@@ -451,11 +451,10 @@ public partial class BooksModel : BasePageModel
     public ColumnCounts columnCounts { get; set; } = new();
 
     #endregion
-    public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<BooksModel> logger, IOptionsValues options)
-        : base(context, configuration, authorizationService, logger)
+    public BooksModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger<BooksModel> logger)
+        : base(context, configuration, authorizationService, options, logger)
     {
         Query.cmdParams = [];
-        _options = options;
     }
 
 

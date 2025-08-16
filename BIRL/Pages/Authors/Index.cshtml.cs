@@ -28,10 +28,9 @@ public class AuthorItem
 
 public partial class AuthorsModel : BasePageModel
 {
-    public AuthorsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<AuthorsModel> logger, IOptionsValues options)
-        : base(context, configuration, authorizationService, logger)
+    public AuthorsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger<AuthorsModel> logger)
+        : base(context, configuration, authorizationService, options, logger)
     {
-        _options = options;
     }
     static public class SearchCol
     {

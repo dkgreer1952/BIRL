@@ -43,9 +43,8 @@ public partial class BaseBooksPageModel : BasePageModel
         IAuthorizationService authorizationService,
         ILogger logger,
         IOptionsValues options)
-        : base(context, configuration, authorizationService, logger)
+        : base(context, configuration, authorizationService, options, logger)
     {
-        _options = options;
     }
 
     // The DateValidator implementation below is adequate for server-side validation at post

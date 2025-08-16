@@ -22,10 +22,9 @@ public class BooksAndAuthors
 
 public class BooksByListsModel : BasePageModel
 {
-    public BooksByListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<BooksByListsModel> logger, IOptionsValues options)
-        : base(context, configuration, authorizationService, logger)
+    public BooksByListsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger<BooksByListsModel> logger)
+        : base(context, configuration, authorizationService, options, logger)
     {
-        _options = options;
     }
     #region Properties
     public const string BookID_Asc_Sort = "BookID_Asc_Sort";

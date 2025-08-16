@@ -28,7 +28,7 @@ function setBanner() {
     if (bannerplaceholder != null) {
         let banner = getCookie('Banner')
         if (banner != null) {
-            bannerplaceholder.innerHTML = (banner.trim() != '') ? `<div class="banner fixed-bottom"><span>${banner}</span></div>` : ''
+            bannerplaceholder.innerHTML = (banner != 'None') ? `<div class="banner fixed-bottom"><span>${banner}</span></div>` : ''
         }
     }
 }

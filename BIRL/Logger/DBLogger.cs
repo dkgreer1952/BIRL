@@ -65,7 +65,7 @@ Func<DBLoggerOptions> getCurrentConfig) : ILogger
         {
             context.SaveChanges();
         }
-        catch (Exception e)
+        catch
         {
             //Couldn't log to the database. Swallow the execption and move on.
         }

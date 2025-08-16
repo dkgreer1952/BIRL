@@ -632,10 +632,9 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
 [BindProperties]
 public class OptionsModel : BasePageModel
 {
-    public OptionsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<OptionsModel> logger, IOptionsValues options)
-        : base(context, configuration, authorizationService, logger)
+    public OptionsModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger<OptionsModel> logger)
+        : base(context, configuration, authorizationService, options, logger)
     {
-        _options = options;
     }
 
     #region Properties
@@ -694,17 +693,12 @@ public class OptionsModel : BasePageModel
             _options.Banner = Banner;
             _options.ShowColumnCounts = ShowColumnCounts;
 
-            if (!string.IsNullOrEmpty(Banner))
+            Banner ??= "None";
+
+            Response.Cookies.Append(OptionsConfig.BannerKey, Banner, new CookieOptions
             {
-                Response.Cookies.Append(OptionsConfig.BannerKey, Banner, new CookieOptions
-                {
-                    Expires = DateTime.Now.AddMinutes(_settings.BannerExpiration)
-                });
-            }
-            else
-            {
-                Response.Cookies.Delete(OptionsConfig.BannerKey);
-            }
+                Expires = DateTime.Now.AddMinutes(_settings.BannerExpiration)
+            });
         }
         catch (DbUpdateException ex)
         {

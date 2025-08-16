@@ -18,8 +18,8 @@ public class TitleSearchModel : BasePageModel
 {
     public TitleSearchModel(BIRLContext context,
         IConfiguration configuration,
-        IAuthorizationService authorizationService, ILogger<TitleSearchModel> logger)
-            : base(context, configuration, authorizationService, logger)
+        IAuthorizationService authorizationService, IOptionsValues options, ILogger<TitleSearchModel> logger)
+            : base(context, configuration, authorizationService, options, logger)
     {
         TitleSort = Title_Asc_Sort;
         ISBNSort = ISBN_Asc_Sort;
