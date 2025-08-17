@@ -45,6 +45,8 @@ public class FiltersModel : BasePageModel
         : base(context, configuration, authorizationService, options, logger)
     {
     }
+
+    public bool IsSaved { get; set; }
     public List<GroupEx> Groups { get; set; }
     public int nextGroupId { get; set; }
     public OptionBookFilter currentBookFilter { get; set; }
@@ -199,6 +201,8 @@ public class FiltersModel : BasePageModel
             }
 
             await _context.SaveChangesAsync(); //Commit everything to the database
+
+            IsSaved = true;
         }
         catch (DbUpdateException ex)
         {

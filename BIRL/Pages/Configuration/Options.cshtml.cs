@@ -638,6 +638,8 @@ public class OptionsModel : BasePageModel
     }
 
     #region Properties
+    public bool IsSaved { get; set; }
+
     [Display(Name = "Show popup descriptions on titles")]
     public bool chkDescriptions { get; set; }
     public bool chkDescriptionsOriginal { get; private set; }
@@ -706,6 +708,8 @@ public class OptionsModel : BasePageModel
             {
                 Expires = DateTime.Now.AddMinutes(_settings.BannerExpiration)
             });
+
+            IsSaved = true;
         }
         catch (DbUpdateException ex)
         {
