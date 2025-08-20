@@ -100,4 +100,14 @@ function getElementById<T extends HTMLElement>(id: string): T | null {
     return document.getElementById(id) as T | null;
 }
 
-export { broadcastChannel, configChannel, BIRLMessage, ConfigMessage, Author, dataItems, configItems, dataActions, getElementById, FetchError }
+function setCookie(name: string, val: string, expMins: number) {
+    let cookieExp = new Date(); //current date/time
+    cookieExp.setTime(cookieExp.getTime() + expMins * 60000); //ms
+    document.cookie = `${name}=${val};expires=${cookieExp.toUTCString()};path=/`
+}
+
+function parseBool(val: string): boolean {
+    return val.trim().toLowerCase() === 'true';
+}
+
+export { broadcastChannel, configChannel, BIRLMessage, ConfigMessage, Author, dataItems, configItems, dataActions, getElementById, FetchError, setCookie, parseBool }

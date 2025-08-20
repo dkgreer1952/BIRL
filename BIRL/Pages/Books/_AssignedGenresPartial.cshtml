@@ -5,10 +5,10 @@
     {
         string deleteLabel = "Unassign " + Model[i].Genrename;
         <tr>
-            <td style="width:90%;">
+            <td style="width:86%;">
                 @Model[i].Genrename
             </td>
-            <td class="text-end"><button type="button" data-genreid="@Model[i].Genreid" class="btn-trash" role="button" aria-label="@deleteLabel" title="Unassign this genre"><svg class="icon"><use href="#trash"></use></svg></button></td>
+            <td><button type="button" data-genreid="@Model[i].Genreid" class="btn-trash" role="button" aria-label="@deleteLabel" title="Unassign this genre"><svg class="icon"><use href="#trash"></use></svg></button></td>
         </tr>
     }
 }
