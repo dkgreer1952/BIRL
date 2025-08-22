@@ -71,8 +71,6 @@
         <button hidden disabled type=submit>Disable Enter to submit</button>
         <input hidden type="checkbox" asp-for="IsDirty" checked="@Model.IsDirty" tabindex="-1" aria-hidden="true" />
         <input hidden type="checkbox" asp-for="IsSaved" />
-        <input hidden asp-for="currentBookFilter.GroupId" />
-        <input hidden asp-for="currentBookFilter.FilterId" />
         <div class="fixed-headers">
             <partial name="_BasePagePartial" />
             <a asp-page="./Help/FilterHelp" target="FilterHelp" style="cursor:help;" title="Filter help" class="btn-link border-0  bg-transparent float-end"><i class="fa-solid fa-question-circle fa-2x"></i></a>
@@ -144,10 +142,9 @@
                                         }
                                         else
                                         {
-                                            string visibleClass = Model.Groups[g].Groupid == Model.currentBookFilter?.GroupId ? "invisible" : string.Empty;
                                             <div class="float-end">
                                                 <button type="submit" class="btn btn-sm btn-outline-primary rounded my-1" asp-page-handler="AddFilter" asp-route-ToGroup=@Model.Groups[g].Groupid title="Add Filter"><i class="fa-solid fa-filter"></i></button>
-                                                <a class="@visibleClass" asp-page="./DeleteGroup" asp-all-route-data="dGroup" target="_blank" title="Delete group"><svg class="icon"><use href="#trash"></use></svg></a>
+                                                <a asp-page="./DeleteGroup" asp-all-route-data="dGroup" target="_blank" title="Delete group"><svg class="icon"><use href="#trash"></use></svg></a>
                                             </div>
                                             <div class="input-group input-group-sm flex-nowrap align-items-center w-75 mb-2">
                                                 <label asp-for="@Model.Groups[g].SortOrder">@Html.DisplayNameFor(m => m.Groups[g].SortOrder)</label>
@@ -184,21 +181,19 @@
                                                                         };
                                                 for (int f = 0; f < (Model.Groups[g].LstFilterEx?.Count ?? 0); f++)
                                                 {
-                                                    string visibleClass = (Model.Groups[g].Groupid == Model.currentBookFilter?.GroupId &&
-                                                    Model.Groups[g].LstFilterEx[f].Filterid == Model.currentBookFilter?.FilterId)
-                                                    ? "invisible" : string.Empty;
+                                                    string rowId = $"filterRowId_{Model.Groups[g].Groupid}_{Model.Groups[g].LstFilterEx[f].Filterid}";
                                                     string sortLabel = $"Group {g} Filter {f} Sort Order";
                                                     string descLabel = $"Group {g} Filter {f} Description";
                                                     string qryLabel = $"Group {g} Filter {f} Query";
                                                     string selectLabel = $"Group {g} Filter {f} Select";
 
                                                     dFilter["FilterId"] = Model.Groups[g].LstFilterEx[f].Filterid.ToString();
-                                                    <tr style="vertical-align:top">
+                                                    <tr id="@rowId" style="vertical-align:top">
                                                         <input type="hidden" asp-for="@Model.Groups[g].LstFilterEx[f].Ownerid">
                                                         <input type="hidden" asp-for="@Model.Groups[g].LstFilterEx[f].Filterid">
                                                         <input type="hidden" asp-for="@Model.Groups[g].LstFilterEx[f].Moddate" />
                                                         <input type="hidden" asp-for="@Model.Groups[g].LstFilterEx[f].Createdate" />
-                                                        <td><select asp-for="@Model.Groups[g].LstFilterEx[f].Groupid" asp-items="@Model.Groups[g].LstFilterEx[f].GroupSelect" aria-label="@selectLabel" class="form-select form-select @visibleClass"></select></td>
+                                                        <td><select asp-for="@Model.Groups[g].LstFilterEx[f].Groupid" asp-items="@Model.Groups[g].LstFilterEx[f].GroupSelect" aria-label="@selectLabel" class="form-select form-select"></select></td>
                                                         <td>
                                                             <input asp-for="@Model.Groups[g].LstFilterEx[f].SortOrder" aria-label="@sortLabel" min="1" class="form-control form-control-sm rounded nospinner">
                                                             <span asp-validation-for="@Model.Groups[g].LstFilterEx[f].SortOrder"></span>
@@ -226,7 +221,7 @@
                                                             <span asp-validation-for="@Model.Groups[g].LstFilterEx[f].Query"></span>
                                                         </td>
                                                         <td class="align-middle">
-                                                            <button type="submit" class="btn-trash ms-1 @visibleClass" asp-page-handler="DeleteFilter" asp-all-route-data="dFilter" title="Delete Filter"><svg class="icon"><use href="#trash"></use></svg></button>
+                                                            <button type="submit" class="btn-trash ms-1" asp-page-handler="DeleteFilter" asp-all-route-data="dFilter" title="Delete Filter"><svg class="icon"><use href="#trash"></use></svg></button>
                                                             <button type="button" class="border-0 bg-transparent" data-group="@g" data-filter="@f" title="Copy to clipboard"><svg class="icon"><use href="#copyclipboard"></use></svg></button>
                                                         </td>
                                                     </tr>
