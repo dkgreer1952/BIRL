@@ -27,10 +27,7 @@
     <script>
         function getTheme() {
             let theme = localStorage.getItem('Theme');
-            if (theme == null) {
-                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            }
-
+            theme ??= window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             return theme;
         };
 
