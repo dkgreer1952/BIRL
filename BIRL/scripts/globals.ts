@@ -13,6 +13,7 @@ declare global {
     function GetTooltip(element: any): any
     function ActivateTooltips(): void
     function WikiName(AuthorName: string): void
+    function AccordionCollapse(element: HTMLElement, collapse?: boolean): void
     function GoodReads(title: string, AuthorName: string): void
     function displayBusyIndicator(): void
     function getCookie(cname: string): string
