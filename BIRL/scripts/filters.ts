@@ -47,9 +47,7 @@ accordion.onclick = (evt) => {
         if (elem != null) {
             navigator.clipboard.writeText(elem.value)
 
-            const theToast = GetToast(document.getElementById('clipboardToast'))
-
-            theToast.show()
+            GetToast(document.getElementById('clipboardToast')).show();
         }
     }
 }
@@ -85,7 +83,7 @@ function setCurrentBookFilter() {
             const filter = JSON.parse(response);
             const collapseId = `collapse${filter.groupId}`;
             const collapse = document.getElementById(collapseId);
-            //AccordionCollapse(collapse, false); //Expand the accordion for this group
+            //GetCollapse(collapse).show(); //Expand the accordion for this group
 
             //Prevent parent group deletion
             collapse.querySelector('a')?.classList.add('invisible');

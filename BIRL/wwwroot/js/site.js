@@ -113,16 +113,10 @@ function GetToast(element) {
 }
 
 function GetTooltip(element) {
-    return new bootstrap.Tooltip(element)
+    return bootstrap.Tooltip.getOrCreateInstance(element)
 }
-function AccordionCollapse(element, collapse = true) {
-    let bsCollapse = bootstrap.Collapse.getOrCreateInstance(element, { toggle: false })
-    if (collapse) {
-        bsCollapse?.hide();
-    }
-    else {
-        bsCollapse?.show();
-    }
+function GetCollapse(element) {
+    return bsCollapse = bootstrap.Collapse.getOrCreateInstance(element, { toggle: false })
 }
 function WikiName(AuthorName) {
     const url = 'https:////en.wikipedia.org/wiki/';
