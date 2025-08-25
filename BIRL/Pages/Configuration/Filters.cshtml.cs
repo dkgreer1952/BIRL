@@ -215,6 +215,8 @@ public class FiltersModel : BasePageModel
 
             }
 
+            RebuildGroupSelects();
+
             return Page();
         }
         catch (Exception ex)
