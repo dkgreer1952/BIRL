@@ -27,6 +27,7 @@ public interface IOptionsValues
     FilterType CurrentFilter { get; }
     int? MaxModAge { get; set; }
     int OldListAge { get; set; }
+    bool ShowFilterGroup { get; set; }
     string Banner { get; set; }
     bool ShowColumnCounts { get; set; }
 }
@@ -34,7 +35,20 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
 {
     private readonly BIRLContext _context = context;
     private string _owner;
+    private const string OptionCategory = "OPTION";
+    private const string FilterCategory = "FILTER";
     private const string ExceptionMessage = "OptionsValues not initialized with owner";
+    private const string MaxAuthorsKey = "MaxAuthors";
+    private const string MaxBooksKey = "MaxBooks";
+    private const string QueryPopupKey = "QUERYPOPUP";
+    private const string DescPopupKey = "DESCPOPUP";
+    private const string BookCoverKey = "BookCover";
+    private const string BooksKey = "BOOKS";
+    private const string MaxModAgeKey = "MaxModAge";
+    private const string OldListAgeKey = "OldListAge";
+    private const string ShowFilterGroupKey = "ShowFilterGroup";
+    private const string BannerKey = "BANNER";
+    private const string ShowColumnCountsKey = "ShowColumnCounts";
 
     public void Initialize(string Owner)
     {
@@ -50,8 +64,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             var qryMaxAuthors = from o in _context.Options
-                                where o.Configcategory.Equals("OPTION")
-                                && o.ConfigKey.Equals("MaxAuthors")
+                                where o.Configcategory.Equals(OptionCategory)
+                                && o.ConfigKey.Equals(MaxAuthorsKey)
                                 && o.Ownerid == _owner
                                 select o.ConfigValue;
 
@@ -70,11 +84,12 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             IQueryable<Option> qryOptions = from o in _context.Options
-                                            where o.Configcategory.Equals("OPTION")
+                                            where o.Configcategory.Equals(OptionCategory)
+                                            && o.ConfigKey.Equals(MaxAuthorsKey)
                                             && o.Ownerid.Equals(_owner)
                                             select o;
 
-            if (qryOptions.Where(o => o.ConfigKey == "MaxAuthors").FirstOrDefault() is Option MaxAuthors)
+            if (qryOptions.FirstOrDefault() is Option MaxAuthors)
             {
                 MaxAuthors.ConfigValue = value.ToString();
                 if (_context.Entry(MaxAuthors).State == EntityState.Modified)
@@ -86,8 +101,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "MaxAuthors",
+                    Configcategory = OptionCategory,
+                    ConfigKey = MaxAuthorsKey,
                     ConfigValue = value.ToString(),
                     Ownerid = _owner
                 });
@@ -107,8 +122,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             var qryMaxBooks = from o in _context.Options
-                              where o.Configcategory.Equals("OPTION")
-                              && o.ConfigKey.Equals("MaxBooks")
+                              where o.Configcategory.Equals(OptionCategory)
+                              && o.ConfigKey.Equals(MaxBooksKey)
                               && o.Ownerid == _owner
                               select o.ConfigValue;
 
@@ -127,11 +142,12 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             IQueryable<Option> qryOptions = from o in _context.Options
-                                            where o.Configcategory.Equals("OPTION")
+                                            where o.Configcategory.Equals(OptionCategory)
+                                            && o.ConfigKey == MaxBooksKey
                                             && o.Ownerid.Equals(_owner)
                                             select o;
 
-            if (qryOptions.Where(o => o.ConfigKey == "MaxBooks").FirstOrDefault() is Option MaxBooks)
+            if (qryOptions.FirstOrDefault() is Option MaxBooks)
             {
                 MaxBooks.ConfigValue = value.ToString();
                 if (_context.Entry(MaxBooks).State == EntityState.Modified)
@@ -143,8 +159,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "MaxBooks",
+                    Configcategory = OptionCategory,
+                    ConfigKey = MaxBooksKey,
                     ConfigValue = value.ToString(),
                     Ownerid = _owner
                 });
@@ -164,8 +180,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             var qryPopup = from o in _context.Options
-                           where o.Configcategory.Equals("OPTION")
-                           && o.ConfigKey.Equals("QUERYPOPUP")
+                           where o.Configcategory.Equals(OptionCategory)
+                           && o.ConfigKey.Equals(QueryPopupKey)
                            && o.Ownerid == _owner
                            select o.ConfigValue;
 
@@ -179,8 +195,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             IQueryable<Option> qryPopup = from o in _context.Options
-                                          where o.Configcategory.Equals("OPTION")
-                                          && o.ConfigKey.Equals("QUERYPOPUP")
+                                          where o.Configcategory.Equals(OptionCategory)
+                                          && o.ConfigKey.Equals(QueryPopupKey)
                                           && o.Ownerid.Equals(_owner)
                                           select o;
 
@@ -198,8 +214,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "QUERYPOPUP",
+                    Configcategory = OptionCategory,
+                    ConfigKey = QueryPopupKey,
                     ConfigValue = value ? "X" : null,
                     Ownerid = _owner
                 });
@@ -218,8 +234,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             var qryPopup = from o in _context.Options
-                           where o.Configcategory.Equals("OPTION")
-                           && o.ConfigKey.Equals("DESCPOPUP")
+                           where o.Configcategory.Equals(OptionCategory)
+                           && o.ConfigKey.Equals(DescPopupKey)
                            && o.Ownerid == _owner
                            select o.ConfigValue;
 
@@ -235,8 +251,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             IQueryable<Option> qryPopup = from o in _context.Options
-                                          where o.Configcategory.Equals("OPTION")
-                                          && o.ConfigKey.Equals("DESCPOPUP")
+                                          where o.Configcategory.Equals(OptionCategory)
+                                          && o.ConfigKey.Equals(DescPopupKey)
                                           && o.Ownerid.Equals(_owner)
                                           select o;
 
@@ -254,8 +270,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "DESCPOPUP",
+                    Configcategory = OptionCategory,
+                    ConfigKey = DescPopupKey,
                     ConfigValue = value ? "X" : null,
                     Ownerid = _owner
                 });
@@ -275,8 +291,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             var qryBookCover = from o in _context.Options
-                               where o.Configcategory.Equals("OPTION")
-                               && o.ConfigKey.Equals("BOOKCOVER")
+                               where o.Configcategory.Equals(OptionCategory)
+                               && o.ConfigKey.Equals(BookCoverKey)
                                && o.Ownerid == _owner
                                select o.ConfigValue;
 
@@ -291,8 +307,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             IQueryable<Option> qryBookCover = from o in _context.Options
-                                              where o.Configcategory.Equals("OPTION")
-                                              && o.ConfigKey.Equals("BOOKCOVER")
+                                              where o.Configcategory.Equals(OptionCategory)
+                                              && o.ConfigKey.Equals(BookCoverKey)
                                               && o.Ownerid.Equals(_owner)
                                               select o;
 
@@ -310,8 +326,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "BOOKCOVER",
+                    Configcategory = OptionCategory,
+                    ConfigKey = BookCoverKey,
                     ConfigValue = value ? "X" : null,
                     Ownerid = _owner
                 });
@@ -331,8 +347,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             var qryBookFilter = from o in _context.Options
-                                where o.Configcategory.Equals("FILTER")
-                                && o.ConfigKey.Equals("BOOKS")
+                                where o.Configcategory.Equals(FilterCategory)
+                                && o.ConfigKey.Equals(BooksKey)
                                 && o.Ownerid == _owner
                                 select o.ConfigValue;
 
@@ -353,8 +369,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             IQueryable<Option> qryBookFilter = from o in _context.Options
-                                               where o.Configcategory.Equals("FILTER")
-                                               && o.ConfigKey.Equals("BOOKS")
+                                               where o.Configcategory.Equals(FilterCategory)
+                                               && o.ConfigKey.Equals(BooksKey)
                                                && o.Ownerid.Equals(_owner)
                                                select o;
 
@@ -373,8 +389,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "FILTER",
-                    ConfigKey = "BOOKS",
+                    Configcategory = FilterCategory,
+                    ConfigKey = BooksKey,
                     ConfigValue = JsonSerializer.Serialize(value),
                     Ownerid = _owner
                 });
@@ -419,8 +435,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             var qryMaxModAge = from o in _context.Options
-                               where o.Configcategory.Equals("OPTION")
-                               && o.ConfigKey.Equals("MaxModAge")
+                               where o.Configcategory.Equals(OptionCategory)
+                               && o.ConfigKey.Equals(MaxModAgeKey)
                                && o.Ownerid == _owner
                                select o.ConfigValue;
 
@@ -439,11 +455,12 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             IQueryable<Option> qryOptions = from o in _context.Options
-                                            where o.Configcategory.Equals("OPTION")
+                                            where o.Configcategory.Equals(OptionCategory)
+                                            && o.ConfigKey.Equals(MaxModAgeKey)
                                             && o.Ownerid.Equals(_owner)
                                             select o;
 
-            if (qryOptions.Where(o => o.ConfigKey == "MaxModAge").FirstOrDefault() is Option MaxModAge)
+            if (qryOptions.FirstOrDefault() is Option MaxModAge)
             {
                 MaxModAge.ConfigValue = value.ToString();
                 if (_context.Entry(MaxModAge).State == EntityState.Modified)
@@ -455,8 +472,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "MaxModAge",
+                    Configcategory = OptionCategory,
+                    ConfigKey = MaxModAgeKey,
                     ConfigValue = value.ToString(),
                     Ownerid = _owner
                 });
@@ -476,8 +493,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             var qryMaxModAge = from o in _context.Options
-                               where o.Configcategory.Equals("OPTION")
-                               && o.ConfigKey.Equals("OldListAge")
+                               where o.Configcategory.Equals(OptionCategory)
+                               && o.ConfigKey.Equals(OldListAgeKey)
                                && o.Ownerid == _owner
                                select o.ConfigValue;
 
@@ -496,11 +513,12 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             IQueryable<Option> qryOptions = from o in _context.Options
-                                            where o.Configcategory.Equals("OPTION")
+                                            where o.Configcategory.Equals(OptionCategory)
+                                            && o.ConfigKey.Equals(OldListAgeKey)
                                             && o.Ownerid.Equals(_owner)
                                             select o;
 
-            if (qryOptions.Where(o => o.ConfigKey == "OldListAge").FirstOrDefault() is Option OldListAge)
+            if (qryOptions.FirstOrDefault() is Option OldListAge)
             {
                 OldListAge.ConfigValue = value.ToString();
                 if (_context.Entry(OldListAge).State == EntityState.Modified)
@@ -512,8 +530,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "OldListAge",
+                    Configcategory = OptionCategory,
+                    ConfigKey = OldListAgeKey,
                     ConfigValue = value.ToString(),
                     Ownerid = _owner
                 });
@@ -524,13 +542,70 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
         }
 
     }
+    public bool ShowFilterGroup
+    {
+
+        get
+        {
+            if (string.IsNullOrEmpty(_owner))
+            {
+                throw new InvalidOperationException(ExceptionMessage);
+            }
+
+            var qryFilterGroup = from o in _context.Options
+                                 where o.Configcategory.Equals(OptionCategory)
+                                 && o.ConfigKey.Equals(ShowFilterGroupKey)
+                                 && o.Ownerid == _owner
+                                 select o.ConfigValue;
+
+            return qryFilterGroup.AsNoTracking().FirstOrDefault() == "X";
+        }
+
+        set
+        {
+            if (string.IsNullOrEmpty(_owner))
+            {
+                throw new InvalidOperationException(ExceptionMessage);
+            }
+
+            IQueryable<Option> qryFilterGroup = from o in _context.Options
+                                                where o.Configcategory.Equals(OptionCategory)
+                                                && o.ConfigKey.Equals(ShowFilterGroupKey)
+                                                && o.Ownerid.Equals(_owner)
+                                                select o;
+
+            var showFilterGroup = qryFilterGroup.FirstOrDefault();
+
+            if (showFilterGroup is not null)
+            {
+                showFilterGroup.ConfigValue = value ? "X" : null;
+                if (_context.Entry(showFilterGroup).State == EntityState.Modified)
+                {
+                    //bookcover.Moddate = DateTime.Now;
+                }
+            }
+            else
+            {
+                _context.Options.Add(new()
+                {
+                    Configcategory = OptionCategory,
+                    ConfigKey = ShowFilterGroupKey,
+                    ConfigValue = value ? "X" : null,
+                    Ownerid = _owner
+                });
+            }
+
+            _context.SaveChanges();
+
+        }
+    }
     public string Banner
     {
         get
         {
             var qryBanner = from o in _context.Options
-                            where o.Configcategory.Equals("OPTION")
-                            && o.ConfigKey.Equals("BANNER")
+                            where o.Configcategory.Equals(OptionCategory)
+                            && o.ConfigKey.Equals(BannerKey)
                             && o.Ownerid == "ALL"
                             select o.ConfigValue;
 
@@ -540,8 +615,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
         set
         {
             IQueryable<Option> qryBanner = from o in _context.Options
-                                           where o.Configcategory.Equals("OPTION")
-                                           && o.ConfigKey.Equals("BANNER")
+                                           where o.Configcategory.Equals(OptionCategory)
+                                           && o.ConfigKey.Equals(BannerKey)
                                            && o.Ownerid.Equals("ALL")
                                            select o;
 
@@ -559,8 +634,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "BANNER",
+                    Configcategory = OptionCategory,
+                    ConfigKey = BannerKey,
                     ConfigValue = value,
                     Ownerid = "ALL"
                 });
@@ -579,8 +654,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             var qryOptions = from o in _context.Options
-                             where o.Configcategory.Equals("OPTION")
-                             && o.ConfigKey.Equals("ShowColumnCounts")
+                             where o.Configcategory.Equals(OptionCategory)
+                             && o.ConfigKey.Equals(ShowColumnCountsKey)
                              && o.Ownerid == _owner
                              select o.ConfigValue;
 
@@ -599,11 +674,12 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             IQueryable<Option> qryOptions = from o in _context.Options
-                                            where o.Configcategory.Equals("OPTION")
+                                            where o.Configcategory.Equals(OptionCategory)
+                                            && o.ConfigKey.Equals(ShowColumnCountsKey)
                                             && o.Ownerid.Equals(_owner)
                                             select o;
 
-            if (qryOptions.Where(o => o.ConfigKey == "ShowColumnCounts").FirstOrDefault() is Option ShowCounts)
+            if (qryOptions.FirstOrDefault() is Option ShowCounts)
             {
                 ShowCounts.ConfigValue = value.ToString();
                 if (_context.Entry(ShowCounts).State == EntityState.Modified)
@@ -615,8 +691,8 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             {
                 _context.Options.Add(new()
                 {
-                    Configcategory = "OPTION",
-                    ConfigKey = "ShowColumnCounts",
+                    Configcategory = OptionCategory,
+                    ConfigKey = ShowColumnCountsKey,
                     ConfigValue = value.ToString(),
                     Ownerid = _owner
                 });
@@ -659,6 +735,10 @@ public class OptionsModel : BasePageModel
     [Display(Name = "Max Books Fetch")]
     public int? MaxBooksFetch { get; set; }
     public int? MaxBooksFetchOriginal { get; private set; }
+
+    [Display(Name = "Show Active Filter Group")]
+    public bool chkShowFilterGroup { get; set; }
+    public bool chkShowFilterGroupOriginal { get; private set; }
     public string Banner { get; set; }
     public string BannerOriginal { get; private set; }
 
@@ -680,6 +760,8 @@ public class OptionsModel : BasePageModel
 
         MaxBooksFetchOriginal = MaxBooksFetch = _options.MaxBooks;
 
+        chkShowFilterGroupOriginal = chkShowFilterGroup = _options.ShowFilterGroup;
+
         BannerOriginal = Banner = _options.Banner;
 
         chkColumnCountsOriginal = chkColumnCounts = _options.ShowColumnCounts;
@@ -699,6 +781,7 @@ public class OptionsModel : BasePageModel
             _options.BookCover = chkBookCover;
             _options.MaxAuthors = MaxAuthorsFetch;
             _options.MaxBooks = MaxBooksFetch;
+            _options.ShowFilterGroup = chkShowFilterGroup;
             _options.Banner = Banner;
             _options.ShowColumnCounts = chkColumnCounts;
 
