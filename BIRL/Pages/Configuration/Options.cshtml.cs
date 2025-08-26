@@ -659,11 +659,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                              && o.Ownerid == _owner
                              select o.ConfigValue;
 
-            if (bool.TryParse(qryOptions.AsNoTracking().FirstOrDefault(), out bool ShowCounts))
-            {
-                return ShowCounts;
-            }
-            else return false;
+            return qryOptions.AsNoTracking().FirstOrDefault() == "X";
         }
 
         set
@@ -681,7 +677,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
 
             if (qryOptions.FirstOrDefault() is Option ShowCounts)
             {
-                ShowCounts.ConfigValue = value.ToString();
+                ShowCounts.ConfigValue = value ? "X" : null;
                 if (_context.Entry(ShowCounts).State == EntityState.Modified)
                 {
                     //ShowCounts.Moddate = DateTime.Now;
