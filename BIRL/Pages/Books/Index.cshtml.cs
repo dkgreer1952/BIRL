@@ -1045,7 +1045,7 @@ public partial class BooksModel : BasePageModel
 
             if (!qryDataOwner.Any())
             {
-                return NotFound();
+                throw new Exception("User is not properly configured. Delete and recreate user.");
             }
 
             //Check if this user is authorized to see this data

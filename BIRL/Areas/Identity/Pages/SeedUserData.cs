@@ -4,6 +4,7 @@
     {
         public static async Task Initialize(BIRLContext context, string user)
         {
+            #region Configuration
             context.FilterGroups.Add(new FilterGroup
             {
                 Groupid = 1,
@@ -12,12 +13,36 @@
                 Ownerid = user
             });
 
-            context.Options.Add(new Option
+            context.Options.AddRange(
+            new Option
             {
                 Configcategory = "FILTER",
                 ConfigKey = "BOOKS",
                 Ownerid = user
-            });
+            },
+            new Option
+            {
+                Configcategory = "OPTION",
+                ConfigKey = "BookCover",
+                ConfigValue = "X",
+                Ownerid = user
+            },
+            new Option
+            {
+                Configcategory = "OPTION",
+                ConfigKey = "DESCPOPUP",
+                ConfigValue = "X",
+                Ownerid = user
+            },
+            new Option
+            {
+                Configcategory = "OPTION",
+                ConfigKey = "QUERYPOPUP",
+                ConfigValue = "X",
+                Ownerid = user
+            }
+            );
+            #endregion
 
             #region Sorting
             //If no user records are present, populate.
