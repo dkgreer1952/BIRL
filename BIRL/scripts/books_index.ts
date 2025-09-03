@@ -9,7 +9,10 @@ const
     tblBooks = getElementById<HTMLTableElement>('tblBooks'),
     btnClear = getElementById('btnClear') as HTMLButtonElement,
     clearText = 'Clear Filter',
-    confirm = 'Confirm: Clear Filter?';
+    confirm = 'Confirm: Clear Filter?',
+    jsontype = 'application/json',
+    token = document.querySelector<HTMLInputElement>('[name="__RequestVerificationToken"]').value;
+;
 
 btnClear.textContent = clearText;
 
@@ -69,6 +72,7 @@ function Initialize() {
         const el = evt.target as HTMLElement, nodeName = el.nodeName.toLowerCase();
         switch (nodeName) {
             case 'span': GoodReads(el.textContent, el.dataset.authorname); break;
+            case 'button': ShowBookLists(+el.dataset.showLists); break;
             default:
                 const btn = el.closest(`button[data-author]`) as HTMLButtonElement;
                 if (btn != null) {
@@ -92,6 +96,32 @@ else {
     // `DOMContentLoaded` has already fired
     Initialize()
 }
+
+function ShowBookLists(bookid: number) {
+    const owner = getCookie('BIRL_DataOwner');
+    const theModal = document.getElementById('modalLists');
+    theModal.querySelector('*.modal-title').textContent = `Lists for book id ${bookid}`;
+    const tbl = document.getElementById('tblBookList') as HTMLTableElement;
+
+    //Fetch the lists for this book
+    const url = `?handler=AssignedListsPartial&id=${bookid}&owner=${owner}`;
+    return fetch(url, {
+        method: 'post',
+        headers: {
+            "Content-type": jsontype,
+            "RequestVerificationToken": token
+        },
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status)))
+        .then((html) => {
+            tbl.tBodies[0].innerHTML = html;
+            GetModal(theModal).show()
+
+        }).catch((error) => {
+            console.error(error);
+            alert(error);
+        });
+}
+
 
 bcDataChanged.onmessage = (messageEvent) => {
     const birlMsg = messageEvent.data as BIRLMessage;

@@ -12,6 +12,7 @@ declare global {
     function GetToast(element: any): any
     function GetTooltip(element: any): any
     function GetCollapse(element: HTMLElement): any
+    function GetModal(element: HTMLElement): any
     function ActivateTooltips(): void
     function WikiName(AuthorName: string): void
     function GoodReads(title: string, AuthorName: string): void
