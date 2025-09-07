@@ -49,6 +49,9 @@
     <Content Remove="wwwroot\js\authors_index.js.map" />
     <Content Remove="wwwroot\js\booklists_index.js" />
     <Content Remove="wwwroot\js\booklists_index.js.map" />
+    <Content Remove="wwwroot\js\booksandlists.js" />
+    <Content Remove="wwwroot\js\booksandlists.js.map" />
+    <Content Remove="wwwroot\js\booksandlists.min.js" />
     <Content Remove="wwwroot\js\books_addedit.js" />
     <Content Remove="wwwroot\js\books_addedit.js.map" />
     <Content Remove="wwwroot\js\books_index.js" />
@@ -90,6 +93,9 @@
     <None Include="wwwroot\js\authors_index.js.map" />
     <None Include="wwwroot\js\booklists_index.js" />
     <None Include="wwwroot\js\booklists_index.js.map" />
+    <None Include="wwwroot\js\booksandlists.js" />
+    <None Include="wwwroot\js\booksandlists.js.map" />
+    <None Include="wwwroot\js\booksandlists.min.js" />
     <None Include="wwwroot\js\books_addedit.js" />
     <None Include="wwwroot\js\books_addedit.js.map" />
     <None Include="wwwroot\js\books_index.js" />

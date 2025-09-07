@@ -347,24 +347,6 @@ public partial class BooksAndListsModel : BasePageModel
         return Page();
     }
 
-    public IActionResult OnPostSaveAge()
-    {
-        try
-        {
-            _options.MaxModAge = maxModAge;
-            _options.OldListAge = OldListAge;
-
-        }
-        catch (DbUpdateException ex)
-        {
-            ShowError(ex.Message, ex.InnerException?.Message);
-            _logger.LogError(BIRLEventId.DbUpdateException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
-
-            return Page();
-        }
-        return LocalRedirect($"~/Reports/BooksAndLists");
-    }
-
     public IActionResult OnPostSearch()
     {
         return LocalRedirect($"~/Reports/BooksAndLists?Search={Search}&SearchIn={SearchIn}");
