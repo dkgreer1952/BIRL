@@ -112,8 +112,8 @@ function GetToast(element) {
     return bootstrap.Toast.getOrCreateInstance(element)
 }
 
-function GetTooltip(element) {
-    return bootstrap.Tooltip.getOrCreateInstance(element)
+function GetTooltip(element, create = false) {
+    return create ? new bootstrap.Tooltip(element) : bootstrap.Tooltip.getOrCreateInstance(element)
 }
 function GetCollapse(element) {
     return bootstrap.Collapse.getOrCreateInstance(element, { toggle: false })

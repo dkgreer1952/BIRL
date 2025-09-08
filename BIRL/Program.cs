@@ -273,38 +273,27 @@ bookGrp.MapPost("/refreshgenres", ([FromBody] List<Genre> AssignedGenres, [FromS
 });
 
 //Called from Books/Index.cshtml to get name of the author
-bookGrp.MapGet("/authorname/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
+authorGrp.MapGet("/authorname/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
 {
     var author = context.Authors.Find(Id, OwnerId);
 
     return Results.Text(author?.Authorname);
 });
 
-//Called from Books/Index.cshtml to get name of genre
-bookGrp.MapGet("/genrename/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
-{
-    var genre = context.Genres.Find(Id, OwnerId);
-
-    return Results.Text(genre?.Genrename);
-});
-
-//Called from Configuration/Filters.cshtml to get the current BookFilter
-bookGrp.MapGet("/filter/{OwnerId}", (string OwnerId, [FromServices] IOptionsValues options) =>
-{
-    options.Initialize(OwnerId);
-
-    var filter = options.BookFilter;
-
-    return filter != null ? Results.Ok(filter) : Results.NoContent();
-
-});
-
-//Called from Authors/Index.cshtml to update the number of books for each author
+//Called from Authors/Index.cshtml and Authors/Edit pages to update the number of books for each author
 authorGrp.MapGet("/updatebooks/{AuthorId:min(1)}/{Ownerid}", (int AuthorId, string Ownerid, [FromServices] BIRLContext context) =>
 {
     int NumBooks = context.Booksauthorslinks.Where(a => a.Ownerid == Ownerid && a.Authorid == AuthorId).Count();
 
     return Results.Ok(NumBooks);
+});
+
+//Called from BooksAndLists report when a book list has been updated
+listGrp.MapGet("/list/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
+{
+    var list = context.Lists.Find(Id, OwnerId);
+
+    return Results.Json(list);
 });
 
 //Called from Booklists/Index.cshtml to update the number of books for each list
@@ -315,6 +304,14 @@ listGrp.MapGet("/updatebooks/{ListId:min(1)}/{Ownerid}", (int ListId, string Own
     return Results.Ok(NumBooks);
 });
 
+//Called from Books/Index.cshtml to get name of genre
+genreGrp.MapGet("/genrename/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
+{
+    var genre = context.Genres.Find(Id, OwnerId);
+
+    return Results.Text(genre?.Genrename);
+});
+
 //Called from Genres/Index.cshtml to update the number of books for each genre
 genreGrp.MapGet("/updatebooks/{GenreId:min(1)}/{Ownerid}", (int GenreId, string Ownerid, [FromServices] BIRLContext context) =>
 {
@@ -323,6 +320,18 @@ genreGrp.MapGet("/updatebooks/{GenreId:min(1)}/{Ownerid}", (int GenreId, string 
     return Results.Ok(NumBooks);
 });
 
+//Called from Configuration/Filters.cshtml to get the current BookFilter
+apiGrp.MapGet("/filter/{OwnerId}", (string OwnerId, [FromServices] IOptionsValues options) =>
+{
+    options.Initialize(OwnerId);
+
+    var filter = options.BookFilter;
+
+    return filter != null ? Results.Ok(filter) : Results.NoContent();
+
+});
+
+//Called from Reports/BooksAndLists.cshtml to save the report settings
 apiGrp.MapPut("/listsreport/{OwnerId}/{oldListAge:int}/{maxModAge:int?}", (string OwnerId, int oldListAge, int? maxModAge, [FromServices] IOptionsValues options) =>
 {
     options.Initialize(OwnerId);
