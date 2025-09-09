@@ -32,6 +32,12 @@ public class BooksAndLists
         get => Authors != null && Authors.Length > 0 ? Authors[0].Authorname : null;
     }
 }
+
+public class BookRow
+{
+    public int OldListAge { get; set; }
+    public BooksAndLists RowModel { get; set; }
+}
 public partial class BooksAndListsModel : BasePageModel
 {
     //Sort columns
@@ -352,7 +358,7 @@ public partial class BooksAndListsModel : BasePageModel
         return LocalRedirect($"~/Reports/BooksAndLists?Search={Search}&SearchIn={SearchIn}");
     }
 
-    public PartialViewResult OnGetBookRowPartial(int id, string owner)
+    public PartialViewResult OnGetBookRowPartial(int id, string owner, int oldListAge)
     {
         IQueryable<BooksAndLists> qryBook = from books in _context.Books.AsSplitQuery()
                                             where books.Bookid == id && books.Ownerid == owner
@@ -386,6 +392,12 @@ public partial class BooksAndListsModel : BasePageModel
 
         var book = qryBook.AsNoTracking().FirstOrDefault();
 
-        return Partial("_BooksAndListsRowPartial", book);
+        BookRow model = new()
+        {
+            OldListAge = oldListAge,
+            RowModel = book
+        };
+
+        return Partial("_BooksAndListsRowPartial", model);
     }
 }
