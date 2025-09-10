@@ -191,7 +191,7 @@ function AssignAuthor(AuthorId: number) {
             "Content-type": jsontype,
         },
         body: assignedAuthorsInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedAuthorsInput.value = data;
         ShowAssignedAuthors();
@@ -219,7 +219,7 @@ function UnassignAuthor(id: number) {
             "Content-type": jsontype,
         },
         body: assignedAuthorsInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedAuthorsInput.value = data;
         ShowAssignedAuthors();
@@ -241,7 +241,7 @@ function RefreshAuthors(action: string) {
             "Content-type": jsontype,
         },
         body: assignedAuthorsInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedAuthorsInput.value = data;
         if (action === dataActions.Updated || action === dataActions.Deleted) {
@@ -267,7 +267,7 @@ function AssignList(ListId: number) {
             "Content-type": jsontype,
         },
         body: assignedListsInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedListsInput.value = data;
         ShowAssignedLists().then(() => setAssignedListsHeight(true))
@@ -295,7 +295,7 @@ function UnassignList(id: number) {
             "Content-type": jsontype,
         },
         body: assignedListsInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedListsInput.value = data;
         ShowAssignedLists().then(() => setAssignedListsHeight(true))
@@ -328,7 +328,7 @@ function RankChanged(rank: number, listid: number) {
             "Content-type": jsontype,
         },
         body: assignedListsInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedListsInput.value = data;
     }).catch((error) => {
@@ -345,7 +345,7 @@ function RefreshLists(action: string) {
             "Content-type": jsontype,
         },
         body: assignedListsInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedListsInput.value = data;
         if (action === dataActions.Updated || action === dataActions.Deleted) {
@@ -369,7 +369,7 @@ function AssignGenre(GenreId: number) {
             "Content-type": jsontype,
         },
         body: assignedGenresInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedGenresInput.value = data;
         ShowAssignedGenres();
@@ -397,7 +397,7 @@ function UnassignGenre(id: number) {
             "Content-type": jsontype,
         },
         body: assignedGenresInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedGenresInput.value = data;
         ShowAssignedGenres();
@@ -418,7 +418,7 @@ function RefreshGenres(action: string) {
             "Content-type": jsontype,
         },
         body: assignedGenresInput.value
-    }).then((response) => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
     ).then((data) => {
         assignedGenresInput.value = data;
         if (action === dataActions.Updated || action === dataActions.Deleted) {
