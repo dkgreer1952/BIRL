@@ -1235,7 +1235,8 @@ public partial class BooksModel : BasePageModel
         //Employ PRG pattern to avoid form resubmit on refresh
         return RedirectToPage($"/Books/Index", new { Search, SearchIn });
     }
-    public PartialViewResult OnGetBookHeaderRowPartial(string owner, string search, string searchIn)
+
+    public IActionResult OnGetColumnCounts(string owner, string search, string searchIn)
     {
         OwnerId = owner;
         Search = search;
@@ -1258,7 +1259,7 @@ public partial class BooksModel : BasePageModel
         columnCounts.NumAcquired = theBooks.Count(b => b.Acquired != null);
         columnCounts.NumRead = theBooks.Count(b => b.Read != null);
 
-        return Partial("_BookHeaderRowPartial", this);
+        return new JsonResult(columnCounts);
     }
     public PartialViewResult OnGetBookRowPartial(int id, string owner, bool bDescriptions)
     {

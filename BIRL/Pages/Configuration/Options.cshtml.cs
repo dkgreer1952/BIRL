@@ -93,10 +93,6 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             if (qryOptions.FirstOrDefault() is Option MaxAuthors)
             {
                 MaxAuthors.ConfigValue = value.ToString();
-                if (_context.Entry(MaxAuthors).State == EntityState.Modified)
-                {
-                    MaxAuthors.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -151,10 +147,6 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             if (qryOptions.FirstOrDefault() is Option MaxBooks)
             {
                 MaxBooks.ConfigValue = value.ToString();
-                if (_context.Entry(MaxBooks).State == EntityState.Modified)
-                {
-                    MaxBooks.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -201,15 +193,9 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                                           && o.Ownerid.Equals(_owner)
                                           select o;
 
-            var popup = qryPopup.FirstOrDefault();
-
-            if (popup is not null)
+            if (qryPopup.FirstOrDefault() is Option popup)
             {
                 popup.ConfigValue = value ? "X" : null;
-                if (_context.Entry(popup).State == EntityState.Modified)
-                {
-                    //popup.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -257,15 +243,9 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                                           && o.Ownerid.Equals(_owner)
                                           select o;
 
-            var popup = qryPopup.FirstOrDefault();
-
-            if (popup is not null)
+            if (qryPopup.FirstOrDefault() is Option popup)
             {
                 popup.ConfigValue = value ? "X" : null;
-                if (_context.Entry(popup).State == EntityState.Modified)
-                {
-                    //popup.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -313,15 +293,9 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                                               && o.Ownerid.Equals(_owner)
                                               select o;
 
-            var bookcover = qryBookCover.FirstOrDefault();
-
-            if (bookcover is not null)
+            if (qryBookCover.FirstOrDefault() is Option bookcover)
             {
                 bookcover.ConfigValue = value ? "X" : null;
-                if (_context.Entry(bookcover).State == EntityState.Modified)
-                {
-                    //bookcover.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -375,16 +349,9 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                                                && o.Ownerid.Equals(_owner)
                                                select o;
 
-            var bookFilter = qryBookFilter.FirstOrDefault();
-
-            if (bookFilter is not null)
+            if (qryBookFilter.FirstOrDefault() is Option bookFilter)
             {
                 bookFilter.ConfigValue = value != null ? JsonSerializer.Serialize(value, options) : null;
-                if (_context.Entry(bookFilter).State == EntityState.Modified)
-
-                {
-                    //bookFilter.Moddate = DateTime.Now;
-                }
             }
             else if (value != null)
             {
@@ -398,7 +365,6 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             }
 
             _context.SaveChanges();
-
         }
     }
     public FilterType CurrentFilter
@@ -464,10 +430,6 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             if (qryOptions.FirstOrDefault() is Option MaxModAge)
             {
                 MaxModAge.ConfigValue = value.ToString();
-                if (_context.Entry(MaxModAge).State == EntityState.Modified)
-                {
-                    //MaxModAge.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -522,10 +484,6 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             if (qryOptions.FirstOrDefault() is Option OldListAge)
             {
                 OldListAge.ConfigValue = value.ToString();
-                if (_context.Entry(OldListAge).State == EntityState.Modified)
-                {
-                    //MaxModAge.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -575,15 +533,9 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                                                 && o.Ownerid.Equals(_owner)
                                                 select o;
 
-            var showFilterGroup = qryFilterGroup.FirstOrDefault();
-
-            if (showFilterGroup is not null)
+            if (qryFilterGroup.FirstOrDefault() is Option showFilterGroup)
             {
                 showFilterGroup.ConfigValue = value ? "X" : null;
-                if (_context.Entry(showFilterGroup).State == EntityState.Modified)
-                {
-                    //bookcover.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -621,15 +573,9 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                                            && o.Ownerid.Equals("ALL")
                                            select o;
 
-            var banner = qryBanner.FirstOrDefault();
-
-            if (banner is not null)
+            if (qryBanner.FirstOrDefault() is Option banner)
             {
                 banner.ConfigValue = value;
-                if (_context.Entry(banner).State == EntityState.Modified)
-                {
-                    //banner.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -679,10 +625,6 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
             if (qryOptions.FirstOrDefault() is Option ShowCounts)
             {
                 ShowCounts.ConfigValue = value ? "X" : null;
-                if (_context.Entry(ShowCounts).State == EntityState.Modified)
-                {
-                    //ShowCounts.Moddate = DateTime.Now;
-                }
             }
             else
             {
@@ -690,7 +632,7 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
                 {
                     Configcategory = OptionCategory,
                     ConfigKey = ShowColumnCountsKey,
-                    ConfigValue = value.ToString(),
+                    ConfigValue = "X",
                     Ownerid = _owner
                 });
             }
