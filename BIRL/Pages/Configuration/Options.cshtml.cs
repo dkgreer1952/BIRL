@@ -724,9 +724,7 @@ public class OptionsModel : BasePageModel
             _options.Banner = Banner;
             _options.ShowColumnCounts = chkColumnCounts;
 
-            Banner ??= "None";
-
-            Response.Cookies.Append(OptionsConfig.BannerKey, Banner, new CookieOptions
+            Response.Cookies.Append(OptionsConfig.BannerKey, Banner ?? "None", new CookieOptions
             {
                 Expires = DateTime.Now.AddMinutes(_settings.BannerExpiration)
             });
