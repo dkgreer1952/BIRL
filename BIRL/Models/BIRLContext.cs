@@ -504,10 +504,16 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Listid)
                 .HasPrecision(10)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("LISTID");
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("OWNERID");
+            entity.Property(e => e.Comments)
+                .HasMaxLength(2048)
+                .IsUnicode(false)
+                .HasColumnName("COMMENTS");
             entity.Property(e => e.Createdate)
                 .ValueGeneratedOnAdd()
                 .HasDefaultValueSql("sysdate\n")
@@ -516,15 +522,21 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Description)
                 .HasMaxLength(255)
                 .IsUnicode(false)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("DESCRIPTION");
+            entity.Property(e => e.Importance)
+                .HasPrecision(10)
+                .HasColumnName("IMPORTANCE");
             entity.Property(e => e.Listname)
                 .IsRequired()
                 .HasMaxLength(10)
                 .IsUnicode(false)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("LISTNAME");
             entity.Property(e => e.Listurl)
                 .HasMaxLength(255)
                 .IsUnicode(false)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("LISTURL");
             entity.Property(e => e.Moddate)
                 .ValueGeneratedOnAdd()
@@ -534,6 +546,7 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Status)
                 .HasMaxLength(25)
                 .IsUnicode(false)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("STATUS");
         });
 

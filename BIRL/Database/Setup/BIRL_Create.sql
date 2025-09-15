@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Monday, June 23, 2025
+prompt Created by keith on Monday, September 15, 2025
 set define off
 spool BIRL_Create.log
 
@@ -310,7 +310,9 @@ create table LISTS
   ownerid     NVARCHAR2(256) not null,
   createdate  DATE default sysdate not null,
   moddate     DATE default sysdate not null,
-  status      VARCHAR2(25)
+  status      VARCHAR2(25),
+  importance  NUMBER(10),
+  comments    VARCHAR2(2048)
 )
 tablespace USERS
   pctfree 10

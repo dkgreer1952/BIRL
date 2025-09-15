@@ -9,6 +9,7 @@ public class BooklistItem
     public string Description { get; set; }
     public string Listurl { get; set; }
     public string Ownerid { get; set; }
+    public int? Importance { get; set; }
     public string Completed { get; set; }
     public int NumBooks { get; set; }
 }
@@ -24,6 +25,8 @@ public class IndexModel : BasePageModel
     public const string ListName_Desc_Sort = "ListName_Desc_Sort";
     public const string Description_Asc_Sort = "Description_Asc_Sort";
     public const string Description_Desc_Sort = "Description_Desc_Sort";
+    public const string Importance_Asc_Sort = "Importance_Asc_Sort";
+    public const string Importance_Desc_Sort = "Importance_Desc_Sort";
     public const string Completed_Asc_Sort = "Completed_Asc_Sort";
     public const string Completed_Desc_Sort = "Completed_Desc_Sort";
     public const string NumBooks_Asc_Sort = "NumBooks_Asc_Sort";
@@ -33,6 +36,7 @@ public class IndexModel : BasePageModel
     public string ListIdSort { get; set; } = ListId_Asc_Sort;
     public string ListNameSort { get; set; } = ListName_Asc_Sort;
     public string DescriptionSort { get; set; } = Description_Asc_Sort;
+    public string ImportanceSort { get; set; } = Importance_Asc_Sort;
     public string CompletedSort { get; set; } = Completed_Asc_Sort;
     public string NumBooksSort { get; set; } = NumBooks_Desc_Sort;
 
@@ -77,6 +81,7 @@ public class IndexModel : BasePageModel
             {
                 Listid = list.Listid,
                 Listname = list.Listname,
+                Importance = list.Importance,
                 Description = list.Description,
                 Listurl = list.Listurl,
                 Completed = list.Status,
@@ -97,6 +102,7 @@ public class IndexModel : BasePageModel
             ListIdSort = sortOrder == ListId_Asc_Sort ? ListId_Desc_Sort : ListId_Asc_Sort;
             ListNameSort = sortOrder == ListName_Asc_Sort ? ListName_Desc_Sort : ListName_Asc_Sort;
             DescriptionSort = sortOrder == Description_Asc_Sort ? Description_Desc_Sort : Description_Asc_Sort;
+            ImportanceSort = sortOrder == Importance_Desc_Sort ? Importance_Asc_Sort : Importance_Desc_Sort;
             CompletedSort = sortOrder == Completed_Asc_Sort ? Completed_Desc_Sort : Completed_Asc_Sort;
             NumBooksSort = sortOrder == NumBooks_Desc_Sort ? NumBooks_Asc_Sort : NumBooks_Desc_Sort;
 
@@ -108,6 +114,9 @@ public class IndexModel : BasePageModel
                 ListName_Desc_Sort => qryListReport.OrderByDescending(l => l.Listname),
                 Description_Asc_Sort => qryListReport.OrderBy(l => l.Description),
                 Description_Desc_Sort => qryListReport.OrderByDescending(l => l.Description),
+                Importance_Asc_Sort => qryListReport.OrderBy(l => l.Importance).ThenBy(l => l.Listname),
+                Importance_Desc_Sort => qryListReport.OrderByDescending(l => l.Importance != null)
+                .ThenByDescending(l => l.Importance).ThenBy(l => l.Listname),
                 Completed_Asc_Sort => qryListReport.OrderBy(l => l.Completed == null).ThenBy(l => l.Completed).ThenBy(l => l.Listname),
                 Completed_Desc_Sort => qryListReport.OrderByDescending(l => l.Completed != null).ThenByDescending(l => l.Completed).ThenBy(l => l.Listname),
                 NumBooks_Asc_Sort => qryListReport.OrderBy(l => l.NumBooks),
@@ -139,6 +148,7 @@ public class IndexModel : BasePageModel
                                                   Listname = l.Listname,
                                                   Description = l.Description,
                                                   Listurl = l.Listurl,
+                                                  Importance = l.Importance,
                                                   Completed = l.Status,
                                                   Ownerid = l.Ownerid,
                                                   NumBooks = l.Bookslistslinks.Count
