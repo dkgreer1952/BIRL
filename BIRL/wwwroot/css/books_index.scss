@@ -7,7 +7,10 @@
         display: block;
         background: none;
         border: none;
-        color: var(--bs-accordion-active-color);
+
+        [data-bs-theme=light] {
+            color: var(--bs-accordion-active-color);
+        }
 
         &:before {
             content: "· ";
@@ -135,6 +138,7 @@ thead th {
 }
 
 $breakpoints: (768px:6.8rem, 576px:6rem);
+
 @each $size, $top in $breakpoints {
     @media (min-width: $size) {
         .scroll-area {
@@ -196,4 +200,3 @@ $breakpoints: (768px:6.8rem, 576px:6rem);
         color: var(--bs-link-hover-color);
     }
 }
-
