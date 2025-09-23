@@ -1316,7 +1316,7 @@ public partial class BooksModel : BasePageModel
 
         return default;
     }
-    public PartialViewResult OnPostAssignedListsPartial(int id, string owner)
+    public PartialViewResult OnGetAssignedListsPartial(int id, string owner)
     {
         var qryAssignedLists = from l in _context.Bookslistslinks.Include(l => l.List)
                                where l.Bookid.Equals(id) && l.Ownerid.Equals(owner)
