@@ -307,6 +307,8 @@ internal static class SortCol
     public static readonly string Acquired = "ACQUIRED";
     public static readonly string Read = "READ";
 }
+
+//Manually synchronize this class with the ColumnCounts class in globals.ts
 public class ColumnCounts
 {
     public bool ShowColumnCounts { get; set; }
