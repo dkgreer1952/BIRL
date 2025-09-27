@@ -173,6 +173,12 @@
     }
 }
 
+//Override the default Bootstrap font size for badges
+//from .75em to 1em
+.badge {
+    --bs-badge-font-size: 1em;
+}
+
 ::-webkit-scrollbar {
     width: 20px;
     /* Track */
