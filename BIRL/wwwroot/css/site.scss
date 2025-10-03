@@ -402,7 +402,7 @@ $btns: ("btn-save": "\f1c0", "btn-delete": "\f2ed", "btn-cancel": "\f057");
     }
 }
 
-@each $size, $bp in $grid-breakpoints {
+@each $size, $bp in $breakpoints {
     @include media-breakpoint-down($size) {
         .hide-#{$size} {
             display: none;
@@ -523,14 +523,12 @@ table caption {
     background: none;
     border: none;
 
+    @include media-breakpoint-up(md) {
+        height: 32px;
+    }
+
     &:hover {
         filter: brightness(100%);
-    }
-}
-
-@include media-breakpoint-up(md) {
-    .ExcelButton {
-        height: 32px;
     }
 }
 
