@@ -913,8 +913,8 @@ public partial class BooksModel : BasePageModel
                     """;
                 }
 
-                PageTitle = Rank.HasValue ? $"Book List: {theList.Listname}/{Rank.Value}" : $"Book List: {theList.Listname}";
-                FilterDescription = Rank.HasValue ? $"Book List: {theList.Description} with Rank: {Rank.Value}" : $"Book List: {theList.Description}";
+                PageTitle = Rank.HasValue ? $"List: {theList.Listname}/{Rank.Value}" : $"List: {theList.Listname}";
+                FilterDescription = Rank.HasValue ? $"List: {theList.Description} with Rank: {Rank.Value}" : $"List: {theList.Description}";
             }
             else
             {
