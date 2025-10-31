@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BIRL", "BIRL\BIRL.csproj", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BIRL_Lib", "..\BIRL_Lib\BIRL_Lib\BIRL_Lib.csproj", "{50FBD0B7-65F8-49C0-BEEE-3991CA5AF0CC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "css", "..\Common\css\css.csproj", "{EF615F28-348C-20E3-F4BF-B60D8DB1210A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{50FBD0B7-65F8-49C0-BEEE-3991CA5AF0CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{50FBD0B7-65F8-49C0-BEEE-3991CA5AF0CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{50FBD0B7-65F8-49C0-BEEE-3991CA5AF0CC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EF615F28-348C-20E3-F4BF-B60D8DB1210A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EF615F28-348C-20E3-F4BF-B60D8DB1210A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EF615F28-348C-20E3-F4BF-B60D8DB1210A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EF615F28-348C-20E3-F4BF-B60D8DB1210A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
