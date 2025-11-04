@@ -929,8 +929,24 @@ public partial class BooksModel : BasePageModel
                     """;
                 }
 
-                PageTitle = Rank.HasValue ? $"List: {theList.Listname}/{Rank.Value}" : $"List: {theList.Listname}";
-                FilterDescription = Rank.HasValue ? $"List: {theList.Description} with Rank: {Rank.Value}" : $"List: {theList.Description}";
+                if (Rank.HasValue)
+                {
+                    if (Rank.Value > 0)
+                    {
+                        PageTitle = $"List: {theList.Listname}/{Rank.Value}";
+                        FilterDescription = $"List: {theList.Description} with Rank: {Rank.Value}";
+                    }
+                    else
+                    {
+                        PageTitle = $"List: {theList.Listname}/null";
+                        FilterDescription = $"List: {theList.Description} with Rank is null";
+                    }
+                }
+                else
+                {
+                    PageTitle = $"List: {theList.Listname}";
+                    FilterDescription = $"List: {theList.Description}";
+                }
             }
             else
             {
