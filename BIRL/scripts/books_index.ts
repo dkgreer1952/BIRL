@@ -149,8 +149,8 @@ bcDataChanged.onmessage = (messageEvent) => {
             }
             else if (birlMsg.action == dataActions.Deleted) {
                 DeleteBook(birlMsg.id)
-                UpdateColumnCounts(birlMsg.owner)
             }
+            UpdateColumnCounts(birlMsg.owner)
             break;
         case dataItems.Author:
             if (birlMsg.action == dataActions.Updated) {
@@ -254,7 +254,6 @@ function AddBook(id: number, owner: string) {
                         if (theDescription != null) {
                             GetTooltip(theDescription)
                         }
-                        UpdateColumnCounts(owner)
                     }).catch((error) => {
                         console.error(error)
                         alert(error)
@@ -291,7 +290,6 @@ function UpdateBook(id: number, owner: string) {
                         if (theDescription != null) {
                             GetTooltip(theDescription)
                         }
-                        UpdateColumnCounts(owner)
                     }).catch((error) => {
                         console.error(error)
                         alert(error)
@@ -325,13 +323,13 @@ function UpdateColumnCounts(owner: string) {
         fetch(url)
             .then(response => response.ok ? response.json() : Promise.reject(FetchError(url, response.status))
             ).then((data) => {
-            const counts = data as ColumnCounts;
-            document.getElementById("numHardcover").textContent = counts.numHardcover.toString()
-            document.getElementById("numPaperback").textContent = counts.numPaperback.toString()
-            document.getElementById("numKindle").textContent = counts.numKindle.toString()
-            document.getElementById("numNook").textContent = counts.numNook.toString()
-            document.getElementById("numAcquired").textContent = counts.numAcquired.toString()
-            document.getElementById("numRead").textContent = counts.numRead.toString()
+                const counts = data as ColumnCounts;
+                document.getElementById("numHardcover").textContent = counts.numHardcover.toString()
+                document.getElementById("numPaperback").textContent = counts.numPaperback.toString()
+                document.getElementById("numKindle").textContent = counts.numKindle.toString()
+                document.getElementById("numNook").textContent = counts.numNook.toString()
+                document.getElementById("numAcquired").textContent = counts.numAcquired.toString()
+                document.getElementById("numRead").textContent = counts.numRead.toString()
 
                 countEls.forEach(span => {
                     span.classList.remove('invisible');
