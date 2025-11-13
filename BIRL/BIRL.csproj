@@ -159,7 +159,6 @@
     <PackageReference Include="Oracle.EntityFrameworkCore" Version="9.23.26000" />
     <PackageReference Include="SharpZipLib" Version="1.4.2" />
     <PackageReference Include="System.Drawing.Common" Version="9.0.10" />
-    <PackageReference Include="System.Formats.Asn1" Version="9.0.10" />
   </ItemGroup>
 
   <ItemGroup>
