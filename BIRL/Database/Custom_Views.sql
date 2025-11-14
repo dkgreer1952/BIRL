@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Tuesday, February 18, 2025
+prompt Created by keith on Friday, November 14, 2025
 set define off
 spool Custom_Views.log
 
@@ -345,7 +345,7 @@ description, comments,
 createdate, moddate, NumLists, Age, OwnerId,
 ABR,ABRL,ALABC,B4UDIE,BAN,BBC,BBTA,BCC,BCNYT,BGB,BMM,BN,BNC,BOB,BOTC,BPLOH,BTCTW,COA,CP,ELP,EML,EMLO,FRA,GCA,GFSF,GTO,
 HC,HMR,HPB,JOR,LH,LJMI,LOA,LOF,MBP,MKCRL,MLB,MLBNIE,MLNB,MLNR,MLP,MLR,
-NBA,NM,NP,NPR,NRBN,NYT,OBCL,OCLCCFH,OCLCTN,PP,TLBD,TNLRP,TNO,UTLC,WOB
+NBA,NM,NP,NPR,NRBN,NYT,OBCL,OCLCCFH,OCLCTN,OTHER,OTHERS,PP,TLBD,TNLRP,TNO,UTLC,WOB
 from
 (
 /*use the following for filtering*/
@@ -359,14 +359,15 @@ decode(listid, null, null, DECODE(BOOKSLISTSLINK.RANK, null, 'X', BOOKSLISTSLINK
  and t.OwnerId = 'kathy'
  and acquired is not null
 )
- pivot(max(onlist) for listid  in('ABR' as ABR, 'ABRL' as ABRL, 'ALABC' as ALABC, 'B4UDIE' as B4UDIE, 'BAN' as BAN, 'BBC' AS BBC, 'BBTA' as BBTA, 'BCC' as BCC,
- 'BCNYT' as BCNYT, 'BGB' as BGB, 'BMM' as BMM, 'BN' as BN, 'BNC' as BNC, 'BOB' as BOB, 'BOTC' as BOTC, 'BPLOH' as BPLOH, 'BTCTW' as BTCTW,
- 'COA' as COA, 'CP' as CP, 'ELP' as ELP, 'EML' as EML, 'EMLO' as EMLO, 'FRA' as FRA, 'GCA' as GCA, 'GFSF' as GFSF, 'GTO' as GTO, 'HC' as HC,
- 'HMR' as HMR, 'HPB' as HPB, 'JOR' as JOR, 'LH' as LH, 'LJMI' as LJMI, 'LOA' as LOA, 'LOF' as LOF, 'MBP' as MBP, 'MKCRL' as MKCRL,
+ pivot(max(onlist) for listid  in('ABR' as ABR, 'ABRL' as ABRL, 'ALABC' as ALABC, 'B4UDIE' as B4UDIE, 'BAN' as BAN, 'BBC' AS BBC, 'BBTA' as BBTA,
+ 'BCC' as BCC, 'BCNYT' as BCNYT, 'BGB' as BGB, 'BMM' as BMM, 'BN' as BN, 'BNC' as BNC, 'BOB' as BOB, 'BOTC' as BOTC, 'BPLOH' as BPLOH,
+ 'BTCTW' as BTCTW, 'COA' as COA, 'CP' as CP, 'ELP' as ELP, 'EML' as EML, 'EMLO' as EMLO, 'FRA' as FRA, 'GCA' as GCA, 'GFSF' as GFSF, 'GTO' as GTO,
+ 'HC' as HC, 'HMR' as HMR, 'HPB' as HPB, 'JOR' as JOR, 'LH' as LH, 'LJMI' as LJMI, 'LOA' as LOA, 'LOF' as LOF, 'MBP' as MBP, 'MKCRL' as MKCRL,
  'MLB' AS MLB, 'MLBNiE' as MLBNiE, 'MLNB' as MLNB, 'MLNR' as MLNR, 'MLP' as MLP, 'MLR' as MLR, 'NBA' as NBA, 'NM' as NM, 'NP' as NP,
- 'NPR' as NPR, 'NRBN' as NRBN, 'NYT' as NYT, 'OBCL' as OBCL, 'OCLCCFH' as OCLCCFH, 'OCLCTN' as OCLCTN, 'OLCB' as OLCB, 'OMRCN' as OMRCN, 'OMRHF' as OMRHF,
- 'OMRPWN' as OMRPWN, 'ONETH' as ONETH, 'OTHER' as OTHER, 'OTSBC' as OTSBC, 'PP' as PP, 'RDBRS' as RDBRS, 'RPH' as RPH, 'RRFCR' as RRFCR, 'TG' as TG, 'TGAR' as TGAR,
- 'TGBOAT' AS TGBOAT,'TGOBN' as TGOBN, 'TIME' as TIME, 'TLBD' as TLBD, 'TNLRP' as TNLRP, 'TNO' as TNO, 'UTLC' as UTLC, 'WOB' as WOB))
+ 'NPR' as NPR, 'NRBN' as NRBN, 'NYT' as NYT, 'OBCL' as OBCL, 'OCLCCFH' as OCLCCFH, 'OCLCTN' as OCLCTN, 'OLCB' as OLCB, 'OMRCN' as OMRCN,
+ 'OMRHF' as OMRHF, 'OMRPWN' as OMRPWN, 'ONETH' as ONETH, 'OTHER' as OTHER, 'OTHERS' as OTHERS, 'OTSBC' as OTSBC, 'PP' as PP, 'RDBRS' as RDBRS,
+ 'RPH' as RPH, 'RRFCR' as RRFCR, 'TG' as TG, 'TGAR' as TGAR, 'TGBOAT' AS TGBOAT,'TGOBN' as TGOBN, 'TIME' as TIME, 'TLBD' as TLBD,
+ 'TNLRP' as TNLRP, 'TNO' as TNO, 'UTLC' as UTLC, 'WOB' as WOB))
  order by authorname, title;
 
 prompt
@@ -381,6 +382,23 @@ select l.listid, l.listname, l.description from BIRL.lists l
       )
       and l.ownerid='kathy'
   order by l.listname;
+
+prompt
+prompt Creating view VW_BOOKSBYLISTANDRANK
+prompt ===================================
+prompt
+create or replace force view vw_booksbylistandrank as
+select id, name, owner, rank, books from
+    (
+    select a.listid id, a.listname name, a.ownerid owner, b.listid, b.rank, nvl(b.numbooks, 0) books from lists a,
+        (select LISTID, RANK, count(*) as NumBooks, OWNERID from BOOKSLISTSLINK L1
+        group by L1.LISTID, L1.Rank, L1.Ownerid) b
+    where b.ownerid(+) = a.ownerid and b.listid(+) = a.listid
+    )
+    ORDER BY NAME, CASE
+        WHEN Rank IS NULL THEN 1
+        ELSE 0
+    END DESC, Rank;
 
 prompt
 prompt Creating view VW_FILTERS
