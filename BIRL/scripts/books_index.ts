@@ -293,7 +293,9 @@ function UpdateBook(id: number, owner: string) {
                         if (theDescription != null) {
                             GetTooltip(theDescription)
                         }
-                        tblBooks.tBodies[0].prepend(theRow);
+                        if (theRow.parentElement == null) {
+                            tblBooks.tBodies[0].prepend(theRow);
+                        }
                     }).catch((error) => {
                         console.error(error)
                         alert(error)
