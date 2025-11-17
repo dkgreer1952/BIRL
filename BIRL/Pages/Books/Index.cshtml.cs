@@ -1307,7 +1307,7 @@ public partial class BooksModel : BasePageModel
 
         return new JsonResult(columnCounts);
     }
-    public PartialViewResult OnGetBookRowPartial(int id, string owner, bool bDescriptions, int listId)
+    public PartialViewResult OnGetBookRowPartial(int id, string owner, bool bDescriptions)
     {
         if (_context.BirlTitlesandauthors
             .Where(b => b.Ownerid == owner && b.Bookid == id).FirstOrDefault() is BirlTitlesandauthor theBook)
@@ -1335,10 +1335,10 @@ public partial class BooksModel : BasePageModel
             book.Authors = qryAuthorsAndBooks.ToList();
             book.Genres = qryGenresAndBooks.ToList();
 
-            if (listId != 0)
+            if (Listid != 0)
             {
                 var qryListsAndBooks = _context.Bookslistslinks.AsNoTracking()
-                                       .Where(l => l.Ownerid == owner && l.Bookid == id && l.Listid == listId)
+                                       .Where(l => l.Ownerid == owner && l.Bookid == id && l.Listid == Listid)
                                        .Include(lists => lists.List).OrderBy(l => l.List.Listname)
                                        .Select(l => new ListBooks(l));
 
