@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 
@@ -74,7 +75,7 @@ public partial class BaseAuthorsPageModel : BasePageModel
 
     public IActionResult OnPostStripRefs([FromBody] string instr)
     {
-        return new JsonResult(StripRefs(instr));
+        return Content(StripRefs(instr));
     }
 
 }

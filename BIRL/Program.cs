@@ -73,6 +73,10 @@ builder.Services.AddRazorPages()
     .AddViewOptions(options =>
     {
         options.HtmlHelperOptions.ClientValidationEnabled = false;
+    })
+    .AddMvcOptions(options =>
+    {
+        options.InputFormatters.Add(new PlainTextInputFormatter());
     });
 
 var app = builder.Build();
