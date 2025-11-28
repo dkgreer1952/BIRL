@@ -4,22 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace BIRL.Pages.Authors;
 
-public partial class BaseAuthorsPageModel : BasePageModel
+public static partial class Refs
 {
-    public BaseAuthorsPageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger logger)
-        : base(context, configuration, authorizationService, options, logger) { }
-
-
-    [BindProperty(SupportsGet = true)]
-    public Author Author { get; set; }
-    public int NumBooks { get; set; }
-
-    [Display(Name = "Original Description")]
-    public string OriginalDescription { get; set; }
-    public bool DeleteReferencesClicked { get; set; }
-    public bool DescriptionChanged { get; set; }
-    public bool QuotesVerified { get; set; }
-
     [GeneratedRegex(
         @"
         (                                               # begin group
@@ -37,15 +23,33 @@ public partial class BaseAuthorsPageModel : BasePageModel
     )]
     private static partial Regex RegexReferences();
 
-    private string StripRefs(string instr)
+    public static (string outstr, bool QuotesVerified) StripRefs(string instr)
     {
         string d1 = StringOps.Process(instr); //Clean up apostrophes and quotes
 
-        QuotesVerified = d1.Count(q => q == '"') % 2 == 0; //Ensure even number of double quotes
+        bool QuotesVerified = d1.Count(q => q == '"') % 2 == 0; //Ensure even number of double quotes
 
         //and delete references outside of quoted strings
-        return QuotesVerified ? RegexReferences().Replace(d1, string.Empty) : d1;
+        return QuotesVerified ? (RegexReferences().Replace(d1, string.Empty), QuotesVerified) : (d1, QuotesVerified);
     }
+}
+public partial class BaseAuthorsPageModel : BasePageModel
+{
+    public BaseAuthorsPageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger logger)
+        : base(context, configuration, authorizationService, options, logger) { }
+
+
+    [BindProperty(SupportsGet = true)]
+    public Author Author { get; set; }
+    public int NumBooks { get; set; }
+
+    [Display(Name = "Original Description")]
+    public string OriginalDescription { get; set; }
+    public bool DeleteReferencesClicked { get; set; }
+    public bool DescriptionChanged { get; set; }
+    public bool QuotesVerified { get; set; }
+
+
     private void DeleteReferences()
     {
         DeleteReferencesClicked = true;
@@ -57,13 +61,16 @@ public partial class BaseAuthorsPageModel : BasePageModel
 
         OriginalDescription = Author.Description;
 
-        Author.Description = StripRefs(Author.Description);
+        var result = Refs.StripRefs(Author.Description);
+
+        Author.Description = result.outstr;
+
+        QuotesVerified = result.QuotesVerified;
 
         if (DescriptionChanged = Author.Description != OriginalDescription)
         {
             SetDirty();
         }
-
     }
 
     public void OnPostDeleteReferences()
@@ -72,10 +79,4 @@ public partial class BaseAuthorsPageModel : BasePageModel
 
         ModelState["Author.Description"].AttemptedValue = Author.Description; //Allow the TextArea to receive the update
     }
-
-    public IActionResult OnPostStripRefs([FromBody] string instr)
-    {
-        return Content(StripRefs(instr));
-    }
-
 }
