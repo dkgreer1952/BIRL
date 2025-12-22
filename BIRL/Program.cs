@@ -142,7 +142,7 @@ var genreGrp = apiGrp.MapGroup("/genres");
 //if this option is on
 bookGrp.MapPost("/updatecolumncounts/{jsonParams}", (string jsonParams, [FromBody] string sql, [FromServices] BIRLContext context) =>
 {
-    BirlParam[] birlParams = JsonSerializer.Deserialize(jsonParams, BirlParamContext.Default.BirlParamArray);
+    BirlParam[] birlParams = JsonSerializer.Deserialize<BirlParam[]>(jsonParams);
 
     //Because OracleParameter cannot be safely serialized, re-construct a local array from birlParams and pass it to FromSqlRaw
     List<OracleParameter> oracleParams = [];
@@ -187,7 +187,7 @@ bookGrp.MapPost("/updatecolumncounts/{jsonParams}", (string jsonParams, [FromBod
 //Called from books_index.ts when a book is added or updated to determine whether the book should be displayed (i.e. is not filtered out) on the Books page
 bookGrp.MapPost("/isbookvisible/{id:min(1)}/{jsonParams}", (int id, string jsonParams, [FromBody] string sql, [FromServices] BIRLContext context) =>
 {
-    BirlParam[] birlParams = JsonSerializer.Deserialize(jsonParams, BirlParamContext.Default.BirlParamArray);
+    BirlParam[] birlParams = JsonSerializer.Deserialize<BirlParam[]>(jsonParams);
 
     //Because OracleParameter cannot be safely serialized, re-construct a local array from birlParams and pass it to FromSqlRaw
     List<OracleParameter> oracleParams = [];
