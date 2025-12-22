@@ -5,8 +5,11 @@ using System.Data;
 using System.Data.Common;
 using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using static BIRL_Lib.StringOps;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace BIRL.Pages.Books;
 
@@ -314,6 +317,36 @@ public class ColumnCounts
     public int NumAcquired { get; set; }
     public int NumRead { get; set; }
 }
+
+public class BirlParam
+{
+    public string pType { get; set; }
+    public string pName { get; set; }
+    public string sValue { get; set; }
+    public int iValue { get; set; }
+
+    public BirlParam() { }
+    public BirlParam(string name, string value)
+    {
+        pType = "String";
+        pName = name;
+        sValue = value;
+    }
+
+    public BirlParam(string name, int value)
+    {
+        pType = "Int32";
+        pName = name;
+        iValue = value;
+    }
+}
+
+[JsonSourceGenerationOptions(WriteIndented = false)]
+[JsonSerializable(typeof(BirlParam[]))]
+internal partial class BirlParamContext : JsonSerializerContext
+{
+}
+
 #endregion
 
 public partial class BooksModel : BasePageModel
@@ -368,6 +401,11 @@ public partial class BooksModel : BasePageModel
     private string Sql;
     public string SqlAndParams;
 
+    [BindProperty(SupportsGet = true)]
+    public string jsonQuery { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string jsonParams { get; set; }
 
     [GeneratedRegex(@"^\s*booklist\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexBooklistIntersect();
@@ -1195,11 +1233,36 @@ public partial class BooksModel : BasePageModel
         {
             Sql = BIRLBooksView.GetSql(Query.cmd, Sort, chkDescriptions);
 
-            OracleParameter[] Params = [.. Query.cmdParams];
+            OracleParameter[] oracleParams = [.. Query.cmdParams];
+
+            //Save sql and parameters as JSON for passing to minimal API functions later
+            //Note: OracleParameter cannot be serialized, so using BirlParam as a Data Transfer Object (DTO)
+            BirlParam[] birlParams = new BirlParam[oracleParams.Length];
+
+            for (int i = 0; i < oracleParams.Length; i++)
+            {
+                var type = oracleParams[i].DbType;
+
+                if (type == DbType.String)
+                {
+                    birlParams[i] = new(oracleParams[i].ParameterName, oracleParams[i].Value.ToString());
+                }
+                else if (type == DbType.Int32)
+                {
+                    birlParams[i] = new(oracleParams[i].ParameterName, (int)oracleParams[i].Value);
+                }
+            }
+
+            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+            jsonQuery = JsonSerializer.Serialize(Sql, options);
+            jsonParams = JsonSerializer.Serialize(birlParams, BirlParamContext.Default.BirlParamArray);
+
+            //End minimal API code
+
             StringBuilder sb = new();
 
 
-            foreach (var param in Params)
+            foreach (var param in oracleParams)
             {
                 sb.Append($"{param.ParameterName}: {param.Value}\n");
             }
@@ -1208,7 +1271,7 @@ public partial class BooksModel : BasePageModel
 
             var stopWatch = Stopwatch.StartNew();
 
-            books = await BIRLBooksView.GetBooks(Sql, _context, _options.MaxBooks, chkDescriptions, Params, Listid);
+            books = await BIRLBooksView.GetBooks(Sql, _context, _options.MaxBooks, chkDescriptions, oracleParams, Listid);
 
             stopWatch.Stop();
 
@@ -1276,32 +1339,6 @@ public partial class BooksModel : BasePageModel
             SearchIn
         });
     }
-
-    public IActionResult OnGetColumnCounts(string owner, string search, string searchIn)
-    {
-        OwnerId = owner;
-        Search = search;
-        SearchIn = searchIn;
-
-        SetFilter();
-
-        string sql = $"select * from BIRL_TITLESANDAUTHORS where {Query.cmd}";
-
-        OracleParameter[] Params = [.. Query.cmdParams];
-
-        var theBooks = _context.BirlTitlesandauthors.FromSqlRaw(sql, Params).AsNoTracking().ToArray();
-
-        columnCounts.ShowColumnCounts = _options.ShowColumnCounts;
-
-        columnCounts.NumHardcover = theBooks.Count(b => b.Hardcover != null);
-        columnCounts.NumPaperback = theBooks.Count(b => b.Paperback != null);
-        columnCounts.NumKindle = theBooks.Count(b => b.Kindle != null);
-        columnCounts.NumNook = theBooks.Count(b => b.Nook != null);
-        columnCounts.NumAcquired = theBooks.Count(b => b.Acquired != null);
-        columnCounts.NumRead = theBooks.Count(b => b.Read != null);
-
-        return new JsonResult(columnCounts);
-    }
     public PartialViewResult OnGetBookRowPartial(int id, string owner, bool bDescriptions)
     {
         if (_context.BirlTitlesandauthors
@@ -1356,29 +1393,5 @@ public partial class BooksModel : BasePageModel
 
         return Partial("_AssignedListsModalPartial", assignedLists);
     }
-    public IActionResult OnGetApplyFilter(int Bookid, string owner, string search, string searchIn)
-    {
-        OwnerId = owner;
-        Search = search;
-        SearchIn = searchIn;
-
-        try
-        {
-            SetFilter();
-        }
-        catch (Exception)
-        {
-            return new JsonResult(false);
-        }
-
-        string sql = $"select * from BIRL_TITLESANDAUTHORS where {Query.cmd}";
-
-        OracleParameter[] Params = [.. Query.cmdParams];
-
-        var IsVisible = _context.BirlTitlesandauthors.FromSqlRaw(sql, Params).Any(b => b.Bookid == Bookid);
-
-        return new JsonResult(IsVisible);
-    }
-
 }
 

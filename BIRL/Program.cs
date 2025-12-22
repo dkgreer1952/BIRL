@@ -10,6 +10,8 @@ using BIRL.Pages.Authors;
 using BIRL.Pages.Books;
 using IdentitySample.Logger;
 using Microsoft.Extensions.Logging.EventLog;
+using Oracle.ManagedDataAccess.Client;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -136,7 +138,75 @@ var genreGrp = apiGrp.MapGroup("/genres");
 //Note: The [From*] attributes below may be omitted.  The Razor framework will search for the sources.
 //Adding the attributes explicitly improves efficiency.
 
-//Called from _BaseBooksPageScriptsPartial during Author assignment
+//Called from books_index.ts when a book is added or updated to update the column header counts on the Books page
+//if this option is on
+bookGrp.MapPost("/updatecolumncounts/{jsonParams}", (string jsonParams, [FromBody] string sql, [FromServices] BIRLContext context) =>
+{
+    BirlParam[] birlParams = JsonSerializer.Deserialize(jsonParams, BirlParamContext.Default.BirlParamArray);
+
+    //Because OracleParameter cannot be safely serialized, re-construct a local array from birlParams and pass it to FromSqlRaw
+    List<OracleParameter> oracleParams = [];
+    foreach (var param in birlParams)
+    {
+        switch (param.pType)
+        {
+            case "Int32": oracleParams.Add(new(param.pName, param.iValue)); break;
+            case "String": oracleParams.Add(new(param.pName, param.sValue)); break;
+        }
+    }
+
+    var qryBooks = context.BirlTitlesandauthors.FromSqlRaw(sql, [.. oracleParams]);
+
+    var books = qryBooks.Select(b => new
+    {
+        b.Bookid,
+        b.Ownerid,
+        b.Hardcover,
+        b.Paperback,
+        b.Kindle,
+        b.Nook,
+        b.Acquired,
+        b.Read
+    }).ToArray();
+
+    ColumnCounts columnCounts = new()
+    {
+        ShowColumnCounts = true,
+
+        NumHardcover = books.Count(b => b.Hardcover != null),
+        NumPaperback = books.Count(b => b.Paperback != null),
+        NumKindle = books.Count(b => b.Kindle != null),
+        NumNook = books.Count(b => b.Nook != null),
+        NumAcquired = books.Count(b => b.Acquired != null),
+        NumRead = books.Count(b => b.Read != null)
+    };
+
+    return Results.Ok(columnCounts);
+});
+
+//Called from books_index.ts when a book is added or updated to determine whether the book should be displayed (i.e. is not filtered out) on the Books page
+bookGrp.MapPost("/isbookvisible/{id:min(1)}/{jsonParams}", (int id, string jsonParams, [FromBody] string sql, [FromServices] BIRLContext context) =>
+{
+    BirlParam[] birlParams = JsonSerializer.Deserialize(jsonParams, BirlParamContext.Default.BirlParamArray);
+
+    //Because OracleParameter cannot be safely serialized, re-construct a local array from birlParams and pass it to FromSqlRaw
+    List<OracleParameter> oracleParams = [];
+    foreach (var param in birlParams)
+    {
+        switch (param.pType)
+        {
+            case "Int32": oracleParams.Add(new(param.pName, param.iValue)); break;
+            case "String": oracleParams.Add(new(param.pName, param.sValue)); break;
+        }
+    }
+
+    var qryBooks = context.BirlTitlesandauthors.FromSqlRaw(sql, [.. oracleParams]);
+    var IsVisible = qryBooks.AsNoTracking().Any(b => b.Bookid == id);
+
+    return Results.Ok(IsVisible);
+});
+
+//Called from books_index.ts during Author assignment
 bookGrp.MapPut("/addauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Authors> AssignedAuthors, [FromServices] BIRLContext context) =>
 {
     AssignedAuthors ??= [];
@@ -151,7 +221,7 @@ bookGrp.MapPut("/addauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, 
     return Results.Ok(AssignedAuthors);
 });
 
-//Called from _BaseBooksPageScriptsPartial during Author unassignment
+//Called from books_index.ts during Author unassignment
 bookGrp.MapDelete("/removeauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Authors> AssignedAuthors) =>
 {
     AssignedAuthors.Remove(AssignedAuthors.Find(a => a.Id == id && a.OwnerId == DataOwner));
@@ -159,7 +229,7 @@ bookGrp.MapDelete("/removeauthor/{id:min(1)}/{DataOwner}", (int id, string DataO
     return Results.Ok(AssignedAuthors);
 });
 
-//Called from _BaseBooksPageScriptsPartial during Author refresh
+//Called from books_index.ts during Author refresh
 bookGrp.MapPost("/refreshauthors", ([FromBody] List<Authors> AssignedAuthors, [FromServices] BIRLContext context) =>
 {
     for (int i = 0; i < AssignedAuthors?.Count; i++)
@@ -177,7 +247,7 @@ bookGrp.MapPost("/refreshauthors", ([FromBody] List<Authors> AssignedAuthors, [F
     return Results.Ok(AssignedAuthors);
 });
 
-//Called from _BaseBooksPageScriptsPartial during List assignment
+//Called from books_index.ts during List assignment
 bookGrp.MapPut("/addlist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Booklist> AssignedLists, [FromServices] BIRLContext context) =>
 {
     AssignedLists ??= [];
@@ -192,7 +262,7 @@ bookGrp.MapPut("/addlist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [F
     return Results.Ok(AssignedLists);
 });
 
-//Called from _BaseBooksPageScriptsPartial during List unassignment
+//Called from books_index.ts during List unassignment
 bookGrp.MapDelete("/removelist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Booklist> AssignedLists) =>
 {
     AssignedLists.Remove(AssignedLists.Find(l => l.Listid.Equals(id) && l.Ownerid.Equals(DataOwner)));
@@ -200,7 +270,7 @@ bookGrp.MapDelete("/removelist/{id:min(1)}/{DataOwner}", (int id, string DataOwn
     return Results.Ok(AssignedLists);
 });
 
-//Called from _BaseBooksPageScriptsPartial during List rank change
+//Called from books_index.ts during List rank change
 //Note: min(1) constraint on rank route parameter is a backstop to, and should match, min="1" constraint on the input in _AssignedListsPartial.cshtml
 bookGrp.MapPut("/rankchanged/{id:min(1)}/{Ownerid}/{rank:min(1)?}", (int id, string Ownerid, int? rank, [FromBody] List<Booklist> AssignedLists) =>
 {
@@ -212,7 +282,7 @@ bookGrp.MapPut("/rankchanged/{id:min(1)}/{Ownerid}/{rank:min(1)?}", (int id, str
     return Results.Ok(AssignedLists);
 });
 
-//Called from _BaseBooksPageScriptsPartial during Lists refresh
+//Called from books_index.ts during Lists refresh
 bookGrp.MapPost("/refreshlists", ([FromBody] List<Booklist> AssignedLists, [FromServices] BIRLContext context) =>
 {
     for (int i = 0; i < AssignedLists?.Count; i++)
@@ -231,7 +301,7 @@ bookGrp.MapPost("/refreshlists", ([FromBody] List<Booklist> AssignedLists, [From
     return Results.Ok(AssignedLists);
 });
 
-//Called from _BaseBooksPageScriptsPartial during Genre assignment
+//Called from books_index.ts during Genre assignment
 bookGrp.MapPut("/addgenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Genre> AssignedGenres, [FromServices] BIRLContext context) =>
 {
     AssignedGenres ??= [];
@@ -246,7 +316,7 @@ bookGrp.MapPut("/addgenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [
     return Results.Ok(AssignedGenres);
 });
 
-//Called from _BaseBooksPageScriptsPartial during Genre unassignment
+//Called from books_index.ts during Genre unassignment
 bookGrp.MapDelete("/removegenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Genre> AssignedGenres) =>
 {
     AssignedGenres.Remove(AssignedGenres.Find(g => g.Genreid.Equals(id) && g.Ownerid.Equals(DataOwner)));
@@ -254,7 +324,7 @@ bookGrp.MapDelete("/removegenre/{id:min(1)}/{DataOwner}", (int id, string DataOw
     return Results.Ok(AssignedGenres);
 });
 
-//Called from _BaseBooksPageScriptsPartial during Genre refresh
+//Called from books_index.ts during Genre refresh
 bookGrp.MapPost("/refreshgenres", ([FromBody] List<Genre> AssignedGenres, [FromServices] BIRLContext context) =>
 {
     for (int i = 0; i < AssignedGenres?.Count; i++)
