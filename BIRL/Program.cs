@@ -145,17 +145,17 @@ bookGrp.MapPost("/updatecolumncounts/{jsonParams}", (string jsonParams, [FromBod
     BirlParam[] birlParams = JsonSerializer.Deserialize<BirlParam[]>(jsonParams);
 
     //Because OracleParameter cannot be safely serialized, re-construct a local array from birlParams and pass it to FromSqlRaw
-    List<OracleParameter> oracleParams = [];
-    foreach (var param in birlParams)
+    OracleParameter[] oracleParams = new OracleParameter[birlParams.Length];
+    for (int i=0; i < birlParams.Length; i++)
     {
-        switch (param.pType)
+        switch (birlParams[i].pType)
         {
-            case "Int32": oracleParams.Add(new(param.pName, param.iValue)); break;
-            case "String": oracleParams.Add(new(param.pName, param.sValue)); break;
+            case ParamType.Int32: oracleParams[i] = new(birlParams[i].pName, birlParams[i].iValue); break;
+            case ParamType.String: oracleParams[i] = new(birlParams[i].pName, birlParams[i].sValue); break;
         }
     }
 
-    var qryBooks = context.BirlTitlesandauthors.FromSqlRaw(sql, [.. oracleParams]);
+    var qryBooks = context.BirlTitlesandauthors.FromSqlRaw(sql, oracleParams);
 
     var books = qryBooks.Select(b => new
     {
@@ -190,17 +190,17 @@ bookGrp.MapPost("/isbookvisible/{id:min(1)}/{jsonParams}", (int id, string jsonP
     BirlParam[] birlParams = JsonSerializer.Deserialize<BirlParam[]>(jsonParams);
 
     //Because OracleParameter cannot be safely serialized, re-construct a local array from birlParams and pass it to FromSqlRaw
-    List<OracleParameter> oracleParams = [];
-    foreach (var param in birlParams)
+    OracleParameter[] oracleParams = new OracleParameter[birlParams.Length];
+    for (int i=0; i < birlParams.Length; i++)
     {
-        switch (param.pType)
+        switch (birlParams[i].pType)
         {
-            case "Int32": oracleParams.Add(new(param.pName, param.iValue)); break;
-            case "String": oracleParams.Add(new(param.pName, param.sValue)); break;
+            case ParamType.Int32: oracleParams[i] = new(birlParams[i].pName, birlParams[i].iValue); break;
+            case ParamType.String: oracleParams[i] = new(birlParams[i].pName, birlParams[i].sValue); break;
         }
     }
 
-    var qryBooks = context.BirlTitlesandauthors.FromSqlRaw(sql, [.. oracleParams]);
+    var qryBooks = context.BirlTitlesandauthors.FromSqlRaw(sql, oracleParams);
     var IsVisible = qryBooks.AsNoTracking().Any(b => b.Bookid == id);
 
     return Results.Ok(IsVisible);

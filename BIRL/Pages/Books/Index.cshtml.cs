@@ -318,9 +318,15 @@ public class ColumnCounts
     public int NumRead { get; set; }
 }
 
+public enum ParamType
+{
+    String,
+    Int32
+}
+
 public class BirlParam
 {
-    public string pType { get; set; }
+    public ParamType pType { get; set; }
     public string pName { get; set; }
     public string sValue { get; set; }
     public int iValue { get; set; }
@@ -328,14 +334,14 @@ public class BirlParam
     public BirlParam() { }
     public BirlParam(string name, string value)
     {
-        pType = "String";
+        pType = ParamType.String;
         pName = name;
         sValue = value;
     }
 
     public BirlParam(string name, int value)
     {
-        pType = "Int32";
+        pType = ParamType.Int32;
         pName = name;
         iValue = value;
     }
