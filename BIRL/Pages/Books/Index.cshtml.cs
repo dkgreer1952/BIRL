@@ -1237,16 +1237,16 @@ public partial class BooksModel : BasePageModel
 
             //Save sql and parameters as JSON for passing to minimal API functions later
             //Note: OracleParameter cannot be serialized, so using BirlParam as a Data Transfer Object (DTO)
-            BirlParam[] birlParams = new BirlParam[oracleParams.Length];
 
-            for (int i = 0; i < oracleParams.Length; i++)
+            BirlParam[] birlParams = Array.ConvertAll(oracleParams, element =>
             {
-                switch (oracleParams[i].DbType)
+                return element.DbType switch
                 {
-                    case DbType.String: birlParams[i] = new(oracleParams[i].ParameterName, oracleParams[i].Value.ToString()); break;
-                    case DbType.Int32: birlParams[i] = new(oracleParams[i].ParameterName, (int)oracleParams[i].Value); break;
-                }
-            }
+                    DbType.String => new BirlParam(element.ParameterName, element.Value.ToString()),
+                    DbType.Int32 => new BirlParam(element.ParameterName, (int)element.Value),
+                    _ => null
+                };
+            });
 
             var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
             jsonQuery = JsonSerializer.Serialize(Sql, options);
