@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Oracle.ManagedDataAccess.Client;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace BIRL.Pages.Booklists;
 
@@ -38,6 +42,17 @@ public class EditModel : BooklistBasePageModel
             statusList = new SelectList(list);
         }
 
+        qtys = await _context.ListsQtys.Where(q => q.Listid == Listid && q.Ownerid == OwnerId)
+            .Select(q => new QtyElement
+            {
+                Listid = q.Listid,
+                Rank = q.Rank,
+                Qty = q.Qty,
+                Ownerid = q.Ownerid
+            }).ToListAsync();
+
+        jsonQtys = JsonSerializer.Serialize(qtys);
+
         return Page();
     }
     public async Task<IActionResult> OnPostAsync()
@@ -52,6 +67,32 @@ public class EditModel : BooklistBasePageModel
         try
         {
             _context.Attach(booklist).State = EntityState.Modified;
+
+            var jsonOptions = new JsonSerializerOptions
+            {
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                WriteIndented = false,
+                PropertyNameCaseInsensitive = true,
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                NumberHandling = JsonNumberHandling.AllowReadingFromString
+            };
+
+            qtys = JsonSerializer.Deserialize<List<QtyElement>>(jsonQtys, jsonOptions);
+
+            var dbQtys = _context.ListsQtys.Where(q => q.Ownerid == booklist.Ownerid && q.Listid == booklist.Listid).ToArray();
+
+            _context.ListsQtys.RemoveRange(dbQtys);
+
+            foreach (var qty in qtys)
+            {
+                _context.ListsQtys.Add(new()
+                {
+                    Listid = qty.Listid,
+                    Rank = qty.Rank,
+                    Qty = qty.Qty,
+                    Ownerid = qty.Ownerid
+                });
+            }
 
             await _context.SaveChangesAsync();
         }

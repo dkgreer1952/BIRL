@@ -7,6 +7,7 @@ global using Microsoft.AspNetCore.Mvc.RazorPages;
 global using Microsoft.EntityFrameworkCore;
 using BIRL;
 using BIRL.Pages.Authors;
+using BIRL.Pages.Booklists;
 using BIRL.Pages.Books;
 using IdentitySample.Logger;
 using Microsoft.Extensions.Logging.EventLog;
@@ -208,7 +209,7 @@ bookGrp.MapPost("/isbookvisible/{id:min(1)}/{jsonParams}", (int id, string jsonP
     return Results.Ok(IsVisible);
 });
 
-//Called from books_index.ts during Author assignment
+//Called from books_addedit.ts during Author assignment
 bookGrp.MapPut("/addauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Authors> AssignedAuthors, [FromServices] BIRLContext context) =>
 {
     AssignedAuthors ??= [];
@@ -223,7 +224,7 @@ bookGrp.MapPut("/addauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, 
     return Results.Ok(AssignedAuthors);
 });
 
-//Called from books_index.ts during Author unassignment
+//Called from books_addedit.ts during Author unassignment
 bookGrp.MapDelete("/removeauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Authors> AssignedAuthors) =>
 {
     AssignedAuthors.Remove(AssignedAuthors.Find(a => a.Id == id && a.OwnerId == DataOwner));
@@ -249,7 +250,7 @@ bookGrp.MapPost("/refreshauthors", ([FromBody] List<Authors> AssignedAuthors, [F
     return Results.Ok(AssignedAuthors);
 });
 
-//Called from books_index.ts during List assignment
+//Called from books_addedit.ts during List assignment
 bookGrp.MapPut("/addlist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Booklist> AssignedLists, [FromServices] BIRLContext context) =>
 {
     AssignedLists ??= [];
@@ -264,7 +265,7 @@ bookGrp.MapPut("/addlist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [F
     return Results.Ok(AssignedLists);
 });
 
-//Called from books_index.ts during List unassignment
+//Called from books_addedit.ts during List unassignment
 bookGrp.MapDelete("/removelist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Booklist> AssignedLists) =>
 {
     AssignedLists.Remove(AssignedLists.Find(l => l.Listid.Equals(id) && l.Ownerid.Equals(DataOwner)));
@@ -272,7 +273,7 @@ bookGrp.MapDelete("/removelist/{id:min(1)}/{DataOwner}", (int id, string DataOwn
     return Results.Ok(AssignedLists);
 });
 
-//Called from books_index.ts during List rank change
+//Called from books_addedit.ts during List rank change
 //Note: min(1) constraint on rank route parameter is a backstop to, and should match, min="1" constraint on the input in _AssignedListsPartial.cshtml
 bookGrp.MapPut("/rankchanged/{id:min(1)}/{Ownerid}/{rank:min(1)?}", (int id, string Ownerid, int? rank, [FromBody] List<Booklist> AssignedLists) =>
 {
@@ -284,7 +285,7 @@ bookGrp.MapPut("/rankchanged/{id:min(1)}/{Ownerid}/{rank:min(1)?}", (int id, str
     return Results.Ok(AssignedLists);
 });
 
-//Called from books_index.ts during Lists refresh
+//Called from books_addedit.ts during Lists refresh
 bookGrp.MapPost("/refreshlists", ([FromBody] List<Booklist> AssignedLists, [FromServices] BIRLContext context) =>
 {
     for (int i = 0; i < AssignedLists?.Count; i++)
@@ -303,7 +304,7 @@ bookGrp.MapPost("/refreshlists", ([FromBody] List<Booklist> AssignedLists, [From
     return Results.Ok(AssignedLists);
 });
 
-//Called from books_index.ts during Genre assignment
+//Called from books_addedit.ts during Genre assignment
 bookGrp.MapPut("/addgenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Genre> AssignedGenres, [FromServices] BIRLContext context) =>
 {
     AssignedGenres ??= [];
@@ -318,7 +319,7 @@ bookGrp.MapPut("/addgenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [
     return Results.Ok(AssignedGenres);
 });
 
-//Called from books_index.ts during Genre unassignment
+//Called from books_addedit.ts during Genre unassignment
 bookGrp.MapDelete("/removegenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Genre> AssignedGenres) =>
 {
     AssignedGenres.Remove(AssignedGenres.Find(g => g.Genreid.Equals(id) && g.Ownerid.Equals(DataOwner)));
@@ -380,6 +381,45 @@ listGrp.MapGet("/updatebooks/{ListId:min(1)}/{Ownerid}", (int ListId, string Own
     int NumBooks = context.Bookslistslinks.Where(l => l.Ownerid == Ownerid && l.Listid == ListId).Count();
 
     return Results.Ok(NumBooks);
+});
+
+listGrp.MapPut("/updateqtys/{ListId:min(1)}/{OwnerId}/{Rank:int}/{Qty:int?}", (int ListId, string OwnerId, int Rank, int? Qty, [FromBody] List<QtyElement> Qtys) =>
+{
+    //Locate the record in Qtys
+    var theQty = Qtys.Where(q => q.Listid == ListId && q.Ownerid == OwnerId && q.Rank == Rank).FirstOrDefault();
+
+    if (theQty is not null)
+    {
+        theQty.Qty = Qty;
+    }
+    else
+    {
+        Qtys.Add(new()
+        {
+            Listid = ListId,
+            Ownerid = OwnerId,
+            Rank = Rank,
+            Qty = Qty
+        });
+    }
+
+
+    Qtys.Sort((a, b) => a.Rank.CompareTo(b.Rank));
+
+return Results.Ok(Qtys);
+});
+
+listGrp.MapPut("/deleteqty/{ListId:min(1)}/{OwnerId}/{Rank:int}", (int ListId, string OwnerId, int Rank, [FromBody] List<QtyElement> Qtys) =>
+{
+    //Locate the record in Qtys
+    var theQty = Qtys.Where(q => q.Listid == ListId && q.Ownerid == OwnerId && q.Rank == Rank).FirstOrDefault();
+
+    if (theQty is not null)
+    {
+        Qtys.Remove(theQty);
+    }
+
+    return Results.Ok(Qtys);
 });
 
 //Called from Books/Index.cshtml to get name of genre

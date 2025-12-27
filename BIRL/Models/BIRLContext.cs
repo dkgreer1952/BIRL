@@ -33,6 +33,7 @@ public partial class BIRLContext : DbContext
     public virtual DbSet<Sort> Sorts { get; set; }
     public virtual DbSet<Genre> Genres { get; set; }
     public virtual DbSet<List> Lists { get; set; }
+    public virtual DbSet<ListsQty> ListsQtys { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -548,6 +549,30 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .ValueGeneratedOnAdd()
                 .HasColumnName("STATUS");
+        });
+
+        modelBuilder.Entity<ListsQty>(entity =>
+        {
+            entity.HasKey(e => new { e.Listid, e.Rank, e.Ownerid }).HasName("PK_LISTRANK");
+
+            entity.ToTable("LISTS_QTY");
+
+            entity.Property(e => e.Listid)
+                .HasPrecision(10)
+                .HasColumnName("LISTID");
+            entity.Property(e => e.Rank)
+                .HasPrecision(10)
+                .HasColumnName("RANK");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.Qty)
+                .HasPrecision(10)
+                .HasColumnName("QTY");
+
+            entity.HasOne(d => d.List).WithMany(p => p.ListsQtys)
+                .HasForeignKey(d => new { d.Listid, d.Ownerid })
+                .HasConstraintName("FK_QTY_LIST");
         });
 
         modelBuilder.Entity<Option>(entity =>

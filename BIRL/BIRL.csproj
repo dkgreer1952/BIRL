@@ -61,6 +61,8 @@
     <Content Remove="wwwroot\js\authors_edit.js.map" />
     <Content Remove="wwwroot\js\authors_index.js" />
     <Content Remove="wwwroot\js\authors_index.js.map" />
+    <Content Remove="wwwroot\js\booklists_addedit.js" />
+    <Content Remove="wwwroot\js\booklists_addedit.js.map" />
     <Content Remove="wwwroot\js\booklists_index.js" />
     <Content Remove="wwwroot\js\booklists_index.js.map" />
     <Content Remove="wwwroot\js\booksandlists.js" />
@@ -119,6 +121,8 @@
     <None Include="wwwroot\js\authors_edit.js.map" />
     <None Include="wwwroot\js\authors_index.js" />
     <None Include="wwwroot\js\authors_index.js.map" />
+    <None Include="wwwroot\js\booklists_addedit.js" />
+    <None Include="wwwroot\js\booklists_addedit.js.map" />
     <None Include="wwwroot\js\booklists_index.js" />
     <None Include="wwwroot\js\booklists_index.js.map" />
     <None Include="wwwroot\js\booksandlists.js" />

@@ -5,9 +5,11 @@ using System.Data;
 using System.Data.Common;
 using System.Diagnostics;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using System.Text.Unicode;
 using static BIRL_Lib.StringOps;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
@@ -1248,9 +1250,24 @@ public partial class BooksModel : BasePageModel
                 };
             });
 
-            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-            jsonQuery = JsonSerializer.Serialize(Sql, options);
-            jsonParams = JsonSerializer.Serialize(birlParams, options);
+            //Prevent encoding of special characters, such as apostrophe and Unicode
+            var jsonOptions = new JsonSerializerOptions
+            {
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                WriteIndented = false,
+                PropertyNameCaseInsensitive = true,
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                NumberHandling = JsonNumberHandling.AllowReadingFromString
+            };
+
+            jsonQuery = JsonSerializer.Serialize(Sql, jsonOptions);
+            jsonParams = JsonSerializer.Serialize(birlParams, jsonOptions);
+
+            //var options = new JsonSerializerOptions
+            //{
+            //    Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic),
+            //    WriteIndented = true
+            //};
 
             //End minimal API code
 

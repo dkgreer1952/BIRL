@@ -1,4 +1,7 @@
-﻿namespace BIRL.Models;
+﻿using System;
+using System.Collections.Generic;
+
+namespace BIRL.Models;
 
 public partial class List
 {
@@ -23,5 +26,5 @@ public partial class List
     public string Comments { get; set; }
 
     public virtual ICollection<Bookslistslink> Bookslistslinks { get; set; } = [];
-
+    public virtual ICollection<ListsQty> ListsQtys { get; set; } = new List<ListsQty>();
 }

@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Monday, September 15, 2025
+prompt Created by keith on Friday, December 26, 2025
 set define off
 spool BIRL_Create.log
 
@@ -505,6 +505,46 @@ tablespace USERS
     minextents 1
     maxextents unlimited
   );
+
+prompt
+prompt Creating table LISTS_QTY
+prompt ========================
+prompt
+create table LISTS_QTY
+(
+  listid  NUMBER(10) not null,
+  rank    NUMBER(10) not null,
+  qty     NUMBER(10),
+  ownerid NVARCHAR2(256) not null
+)
+tablespace USERS
+  pctfree 10
+  initrans 1
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+alter table LISTS_QTY
+  add constraint PK_LISTRANK primary key (LISTID, RANK, OWNERID)
+  using index
+  tablespace USERS
+  pctfree 10
+  initrans 2
+  maxtrans 255
+  storage
+  (
+    initial 64K
+    next 1M
+    minextents 1
+    maxextents unlimited
+  );
+alter table LISTS_QTY
+  add constraint FK_QTY_LIST foreign key (LISTID, OWNERID)
+  references LISTS (LISTID, OWNERID) on delete cascade;
 
 prompt
 prompt Creating table LOGS

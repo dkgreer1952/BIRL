@@ -12,6 +12,7 @@ namespace BIRL.Pages.Reports
         public string ListDescription;
         public int? Rank;
         public int NumBooks;
+        public int? Qty;
         public string OwnerId;
     }
     public class BooksByListAndRankModel : BasePageModel
@@ -48,9 +49,9 @@ namespace BIRL.Pages.Reports
 
             IQueryable<BooksByListAndRankModelItem> qryReport = from lists in _context.Lists.Select(l => new { l.Listid, l.Ownerid })
                                                                 join listLinks in _context.Bookslistslinks
-                                                                on new { lists.Ownerid, lists.Listid } equals new {listLinks.Ownerid, listLinks.Listid} into linksGrp
+                                                                on new { lists.Ownerid, lists.Listid } equals new { listLinks.Ownerid, listLinks.Listid } into linksGrp
                                                                 from link in linksGrp.DefaultIfEmpty()
-                                                                select new {lists, link} into listGrp
+                                                                select new { lists, link } into listGrp
                                                                 group listGrp by new { listGrp.lists.Listid, listGrp.link.Rank, listGrp.lists.Ownerid } into grp
                                                                 select new
                                                                 {
@@ -70,6 +71,7 @@ namespace BIRL.Pages.Reports
                                                                     ListDescription = theJoin.Description,
                                                                     Rank = grp2.Rank,
                                                                     NumBooks = grp2.NumBooks,
+                                                                    Qty = _context.ListsQtys.Where(q => q.Listid == theJoin.Listid && q.Rank == grp2.Rank).FirstOrDefault().Qty,
                                                                     OwnerId = grp2.Ownerid
                                                                 };
 
