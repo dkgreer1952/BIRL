@@ -383,6 +383,7 @@ listGrp.MapGet("/updatebooks/{ListId:min(1)}/{Ownerid}", (int ListId, string Own
     return Results.Ok(NumBooks);
 });
 
+//Called from booklists_addedit.ts
 listGrp.MapPut("/updateqtys/{ListId:min(1)}/{OwnerId}/{Rank:int}/{Qty:int?}", (int ListId, string OwnerId, int Rank, int? Qty, [FromBody] List<QtyElement> Qtys) =>
 {
     //Locate the record in Qtys
@@ -401,14 +402,14 @@ listGrp.MapPut("/updateqtys/{ListId:min(1)}/{OwnerId}/{Rank:int}/{Qty:int?}", (i
             Rank = Rank,
             Qty = Qty
         });
+
+        Qtys.Sort((a, b) => a.Rank.CompareTo(b.Rank));
     }
 
-
-    Qtys.Sort((a, b) => a.Rank.CompareTo(b.Rank));
-
-return Results.Ok(Qtys);
+    return Results.Ok(Qtys);
 });
 
+//Called from booklists_addedit.ts
 listGrp.MapPut("/deleteqty/{ListId:min(1)}/{OwnerId}/{Rank:int}", (int ListId, string OwnerId, int Rank, [FromBody] List<QtyElement> Qtys) =>
 {
     //Locate the record in Qtys
