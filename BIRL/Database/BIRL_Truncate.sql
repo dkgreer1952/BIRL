@@ -8,5 +8,6 @@ truncate table filter_groups;
 truncate table options;
 truncate table sort;
 truncate table genres;
+truncate table lists_qty;
 truncate table lists;
 truncate table activity_log;

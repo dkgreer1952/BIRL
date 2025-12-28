@@ -24,6 +24,9 @@ alter table bookslistslink disable constraint fk_list_book;
 alter table bookslistslink disable constraint fk_book_list;
 alter table bookslistslink disable constraint pk_listslink;
 --
+alter table lists_qty disable constraint fk_qty_list;
+alter table lists_qty disable constraint pk_listrank;
+--
 alter table books disable constraint pk_bookid;
 --
 alter table authors disable constraint pk_authorid;
