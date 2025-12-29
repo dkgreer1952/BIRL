@@ -46,7 +46,7 @@ namespace BIRL.Pages.Reports
         public async Task<IActionResult> OnGetAsync()
         {
             filterList = new SelectList(_context.Lists.Where(l => l.Ownerid.Equals(DataOwner)).OrderBy(l => l.Listname).ToList(), nameof(List.Listid), nameof(List.Listname));
-
+            
             IQueryable<BooksByListAndRankModelItem> qryReport = from lists in _context.Lists.Select(l => new { l.Listid, l.Ownerid })
                                                                 join listLinks in _context.Bookslistslinks
                                                                 on new { lists.Ownerid, lists.Listid } equals new { listLinks.Ownerid, listLinks.Listid } into linksGrp
@@ -60,7 +60,7 @@ namespace BIRL.Pages.Reports
                                                                     NumBooks = grp.Count(g => g.link != null),
                                                                     grp.Key.Ownerid
                                                                 } into grp2
-                                                                join lists in _context.Lists on new { grp2.Listid, grp2.Ownerid } equals new { lists.Listid, lists.Ownerid } into grp3
+                                                                join lists in _context.Lists.Include(l => l.ListsQtys) on new { grp2.Listid, grp2.Ownerid } equals new { lists.Listid, lists.Ownerid } into grp3
                                                                 from theJoin in grp3
                                                                 where theJoin.Ownerid.Equals(DataOwner)
                                                                 orderby theJoin.Listname, (grp2.Rank == null) descending, grp2.Rank
@@ -71,23 +71,27 @@ namespace BIRL.Pages.Reports
                                                                     ListDescription = theJoin.Description,
                                                                     Rank = grp2.Rank,
                                                                     NumBooks = grp2.NumBooks,
-                                                                    Qty = _context.ListsQtys.Where(q => q.Listid == theJoin.Listid && q.Rank == grp2.Rank).FirstOrDefault().Qty,
+                                                                    Qty = theJoin.ListsQtys.Where(q => q.Rank == grp2.Rank).FirstOrDefault().Qty,
                                                                     OwnerId = grp2.Ownerid
                                                                 };
 
             /*
             Generated SQL:
-            SELECT "l0"."LISTNAME" "ListName", "l0"."LISTID" "ListId", "l0"."DESCRIPTION" "ListDescription", "s"."Rank", "s"."NumBooks", "s"."Ownerid" "OwnerId"
-            FROM(
+            SELECT "l0"."LISTNAME" "ListName", "l0"."LISTID" "ListId", "l0"."DESCRIPTION" "ListDescription", "s"."Rank", "s"."NumBooks", (
+                SELECT "l1"."QTY"
+                FROM "BIRL"."LISTS_QTY" "l1"
+                WHERE (((("l0"."LISTID" = "l1"."LISTID") AND ("l0"."OWNERID" = "l1"."OWNERID"))) AND ("l1"."RANK" = "s"."Rank"))
+                FETCH FIRST 1 ROWS ONLY) "Qty", "s"."Ownerid" "OwnerId"
+            FROM (
                 SELECT "l"."LISTID" "Listid", "b"."RANK" "Rank", COUNT(CASE
-                    WHEN(("b"."BOOKID" IS NOT NULL AND "b"."LISTID" IS NOT NULL) AND("b"."OWNERID" IS NOT NULL)) THEN 1
+                    WHEN (("b"."BOOKID" IS NOT NULL AND "b"."LISTID" IS NOT NULL) AND ("b"."OWNERID" IS NOT NULL)) THEN 1
                 END) "NumBooks", "l"."OWNERID" "Ownerid"
                 FROM "BIRL"."LISTS" "l"
-                LEFT JOIN "BIRL"."BOOKSLISTSLINK" "b" ON(("l"."OWNERID" = "b"."OWNERID") AND("l"."LISTID" = "b"."LISTID"))
+                LEFT JOIN "BIRL"."BOOKSLISTSLINK" "b" ON (("l"."OWNERID" = "b"."OWNERID") AND ("l"."LISTID" = "b"."LISTID"))
                 GROUP BY "l"."LISTID", "b"."RANK", "l"."OWNERID"
             ) "s"
-            INNER JOIN "BIRL"."LISTS" "l0" ON(("s"."Listid" = "l0"."LISTID") AND("s"."Ownerid" = "l0"."OWNERID"))
-            WHERE "l0"."OWNERID" = :DataOwner_0
+            INNER JOIN "BIRL"."LISTS" "l0" ON (("s"."Listid" = "l0"."LISTID") AND ("s"."Ownerid" = "l0"."OWNERID"))
+            WHERE "l0"."OWNERID" = :p_DataOwner
             ORDER BY "l0"."LISTNAME", CASE
                 WHEN "s"."Rank" IS NULL THEN 1
                 ELSE 0
