@@ -388,24 +388,24 @@ prompt Creating view VW_BOOKSBYLISTANDRANK
 prompt ===================================
 prompt
 CREATE OR REPLACE FORCE VIEW VW_BOOKSBYLISTANDRANK AS
-SELECT "l0"."LISTNAME" "ListName", "l0"."LISTID" "ListId", "l0"."DESCRIPTION" "ListDescription", "s"."Rank", "s"."NumBooks", (
+SELECT "l0"."LISTNAME", "l0"."LISTID", "l0"."DESCRIPTION", "s"."RANK", "s"."NUMBOOKS", (
     SELECT "l1"."QTY"
     FROM "BIRL"."LISTS_QTY" "l1"
-    WHERE (((("l0"."LISTID" = "l1"."LISTID") AND ("l0"."OWNERID" = "l1"."OWNERID"))) AND ("l1"."RANK" = "s"."Rank"))
-    FETCH FIRST 1 ROWS ONLY) "Qty", "s"."Ownerid" "OwnerId"
+    WHERE (((("l0"."LISTID" = "l1"."LISTID") AND ("l0"."OWNERID" = "l1"."OWNERID"))) AND ("l1"."RANK" = "s"."RANK"))
+    FETCH FIRST 1 ROWS ONLY) "QTY", "s"."OWNERID"
 FROM (
-    SELECT "l"."LISTID" "Listid", "b"."RANK" "Rank", COUNT(CASE
+    SELECT "l"."LISTID" "Listid", "b"."RANK", COUNT(CASE
         WHEN (("b"."BOOKID" IS NOT NULL AND "b"."LISTID" IS NOT NULL) AND ("b"."OWNERID" IS NOT NULL)) THEN 1
-    END) "NumBooks", "l"."OWNERID" "Ownerid"
+    END) "NUMBOOKS", "l"."OWNERID"
     FROM "BIRL"."LISTS" "l"
     LEFT JOIN "BIRL"."BOOKSLISTSLINK" "b" ON (("l"."OWNERID" = "b"."OWNERID") AND ("l"."LISTID" = "b"."LISTID"))
     GROUP BY "l"."LISTID", "b"."RANK", "l"."OWNERID"
 ) "s"
-INNER JOIN "BIRL"."LISTS" "l0" ON (("s"."Listid" = "l0"."LISTID") AND ("s"."Ownerid" = "l0"."OWNERID"))
+INNER JOIN "BIRL"."LISTS" "l0" ON (("s"."Listid" = "l0"."LISTID") AND ("s"."OWNERID" = "l0"."OWNERID"))
 ORDER BY "l0".ownerid, "l0"."LISTNAME", CASE
-    WHEN "s"."Rank" IS NULL THEN 1
+    WHEN "s"."RANK" IS NULL THEN 1
     ELSE 0
-END DESC, "s"."Rank";
+END DESC, "s"."RANK";
 
 prompt
 prompt Creating view VW_FILTERS
