@@ -95,7 +95,7 @@ public class AddModel : BooklistBasePageModel
             return Page();
         }
 
-        if (_context.Lists.Where(l => l.Ownerid == booklist.Ownerid && l.Listname == booklist.Listname).FirstOrDefault() is List theList)
+        if (_context.Lists.FirstOrDefault(l => l.Ownerid == booklist.Ownerid && l.Listname == booklist.Listname) is List theList)
         {
             booklist.Listid = theList.Listid;
         }

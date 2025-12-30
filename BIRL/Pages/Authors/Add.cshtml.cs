@@ -53,7 +53,7 @@ public class AddModel : BaseAuthorsPageModel
             return Page();
         }
 
-        if (_context.Authors.Where(a => a.Authorname == Author.Authorname && a.Ownerid == Author.Ownerid).FirstOrDefault() is Author author)
+        if (_context.Authors.FirstOrDefault(a => a.Authorname == Author.Authorname && a.Ownerid == Author.Ownerid) is Author author)
         {
             Author.Authorid = author.Authorid; //Fetch the id assigned by the database insert
         }

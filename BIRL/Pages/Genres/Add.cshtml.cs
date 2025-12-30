@@ -53,7 +53,7 @@ public class AddModel : BasePageModel
             return Page();
         }
 
-        if (_context.Genres.Where(g => g.Ownerid == genre.Ownerid && g.Genrename == genre.Genrename).FirstOrDefault() is Genre theGenre)
+        if (_context.Genres.FirstOrDefault(g => g.Ownerid == genre.Ownerid && g.Genrename == genre.Genrename) is Genre theGenre)
         {
             genre.Genreid = theGenre.Genreid;
         }

@@ -277,7 +277,7 @@ public static class BIRLBooksView
 
                     books[i].Genres = [.. GenresAndBooksList.Where(b => b.Owner.Equals(books[i].Ownerid) && b.BookId.Equals(books[i].Bookid)).OrderBy(g => g.GenreName)];
 
-                    books[i].List = ListsAndBooksList.Where(l => l.Owner.Equals(books[i].Ownerid) && l.BookId.Equals(books[i].Bookid)).FirstOrDefault();
+                    books[i].List = ListsAndBooksList.FirstOrDefault(l => l.Owner.Equals(books[i].Ownerid) && l.BookId.Equals(books[i].Bookid));
                 }
             }
         }
@@ -1354,7 +1354,7 @@ public partial class BooksModel : BasePageModel
     public PartialViewResult OnGetBookRowPartial(int id, string owner, bool bDescriptions)
     {
         if (_context.BirlTitlesandauthors
-            .Where(b => b.Ownerid == owner && b.Bookid == id).FirstOrDefault() is BirlTitlesandauthor theBook)
+            .FirstOrDefault(b => b.Ownerid == owner && b.Bookid == id) is BirlTitlesandauthor theBook)
         {
             if (!bDescriptions)
             {

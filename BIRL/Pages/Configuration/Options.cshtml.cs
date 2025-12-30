@@ -377,12 +377,12 @@ public sealed class OptionsValues(BIRLContext context) : IOptionsValues
 
             if (BookFilter != null)
             {
-                if (_context.FilterGroups.AsNoTracking().Where(g => g.Groupid == BookFilter.GroupId && g.Ownerid == _owner).FirstOrDefault() is FilterGroup group)
+                if (_context.FilterGroups.AsNoTracking().FirstOrDefault(g => g.Groupid == BookFilter.GroupId && g.Ownerid == _owner) is FilterGroup group)
                 {
                     groupName = group.GroupName;
                 }
 
-                if (_context.Filters.AsNoTracking().Where(f => f.Filterid == BookFilter.FilterId && f.Groupid == BookFilter.GroupId && f.Ownerid == _owner).FirstOrDefault() is Filter filter)
+                if (_context.Filters.AsNoTracking().FirstOrDefault(f => f.Filterid == BookFilter.FilterId && f.Groupid == BookFilter.GroupId && f.Ownerid == _owner) is Filter filter)
                 {
                     filterName = filter.Description;
                     filterQuery = filter.Query;

@@ -111,7 +111,7 @@ public class FiltersModel : BasePageModel
         {
             foreach (var thegroup in Groups)
             {
-                if (qryGroup.Where(g => g.Groupid == thegroup.Groupid).FirstOrDefault() is FilterGroup dbGroup)
+                if (qryGroup.FirstOrDefault(g => g.Groupid == thegroup.Groupid) is FilterGroup dbGroup)
                 {
                     dbGroup.SortOrder = thegroup.SortOrder;
                     dbGroup.GroupName = thegroup.GroupName;
@@ -139,8 +139,8 @@ public class FiltersModel : BasePageModel
                         {
                             //Filter is being updated or added to the current group
 
-                            if (qryFilter.Where(f => f.Groupid == thegroup.Groupid &&
-                                f.Filterid == filter.Filterid).FirstOrDefault() is Filter dbFilter)
+                            if (qryFilter.FirstOrDefault(f => f.Groupid == thegroup.Groupid &&
+                                f.Filterid == filter.Filterid) is Filter dbFilter)
                             {
                                 dbFilter.SortOrder = filter.SortOrder;
                                 dbFilter.Description = filter.Description;
