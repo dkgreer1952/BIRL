@@ -19,8 +19,8 @@ alter table bookslistslink enable constraint fk_list_book;
 alter table bookslistslink enable constraint fk_book_list;
 alter table bookslistslink enable constraint pk_listslink;
 --
--alter table lists_qty enable constraint fk_qty_list;
 alter table lists_qty enable constraint pk_listrank;
+alter table lists_qty enable constraint fk_qty_list;
 --
 alter table filters enable constraint pk_filters;
 alter table filter_groups enable constraint pk_filter_groups;
