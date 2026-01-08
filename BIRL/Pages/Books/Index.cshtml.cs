@@ -784,7 +784,7 @@ public partial class BooksModel : BasePageModel
             }
             else if (RegexId().Match(Search) is Match theMatch && theMatch.Success) //It's a BookId search...
             {
-                if (theMatch.Groups["span1"].Captures.Count != 0) // BookId range search
+                if (theMatch.Groups["span1"].Success) // BookId range search
                 {
                     int id1 = int.Parse(theMatch.Groups["span1"].Value); int id2 = int.Parse(theMatch.Groups["span2"].Value);
 
@@ -797,7 +797,7 @@ public partial class BooksModel : BasePageModel
 
                     sbFilter.Append("\n\tbookid between :id1 and :id2");
                 }
-                else if (theMatch.Groups["ids"].Captures.Count != 0) //id[<non-digit except dash> id2 ...]
+                else if (theMatch.Groups["ids"].Success) //id[<non-digit except dash> id2 ...]
                 {
                     sbFilter.Append("\n\tbookid in (");
 
