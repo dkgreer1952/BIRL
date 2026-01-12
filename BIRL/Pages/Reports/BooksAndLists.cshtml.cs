@@ -78,6 +78,8 @@ public partial class BooksAndListsModel : BasePageModel
     [Display(Name = "Recent list age")]
     public int OldListAge { get; set; } //Book Moddate - List assigned date in days
 
+    public int NumBooks { get; set; }
+
     [BindProperty(SupportsGet = true)]
     public string Search { get; set; }
 
@@ -366,6 +368,8 @@ public partial class BooksAndListsModel : BasePageModel
         _logger.LogInformation("OnGet BooksAndLists:\n{sql}", qryBooks.ToQueryString());
 
         books = await qryBooks.AsNoTracking().ToArrayAsync();
+
+        NumBooks = books.Length;
 
         return Page();
     }
