@@ -53,7 +53,8 @@ document.querySelector<HTMLButtonElement>('*.btn-save').onclick = () => {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    ActivateTooltips()
+    ActivateTooltips();
+    ActivatePopovers();
 });
 
 function UpdateAuthor(id: number, owner: string) {

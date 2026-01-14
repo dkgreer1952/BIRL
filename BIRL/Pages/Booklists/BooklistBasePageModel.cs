@@ -27,9 +27,4 @@ public class BooklistBasePageModel : BasePageModel
     public string jsonQtys { get; set; }
     public BooklistBasePageModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger logger)
         : base(context, configuration, authorizationService, options, logger) { }
-
-    public PartialViewResult OnPostShowQtysPartial([FromBody] List<QtyElement> Qtys)
-    {
-        return Partial("_QtysPartial", Qtys);
-    }
 }
