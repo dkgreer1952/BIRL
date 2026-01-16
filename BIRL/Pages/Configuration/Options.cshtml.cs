@@ -31,6 +31,10 @@ public interface IOptionsValues
     string Banner { get; set; }
     bool ShowColumnCounts { get; set; }
 }
+
+//This class is registered as a scoped service in Program.cs.
+//An instance of it is passed to the constructor of every page.
+//Initialize is called inside BasePageModel for every Get and Post.
 public sealed class OptionsValues(BIRLContext context) : IOptionsValues
 {
     private readonly BIRLContext _context = context;
