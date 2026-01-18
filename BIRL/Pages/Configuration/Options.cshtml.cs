@@ -48,16 +48,11 @@ public interface IOptionsValues
     bool ShowColumnCounts { get; set; }
 }
 
-//This class is registered as a singleton service in Program.cs.
-//The instance of it is passed to the constructor of every page.
-public sealed class OptionsJson([FromServices] IServiceScopeFactory serviceScopeFactory) : IOptionsValues
+//This class is registered as a scoped service in Program.cs.
+//An instance of it is passed to the constructor of every page.
+public sealed class OptionsJson(BIRLContext context) : IOptionsValues
 {
-    //Because this service runs as a singleton, we cannot simply pass the BIRLContext in the constructor.
-    //The middleware would throw a System.AggregateException, stating that:
-    //Cannot consume scoped service 'BIRL.Models.BIRLContext' from singleton 'BIRL.Pages.Configuration.IOptionsValues'.)'
-    //Thus, we must construct a locally-scoped instance of BIRLContext.
-    //The _context instance will endure for the duration of the program.
-    private readonly BIRLContext _context = serviceScopeFactory.CreateScope().ServiceProvider.GetService<BIRLContext>();
+    private readonly BIRLContext _context = context;
     private string _owner;
     private Options _options;
     private readonly JsonSerializerOptions sOptions = new(JsonSerializerDefaults.Web);
@@ -67,7 +62,7 @@ public sealed class OptionsJson([FromServices] IServiceScopeFactory serviceScope
         string jsonOptions = JsonSerializer.Serialize(_options, sOptions);
 
         IQueryable<Option> qryOptions = from o in _context.Options
-                                        where o.Configcategory.Equals(OptionsConfig.UserOptionsCategory) 
+                                        where o.Configcategory.Equals(OptionsConfig.UserOptionsCategory)
                                         && o.ConfigKey.Equals(OptionsConfig.UserOptionsKey) && o.Ownerid.Equals(_owner)
                                         select o;
 
@@ -89,26 +84,21 @@ public sealed class OptionsJson([FromServices] IServiceScopeFactory serviceScope
         _context.SaveChanges();
 
     }
-    //Initialize is called inside BasePageModel for every Get and Post.
+    //Initialize is called from BasePageModel for every Get and Post.
     public void Initialize(string Owner)
     {
-        //If the owner has not changed, do nothing
-        if (Owner != _owner)
-        {
-            //Otherwise, load the new user's options
-            _owner = Owner;
+        _owner = Owner;
 
-            var qryOptions = from o in _context.Options
-                             where o.Configcategory.Equals(OptionsConfig.UserOptionsCategory) 
-                             && o.ConfigKey.Equals(OptionsConfig.UserOptionsKey) && o.Ownerid.Equals(_owner)
-                             select o.ConfigValue;
+        var qryOptions = from o in _context.Options
+                         where o.Configcategory.Equals(OptionsConfig.UserOptionsCategory)
+                         && o.ConfigKey.Equals(OptionsConfig.UserOptionsKey) && o.Ownerid.Equals(_owner)
+                         select o.ConfigValue;
 
-            string jsonOptions = qryOptions.FirstOrDefault();
+        string jsonOptions = qryOptions.FirstOrDefault();
 
-            jsonOptions ??= "{}";
+        jsonOptions ??= "{}";
 
-            _options = JsonSerializer.Deserialize<Options>(jsonOptions, sOptions);
-        }
+        _options = JsonSerializer.Deserialize<Options>(jsonOptions, sOptions);
     }
 
     public int? MaxAuthors
