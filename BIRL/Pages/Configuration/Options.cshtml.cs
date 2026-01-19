@@ -59,6 +59,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
 
     void SaveOptions()
     {
+        if (_options == null)
+        {
+            throw new ArgumentNullException("SaveOptions failed because _options not initialized");
+        }
+
         string jsonOptions = JsonSerializer.Serialize(_options, sOptions);
 
         IQueryable<Option> qryOptions = from o in _context.Options
@@ -87,6 +92,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     //Initialize is called from BasePageModel for every Get and Post.
     public void Initialize(string Owner)
     {
+        if(string.IsNullOrEmpty(Owner))
+        {
+            throw new ArgumentNullException("Owner argument to Initialize may not be null");
+        }
+
         _owner = Owner;
 
         var qryOptions = from o in _context.Options
@@ -105,11 +115,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.MaxAuthors;
+            return _options?.MaxAuthors;
         }
         set
         {
-            _options.MaxAuthors = value;
+            _options?.MaxAuthors = value;
 
             SaveOptions();
         }
@@ -118,11 +128,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.MaxBooks;
+            return _options?.MaxBooks;
         }
         set
         {
-            _options.MaxBooks = value;
+            _options?.MaxBooks = value;
 
             SaveOptions();
         }
@@ -131,11 +141,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.QueryPopup;
+            return _options != null ? _options.QueryPopup : false;
         }
         set
         {
-            _options.QueryPopup = value;
+            _options?.QueryPopup = value;
 
             SaveOptions();
         }
@@ -144,11 +154,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.DescPopup;
+            return _options != null ? _options.DescPopup : false;
         }
         set
         {
-            _options.DescPopup = value;
+            _options?.DescPopup = value;
 
             SaveOptions();
         }
@@ -157,11 +167,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.BookCover;
+            return _options != null ? _options.BookCover : false;
         }
         set
         {
-            _options.BookCover = value;
+            _options?.BookCover = value;
 
             SaveOptions();
         }
@@ -170,11 +180,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.BookFilter;
+            return _options?.BookFilter;
         }
         set
         {
-            _options.BookFilter = value;
+            _options?.BookFilter = value;
 
             SaveOptions();
         }
@@ -208,11 +218,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.MaxModAge;
+            return _options?.MaxModAge;
         }
         set
         {
-            _options.MaxModAge = value;
+            _options?.MaxModAge = value;
 
             SaveOptions();
         }
@@ -221,11 +231,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.OldListAge;
+            return _options != null ? _options.OldListAge : 0;
         }
         set
         {
-            _options.OldListAge = value;
+            _options?.OldListAge = value;
 
             SaveOptions();
         }
@@ -234,11 +244,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.ShowFilterGroup;
+            return _options != null ? _options.ShowFilterGroup : false;
         }
         set
         {
-            _options.ShowFilterGroup = value;
+            _options?.ShowFilterGroup = value;
 
             SaveOptions();
         }
@@ -286,11 +296,11 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
     {
         get
         {
-            return _options.ShowColumnCounts;
+            return _options != null ? _options.ShowColumnCounts : false;
         }
         set
         {
-            _options.ShowColumnCounts = value;
+            _options?.ShowColumnCounts = value;
 
             SaveOptions();
         }
@@ -330,7 +340,7 @@ public class OptionsModel : BasePageModel
     public int? MaxBooksFetch { get; set; }
     public int? MaxBooksFetchOriginal { get; private set; }
 
-    [Display(Name = "Show Active Filter Group")]
+    [Display(Name = "Focus active filter when Filters are opened for editing")]
     public bool chkShowFilterGroup { get; set; }
     public bool chkShowFilterGroupOriginal { get; private set; }
     public string Banner { get; set; }

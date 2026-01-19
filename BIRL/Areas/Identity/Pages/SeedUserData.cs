@@ -17,7 +17,7 @@
             {
                 Configcategory = OptionsConfig.UserOptionsCategory,
                 ConfigKey = OptionsConfig.UserOptionsKey,
-                ConfigValue = "{}",
+                ConfigValue = "{\"maxAuthors\":null,\"maxBooks\":null,\"queryPopup\":false,\"descPopup\":false,\"bookCover\":true,\"bookFilter\":null,\"currentFilter\":{},\"maxModAge\":null,\"oldListAge\":0,\"showFilterGroup\":false,\"showColumnCounts\":false}",
                 Ownerid = user
             }
             );
