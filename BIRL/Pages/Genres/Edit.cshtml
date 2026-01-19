@@ -10,7 +10,7 @@
 <div style="max-width:450px;" class="mx-auto">
     <div class="clearfix">
         <span class="record-date">
-            Created: @Model.genre?.Createdate.ToString(StringOps.DateTimeFormat)<br />Modified: @Model.genre?.Moddate.ToString(StringOps.DateTimeFormat)
+            Created: @Model.genre?.Createdate.ToLongDateString()<br />Modified: @Model.genre?.Moddate.ToLongDateString()
         </span>
     </div>
     <form method="post" autocomplete="off">
