@@ -1,4 +1,4 @@
-﻿import { broadcastChannel, configChannel, BIRLMessage, ConfigMessage, dataItems, configItems, dataActions, parseBool, FetchError } from 'globals'
+﻿import { broadcastChannel, configChannel, BIRLMessage, ConfigMessage, dataItems, configItems, dataActions, parseBool, rejectPromise } from 'globals'
 
 const
     bcDataChanged = new BroadcastChannel(broadcastChannel),
@@ -69,7 +69,7 @@ function setCurrentBookFilter() {
     const url = `/api/getfilter/${dataOwner}`;
     fetch(url, {
         method: 'get'
-    }).then((response) => response.ok ? response.status == 204 ? null : response.json() : Promise.reject(FetchError(url, response.status)))
+    }).then((response) => response.ok ? response.status == 204 ? null : response.json() : rejectPromise(response, url))
     .then((filter) => {
 
         //Make everything visible

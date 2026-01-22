@@ -1,4 +1,4 @@
-﻿import { getElementById, FetchError } from "globals";
+﻿import { getElementById, rejectPromise } from "globals";
 
 const
     jsonQtys = getElementById<HTMLInputElement>('jsonQtys'),
@@ -69,7 +69,7 @@ function add_update_qtys() {
                 "Content-type": 'application/json',
             },
             body: jsonQtys.value
-        }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
         ).then((data) => {
             jsonQtys.value = data
 
@@ -155,7 +155,7 @@ function deleteQty(listId: number, rank: number) {
             "Content-type": 'application/json',
         },
         body: jsonQtys.value
-    }).then((response) => response.ok ? response.text() : Promise.reject(FetchError(url, response.status))
+    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
     ).then((data) => {
         jsonQtys.value = data
 
