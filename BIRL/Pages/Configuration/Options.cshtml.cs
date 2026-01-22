@@ -11,10 +11,10 @@ public static class OptionsConfig
     public const string UserOptionsCategory = "OPTIONS";
     public const string UserOptionsKey = "USER";
 }
-public class OptionBookFilter
+public class OptionBookFilter(int groupId, int filterId)
 {
-    public int GroupId { get; set; }
-    public int FilterId { get; set; }
+    public int GroupId { get; } = groupId;
+    public int FilterId { get; } = filterId;
 }
 
 internal class Options
@@ -197,18 +197,13 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
             string filterName = "None";
             string filterQuery = string.Empty;
 
-            if (BookFilter != null)
+            if(BookFilter != null && _context.Filters.Include(g => g.FilterGroup)
+                .FirstOrDefault(f => f.Filterid.Equals(BookFilter.FilterId) && 
+                f.Groupid.Equals(BookFilter.GroupId) && f.Ownerid.Equals(_owner)) is Filter filter)
             {
-                if (_context.FilterGroups.AsNoTracking().FirstOrDefault(g => g.Groupid == BookFilter.GroupId && g.Ownerid == _owner) is FilterGroup group)
-                {
-                    groupName = group.GroupName;
-                }
-
-                if (_context.Filters.AsNoTracking().FirstOrDefault(f => f.Filterid == BookFilter.FilterId && f.Groupid == BookFilter.GroupId && f.Ownerid == _owner) is Filter filter)
-                {
-                    filterName = filter.Description;
-                    filterQuery = filter.Query;
-                }
+                filterName = filter.Description;
+                filterQuery = filter.Query;
+                groupName = filter.FilterGroup.GroupName;
             }
 
             return (groupName, filterName, filterQuery);
