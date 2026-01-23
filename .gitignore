@@ -421,3 +421,6 @@ FodyWeavers.xsd
 /BIRL/wwwroot/css/booklist_addedit.css
 /BIRL/wwwroot/css/booklist_addedit.min.css
 /BIRL/Properties/launchSettings.json
+/BIRL/wwwroot/js/booksbylists.js
+/BIRL/wwwroot/js/booksbylists.js.map
+/BIRL/wwwroot/js/booksbylists.min.js
