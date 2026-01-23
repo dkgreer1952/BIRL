@@ -58,9 +58,6 @@ public class BooksByListsModel : BasePageModel
 
     [BindProperty(SupportsGet = true)]
     public int? MaxLists { get; set; }
-
-    [BindProperty(SupportsGet = true)]
-    public bool FetchAll { get; set; }
     public string BookIDSort { get; set; } = BookID_Asc_Sort;
     public string TitleSort { get; set; } = Title_Asc_Sort;
     public string AuthorSort { get; set; } = Author_Asc_Sort;
@@ -177,15 +174,12 @@ public class BooksByListsModel : BasePageModel
             return NotFound();
         }
 
-        if (!FetchAll)
+        bool isFiltered = HaveType != HaveReadType.Any || ReadType != HaveReadType.Any ||
+            MinLists.HasValue || MaxLists.HasValue;
+
+        if (!isFiltered && _options.MaxBooks.HasValue)
         {
-            int? MaxBooks = _options.MaxBooks;
-
-            if (MaxBooks.HasValue)
-            {
-                qryReport = qryReport.Take(MaxBooks.Value);
-            }
-
+            qryReport = qryReport.Take(_options.MaxBooks.Value);
         }
 
         _logger.LogInformation("OnGet BooksByLists:\n{sql}", qryReport.ToQueryString());
@@ -199,7 +193,6 @@ public class BooksByListsModel : BasePageModel
 
     public async Task<IActionResult> OnPostExportAsync()
     {
-        FetchAll = true;
         await OnGetAsync(); //Get the data
 
         return File(Export.ExportExcel(Items, _context, "Books by Lists", User.Identity.Name),
