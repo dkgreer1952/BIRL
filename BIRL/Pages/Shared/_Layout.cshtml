@@ -21,11 +21,12 @@
     <link rel="preload" href="/images/BookTurningPages2.gif" as="image" type="image/gif" />
     <link rel="icon" href="~/favicon.ico"/>
 
+    @* https://stackoverflow.com/questions/79279047/why-does-asp-net-core-9-strip-out-importmap *@
     <environment include="Development">
         <!script type="importmap">
         {
         "imports" : {
-        "globals": "@Url.Content("~/js/globals.js")"
+        "globals": "@Url.Content("~/js/globals.js?v1.2")"
         }
         }
         </!script>
@@ -34,7 +35,7 @@
         <!script type="importmap">
         {
         "imports" : {
-        "globals": "@Url.Content("~/js/globals.min.js")"
+        "globals": "@Url.Content("~/js/globals.min.js?v1.2")"
         }
         }
         </!script>
