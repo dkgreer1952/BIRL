@@ -719,8 +719,6 @@ public partial class BooksModel : BasePageModel
             throw new ArgumentException("Not a valid Book ID expression");
         }
 
-        StringBuilder idFilter = new();
-
         if (theMatch.Groups["span1"].Success) // BookId range search
         {
             int id1 = int.Parse(theMatch.Groups["span1"].Value); int id2 = int.Parse(theMatch.Groups["span2"].Value);
@@ -732,44 +730,24 @@ public partial class BooksModel : BasePageModel
 
             Query.cmdParams.Add(new(":id1", id1)); Query.cmdParams.Add(new(":id2", id2));
 
-            idFilter.Append("\n\tbookid between :id1 and :id2");
+            return "\n\tbookid between :id1 and :id2";
         }
         else if (theMatch.Groups["ids"].Success) //Discreet id(s)
         {
             if (theMatch.Groups["ids"].Captures.Count > 1)
             {
-                idFilter.Append("\n\tbookid in (");
-
-                int BookID;
-                int i = 0;
-
-                foreach (Capture capture in theMatch.Groups["ids"].Captures)
-                {
-                    BookID = int.Parse(capture.Value);
-
-                    Query.cmdParams.Add(new($":id{i}", BookID));
-
-                    if (i > 0)
-                    {
-                        idFilter.Append(", ");
-                    }
-
-                    idFilter.Append($":id{i}");
-
-                    i++;
-                }
-                idFilter.Append(')');
+                return $"\n\tbookid in ({string.Join(',', theMatch.Groups["ids"].Captures)})";
             }
             else
             {
                 int BookID = int.Parse(theMatch.Groups["ids"].Captures[0].Value);
                 Query.cmdParams.Add(new($":id", BookID));
 
-                idFilter.Append("\n\tbookid = :id");
+                return "\n\tbookid = :id";
             }
         }
 
-        return idFilter.ToString();
+        return null;  //Got nuthin' for ya
     }
     private void SetFilter()
     {
@@ -1269,12 +1247,6 @@ public partial class BooksModel : BasePageModel
             jsonQuery = JsonSerializer.Serialize(Sql, jsonOptions);
             jsonParams = JsonSerializer.Serialize(birlParams, jsonOptions);
 
-            //var options = new JsonSerializerOptions
-            //{
-            //    Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic),
-            //    WriteIndented = true
-            //};
-
             //End minimal API code
 
             StringBuilder sb = new();
@@ -1289,7 +1261,8 @@ public partial class BooksModel : BasePageModel
 
             var stopWatch = Stopwatch.StartNew();
 
-            books = await BIRLBooksView.GetBooks(Sql, _context, _options.MaxBooks, chkDescriptions, oracleParams, Listid);
+            int? maxBooks = _options.BookFilter == null && string.IsNullOrEmpty(Search) ? _options.MaxBooks : null;
+            books = await BIRLBooksView.GetBooks(Sql, _context, maxBooks, chkDescriptions, oracleParams, Listid);
 
             stopWatch.Stop();
 
