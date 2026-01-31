@@ -132,9 +132,9 @@ else
     app.UseExceptionHandler("/Errors/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseStatusCodePagesWithReExecute("/Errors/{0}");
 
@@ -467,8 +467,7 @@ apiGrp.MapGet("/getfilter/{OwnerId}", (string OwnerId, [FromServices] IOptionsVa
 //Called from books_index.ts to save a newly selected filter
 apiGrp.MapPut("/savefilter/{OwnerId}/{GroupId:int}/{FilterId:int}", (string OwnerId, int GroupId, int FilterId, [FromServices] IOptionsValues options) =>
 {
-
-    if(GroupId < 0 || FilterId < 0)
+    if (GroupId < 0 || FilterId < 0)
     {
         return Results.BadRequest("GroupId and FilterId must be >= 0");
     }
@@ -477,7 +476,7 @@ apiGrp.MapPut("/savefilter/{OwnerId}/{GroupId:int}/{FilterId:int}", (string Owne
     {
         options.Initialize(OwnerId);
 
-        options.BookFilter = FilterId == 0 || GroupId == 0 ? null : new(GroupId, FilterId);
+        options.BookFilter = (GroupId, FilterId) == (0, 0) ? null : new(GroupId, FilterId);
     }
     catch (Exception ex)
     {
@@ -489,7 +488,7 @@ apiGrp.MapPut("/savefilter/{OwnerId}/{GroupId:int}/{FilterId:int}", (string Owne
 
 //Called from Reports/BooksAndLists.cshtml to save the report settings
 apiGrp.MapPut("/listsreport/{OwnerId}/{oldListAge:int}/{maxModAge:int?}", (string OwnerId, int oldListAge, int? maxModAge, [FromServices] IOptionsValues options) =>
-{   
+{
     try
     {
         options.Initialize(OwnerId);
