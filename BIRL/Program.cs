@@ -439,7 +439,7 @@ listGrp.MapPut("/deleteqty/{ListId:min(1)}/{OwnerId}/{Rank:int}", (int ListId, s
 });
 
 //Called from booksbylistandrank.ts
-listGrp.MapGet("updatebooksandqtys/{OwnerId}/{ListId:min(1)?}", (string OwnerId, int? ListId,  [FromServices] BIRLContext context) =>
+listGrp.MapGet("updatelistqtys/{OwnerId}/{ListId:min(1)?}", (string OwnerId, int? ListId,  [FromServices] BIRLContext context) =>
 {
     IQueryable<BooksByListAndRankModelItem> qry = from lists in context.Lists.Select(l => new { l.Listid, l.Ownerid })
                                                         join listLinks in context.Bookslistslinks
