@@ -32,14 +32,20 @@ td.unassigned {
     overflow: hidden;
 }
 
-#tblAuthors, #tblGenres {
-    width: 92.5%;
+#tblAuthors, #tblBookList, #tblGenres {
+    width: 95%;
+
+    tr {
+        td:last-child { //Delete buttons
+            text-align: right;
+            padding-right: 5px;
+        }
+    }
 }
 
 #tblBookList {
-    width: 100%;
     table-layout: fixed;
-    overflow: scroll;
+    overflow-y: scroll;
 
     thead tr {
         display: block;
