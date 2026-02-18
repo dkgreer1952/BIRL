@@ -43,19 +43,27 @@ td.unassigned {
     }
 }
 
+#listsContainer {
+    overflow-y: auto;
+}
+
 #tblBookList {
     table-layout: fixed;
-    overflow-y: scroll;
 
-    thead tr {
-        display: block;
-        border-bottom: solid var(--bs-border-color) 2px;
-        width: 92%;
+    thead {
+        position: sticky;
+        top: 0;
+        background: var(--birl-bg);
+
+        tr {
+            display: block;
+            border-bottom: solid var(--bs-border-color) 2px;
+            width: 92%;
+        }
     }
 
     tbody {
         display: block;
-        overflow: auto;
         vertical-align: text-top;
     }
 
@@ -64,7 +72,7 @@ td.unassigned {
     }
 
     td:nth-child(2), th:nth-child(2) {
-        width: 7em;
+        min-width: 5em;
         text-align: center;
     }
 
