@@ -59,33 +59,47 @@ namespace BIRL.Pages.Reports
 
         private IQueryable<BooksByListAndRankModelItem> GetQuery(string ownerId, BIRLContext _context)
         {
-            IQueryable<BooksByListAndRankModelItem> qry = from lists in _context.Lists.Select(l => new { l.Listid, l.Ownerid })
-                                                          join listLinks in _context.Bookslistslinks
-                                                          on new { lists.Ownerid, lists.Listid } equals new { listLinks.Ownerid, listLinks.Listid } into linksGrp
-                                                          from link in linksGrp.DefaultIfEmpty()
-                                                          select new { lists, link } into listGrp
-                                                          group listGrp by new { listGrp.lists.Listid, listGrp.link.Rank, listGrp.lists.Ownerid } into grp
-                                                          select new
-                                                          {
-                                                              grp.Key.Listid,
-                                                              grp.Key.Rank,
-                                                              NumBooks = grp.Count(g => g.link != null),
-                                                              grp.Key.Ownerid
-                                                          } into grp2
-                                                          join lists in _context.Lists.Include(l => l.ListsQtys) on new { grp2.Listid, grp2.Ownerid } equals new { lists.Listid, lists.Ownerid } into grp3
-                                                          from theJoin in grp3
-                                                          where theJoin.Ownerid.Equals(ownerId)
-                                                          orderby theJoin.Listname, (grp2.Rank == null) descending, grp2.Rank
+
+            IQueryable<BooksByListAndRankModelItem> qry = from q in _context.BirlBooksbylistandranks.Where(q => q.Ownerid == ownerId)
                                                           select new BooksByListAndRankModelItem
                                                           {
-                                                              listName = theJoin.Listname,
-                                                              listId = theJoin.Listid,
-                                                              listDescription = theJoin.Description,
-                                                              rank = grp2.Rank,
-                                                              numBooks = grp2.NumBooks,
-                                                              qty = theJoin.ListsQtys.FirstOrDefault(q => q.Rank == grp2.Rank).Qty,
-                                                              ownerId = grp2.Ownerid
+                                                              listName = q.Listname,
+                                                              listId = q.Listid,
+                                                              listDescription = q.Description,
+                                                              rank = q.Rank,
+                                                              numBooks = q.Numbooks,
+                                                              qty = q.Qty,
+                                                              ownerId = q.Ownerid
                                                           };
+
+
+            //IQueryable<BooksByListAndRankModelItem> qry = from lists in _context.Lists.Select(l => new { l.Listid, l.Ownerid })
+            //                                              join listLinks in _context.Bookslistslinks
+            //                                              on new { lists.Ownerid, lists.Listid } equals new { listLinks.Ownerid, listLinks.Listid } into linksGrp
+            //                                              from link in linksGrp.DefaultIfEmpty()
+            //                                              select new { lists, link } into listGrp
+            //                                              group listGrp by new { listGrp.lists.Listid, listGrp.link.Rank, listGrp.lists.Ownerid } into grp
+            //                                              select new
+            //                                              {
+            //                                                  grp.Key.Listid,
+            //                                                  grp.Key.Rank,
+            //                                                  NumBooks = grp.Count(g => g.link != null),
+            //                                                  grp.Key.Ownerid
+            //                                              } into grp2
+            //                                              join lists in _context.Lists.Include(l => l.ListsQtys) on new { grp2.Listid, grp2.Ownerid } equals new { lists.Listid, lists.Ownerid } into grp3
+            //                                              from theJoin in grp3
+            //                                              where theJoin.Ownerid.Equals(ownerId)
+            //                                              orderby theJoin.Listname, (grp2.Rank == null) descending, grp2.Rank
+            //                                              select new BooksByListAndRankModelItem
+            //                                              {
+            //                                                  listName = theJoin.Listname,
+            //                                                  listId = theJoin.Listid,
+            //                                                  listDescription = theJoin.Description,
+            //                                                  rank = grp2.Rank,
+            //                                                  numBooks = grp2.NumBooks,
+            //                                                  qty = theJoin.ListsQtys.FirstOrDefault(q => q.Rank == grp2.Rank).Qty,
+            //                                                  ownerId = grp2.Ownerid
+            //                                              };
 
             return qry;
 

@@ -34,6 +34,7 @@ public partial class BIRLContext : DbContext
     public virtual DbSet<Genre> Genres { get; set; }
     public virtual DbSet<List> Lists { get; set; }
     public virtual DbSet<ListsQty> ListsQtys { get; set; }
+    public virtual DbSet<BirlBooksbylistandrank> BirlBooksbylistandranks { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -644,6 +645,38 @@ public partial class BIRLContext : DbContext
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
+        });
+
+        modelBuilder.Entity<BirlBooksbylistandrank>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("BIRL_BOOKSBYLISTANDRANK");
+
+            entity.Property(e => e.Description)
+                .HasMaxLength(255)
+                .IsUnicode(false)
+                .HasColumnName("DESCRIPTION");
+            entity.Property(e => e.Listid)
+                .HasColumnType("NUMBER")
+                .HasColumnName("LISTID");
+            entity.Property(e => e.Listname)
+                .IsRequired()
+                .HasMaxLength(10)
+                .IsUnicode(false)
+                .HasColumnName("LISTNAME");
+            entity.Property(e => e.Numbooks)
+                .HasColumnType("NUMBER")
+                .HasColumnName("NUMBOOKS");
+            entity.Property(e => e.Ownerid)
+                .HasMaxLength(256)
+                .HasColumnName("OWNERID");
+            entity.Property(e => e.Qty)
+                .HasPrecision(10)
+                .HasColumnName("QTY");
+            entity.Property(e => e.Rank)
+                .HasColumnType("NUMBER")
+                .HasColumnName("RANK");
         });
 
         OnModelCreatingPartial(modelBuilder);

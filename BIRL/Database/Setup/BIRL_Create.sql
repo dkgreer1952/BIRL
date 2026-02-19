@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Friday, December 26, 2025
+prompt Created by keith on Thursday, February 19, 2026
 set define off
 spool BIRL_Create.log
 
@@ -701,6 +701,35 @@ alter table SORT
     minextents 1
     maxextents unlimited
   );
+
+prompt
+prompt Creating view BIRL_BOOKSBYLISTANDRANK
+prompt =====================================
+prompt
+create or replace force view birl_booksbylistandrank as
+select g2."LISTID",g2."NUMBOOKS",g2."RANK",g2."OWNERID", l2.listname, l2.description, q2.qty from
+  (
+      select g.listid, count(g.bookid) as NumBooks, g.rank, g.ownerid from
+      (
+          select coalesce(l.listid, q.listid) as listId,
+          L.bookid,
+          coalesce(L.rank, q.rank) as rank,
+          q.qty,
+          coalesce(l.ownerid, q.ownerid) as Ownerid
+          from bookslistslink L
+          full outer join lists_qty q
+          on
+          (
+          L.OWNERID = q.ownerid
+          and L.listid = q.listid
+          and L.rank = q.RANK
+          )
+       ) g
+      group by g.listid, g.ownerid, g.rank
+  ) g2, lists l2, lists_qty q2
+  where l2.listid = g2.listid and l2.ownerid = g2.ownerid
+  and q2.listid(+) = g2.listid and q2.ownerid(+) = g2.ownerid  and q2.rank(+) = g2.rank
+  order by g2.ownerid, listname;
 
 prompt
 prompt Creating view BIRL_TITLESANDAUTHORS

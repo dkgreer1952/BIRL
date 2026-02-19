@@ -1,4 +1,4 @@
-select g2.*, l2.listname, q2.qty from
+select g2.*, l2.listname, l2.description, q2.qty from
 (
     select g.listid, count(g.bookid) as NumBooks, g.rank, g.ownerid from
     (
