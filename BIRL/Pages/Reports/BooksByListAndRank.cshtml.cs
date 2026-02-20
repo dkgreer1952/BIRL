@@ -60,7 +60,10 @@ namespace BIRL.Pages.Reports
         private IQueryable<BooksByListAndRankModelItem> GetQuery(string ownerId, BIRLContext _context)
         {
 
-            IQueryable<BooksByListAndRankModelItem> qry = from q in _context.BirlBooksbylistandranks.Where(q => q.Ownerid == ownerId)
+            IQueryable<BooksByListAndRankModelItem> qry = from q in _context.BirlBooksbylistandranks
+                                                          .Where(q => q.Ownerid == ownerId)
+                                                          .OrderBy(q => q.Listname)
+                                                          .ThenByDescending(q => q.Rank == null).ThenBy(q => q.Rank)
                                                           select new BooksByListAndRankModelItem
                                                           {
                                                               listName = q.Listname,

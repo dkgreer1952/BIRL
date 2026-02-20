@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Monday, December 29, 2025
+prompt Created by keith on Friday, February 20, 2026
 set define off
 spool Custom_Views.log
 
@@ -387,25 +387,37 @@ prompt
 prompt Creating view VW_BOOKSBYLISTANDRANK
 prompt ===================================
 prompt
-CREATE OR REPLACE FORCE VIEW VW_BOOKSBYLISTANDRANK AS
-SELECT "l0"."LISTNAME", "l0"."LISTID", "l0"."DESCRIPTION", "s"."RANK", "s"."NUMBOOKS", (
-    SELECT "l1"."QTY"
-    FROM "BIRL"."LISTS_QTY" "l1"
-    WHERE (((("l0"."LISTID" = "l1"."LISTID") AND ("l0"."OWNERID" = "l1"."OWNERID"))) AND ("l1"."RANK" = "s"."RANK"))
-    FETCH FIRST 1 ROWS ONLY) "QTY", "s"."OWNERID"
-FROM (
-    SELECT "l"."LISTID" "Listid", "b"."RANK", COUNT(CASE
-        WHEN (("b"."BOOKID" IS NOT NULL AND "b"."LISTID" IS NOT NULL) AND ("b"."OWNERID" IS NOT NULL)) THEN 1
-    END) "NUMBOOKS", "l"."OWNERID"
-    FROM "BIRL"."LISTS" "l"
-    LEFT JOIN "BIRL"."BOOKSLISTSLINK" "b" ON (("l"."OWNERID" = "b"."OWNERID") AND ("l"."LISTID" = "b"."LISTID"))
-    GROUP BY "l"."LISTID", "b"."RANK", "l"."OWNERID"
-) "s"
-INNER JOIN "BIRL"."LISTS" "l0" ON (("s"."Listid" = "l0"."LISTID") AND ("s"."OWNERID" = "l0"."OWNERID"))
-ORDER BY "l0".ownerid, "l0"."LISTNAME", CASE
-    WHEN "s"."RANK" IS NULL THEN 1
-    ELSE 0
-END DESC, "s"."RANK";
+create or replace force view vw_booksbylistandrank as
+select g2."LISTID",g2."NUMBOOKS",g2."RANK",g2."OWNERID", l2.listname, l2.description, q2.qty from
+    (
+        select g.listid, count(g.bookid) as NumBooks, g.rank, g.ownerid from
+        (
+            select L2.LISTID, g2.bookid, g2.rank, g2.qty, L2.Ownerid from
+            (
+                select * from
+                  (
+                      select coalesce(l.listid, q.listid) as listId,
+                      L.bookid,
+                      coalesce(L.rank, q.rank) as rank,
+                      q.qty,
+                      coalesce(l.ownerid, q.ownerid) as Ownerid
+                      from bookslistslink L
+                      full outer join lists_qty q
+                      on
+                      (
+                      L.OWNERID = q.ownerid
+                      and L.listid = q.listid
+                      and L.rank = q.RANK
+                      )
+                   )
+            ) g2, lists L2
+            where L2.LISTID = g2.listid(+) and L2.Ownerid = g2.ownerid(+)
+         ) g
+        group by g.listid, g.ownerid, g.rank
+    ) g2, lists l2, lists_qty q2
+    where l2.listid = g2.listid and l2.ownerid = g2.ownerid
+    and q2.listid(+) = g2.listid and q2.ownerid(+) = g2.ownerid  and q2.rank(+) = g2.rank
+    order by g2.ownerid, listname;
 
 prompt
 prompt Creating view VW_FILTERS
