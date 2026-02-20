@@ -410,13 +410,13 @@ select g2."LISTID",g2."NUMBOOKS",g2."RANK",g2."OWNERID", l2.listname, l2.descrip
                       and L.rank = q.RANK
                       )
                    )
-            ) g2, lists L2
-            where L2.LISTID = g2.listid(+) and L2.Ownerid = g2.ownerid(+)
+            ) g2
+            left join lists L2 on ((g2.listid = L2.LISTID) and (g2.ownerid = L2.OWNERID))
          ) g
         group by g.listid, g.ownerid, g.rank
-    ) g2, lists l2, lists_qty q2
-    where l2.listid = g2.listid and l2.ownerid = g2.ownerid
-    and q2.listid(+) = g2.listid and q2.ownerid(+) = g2.ownerid  and q2.rank(+) = g2.rank
+    ) g2
+    inner join lists l2 on ((g2.listid = l2.listid) and (g2.ownerid = l2.ownerid))
+    left join lists_qty q2 on ((q2.listid = g2.listid) and (q2.ownerid = g2.ownerid) and (q2.rank = g2.rank))
     order by g2.ownerid, listname;
 
 prompt
