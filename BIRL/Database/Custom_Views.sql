@@ -394,24 +394,21 @@ select g2."LISTID",g2."NUMBOOKS",g2."RANK",g2."OWNERID", l2.listname, l2.descrip
         (
             select L2.LISTID, g2.bookid, g2.rank, g2.qty, L2.Ownerid from
             (
-                select * from
+                  select coalesce(l.listid, q.listid) as listId,
+                  L.bookid,
+                  coalesce(L.rank, q.rank) as rank,
+                  q.qty,
+                  coalesce(l.ownerid, q.ownerid) as Ownerid
+                  from bookslistslink L
+                  full outer join lists_qty q
+                  on
                   (
-                      select coalesce(l.listid, q.listid) as listId,
-                      L.bookid,
-                      coalesce(L.rank, q.rank) as rank,
-                      q.qty,
-                      coalesce(l.ownerid, q.ownerid) as Ownerid
-                      from bookslistslink L
-                      full outer join lists_qty q
-                      on
-                      (
-                      L.OWNERID = q.ownerid
-                      and L.listid = q.listid
-                      and L.rank = q.RANK
-                      )
-                   )
+                  L.OWNERID = q.ownerid
+                  and L.listid = q.listid
+                  and L.rank = q.RANK
+                  )
             ) g2
-            left join lists L2 on ((g2.listid = L2.LISTID) and (g2.ownerid = L2.OWNERID))
+            right join lists L2 on ((g2.listid = L2.LISTID) and (g2.ownerid = L2.OWNERID))
          ) g
         group by g.listid, g.ownerid, g.rank
     ) g2
