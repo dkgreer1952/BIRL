@@ -42,7 +42,6 @@ td.unassigned {
 
 #tblAuthors, #listsContainer, #tblGenres {
     width: 98%;
-
     //The delete button columns
     td, th {
         &:last-child {
@@ -51,6 +50,10 @@ td.unassigned {
             padding-right: 5px;
         }
     }
+
+        th:last-child {
+            visibility: hidden;
+        }
 }
 
 #listsContainer {
@@ -60,7 +63,6 @@ td.unassigned {
 #tblBookList {
     table-layout: fixed;
     width: 100%;
-
     //td, th {
     //    border: solid 1px;
     //}
