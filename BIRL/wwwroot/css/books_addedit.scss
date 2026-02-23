@@ -52,7 +52,7 @@ td.unassigned {
     }
 
         th:last-child {
-            visibility: hidden;
+            white-space: preserve;
         }
 }
 
@@ -63,6 +63,7 @@ td.unassigned {
 #tblBookList {
     table-layout: fixed;
     width: 100%;
+    //border-collapse: separate;
     //td, th {
     //    border: solid 1px;
     //}
@@ -72,26 +73,22 @@ td.unassigned {
         top: 0;
         background: var(--birl-bg);
 
-        tr {
-            display: block;
-
-            th {
-                border-bottom: solid var(--bs-border-color) 2px;
-            }
+        th {
+            border-bottom: solid var(--bs-border-color) 2px;
         }
     }
 
     tbody {
-        display: block;
         vertical-align: text-top;
     }
 
     td:nth-child(1), th:nth-child(1) {
-        width: 40%;
+        width: 35%;
     }
 
     td:nth-child(2), th:nth-child(2) {
         text-align: center;
+        overflow: hidden;
     }
 
         th:nth-child(2) span {
@@ -118,7 +115,7 @@ td.unassigned {
 
     td:nth-child(3), th:nth-child(3) {
         text-align: center;
-        width: 40%;
+        width: 30%;
     }
 
     @include media-breakpoint-down(sm) {
