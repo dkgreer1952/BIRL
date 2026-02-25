@@ -399,7 +399,7 @@ listGrp.MapGet("/updatebooks/{ListId:min(1)}/{Ownerid}", (int ListId, string Own
 });
 
 //Called from booklists_addedit.ts
-listGrp.MapPut("/updateqtys/{ListId:min(1)}/{OwnerId}/{Rank:int}/{Qty:int?}", (int ListId, string OwnerId, int Rank, int? Qty, [FromBody] List<QtyElement> Qtys) =>
+listGrp.MapPut("/updateqtys/{ListId:min(1)}/{OwnerId}/{Rank:int}/{Qty:int?}", (int ListId, string OwnerId, int Rank, int? Qty, [FromBody] List<QtyElement> Qtys, [FromServices] BIRLContext context) =>
 {
     //Locate the record in Qtys
     var theQty = Qtys.FirstOrDefault(q => q.Listid == ListId && q.Ownerid == OwnerId && q.Rank == Rank);
@@ -421,11 +421,37 @@ listGrp.MapPut("/updateqtys/{ListId:min(1)}/{OwnerId}/{Rank:int}/{Qty:int?}", (i
         Qtys.Sort((a, b) => a.Rank.CompareTo(b.Rank));
     }
 
+    //Now save to database
+
+    try
+    {
+        var deleteThese = context.ListsQtys.Where(q => q.Ownerid == OwnerId && q.Listid == ListId);
+
+        context.ListsQtys.RemoveRange(deleteThese);
+
+        foreach(var qty in Qtys)
+        {
+            context.ListsQtys.Add(new ListsQty
+            {
+                Listid = qty.Listid,
+                Ownerid = qty.Ownerid,
+                Rank = qty.Rank,
+                Qty = qty.Qty
+            });
+        }
+
+        context.SaveChanges();
+    }
+    catch(Exception ex)
+    {
+        return Results.InternalServerError(ex.Message);
+    }
+
     return Results.Ok(Qtys);
 });
 
 //Called from booklists_addedit.ts
-listGrp.MapPut("/deleteqty/{ListId:min(1)}/{OwnerId}/{Rank:int}", (int ListId, string OwnerId, int Rank, [FromBody] List<QtyElement> Qtys) =>
+listGrp.MapPut("/deleteqty/{ListId:min(1)}/{OwnerId}/{Rank:int}", (int ListId, string OwnerId, int Rank, [FromBody] List<QtyElement> Qtys, [FromServices] BIRLContext context) =>
 {
     //Locate the record in Qtys
     var theQty = Qtys.FirstOrDefault(q => q.Listid == ListId && q.Ownerid == OwnerId && q.Rank == Rank);
@@ -435,49 +461,20 @@ listGrp.MapPut("/deleteqty/{ListId:min(1)}/{OwnerId}/{Rank:int}", (int ListId, s
         Qtys.Remove(theQty);
     }
 
-    return Results.Ok(Qtys);
-});
-
-//Called from booksbylistandrank.ts
-listGrp.MapGet("updatelistqtys/{OwnerId}/{ListId:min(1)?}", (string OwnerId, int? ListId,  [FromServices] BIRLContext context) =>
-{
-    IQueryable<BooksByListAndRankModelItem> qry = from lists in context.Lists.Select(l => new { l.Listid, l.Ownerid })
-                                                        join listLinks in context.Bookslistslinks
-                                                        on new { lists.Ownerid, lists.Listid } equals new { listLinks.Ownerid, listLinks.Listid } into linksGrp
-                                                        from link in linksGrp.DefaultIfEmpty()
-                                                        select new { lists, link } into listGrp
-                                                        group listGrp by new { listGrp.lists.Listid, listGrp.link.Rank, listGrp.lists.Ownerid } into grp
-                                                        select new
-                                                        {
-                                                            grp.Key.Listid,
-                                                            grp.Key.Rank,
-                                                            NumBooks = grp.Count(g => g.link != null),
-                                                            grp.Key.Ownerid
-                                                        } into grp2
-                                                        join lists in context.Lists.Include(l => l.ListsQtys) on new { grp2.Listid, grp2.Ownerid } equals new { lists.Listid, lists.Ownerid } into grp3
-                                                        from theJoin in grp3
-                                                        where theJoin.Ownerid.Equals(OwnerId)
-                                                        orderby theJoin.Listname, (grp2.Rank == null) descending, grp2.Rank
-                                                        select new BooksByListAndRankModelItem
-                                                        {
-                                                            listName = theJoin.Listname,
-                                                            listId = theJoin.Listid,
-                                                            listDescription = theJoin.Description,
-                                                            rank = grp2.Rank,
-                                                            numBooks = grp2.NumBooks,
-                                                            qty = theJoin.ListsQtys.FirstOrDefault(q => q.Rank == grp2.Rank).Qty,
-                                                            ownerId = grp2.Ownerid
-                                                        };
-
-    if(ListId.HasValue)
+    try
     {
-        qry = qry.Where(l => l.listId == ListId);
+        var deleteThis = context.ListsQtys.Where(q => q.Ownerid == OwnerId && q.Listid == ListId && q.Rank == Rank).FirstOrDefault();
+
+        context.ListsQtys.Remove(deleteThis);
+
+        context.SaveChanges();
+    }
+    catch(Exception ex)
+    {
+        return Results.InternalServerError(ex.Message);
     }
 
-    BooksByListAndRankModelItem[] results = qry.AsNoTracking().ToArray();
-
-    return Results.Ok(results);
-
+    return Results.Ok(Qtys);
 });
 
 //Called from Books/Index.cshtml to get name of genre

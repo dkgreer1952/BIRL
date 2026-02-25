@@ -31,6 +31,7 @@ const
         Book: "Book",
         Author: "Author",
         Booklist: "Booklist",
+        ListQty: "ListQty",
         Genre: "Genre",
         FilterGroup: "FilterGroup",
         BooksAuthorsLink: "BooksAuthorsLink",
@@ -111,4 +112,4 @@ function parseBool(val: string): boolean {
     return val?.trim().toLowerCase() === 'true';
 }
 
-export { broadcastChannel, configChannel, BIRLMessage, ConfigMessage,  dataItems, configItems, dataActions, getElementById, rejectPromise, setCookie, parseBool }
+export { broadcastChannel, configChannel, BIRLMessage, ConfigMessage, dataItems, configItems, dataActions, getElementById, rejectPromise, setCookie, parseBool }
