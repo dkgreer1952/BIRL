@@ -3,6 +3,12 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Pages;
+public enum SortType
+{
+    Generic,
+    Alpha,
+    Numeric
+}
 
 //Manually synchronize BIRLMessage class in globals.ts
 public class BCMessage
@@ -159,23 +165,6 @@ public class BasePageModel : PageModel
     protected void SetDirty()
     {
         IsDirty = true;
-    }
-
-    public enum SortType
-    {
-        Generic,
-        Alpha,
-        Numeric
-    }
-
-    public string SortIndicator(SortType type, in string order, in string asc, in string desc)
-    {
-        return type switch
-        {
-            SortType.Alpha => order == asc ? "up-alpha" : order == desc ? "down-alpha" : string.Empty,
-            SortType.Numeric => order == asc ? "up-numeric" : order == desc ? "down-numeric" : string.Empty,
-            _ => order == asc ? "up" : order == desc ? "down" : string.Empty
-        };
     }
 
 }

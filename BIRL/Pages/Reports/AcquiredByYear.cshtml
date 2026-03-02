@@ -56,11 +56,11 @@
     <table class="table table-sm the-table mb-0">
         <thead>
             <tr>
-                <th class=@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, AcquiredByYearModel.Year_Asc_Sort, AcquiredByYearModel.Year_Desc_Sort)>
-                    <button type="button" class="sort-button" data-sort-order="@Model.YearSort">Year</button>
+                <th>
+                    <button type="button" class="sort-button" data-sort-order="@Model.YearSort" data-sort-asc="@AcquiredByYearModel.Year_Asc" data-sort-desc="@AcquiredByYearModel.Year_Desc">Year</button>
                 </th>
-                <th class=@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, AcquiredByYearModel.Books_Asc_Sort, AcquiredByYearModel.Books_Desc_Sort)>
-                    <button type="button" class="sort-button" data-sort-order="@Model.BooksSort">Books</button>
+                <th>
+                    <button type="button" class="sort-button" data-sort-order="@Model.BooksSort" data-sort-asc="@AcquiredByYearModel.Books_Asc" data-sort-desc="@AcquiredByYearModel.Books_Desc">Books</button>
                 </th>
             </tr>
         </thead>
@@ -95,7 +95,7 @@
 @section Scripts {
 
     <script type="module">
-        import { broadcastChannel, configChannel, dataItems, configItems } from 'globals'
+        import { broadcastChannel, configChannel, dataItems, configItems, sortIndicator } from 'globals'
         const
         bcDataChanged = new BroadcastChannel(broadcastChannel),
         bcConfigChanged = new BroadcastChannel(configChannel);
@@ -127,6 +127,14 @@
         sortHeaders.forEach(btn => {
             btn.onclick = () => sortTable(btn.dataset.sortOrder);
         })
+
+        const url = new URL(window.location.href);
+        const currentSortOrder = url.searchParams.get('sortOrder');
+
+        const sortBtn = document.querySelector(`[data-sort-asc="${currentSortOrder}"], [data-sort-desc="${currentSortOrder}"]`);
+        if (sortBtn) {
+            sortBtn.classList.add(sortIndicator(currentSortOrder, sortBtn.dataset.sortAsc, sortBtn.dataset.sortDesc))
+        }
 
     </script>
 }

@@ -142,32 +142,32 @@
             <table id="tblBooks" class="table table-sm table-striped table-borderless the-table fixed_headers">
                 @{
                     Dictionary<string, string> d1 = new()
-                    {
-                {"sortOrder", ""},
-                {"Title", Model.Title},
-                {"Author", Model.Author},
-                {"ISBN", Model.ISBN}
-                };
+                                {
+                                {"sortOrder", ""},
+                                {"Title", Model.Title},
+                                {"Author", Model.Author},
+                                {"ISBN", Model.ISBN}
+                                };
                 }
                 <thead>
                     <tr>
                         @{
                             d1["sortOrder"] = Model.TitleSort;
                         }
-                        <th class=@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, TitleSearchModel.Title_Asc_Sort, TitleSearchModel.Title_Desc_Sort)>
-                            <button type="submit" asp-all-route-data="d1" title="Toggle Sort">Title</button>
+                        <th>
+                            <button type="submit" class="sort-button" asp-all-route-data="d1" title="Toggle Sort" data-sort-order="@Model.TitleSort" data-sort-asc="@TitleSearchModel.Title_Asc" data-sort-desc="@TitleSearchModel.Title_Desc">Title</button>
                         </th>
                         @{
                             d1["sortOrder"] = Model.ISBNSort;
                         }
-                        <th class=@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, TitleSearchModel.ISBN_Asc_Sort, TitleSearchModel.ISBN_Desc_Sort)>
-                            <button type="submit" asp-all-route-data="d1" title="Toggle Sort">ISBN</button>
+                        <th>
+                            <button type="submit" class="sort-button" asp-all-route-data="d1" title="Toggle Sort" data-sort-order="@Model.ISBNSort" data-sort-asc="@TitleSearchModel.ISBN_Asc" data-sort-desc="@TitleSearchModel.ISBN_Desc">ISBN</button>
                         </th>
                         @{
                             d1["sortOrder"] = Model.AuthorSort;
                         }
-                        <th class=@Model.SortIndicator(BasePageModel.SortType.Generic, Model.sortOrder, TitleSearchModel.Author_Asc_Sort, TitleSearchModel.Author_Desc_Sort)>
-                            <button type="submit" asp-all-route-data="d1" title="Toggle Sort">Author</button>
+                        <th>
+                            <button type="submit" class="sort-button" asp-all-route-data="d1" title="Toggle Sort" data-sort-order="@Model.AuthorSort" data-sort-asc="@TitleSearchModel.Author_Asc" data-sort-desc="@TitleSearchModel.Author_Desc">Author</button>
                         </th>
                         <th>Description</th>
                         <th>Cover</th>
@@ -229,40 +229,52 @@
 
 @section Scripts {
     <script>
-        const titleEl = document.getElementById('Title')
-        const authorEl = document.getElementById('Author')
-        const isbnEl = document.getElementById('ISBN')
+         const titleEl = document.getElementById('Title')
+         const authorEl = document.getElementById('Author')
+         const isbnEl = document.getElementById('ISBN')
 
-        document.addEventListener("DOMContentLoaded", () => {
-          titleEl.onfocus = TitleSearch
-          authorEl.onfocus = TitleSearch
-          isbnEl.onfocus = ISBNSearch
-        })
+         document.addEventListener("DOMContentLoaded", () => {
+           titleEl.onfocus = TitleSearch
+           authorEl.onfocus = TitleSearch
+           isbnEl.onfocus = ISBNSearch
+         })
 
-        function TitleSearch() {
-            isbnEl.value = ''
-        }
+         function TitleSearch() {
+             isbnEl.value = ''
+         }
 
-        function ISBNSearch() {
-            titleEl.value = ''
-            authorEl.value = ''
-        }
+         function ISBNSearch() {
+             titleEl.value = ''
+             authorEl.value = ''
+         }
 
-        //Use event delegation to copy any ISBN with a single listener and handler
-        //https://www.geeksforgeeks.org/javascript/event-delegation-in-javascript/
+         const url = new URL(window.location.href);
+         const currentSortOrder = url.searchParams.get('sortOrder');
 
-        function CopyIsbn(evt) {
-            const isbnEl = evt.target.closest('span')
-            if(isbnEl != null) {
-                navigator.clipboard.writeText(isbnEl.textContent)
+         const sortBtn = document.querySelector(`[data-sort-asc="${currentSortOrder}"], [data-sort-desc="${currentSortOrder}"]`);
+         if (sortBtn) {
+             sortBtn.classList.add(sortIndicator(currentSortOrder, sortBtn.dataset.sortAsc, sortBtn.dataset.sortDesc))
+         }
 
-                const theToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('clipboardToast'))
+         function sortIndicator(order, asc, desc) {
+            return order == asc ? "up" : order == desc ? "down" : '';
+         }
 
-                theToast.show()
-            }
-        }
+         //Use event delegation to copy any ISBN with a single listener and handler
+         //https://www.geeksforgeeks.org/javascript/event-delegation-in-javascript/
 
-        document.getElementById('tblBooks').onclick = CopyIsbn
+         function CopyIsbn(evt) {
+             const isbnEl = evt.target.closest('span')
+             if(isbnEl != null) {
+                 navigator.clipboard.writeText(isbnEl.textContent)
+
+                 const theToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('clipboardToast'))
+
+                 theToast.show()
+             }
+         }
+
+         document.getElementById('tblBooks').onclick = CopyIsbn
     </script>
 
     <partial name="_ValidationScriptsPartial" />
