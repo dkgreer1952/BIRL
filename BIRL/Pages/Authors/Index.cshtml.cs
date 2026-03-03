@@ -44,28 +44,32 @@ public partial class AuthorsModel : BasePageModel
     }
 
     #region Properties
+    //Column names
+    const string Id = "Id";
+    const string Name = "Name";
+    const string Born = "Born";
+    const string Died = "Died";
+    const string Description = "Description";
+    const string Books = "Books";
 
-
-    public const string AuthorID_Asc = "AuthorID_Asc";
-    public const string AuthorID_Desc = "AuthorID_Desc";
-    public const string Author_Asc = "Author_Asc";
-    public const string Author_Desc = "Author_Desc";
-    public const string Born_Asc = "Born_Asc";
-    public const string Born_Desc = "Born_Desc";
-    public const string Died_Asc = "Died_Asc";
-    public const string Died_Desc = "Died_Desc";
-    public const string NumBooks_Asc = "NumBooks_Asc";
-    public const string NumBooks_Desc = "NumBooks_Desc";
+    public readonly SortColumn[] Cols =
+    [
+        //new SortColumn(Id, desc, SortType.Numeric),
+        new SortColumn(Id, desc),
+        new SortColumn(Name, asc),
+        new SortColumn(Born, asc),
+        new SortColumn(Died, asc),
+        new SortColumn(Description, asc),
+        new SortColumn(Books, desc)
+    ];
 
     public int NumAuthors { get; set; }
-    public string AuthorIDSort { get; set; } = AuthorID_Desc;
-    public string AuthorSort { get; set; } = Author_Asc;
-    public string BornSort { get; set; } = Born_Asc;
-    public string DiedSort { get; set; } = Died_Asc;
-    public string NumBooksSort { get; set; } = NumBooks_Desc;
 
     [BindProperty(SupportsGet = true)]
-    public string sortOrder { get; set; }
+    public string sortCol { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string sortDir { get; set; }
 
     [BindProperty(SupportsGet = true)]
     public string SearchIn { get; set; }
@@ -88,23 +92,6 @@ public partial class AuthorsModel : BasePageModel
 
     IQueryable<AuthorItem> GetQuery(string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
     {
-        //Original non-performant code (shorter may appear elegant, but is not always better):
-
-        //IQueryable<AuthorItem> qryAuthors = from a in context.Authors.Include(a => a.Booksauthorslinks)
-        //                                    orderby a.Moddate descending
-        //                                    select new AuthorItem
-        //                                    {
-        //                                        AuthorId = a.Authorid,
-        //                                        AuthorName = a.Authorname,
-        //                                        Born = a.Born,
-        //                                        Died = a.Died,
-        //                                        Description = a.Description,
-        //                                        Ownerid = a.Ownerid,
-        //                                        NumBooks = a.Booksauthorslinks.Count
-        //                                    };
-
-        //Substantially more performant:
-
         IQueryable<AuthorItem> qryAuthors =
             from authors in _context.Authors.Select(a => new { a.Authorid, a.Ownerid })
             join authorLinks in _context.Booksauthorslinks
@@ -305,28 +292,20 @@ public partial class AuthorsModel : BasePageModel
         //End filtering
 
         //Sorting
-        if (!string.IsNullOrEmpty(sortOrder)) //Column header clicked
+        if (!string.IsNullOrEmpty(sortCol)) //Column header clicked
         {
-            //Toggle the column sort direction if the same column was clicked.  Set all others to asc sort.
-
-            AuthorIDSort = sortOrder == AuthorID_Desc ? AuthorID_Asc : AuthorID_Desc;
-            AuthorSort = sortOrder == Author_Asc ? Author_Desc : Author_Asc;
-            BornSort = sortOrder == Born_Asc ? Born_Desc : Born_Asc;
-            DiedSort = sortOrder == Died_Asc ? Died_Desc : Died_Asc;
-            NumBooksSort = sortOrder == NumBooks_Desc ? NumBooks_Asc : NumBooks_Desc;
-
-            qryAuthors = sortOrder switch
+            qryAuthors = (sortCol, sortDir) switch
             {
-                AuthorID_Asc => qryAuthors.OrderBy(i => i.AuthorId),
-                AuthorID_Desc => qryAuthors.OrderByDescending(i => i.AuthorId),
-                Author_Asc => qryAuthors.OrderBy(a => a.AuthorName),
-                Author_Desc => qryAuthors.OrderByDescending(a => a.AuthorName),
-                Born_Asc => qryAuthors.OrderBy(b => b.Born).ThenBy(a => a.AuthorName),
-                Born_Desc => qryAuthors.OrderByDescending(b => b.Born).ThenBy(a => a.AuthorName),
-                Died_Asc => qryAuthors.OrderBy(d => d.Died).ThenBy(a => a.AuthorName),
-                Died_Desc => qryAuthors.OrderByDescending(d => d.Died).ThenBy(a => a.AuthorName),
-                NumBooks_Asc => qryAuthors.OrderBy(d => d.NumBooks).ThenBy(a => a.AuthorName),
-                NumBooks_Desc => qryAuthors.OrderByDescending(d => d.NumBooks).ThenBy(a => a.AuthorName),
+                (Id, asc) => qryAuthors.OrderBy(i => i.AuthorId),
+                (Id, desc) => qryAuthors.OrderByDescending(i => i.AuthorId),
+                (Name, asc) => qryAuthors.OrderBy(a => a.AuthorName),
+                (Name, desc) => qryAuthors.OrderByDescending(a => a.AuthorName),
+                (Born, asc) => qryAuthors.OrderBy(b => b.Born).ThenBy(a => a.AuthorName),
+                (Born, desc) => qryAuthors.OrderByDescending(b => b.Born).ThenBy(a => a.AuthorName),
+                (Died, asc) => qryAuthors.OrderBy(d => d.Died).ThenBy(a => a.AuthorName),
+                (Died, desc) => qryAuthors.OrderByDescending(d => d.Died).ThenBy(a => a.AuthorName),
+                (Books, asc) => qryAuthors.OrderBy(d => d.NumBooks).ThenBy(a => a.AuthorName),
+                (Books, desc) => qryAuthors.OrderByDescending(d => d.NumBooks).ThenBy(a => a.AuthorName),
                 _ => null //Invalid sortOrder parameter
             };
         }

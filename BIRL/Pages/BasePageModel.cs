@@ -9,6 +9,7 @@ public enum SortType
     Alpha,
     Numeric
 }
+public record SortColumn(string ColName, string SortDir, SortType ColType = SortType.Generic);
 
 //Manually synchronize BIRLMessage class in globals.ts
 public class BCMessage
@@ -61,6 +62,9 @@ public class BasePageModel : PageModel
     protected readonly string _cookieDataOwner;
     protected readonly IOptionsValues _options;
     protected const string ConfirmPage = "/ConfirmDatabaseOperation";
+
+    protected const string asc = "asc"; //Ascending
+    protected const string desc = "desc"; //Descending
 
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Data Owner:")]

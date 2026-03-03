@@ -15,37 +15,33 @@ public class IndexModel : BasePageModel
     public IndexModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger<IndexModel> logger)
         : base(context, configuration, authorizationService, options, logger) { }
 
+    //Column names
+    const string Id = "Id";
+    const string Name = "Name";
+    const string Books = "Books";
+
+    public readonly SortColumn[] Cols =
+    [
+        //new SortColumn(Id, desc, SortType.Numeric),
+        new SortColumn(Id, desc),
+        new SortColumn(Name, asc),
+        new SortColumn(Books, desc)
+    ];
+
     public int NumGenres;
 
-    public const string GenreId_Asc = "GenreId_Asc";
-    public const string GenreId_Desc = "GenreId_Desc";
-    public const string GenreName_Asc = "GenreName_Asc";
-    public const string GenreName_Desc = "GenreName_Desc";
-    public const string NumBooks_Asc = "NumBooks_Asc";
-    public const string NumBooks_Desc = "NumBooks_Desc";
-
-    public string GenreIdSort { get; set; } = GenreId_Desc;
-    public string GenreNameSort { get; set; } = GenreName_Asc;
-    public string NumBooksSort { get; set; } = NumBooks_Desc;
+    [BindProperty(SupportsGet = true)]
+    public string sortCol { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public string sortOrder { get; set; }
+    public string sortDir { get; set; }
 
     public GenreItem[] genres;
     public GenreItem genre;
     public async Task<IActionResult> OnGetAsync()
     {
-        //IQueryable<GenreItem> qryGenre = from g in _context.Genres
-        //                                 orderby g.Genrename, g.Ownerid
-        //                                 select new GenreItem
-        //                                 {
-        //                                     GenreId = g.Genreid,
-        //                                     GenreName = g.Genrename,
-        //                                     OwnerId = g.Ownerid,
-        //                                     NumBooks = g.Booksgenrelinks.Count
-        //                                 };
 
-        IQueryable<GenreItem> qryGenre =
+    IQueryable<GenreItem> qryGenre =
             from genres in _context.Genres.Select(g => new { g.Genreid, g.Ownerid })
             join genreLinks in _context.Booksgenrelinks
             on new { genres.Ownerid, genres.Genreid } equals new { genreLinks.Ownerid, genreLinks.Genreid } into linksGrp
@@ -73,25 +69,17 @@ public class IndexModel : BasePageModel
             qryGenre = qryGenre.Where(g => g.OwnerId.Equals(DataOwner));
         }
 
-        if (!string.IsNullOrEmpty(sortOrder))
+        if (!string.IsNullOrEmpty(sortCol))
         {
-
-            //Toggle the column sort direction if the same column was clicked.  Set all others to asc sort.
-
-            GenreIdSort = sortOrder == GenreId_Desc ? GenreId_Asc : GenreId_Desc;
-            GenreNameSort = sortOrder == GenreName_Asc ? GenreName_Desc : GenreName_Asc;
-            NumBooksSort = sortOrder == NumBooks_Desc ? NumBooks_Asc : NumBooks_Desc;
-
-            qryGenre = sortOrder switch
+            qryGenre = (sortCol, sortDir) switch
             {
-                GenreId_Asc => qryGenre.OrderBy(l => l.GenreId),
-                GenreId_Desc => qryGenre.OrderByDescending(l => l.GenreId),
-                GenreName_Asc => qryGenre.OrderBy(l => l.GenreName),
-                GenreName_Desc => qryGenre.OrderByDescending(l => l.GenreName),
-                NumBooks_Asc => qryGenre.OrderBy(l => l.NumBooks),
-                NumBooks_Desc => qryGenre.OrderByDescending(l => l.NumBooks),
-
-                _ => null //sortOrder parameter is invalid
+                (Id, asc) => qryGenre.OrderBy(l => l.GenreId),
+                (Id, desc) => qryGenre.OrderByDescending(l => l.GenreId),
+                (Name, asc) => qryGenre.OrderBy(l => l.GenreName),
+                (Name, desc) => qryGenre.OrderByDescending(l => l.GenreName),
+                (Books, asc) => qryGenre.OrderBy(l => l.NumBooks),
+                (Books, desc) => qryGenre.OrderByDescending(l => l.NumBooks),
+                _ => null
             };
         }
 
