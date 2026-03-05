@@ -93,6 +93,8 @@
     <Content Remove="wwwroot\js\main_index.js.map" />
     <Content Remove="wwwroot\js\options.js" />
     <Content Remove="wwwroot\js\options.js.map" />
+    <Content Remove="wwwroot\js\search_lib.js" />
+    <Content Remove="wwwroot\js\search_lib.js.map" />
     <Content Remove="wwwroot\js\send_confirm.js" />
     <Content Remove="wwwroot\js\send_confirm.js.map" />
     <Content Remove="wwwroot\js\site.js" />
@@ -165,6 +167,8 @@
     <None Include="wwwroot\js\main_index.js.map" />
     <None Include="wwwroot\js\options.js" />
     <None Include="wwwroot\js\options.js.map" />
+    <None Include="wwwroot\js\search_lib.js" />
+    <None Include="wwwroot\js\search_lib.js.map" />
     <None Include="wwwroot\js\send_confirm.js" />
     <None Include="wwwroot\js\send_confirm.js.map" />
     <None Include="wwwroot\js\site.js" />
