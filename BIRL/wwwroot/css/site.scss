@@ -3,7 +3,7 @@
     Author: Keith Greer
 */
 @import "breakpoints";
-@import "scrollbar";
+//@import "scrollbar";
 
 @mixin scale($grow) {
     -o-transform: scale($grow);
