@@ -22,31 +22,19 @@
         <form method="post">
             <button type="submit" asp-page-handler="Export" class="ExcelButton float-end hide-lg" ID="btnExcelExport" title="Export to Excel"><img height="32" src="~/images/Excel.ico" alt="Excel Export" /></button>
         </form>
-        <span id="numlists" class="badge text-bg-info rounded-pill float-end mt-2 me-2" style="">@Model.NumLists</span>
+        <span id="numlists" class="badge text-bg-info rounded-pill float-end mt-2 me-2" >@Model.NumLists</span>
         <a class="btn btn-outline-primary btn-sm rounded" asp-page="./Add" target="_blank">
             <i class="fa-solid fa-clipboard-list"></i><span class="hide-md ms-1">Add Book List</span>
         </a>
         <table ID="tblBookListHeader" class="table table-sm booklist mb-0">
             <thead>
                 <tr>
-                    <th>
-                        <button type="button" class="sort-button" data-col-name="@Model.Cols[0].ColName" data-sort-dir="@Model.Cols[0].SortDir">@Model.Cols[0].ColName</button>
-                    </th>
-                    <th>
-                        <button type="button" class="sort-button" data-col-name="@Model.Cols[1].ColName" data-sort-dir="@Model.Cols[1].SortDir">@Model.Cols[1].ColName</button>
-                    </th>
-                    <th>
-                        <button type="button" class="sort-button" data-col-name="@Model.Cols[2].ColName" data-sort-dir="@Model.Cols[2].SortDir">@Model.Cols[2].ColName</button>
-                    </th>
-                    <th>
-                        <button type="button" class="sort-button" data-col-name="@Model.Cols[3].ColName" data-sort-dir="@Model.Cols[3].SortDir">@Model.Cols[3].ColName</button>
-                    </th>
-                    <th>
-                        <button type="button" class="sort-button" data-col-name="@Model.Cols[4].ColName" data-sort-dir="@Model.Cols[4].SortDir">@Model.Cols[4].ColName</button>
-                    </th>
-                    <th>
-                        <button type="button" class="sort-button" data-col-name="@Model.Cols[5].ColName" data-sort-dir="@Model.Cols[5].SortDir">@Model.Cols[5].ColName</button>
-                    </th>
+                    <th class="sort-button" role="button" data-col-name="@Model.Cols[0].ColName" data-sort-dir="@Model.Cols[0].SortDir">@Model.Cols[0].ColName</th>
+                    <th class="sort-button" role="button" data-col-name="@Model.Cols[1].ColName" data-sort-dir="@Model.Cols[1].SortDir">@Model.Cols[1].ColName</th>
+                    <th class="sort-button" role="button" data-col-name="@Model.Cols[2].ColName" data-sort-dir="@Model.Cols[2].SortDir">@Model.Cols[2].ColName</th>
+                    <th class="sort-button" role="button" data-col-name="@Model.Cols[3].ColName" data-sort-dir="@Model.Cols[3].SortDir">@Model.Cols[3].ColName</th>
+                    <th class="sort-button" role="button" data-col-name="@Model.Cols[4].ColName" data-sort-dir="@Model.Cols[4].SortDir">@Model.Cols[4].ColName</th>
+                    <th class="sort-button" role="button" data-col-name="@Model.Cols[5].ColName" data-sort-dir="@Model.Cols[5].SortDir">@Model.Cols[5].ColName</th>
                     <th>&nbsp;</th>
                 </tr>
             </thead>
