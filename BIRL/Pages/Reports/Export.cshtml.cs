@@ -1444,7 +1444,7 @@ public class ExportModel : BasePageModel
                 new(":OwnerId", DataOwner)
             ];
 
-            string Sql = BIRLBooksView.GetSql("Ownerid=:Ownerid", GetSort(), false);
+            string Sql = BIRLBooksView.GetSql("Ownerid=:Ownerid", GetSort(), false, null);
 
             try
             {
