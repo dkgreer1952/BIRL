@@ -32,7 +32,17 @@ public class Authors
 {
     public int Id { get; set; }
     public string Name { get; set; }
+    public string Role { get; set; }
     public string OwnerId { get; set; }
+
+    public Authors() { }
+    public Authors(Author theAuthor)
+    {
+        Id = theAuthor.Authorid;
+        Name = theAuthor.Authorname;
+        Role = theAuthor.Role;
+        OwnerId = theAuthor.Ownerid;
+    }
 }
 
 
@@ -326,7 +336,7 @@ public partial class BaseBooksPageModel : BasePageModel
 
         if (await qryNewAuthor.FirstOrDefaultAsync() is Author theAuthor)
         {
-            AssignedAuthors.Add(new() { Id = theAuthor.Authorid, Name = theAuthor.Authorname, OwnerId = theAuthor.Ownerid });
+            AssignedAuthors.Add(new(theAuthor));
 
 
             jsonAssignedAuthors = JsonSerializer.Serialize(AssignedAuthors, options);
@@ -335,7 +345,11 @@ public partial class BaseBooksPageModel : BasePageModel
 
             SetDirty();
 
-            AssignedAuthors.Sort((a, b) => a.Name.CompareTo(b.Name));
+            AssignedAuthors.Sort((a, b) => {
+                var ret = String.Compare(a.Role, b.Role);
+                if (ret == 0) ret = a.Name.CompareTo(b.Name);
+                return ret;
+                });
         }
 
         RebuildAssignments();

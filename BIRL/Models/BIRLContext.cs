@@ -110,6 +110,9 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Aka)
                 .HasMaxLength(255)
                 .HasColumnName("AKA");
+            entity.Property(e => e.Role)
+                .HasMaxLength(20)
+                .HasColumnName("ROLE");
         });
 
         modelBuilder.Entity<BirlTitlesandauthor>(entity =>

@@ -1,8 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
-using NPOI.SS.Formula.Functions;
 using System.ComponentModel.DataAnnotations;
-using System.Text.RegularExpressions;
-using static NPOI.HSSF.Util.HSSFColor;
 
 public enum NullType
 {

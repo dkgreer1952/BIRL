@@ -9,9 +9,9 @@ using BIRL;
 using BIRL.Pages.Authors;
 using BIRL.Pages.Booklists;
 using BIRL.Pages.Books;
-using BIRL.Pages.Reports;
 using IdentitySample.Logger;
 using Microsoft.Extensions.Logging.EventLog;
+using NPOI.OpenXmlFormats.Wordprocessing;
 using Oracle.ManagedDataAccess.Client;
 using System.Globalization;
 using System.Text.Json;
@@ -231,9 +231,13 @@ bookGrp.MapPut("/addauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, 
 
     if (context.Authors.Find(id, DataOwner) is Author theAuthor)
     {
-        AssignedAuthors.Add(new() { Id = theAuthor.Authorid, Name = theAuthor.Authorname, OwnerId = theAuthor.Ownerid });
+        AssignedAuthors.Add(new(theAuthor));
 
-        AssignedAuthors.Sort((a, b) => a.Name.CompareTo(b.Name));
+        AssignedAuthors.Sort((a, b) => {
+            var ret = String.Compare(a.Role, b.Role);
+            if (ret == 0) ret = a.Name.CompareTo(b.Name);
+            return ret;
+        });
     }
 
     return Results.Ok(AssignedAuthors);
@@ -255,12 +259,19 @@ bookGrp.MapPost("/refreshauthors", ([FromBody] List<Authors> AssignedAuthors, [F
         if (context.Authors.Find(AssignedAuthors[i].Id, AssignedAuthors[i].OwnerId) is Author refAuthor)
         {
             AssignedAuthors[i].Name = refAuthor.Authorname;
+            AssignedAuthors[i].Role = refAuthor.Role;
         }
         else
         {
             AssignedAuthors.RemoveAt(i);
         }
     }
+
+    AssignedAuthors.Sort((a, b) => {
+        var ret = String.Compare(a.Role, b.Role);
+        if (ret == 0) ret = a.Name.CompareTo(b.Name);
+        return ret;
+    });
 
     return Results.Ok(AssignedAuthors);
 });
@@ -360,12 +371,12 @@ bookGrp.MapPost("/refreshgenres", ([FromBody] List<Genre> AssignedGenres, [FromS
     return Results.Ok(AssignedGenres);
 });
 
-//Called from Books/Index.cshtml to get name of the author
-authorGrp.MapGet("/authorname/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
+//Called from books_index.ts in reponse to an author update
+bookGrp.MapGet("/booksforauthor/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
 {
-    var author = context.Authors.Find(Id, OwnerId);
+    int[] bookids = context.Booksauthorslinks.Where(a => a.Authorid == Id && a.Ownerid == OwnerId).OrderBy(b => b.Bookid).Select(b => b.Bookid).ToArray();
 
-    return Results.Text(author?.Authorname);
+    return Results.Ok(bookids);
 });
 
 //Called from Authors/Index.cshtml and Authors/Edit pages to update the number of books for each author

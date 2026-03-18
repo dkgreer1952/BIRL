@@ -32,8 +32,8 @@ public class EditModel : BaseBooksPageModel
 
         var qryAssignedAuthors = from l in _context.Booksauthorslinks.Include(a => a.Author)
                                  where l.Bookid.Equals(Book.Bookid) && l.Ownerid.Equals(Book.Ownerid)
-                                 orderby l.Author.Authorname
-                                 select new Authors { Id = l.Authorid, Name = l.Author.Authorname, OwnerId = l.Ownerid };
+                                 orderby l.Author.Role != null, l.Author.Authorname
+                                 select new Authors(l.Author);
 
         AssignedAuthors = await qryAssignedAuthors.AsNoTracking().ToListAsync();
 

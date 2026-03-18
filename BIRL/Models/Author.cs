@@ -30,5 +30,7 @@ public partial class Author
     [Display(Name = "AKA")]
     public string Aka { get; set; }
 
+    public string Role { get; set; }
+
     public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; } = [];
 }
