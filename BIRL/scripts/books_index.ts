@@ -102,7 +102,7 @@ function Initialize() {
         switch (nodeName) {
             case 'span':
                 authorEl = el.parentElement.nextElementSibling.querySelector(`a`);
-                GoodReads(el.textContent, authorEl?.textContent);
+                GoodReads(el.textContent, authorEl?.dataset.authorName);
                 break;
             case 'button':
                 bookIdEl = el.closest('tr').querySelector('a') as HTMLAnchorElement;
