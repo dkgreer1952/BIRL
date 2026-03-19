@@ -104,17 +104,17 @@
                     }
                 }
                 <div class="form-floating">
-                    <textarea asp-for="Author.Description" tabindex="5" style="height:20rem;" class="@elementclass"></textarea>
+                    <textarea asp-for="Author.Description" tabindex="6" style="height:20rem;" class="@elementclass"></textarea>
                     <label asp-for="Author.Description"></label>
                 </div>
                 <span asp-validation-for="Author.Description"></span>
                 <div class="mt-2">
-                    <button asp-page-handler="Save" type="submit" tabindex="6"
+                    <button asp-page-handler="Save" type="submit" tabindex="7"
                             class="btn btn-primary btn-save btn-sm rounded me-2" style="width:90px;">
                         Save
                     </button>
                     <button type="button" tabindex="6" class="btn btn-primary btn-sm btn-cancel rounded">Cancel</button>
-                    <button type="submit" asp-page-handler="DeleteReferences" tabindex="7"
+                    <button type="submit" asp-page-handler="DeleteReferences" tabindex="8"
                             class="btn btn-danger btn-sm rounded me-2" title="Remove references">
                         [X]
                     </button>
