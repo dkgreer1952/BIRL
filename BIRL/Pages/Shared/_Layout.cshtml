@@ -22,24 +22,6 @@
     <link rel="icon" href="~/favicon.ico"/>
 
     @* https://stackoverflow.com/questions/79279047/why-does-asp-net-core-9-strip-out-importmap *@
-    <environment include="Development">
-        <!script type="importmap">
-        {
-        "imports" : {
-        "globals": "@Url.Content("~/js/globals.js?v1.7")"
-        }
-        }
-        </!script>
-    </environment>
-    <environment exclude="Development">
-        <!script type="importmap">
-        {
-        "imports" : {
-        "globals": "@Url.Content("~/js/globals.min.js?v1.7")"
-        }
-        }
-        </!script>
-    </environment>
 
     @RenderSection("styles", false)
 </head>
@@ -116,7 +98,7 @@
             @RenderBody()
         </main>
     </div>
-
+    <partial name="_globals" />
     <environment include="Development">
         <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.js" asp-append-version="true"></script>
         <script src="~/js/site.js" asp-append-version="true"></script>
@@ -125,7 +107,6 @@
         <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
         <script src="~/js/site.min.js" asp-append-version="true"></script>
     </environment>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
