@@ -10,8 +10,9 @@ using BIRL.Pages.Authors;
 using BIRL.Pages.Booklists;
 using BIRL.Pages.Books;
 using IdentitySample.Logger;
+using Microsoft.AspNetCore.ResponseCompression;
+using System.IO.Compression;
 using Microsoft.Extensions.Logging.EventLog;
-using NPOI.OpenXmlFormats.Wordprocessing;
 using Oracle.ManagedDataAccess.Client;
 using System.Globalization;
 using System.Text.Json;
@@ -45,6 +46,35 @@ builder.Logging.AddColorConsoleLogger();
 builder.Logging.AddDBLogger(options =>
         options.ConnectionString = connectionString
 );
+
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>(); //Priortize Brotli for modern browsers...
+    options.Providers.Add<GzipCompressionProvider>(); //...then Gzip for older browsers
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat([
+        "application/json",
+        "application/api+json",
+        "text/csv",
+        "text/javascript",
+        "image/svg+xml",
+        "image/x-icon",
+        "image/gif",
+        "image/jpeg",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/xhtml+xml"
+    ]);
+});
+
+builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.Fastest;
+});
+
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.SmallestSize;
+});
 
 if (OperatingSystem.IsWindows()) //Runtime OS detection
 {
@@ -82,6 +112,7 @@ builder.Services.AddRazorPages()
     });
 
 var app = builder.Build();
+
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
@@ -136,7 +167,9 @@ else
     app.UseHttpsRedirection();
 }
 
-app.UseStaticFiles();
+app.UseResponseCompression(); //Do  this first...
+app.UseStaticFiles(); //then this
+
 app.UseStatusCodePagesWithReExecute("/Errors/{0}");
 
 app.UseRouting();
