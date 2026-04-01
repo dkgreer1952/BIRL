@@ -58,9 +58,6 @@ builder.Services.AddResponseCompression(options =>
         "text/csv",
         "text/javascript",
         "image/svg+xml",
-        "image/x-icon",
-        "image/gif",
-        "image/jpeg",
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "application/xhtml+xml"
     ]);
