@@ -21,7 +21,6 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <DefineConstants>$(DefineConstants)TRACE</DefineConstants>
     <Optimize>false</Optimize>
     <NoWarn>1701;1702</NoWarn>
     <TreatWarningsAsErrors>False</TreatWarningsAsErrors>
@@ -30,7 +29,6 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
-    <DefineConstants>$(DefineConstants)TRACE</DefineConstants>
     <NoWarn>1701;1702</NoWarn>
     <TreatWarningsAsErrors>False</TreatWarningsAsErrors>
   </PropertyGroup>

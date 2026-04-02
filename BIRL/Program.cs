@@ -10,8 +10,10 @@ using BIRL.Pages.Authors;
 using BIRL.Pages.Booklists;
 using BIRL.Pages.Books;
 using IdentitySample.Logger;
+#if COMPRESSION
 using Microsoft.AspNetCore.ResponseCompression;
 using System.IO.Compression;
+#endif
 using Microsoft.Extensions.Logging.EventLog;
 using Oracle.ManagedDataAccess.Client;
 using System.Globalization;
@@ -46,7 +48,7 @@ builder.Logging.AddColorConsoleLogger();
 builder.Logging.AddDBLogger(options =>
         options.ConnectionString = connectionString
 );
-
+#if COMPRESSION
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
@@ -72,7 +74,7 @@ builder.Services.Configure<GzipCompressionProviderOptions>(options =>
 {
     options.Level = CompressionLevel.SmallestSize;
 });
-
+#endif
 if (OperatingSystem.IsWindows()) //Runtime OS detection
 {
     builder.Logging.AddEventLog(new EventLogSettings()
@@ -163,8 +165,9 @@ else
     app.UseHsts();
     app.UseHttpsRedirection();
 }
-
+#if COMPRESSION
 app.UseResponseCompression(); //Do  this first...
+#endif
 app.UseStaticFiles(); //then this
 
 app.UseStatusCodePagesWithReExecute("/Errors/{0}");
