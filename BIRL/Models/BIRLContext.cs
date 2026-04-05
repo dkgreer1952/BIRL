@@ -35,6 +35,8 @@ public partial class BIRLContext : DbContext
     public virtual DbSet<List> Lists { get; set; }
     public virtual DbSet<ListsQty> ListsQtys { get; set; }
     public virtual DbSet<BirlBooksbylistandrank> BirlBooksbylistandranks { get; set; }
+    public virtual DbSet<GenreBooks> GenreBooks { get; set; }
+    public virtual DbSet<AuthorBooks> AuthorBooks { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -681,6 +683,10 @@ public partial class BIRLContext : DbContext
                 .HasColumnType("NUMBER")
                 .HasColumnName("RANK");
         });
+
+        modelBuilder.Entity<GenreBooks>().HasNoKey();
+
+        modelBuilder.Entity<AuthorBooks>().HasNoKey();
 
         OnModelCreatingPartial(modelBuilder);
     }
