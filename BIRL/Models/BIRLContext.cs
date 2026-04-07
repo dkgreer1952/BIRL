@@ -119,10 +119,8 @@ public partial class BIRLContext : DbContext
 
         modelBuilder.Entity<BirlTitlesandauthor>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("BIRL_TITLESANDAUTHORS");
-
+            entity.ToView("BIRL_TITLESANDAUTHORS");
+            entity.HasKey(e => new { e.Bookid, e.Ownerid });
             entity.Property(e => e.Acquired)
                 .HasColumnType("DATE")
                 .HasColumnName("ACQUIRED");
