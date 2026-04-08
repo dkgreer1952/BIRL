@@ -261,6 +261,62 @@ public static class BIRLBooksView
         return books;
 
     }
+    
+    /* Template code for querying BIRLTitlesandAuthors view and left joining the BooksAuthorsLinks and BooksGenreLinks tables
+    public static async Task<BookEx[]> GetBooks2(BIRLContext context)
+    {
+        var qryTest = context.BirlTitlesandauthors.Where(b => b.Ownerid == "KATHY" && b.Age <= 30)
+            .LeftJoin(context.Booksauthorslinks.Include(a => a.Author),
+            book => new { book.Ownerid, book.Bookid },
+            authorLink => new { authorLink.Ownerid, authorLink.Bookid },
+            (book, authorLink) => new { book, authorLink }
+            )
+            .LeftJoin(context.Booksgenrelinks.Include(g => g.Genre),
+            temp => new { temp.book.Ownerid, temp.book.Bookid },
+            genreLink => new { genreLink.Ownerid, genreLink.Bookid },
+            (temp, genreLink) => new {temp.book, temp.authorLink, genreLink}
+            ).GroupBy(x => new { x.book.Ownerid, x.book.Bookid })
+            .Select(g => new BookEx
+            {
+                Bookid =  g.Key.Bookid,
+                Ownerid =  g.Key.Ownerid,
+                Title = g.Select(x => x.book.Title).FirstOrDefault(),
+                AuthorsConcat = g.Select(x => x.book.Authorname).FirstOrDefault(),
+                GenresConcat = g.Select(x => x.book.Genre).FirstOrDefault(),
+                Read = g.Select(x => x.book.Read).FirstOrDefault(),
+                Edition = g.Select(x => x.book.Edition).FirstOrDefault(),
+                Hardcover = g.Select(x => x.book.Hardcover).FirstOrDefault(),
+                Paperback = g.Select(x => x.book.Paperback).FirstOrDefault(),
+                Nook = g.Select(x => x.book.Nook).FirstOrDefault(),
+                Kindle = g.Select(x => x.book.Kindle).FirstOrDefault(),
+                Acquired = g.Select(x => x.book.Acquired).FirstOrDefault(),
+                Firstpublished = g.Select(x => x.book.Firstpublished).FirstOrDefault(),
+                Published = g.Select(x => x.book.Published).FirstOrDefault(),
+                Isbn = g.Select(x => x.book.Isbn).FirstOrDefault(),
+                //Description = g.Select(x => x.book.Description).FirstOrDefault(),
+                Numlists = g.Select(x => x.book.Numlists).FirstOrDefault(),
+                Authors = g.Select(x => new AuthorBooks
+                {
+                    AuthorID =  x.authorLink.Authorid,
+                    AuthorName =  x.authorLink.Author.Authorname,
+                    Role = x.authorLink.Author.Role,
+                    BookId = x.authorLink.Bookid,
+                    Owner = x.authorLink.Ownerid
+                }).Distinct().OrderBy(a => a.Role != null).ThenBy(a => a.Role).ThenBy(a => a.AuthorName).ToList(),
+                Genres = g.Select(x => new GenreBooks
+                {
+                    GenreID =  x.genreLink.Genreid,
+                    GenreName =  x.genreLink.Genre.Genrename,
+                    BookId = x.genreLink.Bookid,
+                    Owner = x.genreLink.Ownerid
+                }).Distinct().OrderBy(g => g.GenreName).ToList()
+            }
+            );
+
+        return await qryTest.AsNoTracking().AsSplitQuery().ToArrayAsync();
+
+    }
+    */
 }
 
 internal static class SortCol
@@ -1248,6 +1304,7 @@ public partial class BooksModel : BasePageModel
 
             int? maxBooks = _options.BookFilter == null && string.IsNullOrEmpty(Search) ? _options.MaxBooks : null;
             books = await BIRLBooksView.GetBooks(Sql, Query.cmd, _context, maxBooks, chkDescriptions, oracleParams, Listid);
+            //books = await BIRLBooksView.GetBooks2(_context);
 
             stopWatch.Stop();
 
