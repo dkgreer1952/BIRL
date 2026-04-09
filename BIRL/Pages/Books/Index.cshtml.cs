@@ -56,7 +56,8 @@ public class BookEx
         Isbn = inBook.Isbn;
         Description = inBook.Description;
         Numlists = inBook.Numlists;
-
+        CreateDate = inBook.Createdate;
+        ModDate = inBook.Moddate;
         Ownerid = inBook.Ownerid;
     }
 
@@ -293,27 +294,8 @@ public static class BIRLBooksView
             genreLink => new { genreLink.Ownerid, genreLink.Bookid },
             (temp, genreLink) => new { temp.book, temp.authorLink, genreLink }
             ).GroupBy(x => new { x.book.Ownerid, x.book.Bookid })
-            .Select(g => new BookEx
+            .Select(g => new BookEx(g.Select(x => x.book).FirstOrDefault())
             {
-                Bookid = g.Key.Bookid,
-                Ownerid = g.Key.Ownerid,
-                Title = g.Select(x => x.book.Title).FirstOrDefault(),
-                AuthorsConcat = g.Select(x => x.book.Authorname).FirstOrDefault(),
-                GenresConcat = g.Select(x => x.book.Genre).FirstOrDefault(),
-                Read = g.Select(x => x.book.Read).FirstOrDefault(),
-                Edition = g.Select(x => x.book.Edition).FirstOrDefault(),
-                Hardcover = g.Select(x => x.book.Hardcover).FirstOrDefault(),
-                Paperback = g.Select(x => x.book.Paperback).FirstOrDefault(),
-                Nook = g.Select(x => x.book.Nook).FirstOrDefault(),
-                Kindle = g.Select(x => x.book.Kindle).FirstOrDefault(),
-                Acquired = g.Select(x => x.book.Acquired).FirstOrDefault(),
-                Firstpublished = g.Select(x => x.book.Firstpublished).FirstOrDefault(),
-                Published = g.Select(x => x.book.Published).FirstOrDefault(),
-                Isbn = g.Select(x => x.book.Isbn).FirstOrDefault(),
-                //Description = g.Select(x => x.book.Description).FirstOrDefault(),
-                Numlists = g.Select(x => x.book.Numlists).FirstOrDefault(),
-                CreateDate = g.Select(x => x.book.Createdate).FirstOrDefault(),
-                ModDate = g.Select(x => x.book.Moddate).FirstOrDefault(),
                 Authors = g.Select(x => new AuthorBooks
                 {
                     AuthorID = x.authorLink.Authorid,
@@ -332,8 +314,9 @@ public static class BIRLBooksView
             }
             );
 
-        var result = await qryTest.AsNoTracking().AsSplitQuery().OrderByDescending(b => b.ModDate).ToArrayAsync();
-        return result;
+        var result = await qryTest.AsNoTracking().AsSplitQuery().ToArrayAsync();
+
+        return [.. result.OrderByDescending(b => b.ModDate)];
     }
     */
 }
