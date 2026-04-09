@@ -190,21 +190,28 @@ public static class BIRLBooksView
                                             Numlists = b.Numlists
                                         }).ToArrayAsync();
 
-            //The use of FromSqlRaw to make ad-hoc querying possible means we cannot employ conventional Entity Framework techniques to 
-            //join the many-to-many linking tables and their respective references to the view.
-            //Thus, we must employ a more unconventional approach:
-            //We're going to hit the database once for each of the links to improve performance, then query the resulting in-memory lists
-            //within the book loop below to populate the Authors, Genres, and List array properties in each BookEx item of the books array.
+            /*
+            The use of FromSqlRaw to make ad hoc querying possible means we cannot employ conventional Entity Framework techniques to
+            join the many-to-many linking tables and their respective references to the view.
+            Thus, we must employ a more unconventional approach:
+            We're going to hit the database once for each of the links to improve performance, then query the resulting in-memory lists
+            within the book loop below to populate the Authors, Genres, and List array properties in each BookEx item of the books array.
+            */
 
             if (books.Length > 0)
             {
-                //Fetch all the records from the linking tables having a bookid in the books records set
+                /*
+                Fetch all the records from the linking tables having a bookid in the books records set
 
-                string genreQry =
+                This approach employs the Data Transfer Objects(DTO) AuthorBooks and GenreBooks, along with FromSqlRaw
+                because Entity Framework offers no efficient construct for executing a SELECT... WHERE BOOKID IN(< data set >)
+                for large data sets.
+                */
+                string authorQry =
                 $"""
-                    SELECT "b"."BOOKID", "b"."GENREID", "g"."GENRENAME", "b"."OWNERID" as Owner
-                    FROM "BIRL"."BOOKSGENRELINK" "b"
-                    INNER JOIN "BIRL"."GENRES" "g" ON (("b"."GENREID" = "g"."GENREID") AND ("b"."OWNERID" = "g"."OWNERID"))
+                    SELECT "b"."AUTHORID", "b"."BOOKID", "a"."ROLE", "a"."AUTHORNAME", "b"."OWNERID" as Owner
+                    FROM "BIRL"."BOOKSAUTHORSLINK" "b"
+                    INNER JOIN "BIRL"."AUTHORS" "a" ON (("b"."AUTHORID" = "a"."AUTHORID") AND ("b"."OWNERID" = "a"."OWNERID"))
                     WHERE (("b"."BOOKID" IN 
                     (
                         SELECT BOOKID FROM BIRL_TITLESANDAUTHORS
@@ -212,11 +219,11 @@ public static class BIRLBooksView
                     )) AND ("b"."OWNERID" = :OwnerId))
                 """;
 
-                string authorQry =
+                string genreQry =
                 $"""
-                    SELECT "b"."AUTHORID", "b"."BOOKID", "a"."ROLE", "a"."AUTHORNAME", "b"."OWNERID" as Owner
-                    FROM "BIRL"."BOOKSAUTHORSLINK" "b"
-                    INNER JOIN "BIRL"."AUTHORS" "a" ON (("b"."AUTHORID" = "a"."AUTHORID") AND ("b"."OWNERID" = "a"."OWNERID"))
+                    SELECT "b"."BOOKID", "b"."GENREID", "g"."GENRENAME", "b"."OWNERID" as Owner
+                    FROM "BIRL"."BOOKSGENRELINK" "b"
+                    INNER JOIN "BIRL"."GENRES" "g" ON (("b"."GENREID" = "g"."GENREID") AND ("b"."OWNERID" = "g"."OWNERID"))
                     WHERE (("b"."BOOKID" IN 
                     (
                         SELECT BOOKID FROM BIRL_TITLESANDAUTHORS
@@ -245,7 +252,7 @@ public static class BIRLBooksView
 
                 for (int i = 0; i < books.Length; i++)
                 {
-                    //Now back-fill the Authors, Genres, and List for each book from the in-memory queries
+                    //Now back-fill the Authors, Genres, and List for each book from the in-memory lists
 
                     books[i].Authors = [.. AuthorBooksList.Where(b => b.Owner.Equals(books[i].Ownerid) && b.BookId.Equals(books[i].Bookid)).OrderBy(a => a.Role != null).ThenBy(a => a.Role).ThenBy(a => a.AuthorName)];
 
@@ -264,10 +271,10 @@ public static class BIRLBooksView
 
     }
     
-    /* Template code for querying BIRLTitlesandAuthors view and left joining the BooksAuthorsLinks and BooksGenreLinks tables
-    public static async Task<BookEx[]> GetBooks2(BIRLContext context)
+    /*Template code for querying BIRLTitlesandAuthors view and left joining the BooksAuthorsLinks and BooksGenreLinks tables
+    public static async Task<BookEx[]> GetBooks2(BIRLContext context, string Owner)
     {
-        var qryTest = context.BirlTitlesandauthors.Where(b => b.Ownerid == "KATHY" && b.Age <= 30)
+        var qryTest = context.BirlTitlesandauthors.Where(b => b.Ownerid == Owner && b.Age <= 30)
             .LeftJoin(context.Booksauthorslinks.Include(a => a.Author),
             book => new { book.Ownerid, book.Bookid },
             authorLink => new { authorLink.Ownerid, authorLink.Bookid },
@@ -278,6 +285,7 @@ public static class BIRLBooksView
             genreLink => new { genreLink.Ownerid, genreLink.Bookid },
             (temp, genreLink) => new {temp.book, temp.authorLink, genreLink}
             ).GroupBy(x => new { x.book.Ownerid, x.book.Bookid })
+            .OrderByDescending(g => g.Select(x => x.book.Moddate).FirstOrDefault())
             .Select(g => new BookEx
             {
                 Bookid =  g.Key.Bookid,
@@ -315,8 +323,8 @@ public static class BIRLBooksView
             }
             );
 
-        return await qryTest.AsNoTracking().AsSplitQuery().ToArrayAsync();
-
+        var result = await qryTest.AsNoTracking().AsSplitQuery().ToArrayAsync();
+        return result;
     }
     */
 }
@@ -1306,7 +1314,7 @@ public partial class BooksModel : BasePageModel
 
             int? maxBooks = _options.BookFilter == null && string.IsNullOrEmpty(Search) ? _options.MaxBooks : null;
             books = await BIRLBooksView.GetBooks(Sql, Query.cmd, _context, maxBooks, chkDescriptions, oracleParams, Listid);
-            //books = await BIRLBooksView.GetBooks2(_context);
+            //books = await BIRLBooksView.GetBooks2(_context, DataOwner);
 
             stopWatch.Stop();
 
