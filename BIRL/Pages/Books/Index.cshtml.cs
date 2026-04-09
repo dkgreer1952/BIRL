@@ -56,6 +56,7 @@ public class BookEx
         Isbn = inBook.Isbn;
         Description = inBook.Description;
         Numlists = inBook.Numlists;
+
         Ownerid = inBook.Ownerid;
     }
 
@@ -103,6 +104,9 @@ public class BookEx
 
     [Display(Name = "Lists")]
     public int? Numlists { get; set; }
+
+    public DateTime CreateDate { get; set; }
+    public DateTime ModDate { get; set; }
     public string Ownerid { get; set; }
 
 }
@@ -112,7 +116,7 @@ public static class BIRLBooksView
     {
         StringBuilder Cols = new(
             "BOOKID, TITLE, AUTHORNAME, GENRE, EDITION, HARDCOVER, PAPERBACK, KINDLE, NOOK,\n" +
-            "ACQUIRED, READ, FIRSTPUBLISHED, PUBLISHED, ISBN, NUMLISTS, OWNERID");
+            "ACQUIRED, READ, FIRSTPUBLISHED, PUBLISHED, ISBN, NUMLISTS, CREATEDATE, MODDATE, OWNERID");
 
         if (bGetDescriptions)
         {
@@ -165,7 +169,9 @@ public static class BIRLBooksView
                                             Published = b.Published,
                                             Description = b.Description,
                                             Ownerid = b.Ownerid,
-                                            Numlists = b.Numlists
+                                            Numlists = b.Numlists,
+                                            CreateDate = b.Createdate,
+                                            ModDate = b.Moddate
                                         }
                                         ).ToArrayAsync()
                                         :
@@ -187,7 +193,9 @@ public static class BIRLBooksView
                                             Firstpublished = b.Firstpublished,
                                             Published = b.Published,
                                             Ownerid = b.Ownerid,
-                                            Numlists = b.Numlists
+                                            Numlists = b.Numlists,
+                                            CreateDate = b.Createdate,
+                                            ModDate = b.Moddate
                                         }).ToArrayAsync();
 
             /*
@@ -270,7 +278,7 @@ public static class BIRLBooksView
         return books;
 
     }
-    
+
     /*Template code for querying BIRLTitlesandAuthors view and left joining the BooksAuthorsLinks and BooksGenreLinks tables
     public static async Task<BookEx[]> GetBooks2(BIRLContext context, string Owner)
     {
@@ -283,13 +291,12 @@ public static class BIRLBooksView
             .LeftJoin(context.Booksgenrelinks.Include(g => g.Genre),
             temp => new { temp.book.Ownerid, temp.book.Bookid },
             genreLink => new { genreLink.Ownerid, genreLink.Bookid },
-            (temp, genreLink) => new {temp.book, temp.authorLink, genreLink}
+            (temp, genreLink) => new { temp.book, temp.authorLink, genreLink }
             ).GroupBy(x => new { x.book.Ownerid, x.book.Bookid })
-            .OrderByDescending(g => g.Select(x => x.book.Moddate).FirstOrDefault())
             .Select(g => new BookEx
             {
-                Bookid =  g.Key.Bookid,
-                Ownerid =  g.Key.Ownerid,
+                Bookid = g.Key.Bookid,
+                Ownerid = g.Key.Ownerid,
                 Title = g.Select(x => x.book.Title).FirstOrDefault(),
                 AuthorsConcat = g.Select(x => x.book.Authorname).FirstOrDefault(),
                 GenresConcat = g.Select(x => x.book.Genre).FirstOrDefault(),
@@ -305,25 +312,27 @@ public static class BIRLBooksView
                 Isbn = g.Select(x => x.book.Isbn).FirstOrDefault(),
                 //Description = g.Select(x => x.book.Description).FirstOrDefault(),
                 Numlists = g.Select(x => x.book.Numlists).FirstOrDefault(),
+                CreateDate = g.Select(x => x.book.Createdate).FirstOrDefault(),
+                ModDate = g.Select(x => x.book.Moddate).FirstOrDefault(),
                 Authors = g.Select(x => new AuthorBooks
                 {
-                    AuthorID =  x.authorLink.Authorid,
-                    AuthorName =  x.authorLink.Author.Authorname,
+                    AuthorID = x.authorLink.Authorid,
+                    AuthorName = x.authorLink.Author.Authorname,
                     Role = x.authorLink.Author.Role,
                     BookId = x.authorLink.Bookid,
                     Owner = x.authorLink.Ownerid
                 }).Distinct().OrderBy(a => a.Role != null).ThenBy(a => a.Role).ThenBy(a => a.AuthorName).ToList(),
                 Genres = g.Select(x => new GenreBooks
                 {
-                    GenreID =  x.genreLink.Genreid,
-                    GenreName =  x.genreLink.Genre.Genrename,
+                    GenreID = x.genreLink.Genreid,
+                    GenreName = x.genreLink.Genre.Genrename,
                     BookId = x.genreLink.Bookid,
                     Owner = x.genreLink.Ownerid
                 }).Distinct().OrderBy(g => g.GenreName).ToList()
             }
             );
 
-        var result = await qryTest.AsNoTracking().AsSplitQuery().ToArrayAsync();
+        var result = await qryTest.AsNoTracking().AsSplitQuery().OrderByDescending(b => b.ModDate).ToArrayAsync();
         return result;
     }
     */
