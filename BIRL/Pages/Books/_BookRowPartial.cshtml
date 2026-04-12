@@ -45,7 +45,7 @@
         dBook["AuthorID"] = Model.Authors.Count == 0 ? "" : Model.Authors[0].AuthorID.ToString();
         dBook["Genreid"] = genre.GenreID.ToString();
         <div data-genreid="@genre.GenreID">
-            <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books with this genre">@genre.GenreName</a>
+            <a asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books by author with this genre">@genre.GenreName</a>
         </div>
     }
 </td>
@@ -78,7 +78,7 @@
     dBook["BookID"] = "";
     dBook["AuthorID"] = "";
     dBook["Genreid"] = "";
-    dBook["Listid"] = Model.List.ListId.ToString();
+    dBook["Listid"] = Model.List.Listid.ToString();
     dBook["Rank"] = Model.List.Rank?.ToString();
 
     <td class="hide-sm">

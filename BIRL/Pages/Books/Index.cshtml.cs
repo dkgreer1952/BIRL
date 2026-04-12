@@ -74,7 +74,7 @@ public class BookEx
     [Display(Name = "Genre")]
     public IList<GenreBooks> Genres { get; set; }
     public IList<ListBooks> Lists { get; set; } //Only used for Excel export
-    public ListBooks List { get; set; }
+    public Bookslistslink List { get; set; }
 
     [Display(Name = "Edition")]
     public string Edition { get; set; }
@@ -247,7 +247,6 @@ public static class BIRLBooksView
                 //Listid != 0: Show the books on that list
 
                 var qryListsLinks = context.Bookslistslinks
-                                        .Include(l => l.List)
                                         .Where(l => l.Ownerid.Equals(books[0].Ownerid) && l.Listid.Equals(Listid));
 
                 if(p.Where(x => x.ParameterName == ":Rank").FirstOrDefault()?.Value is int rank)
@@ -255,15 +254,13 @@ public static class BIRLBooksView
                     qryListsLinks = qryListsLinks.Where(l => l.Rank == rank);
                 }
 
-                var qryListsAndBooks = qryListsLinks.Select(l => new ListBooks(l));
-
                 //Fetch the Authors, Genres, and List (if any) referenced by the books from the database into memory
 
                 var AuthorBooksList = await qryAuthorsAndBooks.AsNoTracking().ToListAsync();
 
                 var GenresAndBooksList = await qryGenresAndBooks.AsNoTracking().ToListAsync();
 
-                var ListsAndBooksList = await qryListsAndBooks.AsNoTracking().ToListAsync();
+                var ListsAndBooksList = await qryListsLinks.AsNoTracking().ToListAsync();
 
                 for (int i = 0; i < books.Length; i++)
                 {
@@ -273,7 +270,7 @@ public static class BIRLBooksView
 
                     books[i].Genres = [.. GenresAndBooksList.Where(b => b.Owner.Equals(books[i].Ownerid) && b.BookId.Equals(books[i].Bookid)).OrderBy(g => g.GenreName)];
 
-                    books[i].List = ListsAndBooksList.FirstOrDefault(l => l.Owner.Equals(books[i].Ownerid) && l.BookId.Equals(books[i].Bookid));
+                    books[i].List = ListsAndBooksList.FirstOrDefault(l => l.Ownerid.Equals(books[i].Ownerid) && l.Bookid.Equals(books[i].Bookid));
                 }
             }
         }
@@ -1402,9 +1399,7 @@ public partial class BooksModel : BasePageModel
             if (Listid != 0)
             {
                 var qryListsAndBooks = _context.Bookslistslinks.AsNoTracking()
-                                       .Where(l => l.Ownerid == owner && l.Bookid == id && l.Listid == Listid)
-                                       .Include(lists => lists.List).OrderBy(l => l.List.Listname)
-                                       .Select(l => new ListBooks(l));
+                                       .Where(l => l.Ownerid == owner && l.Bookid == id && l.Listid == Listid);
 
                 book.List = qryListsAndBooks.FirstOrDefault();
             }
@@ -1413,17 +1408,6 @@ public partial class BooksModel : BasePageModel
         }
 
         return default;
-    }
-    public PartialViewResult OnGetAssignedListsPartial(int id, string owner)
-    {
-        var qryAssignedLists = from l in _context.Bookslistslinks.Include(l => l.List)
-                               where l.Bookid.Equals(id) && l.Ownerid.Equals(owner)
-                               orderby l.List.Listname
-                               select new Booklist(l.List, l.Rank, l.Createdate.Date, false);
-
-        var assignedLists = qryAssignedLists.AsNoTracking().ToList();
-
-        return Partial("_AssignedListsModalPartial", assignedLists);
     }
 }
 
