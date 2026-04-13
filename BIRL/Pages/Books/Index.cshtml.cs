@@ -38,29 +38,6 @@ public class BookEx
 {
     public BookEx() { }
 
-    public BookEx(BirlTitlesandauthor inBook)
-    {
-        Bookid = inBook.Bookid;
-        Title = inBook.Title;
-        AuthorsConcat = inBook.Authorname;
-        GenresConcat = inBook.Genre;
-        Read = inBook.Read;
-        Edition = inBook.Edition;
-        Hardcover = inBook.Hardcover;
-        Paperback = inBook.Paperback;
-        Kindle = inBook.Kindle;
-        Nook = inBook.Nook;
-        Acquired = inBook.Acquired;
-        Firstpublished = inBook.Firstpublished;
-        Published = inBook.Published;
-        Isbn = inBook.Isbn;
-        Description = inBook.Description;
-        Numlists = inBook.Numlists;
-        CreateDate = inBook.Createdate;
-        ModDate = inBook.Moddate;
-        Ownerid = inBook.Ownerid;
-    }
-
     [Display(Name = "ID")]
     public int Bookid { get; set; }
     [Display(Name = "Title")]
@@ -113,6 +90,39 @@ public class BookEx
 }
 public static class BIRLBooksView
 {
+    /*
+     * .NET extension method for mapping one class to another.
+     * 
+     * A method can become an extension method if 
+     * (a) it’s declared in a static class, 
+     * (b) the method is static, and 
+     * (c) the first parameter has the keyword this in front of it.
+     */
+    public static IQueryable<BookEx> MapBookToBookEx(this IQueryable<BirlTitlesandauthor> books, bool getDescriptions)
+    {
+        return books.Select(book => new BookEx
+        {
+            Bookid = book.Bookid,
+            Title = book.Title,
+            GenresConcat = book.Genre,
+            AuthorsConcat = book.Authorname,
+            Isbn = book.Isbn,
+            Edition = book.Edition,
+            Hardcover = book.Hardcover,
+            Paperback = book.Paperback,
+            Kindle = book.Kindle,
+            Nook = book.Nook,
+            Acquired = book.Acquired,
+            Read = book.Read,
+            Firstpublished = book.Firstpublished,
+            Published = book.Published,
+            Description = getDescriptions ? book.Description : null,
+            Ownerid = book.Ownerid,
+            Numlists = book.Numlists,
+            CreateDate = book.Createdate,
+            ModDate = book.Moddate
+        });
+    }
     public static string GetSql(string Filter, string Sort, bool bGetDescriptions)
     {
         StringBuilder Cols = new(
@@ -151,53 +161,7 @@ public static class BIRLBooksView
 
         try
         {
-            books = getDescriptions ? await qryBooks
-                                        .Select(b => new BookEx
-                                        {
-                                            Bookid = b.Bookid,
-                                            Title = b.Title,
-                                            GenresConcat = b.Genre,
-                                            AuthorsConcat = b.Authorname,
-                                            Isbn = b.Isbn,
-                                            Edition = b.Edition,
-                                            Hardcover = b.Hardcover,
-                                            Paperback = b.Paperback,
-                                            Kindle = b.Kindle,
-                                            Nook = b.Nook,
-                                            Acquired = b.Acquired,
-                                            Read = b.Read,
-                                            Firstpublished = b.Firstpublished,
-                                            Published = b.Published,
-                                            Description = b.Description,
-                                            Ownerid = b.Ownerid,
-                                            Numlists = b.Numlists,
-                                            CreateDate = b.Createdate,
-                                            ModDate = b.Moddate
-                                        }
-                                        ).ToArrayAsync()
-                                        :
-                                        await qryBooks
-                                        .Select(b => new BookEx
-                                        {
-                                            Bookid = b.Bookid,
-                                            Title = b.Title,
-                                            GenresConcat = b.Genre,
-                                            AuthorsConcat = b.Authorname,
-                                            Isbn = b.Isbn,
-                                            Edition = b.Edition,
-                                            Hardcover = b.Hardcover,
-                                            Paperback = b.Paperback,
-                                            Kindle = b.Kindle,
-                                            Nook = b.Nook,
-                                            Acquired = b.Acquired,
-                                            Read = b.Read,
-                                            Firstpublished = b.Firstpublished,
-                                            Published = b.Published,
-                                            Ownerid = b.Ownerid,
-                                            Numlists = b.Numlists,
-                                            CreateDate = b.Createdate,
-                                            ModDate = b.Moddate
-                                        }).ToArrayAsync();
+            books = await MapBookToBookEx(qryBooks, getDescriptions).ToArrayAsync();
 
             /*
             The use of FromSqlRaw to make ad hoc querying possible means we cannot employ conventional Entity Framework techniques to
@@ -1362,16 +1326,12 @@ public partial class BooksModel : BasePageModel
     }
     public PartialViewResult OnGetBookRowPartial(int id, string owner, bool bDescriptions)
     {
-        if (_context.BirlTitlesandauthors
-            .FirstOrDefault(b => b.Ownerid == owner && b.Bookid == id) is BirlTitlesandauthor theBook)
+        IQueryable<BirlTitlesandauthor> qryBook = _context.BirlTitlesandauthors.Where(b => b.Ownerid == owner && b.Bookid == id);
+
+        BookEx book = BIRLBooksView.MapBookToBookEx(qryBook, bDescriptions).FirstOrDefault();
+
+        if(book != null)
         {
-            if (!bDescriptions)
-            {
-                theBook.Description = null;
-            }
-
-            BookEx book = new(theBook);
-
             string genreQry =
                 $"""
                     SELECT "b"."BOOKID", "b"."GENREID", "g"."GENRENAME", "b"."OWNERID" as Owner
@@ -1393,8 +1353,8 @@ public partial class BooksModel : BasePageModel
             var qryAuthorsAndBooks = _context.AuthorBooks.FromSqlRaw(authorQry);
             var qryGenresAndBooks = _context.GenreBooks.FromSqlRaw(genreQry);
 
-            book.Authors = qryAuthorsAndBooks.ToList();
-            book.Genres = qryGenresAndBooks.ToList();
+            book.Authors = [.. qryAuthorsAndBooks];
+            book.Genres = [.. qryGenresAndBooks];
 
             if (Listid != 0)
             {
