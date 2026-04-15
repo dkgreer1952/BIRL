@@ -218,10 +218,12 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Bookid)
                 .HasPrecision(10)
-                .HasColumnName("BOOKID");
+                .HasColumnName("BOOKID")
+                .ValueGeneratedOnAdd();
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
-                .HasColumnName("OWNERID");
+                .HasColumnName("OWNERID")
+                .ValueGeneratedNever();
             entity.Property(e => e.Acquired)
                 .HasColumnType("DATE")
                 .HasColumnName("ACQUIRED");
@@ -259,7 +261,7 @@ public partial class BIRLContext : DbContext
                 .IsFixedLength()
                 .HasColumnName("KINDLE");
             entity.Property(e => e.Moddate)
-                .ValueGeneratedOnAdd()
+                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
@@ -310,6 +312,7 @@ public partial class BIRLContext : DbContext
                 .HasMaxLength(256)
                 .HasColumnName("OWNERID");
             entity.Property(e => e.Createdate)
+                .ValueGeneratedOnAdd()
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
@@ -339,6 +342,7 @@ public partial class BIRLContext : DbContext
                 .HasMaxLength(256)
                 .HasColumnName("OWNERID");
             entity.Property(e => e.Createdate)
+                .ValueGeneratedOnAdd()
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
@@ -373,7 +377,7 @@ public partial class BIRLContext : DbContext
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
             entity.Property(e => e.Moddate)
-                .ValueGeneratedOnAdd()
+                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
