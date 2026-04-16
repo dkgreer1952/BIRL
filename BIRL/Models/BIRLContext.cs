@@ -80,10 +80,12 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Authorid)
                 .HasPrecision(10)
-                .HasColumnName("AUTHORID");
+                .HasColumnName("AUTHORID")
+                .ValueGeneratedOnAdd();
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
-                .HasColumnName("OWNERID");
+                .HasColumnName("OWNERID")
+                .ValueGeneratedNever();
             entity.Property(e => e.Authorname)
                 .IsRequired()
                 .HasMaxLength(255)
@@ -95,6 +97,7 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Createdate)
                 .ValueGeneratedOnAdd()
                 .HasDefaultValueSql("sysdate\n")
+                .ValueGeneratedOnAdd()
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
             entity.Property(e => e.Description)
@@ -105,7 +108,7 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("DIED");
             entity.Property(e => e.Moddate)
-                .ValueGeneratedOnAdd()
+                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
@@ -402,13 +405,16 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Filterid)
                 .HasPrecision(10)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("FILTERID");
             entity.Property(e => e.Groupid)
                 .HasPrecision(10)
+                .ValueGeneratedNever()
                 .HasColumnName("GROUPID");
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
                 .IsUnicode(false)
+                .ValueGeneratedNever()
                 .HasColumnName("OWNERID");
             entity.Property(e => e.Createdate)
                 .ValueGeneratedOnAdd()
@@ -421,7 +427,7 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("DESCRIPTION");
             entity.Property(e => e.Moddate)
-                .ValueGeneratedOnAdd()
+                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
@@ -447,10 +453,12 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Groupid)
                 .HasPrecision(10)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("GROUPID");
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
                 .IsUnicode(false)
+                .ValueGeneratedNever()
                 .HasColumnName("OWNERID");
             entity.Property(e => e.Createdate)
                 .ValueGeneratedOnAdd()
@@ -463,7 +471,7 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("GROUP_NAME");
             entity.Property(e => e.Moddate)
-                .ValueGeneratedOnAdd()
+                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
@@ -482,9 +490,11 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Genreid)
                 .HasPrecision(10)
+                .ValueGeneratedOnAdd()
                 .HasColumnName("GENREID");
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
+                .ValueGeneratedNever()
                 .HasColumnName("OWNERID");
             entity.Property(e => e.Createdate)
                 .ValueGeneratedOnAdd()
@@ -497,7 +507,7 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("GENRENAME");
             entity.Property(e => e.Moddate)
-                .ValueGeneratedOnAdd()
+                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
@@ -517,7 +527,7 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("LISTID");
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
-                .ValueGeneratedOnAdd()
+                .ValueGeneratedNever()
                 .HasColumnName("OWNERID");
             entity.Property(e => e.Comments)
                 .HasMaxLength(2048)
@@ -526,12 +536,12 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Createdate)
                 .ValueGeneratedOnAdd()
                 .HasDefaultValueSql("sysdate\n")
+                .ValueGeneratedOnAdd()
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
             entity.Property(e => e.Description)
                 .HasMaxLength(255)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("DESCRIPTION");
             entity.Property(e => e.Importance)
                 .HasPrecision(10)
@@ -540,22 +550,19 @@ public partial class BIRLContext : DbContext
                 .IsRequired()
                 .HasMaxLength(10)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("LISTNAME");
             entity.Property(e => e.Listurl)
                 .HasMaxLength(255)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("LISTURL");
             entity.Property(e => e.Moddate)
-                .ValueGeneratedOnAdd()
+                .ValueGeneratedOnAddOrUpdate()
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
             entity.Property(e => e.Status)
                 .HasMaxLength(25)
                 .IsUnicode(false)
-                .ValueGeneratedOnAdd()
                 .HasColumnName("STATUS");
         });
 
