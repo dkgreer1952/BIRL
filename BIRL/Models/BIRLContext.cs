@@ -264,7 +264,7 @@ public partial class BIRLContext : DbContext
                 .IsFixedLength()
                 .HasColumnName("KINDLE");
             entity.Property(e => e.Moddate)
-                .ValueGeneratedOnAddOrUpdate()
+                .ValueGeneratedOnAdd() //Deliberately NOT ValueGeneratedOnAddOrUpdate, despite the trigger
                 .HasDefaultValueSql("sysdate\n")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");

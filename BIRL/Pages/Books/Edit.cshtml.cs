@@ -125,8 +125,6 @@ public class EditModel : BaseBooksPageModel
 
         dbBook.Isbn = book.Isbn?.Trim();
 
-        //dbBook.Moddate = DateTime.Now;
-
         try
         {
             dbBook.Title = book.Title;
@@ -153,6 +151,8 @@ public class EditModel : BaseBooksPageModel
 
             dbBook.Description = book.Description;
             dbBook.Comments = book.Comments;
+
+            dbBook.Moddate = DateTime.Now; //Force EF to mark the book modified
 
             /* NOTE:
              * Entity Framework will fill in the Bookid and Ownerid properties for the linked records below.
@@ -225,7 +225,7 @@ public class EditModel : BaseBooksPageModel
                 dbBook.Booksgenrelinks.Remove(removeGenre);
             }
 
-            _context.Attach(dbBook).State = EntityState.Modified;
+            //_context.Attach(dbBook).State = EntityState.Modified; //Retire this in favor of setting ModDate above for SQL efficiency
 
             await _context.SaveChangesAsync();
 
