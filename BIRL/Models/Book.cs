@@ -52,7 +52,6 @@ public partial class Book
 
     public DateTime Createdate { get; set; }
 
-    [ConcurrencyCheck]
     public DateTime Moddate { get; set; }
 
     public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; } = [];

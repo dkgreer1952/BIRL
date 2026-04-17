@@ -11,7 +11,7 @@ public class AddModel : BaseBooksPageModel
     {
         _logger.LogInformation("AddBook opened");
 
-        book.Ownerid = ConfigOwner;
+        Book.Ownerid = ConfigOwner;
 
         chkBookCover = _options.BookCover;
 
@@ -27,7 +27,7 @@ public class AddModel : BaseBooksPageModel
     }
     public async Task<IActionResult> OnPostSaveAsync()
     {
-        book.Ownerid = ConfigOwner;
+        Book.Ownerid = ConfigOwner;
 
         RebuildAssignments();
 
@@ -45,20 +45,20 @@ public class AddModel : BaseBooksPageModel
             return Page();
         }
 
-        book.Title = StringOps.Process(book.Title);
+        Book.Title = StringOps.Process(Book.Title);
 
-        if (!string.IsNullOrWhiteSpace(AcquiredStr)) book.Acquired = DateTime.Parse(AcquiredStr);
-        if (!string.IsNullOrWhiteSpace(ReadStr)) book.Read = DateTime.Parse(ReadStr);
+        if (!string.IsNullOrWhiteSpace(AcquiredStr)) Book.Acquired = DateTime.Parse(AcquiredStr);
+        if (!string.IsNullOrWhiteSpace(ReadStr)) Book.Read = DateTime.Parse(ReadStr);
 
-        book.Isbn = book.Isbn?.Trim();
+        Book.Isbn = Book.Isbn?.Trim();
 
         try
         {
 
-            book.Hardcover = chkHardcover ? "X" : null;
-            book.Paperback = chkPaperback ? "X" : null;
-            book.Kindle = chkKindle ? "X" : null;
-            book.Nook = chkNook ? "X" : null;
+            Book.Hardcover = chkHardcover ? "X" : null;
+            Book.Paperback = chkPaperback ? "X" : null;
+            Book.Kindle = chkKindle ? "X" : null;
+            Book.Nook = chkNook ? "X" : null;
 
             /* NOTE:
              * Entity Framework will fill in the Bookid (database-generated) and Ownerid properties for the linked records below.
@@ -70,7 +70,7 @@ public class AddModel : BaseBooksPageModel
             if (AssignedAuthors == null) throw new ArgumentNullException("AssignedAuthors is null!");
             foreach (var author in AssignedAuthors)
             {
-                book.Booksauthorslinks.Add(new()
+                Book.Booksauthorslinks.Add(new()
                 {
                     Authorid = author.Id
                 });
@@ -81,7 +81,7 @@ public class AddModel : BaseBooksPageModel
             if (AssignedLists == null) throw new ArgumentNullException("AssignedLists is null!");
             foreach (var list in AssignedLists)
             {
-                book.Bookslistslinks.Add(new()
+                Book.Bookslistslinks.Add(new()
                 {
                     Listid = list.Listid,
                     Rank = list.Rank,
@@ -93,17 +93,17 @@ public class AddModel : BaseBooksPageModel
             if (AssignedGenres == null) throw new ArgumentNullException("AssignedGenres is null!");
             foreach (var genre in AssignedGenres)
             {
-                book.Booksgenrelinks.Add(new()
+                Book.Booksgenrelinks.Add(new()
                 {
                     Genreid = genre.Genreid
                 });
             }
 
-            _context.Books.Add(book);
+            _context.Books.Add(Book);
 
             await _context.SaveChangesAsync();
 
-            _logger.LogInformation("BookId: {id} saved", book.Bookid);
+            _logger.LogInformation("BookId: {id} saved", Book.Bookid);
         }
         catch (DbUpdateException ex)
         {
@@ -131,11 +131,11 @@ public class AddModel : BaseBooksPageModel
 
         }
 
-        int idx = book.Title.IndexOf('\n');
+        int idx = Book.Title.IndexOf('\n');
 
-        string title = idx == -1 ? book.Title : book.Title.Substring(0, idx - 1);
+        string title = idx == -1 ? Book.Title : Book.Title.Substring(0, idx - 1);
 
-        return RedirectToPage(ConfirmPage, new BCMessage(DataItems.Book, DataActions.Added, book.Bookid, book.Ownerid, title));
+        return RedirectToPage(ConfirmPage, new BCMessage(DataItems.Book, DataActions.Added, Book.Bookid, Book.Ownerid, title));
 
     }
 }

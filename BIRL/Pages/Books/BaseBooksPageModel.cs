@@ -90,7 +90,7 @@ public partial class BaseBooksPageModel : BasePageModel
     public string msgInfo { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public Book book { get; set; }
+    public Book Book { get; set; }
 
     [BindProperty]
     public bool chkHardcover { get; set; }
@@ -314,7 +314,7 @@ public partial class BaseBooksPageModel : BasePageModel
         _context.Authors.Add(new Author
         {
             Authorname = author,
-            Ownerid = book.Ownerid
+            Ownerid = Book.Ownerid
         });
 
         _context.SaveChanges();
@@ -331,7 +331,7 @@ public partial class BaseBooksPageModel : BasePageModel
         }
 
         var qryNewAuthor = from a in _context.Authors.AsNoTracking()
-                           where a.Authorname.Equals(author) && a.Ownerid.Equals(book.Ownerid)
+                           where a.Authorname.Equals(author) && a.Ownerid.Equals(Book.Ownerid)
                            select a;
 
         if (await qryNewAuthor.FirstOrDefaultAsync() is Author theAuthor)
@@ -358,9 +358,9 @@ public partial class BaseBooksPageModel : BasePageModel
     }
     public async Task<IActionResult> OnPostSearchISBNAsync([FromServices] IBookService bookService)
     {
-        if (!string.IsNullOrWhiteSpace(book.Isbn))
+        if (!string.IsNullOrWhiteSpace(Book.Isbn))
         {
-            Volumes = bookService.SearchISBN(book.Isbn, out string ISBNError);
+            Volumes = bookService.SearchISBN(Book.Isbn, out string ISBNError);
 
             if (!string.IsNullOrEmpty(ISBNError))
             {
@@ -392,33 +392,33 @@ public partial class BaseBooksPageModel : BasePageModel
 
             volume = Volumes[SelectedVolume.Value];
 
-            if (string.IsNullOrEmpty(book.Title?.Trim()) || book.Title.Equals("Searching for Title"))
+            if (string.IsNullOrEmpty(Book.Title?.Trim()) || Book.Title.Equals("Searching for Title"))
             {
-                book.Title = volume.Title;
+                Book.Title = volume.Title;
             }
 
-            if (string.IsNullOrEmpty(book.Description))
+            if (string.IsNullOrEmpty(Book.Description))
             {
-                book.Description = volume.Description;
+                Book.Description = volume.Description;
             }
-            else if (book.Description != volume.Description)
+            else if (Book.Description != volume.Description)
             {
-                book.Description = $"{book.Description}\r\n\r\n{volume.Description}";
+                Book.Description = $"{Book.Description}\r\n\r\n{volume.Description}";
             }
 
             if (DateTime.TryParse(volume.Published, out DateTime dtPublished))
             {
-                book.Published = dtPublished.ToShortDateString();
+                Book.Published = dtPublished.ToShortDateString();
             }
             else
             {
-                book.Published = volume.Published;
+                Book.Published = volume.Published;
             }
 
             if (!string.IsNullOrEmpty(volume.PreviewLink))
             {
-                book.PreviewUrl = volume.PreviewLink;
-                book.ThumbnailUrl = volume.Thumbnail;
+                Book.PreviewUrl = volume.PreviewLink;
+                Book.ThumbnailUrl = volume.Thumbnail;
             }
 
             if (volume.Authors is not null)
@@ -449,12 +449,12 @@ public partial class BaseBooksPageModel : BasePageModel
 
                         //See if this author is already assigned to this book
 
-                        if (!AssignedAuthors.Any(a => a.Name.Equals(authorSearch, StringComparison.OrdinalIgnoreCase) && a.OwnerId.Equals(book.Ownerid)))
+                        if (!AssignedAuthors.Any(a => a.Name.Equals(authorSearch, StringComparison.OrdinalIgnoreCase) && a.OwnerId.Equals(Book.Ownerid)))
                         {
                             //See if we have an author by this name in the database
 
                             var qryExistingAuthor = from x in _context.Authors.AsNoTracking()
-                                                    where x.Ownerid.Equals(book.Ownerid)
+                                                    where x.Ownerid.Equals(Book.Ownerid)
                                                     select x;
 
                             var ExistingAuthor = await qryExistingAuthor.FirstOrDefaultAsync(x => x.Authorname.Equals(authorSearch));
@@ -513,7 +513,7 @@ public partial class BaseBooksPageModel : BasePageModel
                     if (!AssignedGenres.Any(g => g.Genrename.Equals(genre, StringComparison.OrdinalIgnoreCase)))
                     {
                         var qryGenre = from x in _context.Genres
-                                       where x.Genrename.Equals(genre) && x.Ownerid.Equals(book.Ownerid)
+                                       where x.Genrename.Equals(genre) && x.Ownerid.Equals(Book.Ownerid)
                                        select x;
 
                         var ExistingGenre = await qryGenre.FirstOrDefaultAsync();
@@ -550,8 +550,8 @@ public partial class BaseBooksPageModel : BasePageModel
                 Comments is also a textarea, but is never updated by server-side code.
                 See: https://github.com/dotnet/aspnetcore/issues/3193
         */
-        ModelState["book.Title"].AttemptedValue = book.Title;
-        ModelState["book.Description"].AttemptedValue = book.Description;
+        ModelState["book.Title"].AttemptedValue = Book.Title;
+        ModelState["book.Description"].AttemptedValue = Book.Description;
 
         return Page();
     }
