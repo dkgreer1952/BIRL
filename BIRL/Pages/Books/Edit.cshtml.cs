@@ -4,13 +4,30 @@ using Oracle.ManagedDataAccess.Client;
 using System.Data;
 using System.Text;
 using System.Text.Json;
+using AssignmentChange = (BIRL.Pages.Books.AssignType assignType, BIRL.Pages.Books.AssignAction action, int id, string name, int? rank);
 
 namespace BIRL.Pages.Books;
+
+enum AssignType
+{
+    Author,
+    BookList,
+    Genre
+}
+
+enum AssignAction
+{
+    Add,
+    Delete,
+    Change
+}
 
 public class EditModel : BaseBooksPageModel
 {
     public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, ILogger<EditModel> logger, IOptionsValues options)
         : base(context, configuration, authorizationService, logger, options) { }
+
+    List<AssignmentChange> AssignmentChanges = [];
     private async Task GetAssignmentsAsync()
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
@@ -48,11 +65,7 @@ public class EditModel : BaseBooksPageModel
     {
         _logger.LogInformation("Edit Book id={id}, owner={owner}", BookID, OwnerId);
 
-        Book = _context.Books.Where(b => b.Ownerid == OwnerId && b.Bookid == BookID)
-            .Include(b => b.Booksauthorslinks)
-            .Include(b => b.Bookslistslinks)
-            .Include(b => b.Booksgenrelinks)
-            .FirstOrDefault();
+        Book = _context.Books.AsNoTracking().Where(b => b.Ownerid == OwnerId && b.Bookid == BookID).FirstOrDefault();
 
         if (Book is null)
         {
@@ -86,12 +99,33 @@ public class EditModel : BaseBooksPageModel
 
     public async Task<IActionResult> OnPostSaveAsync()
     {
-        //Ensure the linked tables are tracked
-        var dbBook = _context.Books.Where(b => b.Ownerid == ConfigOwner && b.Bookid == Book.Bookid)
-            .Include(b => b.Booksauthorslinks)
-            .Include(b => b.Bookslistslinks)
-            .Include(b => b.Booksgenrelinks)
-            .FirstOrDefault();
+        //Explicitly load the linking (assignment) tables, and their respective reference table
+        _context.Entry(Book)
+            .Collection(b => b.Booksauthorslinks).Load(); //Required in order to save assignments
+
+        foreach (var link in Book.Booksauthorslinks)
+        {
+            _context.Entry(link)
+                .Reference(l => l.Author).Load(); //For concurrency exception diagnostics only
+        }
+
+        _context.Entry(Book)
+            .Collection(b => b.Bookslistslinks).Load(); //Required in order to save assignments
+
+        foreach (var link in Book.Bookslistslinks)
+        {
+            _context.Entry(link)
+                .Reference(l => l.List).Load(); //For concurrency exception diagnostics only
+        }
+
+        _context.Entry(Book)
+            .Collection(b => b.Booksgenrelinks).Load(); //Required in order to save assignments
+
+        foreach (var link in Book.Booksgenrelinks)
+        {
+            _context.Entry(link)
+                .Reference(l => l.Genre).Load(); //For concurrency exception diagnostics only
+        }
 
         RebuildAssignments();
 
@@ -111,112 +145,154 @@ public class EditModel : BaseBooksPageModel
 
         try
         {
-            dbBook.Title = StringOps.Process(Book.Title);
-            dbBook.Firstpublished = Book.Firstpublished;
-            dbBook.Published = Book.Published;
-            dbBook.Edition = Book.Edition;
+            _context.Attach(Book).State = EntityState.Modified;
 
-            dbBook.Hardcover = chkHardcover ? "X" : null;
-            dbBook.Paperback = chkPaperback ? "X" : null;
-            dbBook.Kindle = chkKindle ? "X" : null;
-            dbBook.Nook = chkNook ? "X" : null;
+            Book.Hardcover = chkHardcover ? "X" : null;
+            Book.Paperback = chkPaperback ? "X" : null;
+            Book.Kindle = chkKindle ? "X" : null;
+            Book.Nook = chkNook ? "X" : null;
 
-            if (!string.IsNullOrWhiteSpace(AcquiredStr)) dbBook.Acquired = DateTime.Parse(AcquiredStr);
-            if (!string.IsNullOrWhiteSpace(ReadStr)) dbBook.Read = DateTime.Parse(ReadStr);
+            if (!string.IsNullOrWhiteSpace(AcquiredStr)) Book.Acquired = DateTime.Parse(AcquiredStr);
+            if (!string.IsNullOrWhiteSpace(ReadStr)) Book.Read = DateTime.Parse(ReadStr);
 
-            dbBook.Isbn = Book.Isbn?.Trim();
-            if (!string.IsNullOrEmpty(dbBook.Isbn))
+            Book.Isbn = Book.Isbn?.Trim();
+
+            if (string.IsNullOrEmpty(Book.Isbn))
             {
-                dbBook.ThumbnailUrl = Book.ThumbnailUrl;
-                dbBook.PreviewUrl = Book.PreviewUrl;
+                Book.ThumbnailUrl = null;
+                Book.PreviewUrl = null;
             }
-            else
-            {
-                dbBook.ThumbnailUrl = null;
-                dbBook.PreviewUrl = null;
-            }
-
-            dbBook.Description = Book.Description;
-            dbBook.Comments = Book.Comments;
-
-            dbBook.Moddate = DateTime.Now; //Force EF to mark the book modified, even if only assignments are changed
 
             /* NOTE:
              * Entity Framework will fill in the Bookid and Ownerid properties for the linked records below.
              * All save operations are conducted in a database transaction. If anything fails, nothing will change.
              */
 
-            //Add the author links
+            //Process the author links
 
-            var addAuthors = AssignedAuthors.Where(a => !dbBook.Booksauthorslinks.Any(o => o.Authorid == a.Id)).ToList();
+            var addAuthors = AssignedAuthors.Where(a => !Book.Booksauthorslinks.Any(o => o.Authorid == a.Id)).ToList();
             foreach (var addAuthor in addAuthors)
             {
-                dbBook.Booksauthorslinks.Add(new()
+                Book.Booksauthorslinks.Add(new()
                 {
                     Authorid = addAuthor.Id
                 });
+
+                AssignmentChanges.Add(new()
+                {
+                    assignType = AssignType.Author,
+                    action = AssignAction.Add,
+                    id = addAuthor.Id,
+                    name = addAuthor.Name
+                });
             }
 
-            var removeAuthors = dbBook.Booksauthorslinks.Where(a => !AssignedAuthors.Any(o => o.Id == a.Authorid)).ToList();
-
+            var removeAuthors = Book.Booksauthorslinks.Where(a => !AssignedAuthors.Any(o => o.Id == a.Authorid)).ToList();
             foreach (var removeAuthor in removeAuthors)
             {
-                dbBook.Booksauthorslinks.Remove(removeAuthor);
+                Book.Booksauthorslinks.Remove(removeAuthor);
+
+                AssignmentChanges.Add(new()
+                {
+                    assignType = AssignType.Author,
+                    action = AssignAction.Delete,
+                    id = removeAuthor.Authorid,
+                    name = removeAuthor.Author.Authorname
+                });
             }
 
-            //Add the Booklists
+            //Process the Booklists
 
             if (AssignedLists == null) throw new ArgumentNullException("AssignedLists is null!");
             foreach (var list in AssignedLists)
             {
-                if (dbBook.Bookslistslinks.FirstOrDefault(l => l.Listid == list.Listid) is Bookslistslink listLink)
+                if (Book.Bookslistslinks.FirstOrDefault(l => l.Listid == list.Listid) is Bookslistslink listLink)
                 {
                     if (listLink.Rank != list.Rank)
                     {
                         listLink.Rank = list.Rank;
                         //listLink.Moddate = DateTime.Now; // Database trigger will handle this
+
+                        AssignmentChanges.Add(new()
+                        {
+                            assignType = AssignType.BookList,
+                            action = AssignAction.Change,
+                            id = list.Listid,
+                            name = list.ListName,
+                            rank = list.Rank,
+                        });
                     }
                 }
                 else
                 {
-                    dbBook.Bookslistslinks.Add(new()
+                    Book.Bookslistslinks.Add(new()
                     {
                         Listid = list.Listid,
                         Rank = list.Rank
                     });
+
+                    AssignmentChanges.Add(new()
+                    {
+                        assignType = AssignType.BookList,
+                        action = AssignAction.Add,
+                        id = list.Listid,
+                        name = list.ListName,
+                        rank = list.Rank
+                    });
                 }
             }
 
-            var removeLists = dbBook.Bookslistslinks.Where(l => !AssignedLists.Any(o => o.Listid == l.Listid)).ToList();
-
+            var removeLists = Book.Bookslistslinks.Where(l => !AssignedLists.Any(o => o.Listid == l.Listid)).ToList();
             foreach (var removeList in removeLists)
             {
-                dbBook.Bookslistslinks.Remove(removeList);
-            }
+                Book.Bookslistslinks.Remove(removeList);
 
-            //Add Genre links
-
-            var addGenres = AssignedGenres.Where(g => !dbBook.Booksgenrelinks.Any(o => o.Genreid == g.Genreid)).ToList();
-            foreach (var addGenre in addGenres)
-            {
-                dbBook.Booksgenrelinks.Add(new()
+                AssignmentChanges.Add(new()
                 {
-                    Genreid = addGenre.Genreid
+                    assignType = AssignType.BookList,
+                    action = AssignAction.Delete,
+                    id = removeList.Listid,
+                    name = removeList.List.Listname,
+                    rank = removeList.Rank
                 });
             }
 
-            var removeGenres = dbBook.Booksgenrelinks.Where(g => !AssignedGenres.Any(o => o.Genreid == g.Genreid)).ToList();
+            //Procss the Genre links
 
-            foreach (var removeGenre in removeGenres)
+            var addGenres = AssignedGenres.Where(g => !Book.Booksgenrelinks.Any(o => o.Genreid == g.Genreid)).ToList();
+            foreach (var addGenre in addGenres)
             {
-                dbBook.Booksgenrelinks.Remove(removeGenre);
+                Book.Booksgenrelinks.Add(new()
+                {
+                    Genreid = addGenre.Genreid
+                });
+
+                AssignmentChanges.Add(new()
+                {
+                    assignType = AssignType.Genre,
+                    action = AssignAction.Add,
+                    id = addGenre.Genreid,
+                    name = addGenre.Genrename
+                });
             }
 
-            //_context.Attach(dbBook).State = EntityState.Modified; //Retire this in favor of setting ModDate above for SQL efficiency
+            var removeGenres = Book.Booksgenrelinks.Where(g => !AssignedGenres.Any(o => o.Genreid == g.Genreid)).ToList();
+            foreach (var removeGenre in removeGenres)
+            {
+                Book.Booksgenrelinks.Remove(removeGenre);
+
+                AssignmentChanges.Add(new()
+                {
+                    assignType = AssignType.Genre,
+                    action = AssignAction.Delete,
+                    id = removeGenre.Genreid,
+                    name = removeGenre.Genre.Genrename
+                });
+            }
 
             await _context.SaveChangesAsync();
 
-            _logger.LogInformation("BookId: {id} saved", dbBook.Bookid);
+            _logger.LogInformation("BookId: {id} saved", Book.Bookid);
         }
         catch (DbUpdateConcurrencyException ex)
         {
@@ -239,6 +315,22 @@ public class EditModel : BaseBooksPageModel
                 }
             }
 
+            if (AssignmentChanges.Count > 0)
+            {
+                sbErrorMsg.Append("Assignments changed since this form was opened.  Saving will perform the following:\r\n");
+                foreach (var (assignType, action, id, name, rank) in AssignmentChanges)
+                {
+                    if (assignType == AssignType.BookList)
+                    {
+                        sbErrorMsg.Append($"{assignType} {action} Id: {id} Name: {name} Rank: {rank}\r\n");
+                    }
+                    else
+                    {
+                        sbErrorMsg.Append($"{assignType} {action} Id: {id} Name: {name}\r\n");
+                    }
+                }
+            }
+
             if (sbErrorMsg.Length > 0)
             {
                 _logger.LogError(BIRLEventId.DbUpdateConcurrencyException, "Concurrency error while attempting to save book id: {id} ownerid: {owner}", Book.Bookid, Book.Ownerid);
@@ -252,7 +344,7 @@ public class EditModel : BaseBooksPageModel
             {
                 //Here if a book which had one or more Assignments was deleted
                 //Note that unlike Oracle, SQL Server throws a DbUpdateConcurrencyException whether the Book had Assignments or not.
-                dbBook =
+                var dbBook =
                      _context.Set<Book>().AsNoTracking()
                      .Where(p => p.Bookid == book.Bookid && p.Ownerid == book.Ownerid)
                      .SingleOrDefault();
