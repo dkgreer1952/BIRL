@@ -40,57 +40,81 @@ public class IndexModel : BasePageModel
     public GenreItem genre;
     public async Task<IActionResult> OnGetAsync()
     {
-
-    IQueryable<GenreItem> qryGenre =
-            from genres in _context.Genres.Select(g => new { g.Genreid, g.Ownerid })
-            join genreLinks in _context.Booksgenrelinks
-            on new { genres.Ownerid, genres.Genreid } equals new { genreLinks.Ownerid, genreLinks.Genreid } into linksGrp
-            from link in linksGrp.DefaultIfEmpty()
-            select new { genres, link } into genreGrp
-            group genreGrp by new { genreGrp.genres.Genreid, genreGrp.genres.Ownerid } into grp1
-            select new
+        IQueryable<GenreItem> qryGenres = _context.Genres
+            .LeftJoin(_context.Booksgenrelinks,
+            genre => new { genre.Ownerid, genre.Genreid },
+            genreLink => new { genreLink.Ownerid, genreLink.Genreid },
+            (genre, genreLink) => new { genre, genreLink })
+            .GroupBy(x => new { x.genre.Genreid, x.genre.Ownerid })
+            .Select(g => new
             {
-                grp1.Key.Genreid,
-                grp1.Key.Ownerid,
-                numbooks = grp1.Count(g => g.link != null)
-            } into grp2
-            join genre in _context.Genres on new { grp2.Genreid, grp2.Ownerid } equals new { genre.Genreid, genre.Ownerid }
-            orderby genre.Genrename
-            select new GenreItem
+                g.Key.Genreid,
+                g.Key.Ownerid,
+                numBooks = g.Count(x => x.genreLink != null)
+            })
+            .Join(_context.Genres,
+            grp => new { grp.Ownerid, grp.Genreid },
+            genre => new { genre.Ownerid, genre.Genreid },
+            (grp, genre) => new GenreItem
             {
-                GenreId = genre.Genreid,
+                GenreId = grp.Genreid,
                 GenreName = genre.Genrename,
-                OwnerId = genre.Ownerid,
-                NumBooks = grp2.numbooks
-            };
+                OwnerId = grp.Ownerid,
+                NumBooks = grp.numBooks
+            });
+
+        #region OldQuery
+        //IQueryable<GenreItem> qryOld =
+        //    from genres in _context.Genres.Select(g => new { g.Genreid, g.Ownerid })
+        //    join genreLinks in _context.Booksgenrelinks
+        //    on new { genres.Ownerid, genres.Genreid } equals new { genreLinks.Ownerid, genreLinks.Genreid } into linksGrp
+        //    from link in linksGrp.DefaultIfEmpty()
+        //    select new { genres, link } into genreGrp
+        //    group genreGrp by new { genreGrp.genres.Genreid, genreGrp.genres.Ownerid } into grp1
+        //    select new
+        //    {
+        //        grp1.Key.Genreid,
+        //        grp1.Key.Ownerid,
+        //        numbooks = grp1.Count(g => g.link != null)
+        //    } into grp2
+        //    join genre in _context.Genres on new { grp2.Genreid, grp2.Ownerid } equals new { genre.Genreid, genre.Ownerid }
+        //    orderby genre.Genrename
+        //    select new GenreItem
+        //    {
+        //        GenreId = genre.Genreid,
+        //        GenreName = genre.Genrename,
+        //        OwnerId = genre.Ownerid,
+        //        NumBooks = grp2.numbooks
+        //    };
+        #endregion
 
         if (!DataOwner.Equals("All"))
         {
-            qryGenre = qryGenre.Where(g => g.OwnerId.Equals(DataOwner));
+            qryGenres = qryGenres.Where(g => g.OwnerId.Equals(DataOwner));
         }
 
         if (!string.IsNullOrEmpty(sortCol))
         {
-            qryGenre = (sortCol, sortDir) switch
+            qryGenres = (sortCol, sortDir) switch
             {
-                (Id, asc) => qryGenre.OrderBy(l => l.GenreId),
-                (Id, desc) => qryGenre.OrderByDescending(l => l.GenreId),
-                (Name, asc) => qryGenre.OrderBy(l => l.GenreName),
-                (Name, desc) => qryGenre.OrderByDescending(l => l.GenreName),
-                (Books, asc) => qryGenre.OrderBy(l => l.NumBooks),
-                (Books, desc) => qryGenre.OrderByDescending(l => l.NumBooks),
+                (Id, asc) => qryGenres.OrderBy(l => l.GenreId),
+                (Id, desc) => qryGenres.OrderByDescending(l => l.GenreId),
+                (Name, asc) => qryGenres.OrderBy(l => l.GenreName),
+                (Name, desc) => qryGenres.OrderByDescending(l => l.GenreName),
+                (Books, asc) => qryGenres.OrderBy(l => l.NumBooks),
+                (Books, desc) => qryGenres.OrderByDescending(l => l.NumBooks),
                 _ => null
             };
         }
 
-        if (qryGenre is null)
+        if (qryGenres is null)
         {
             return NotFound();
         }
 
-        _logger.LogInformation("OnGet Genres:\n{sql}", qryGenre.ToQueryString());
+        _logger.LogInformation("OnGet Genres:\n{sql}", qryGenres.ToQueryString());
 
-        genres = await qryGenre.AsNoTracking().ToArrayAsync();
+        genres = await qryGenres.AsNoTracking().ToArrayAsync();
 
         NumGenres = genres.Length;
 
@@ -120,7 +144,7 @@ public class IndexModel : BasePageModel
 
     public PartialViewResult OnGetGenreRowPartial(int id, string owner)
     {
-        IQueryable<GenreItem> qryGenre = from g in _context.Genres
+        IQueryable<GenreItem> qryGenres = from g in _context.Genres
                                                  .Where(g => g.Genreid == id && g.Ownerid == owner)
                                                  .Include(g => g.Booksgenrelinks)
                                          select new GenreItem
@@ -130,7 +154,7 @@ public class IndexModel : BasePageModel
                                              OwnerId = g.Ownerid,
                                              NumBooks = g.Booksgenrelinks.Count
                                          };
-        genre = qryGenre.AsNoTracking().FirstOrDefault();
+        genre = qryGenres.AsNoTracking().FirstOrDefault();
 
         return Partial("_GenreRowPartial", genre);
     }

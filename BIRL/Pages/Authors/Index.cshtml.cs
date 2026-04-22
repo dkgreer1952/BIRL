@@ -93,33 +93,63 @@ public partial class AuthorsModel : BasePageModel
 
     IQueryable<AuthorItem> GetQuery(string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
     {
-        IQueryable<AuthorItem> qryAuthors =
-            from authors in _context.Authors.Select(a => new { a.Authorid, a.Ownerid })
-            join authorLinks in _context.Booksauthorslinks
-            on new { authors.Ownerid, authors.Authorid } equals new { authorLinks.Ownerid, authorLinks.Authorid } into linksGrp
-            from link in linksGrp.DefaultIfEmpty()
-            select new { authors, link } into authorGrp
-            group authorGrp by new { authorGrp.authors.Authorid, authorGrp.authors.Ownerid } into grp1
-            select new
+
+        IQueryable<AuthorItem> qryAuthors = _context.Authors
+            .LeftJoin(_context.Booksauthorslinks,
+            author => new { author.Ownerid, author.Authorid },
+            authorLink => new { authorLink.Ownerid, authorLink.Authorid },
+            (author, authorLink) => new { author, authorLink })
+            .GroupBy(x => new { x.author.Authorid, x.author.Ownerid })
+            .Select(a => new
             {
-                grp1.Key.Authorid,
-                grp1.Key.Ownerid,
-                numbooks = grp1.Count(g => g.link != null)
-            } into grp2
-            join author in _context.Authors on new { grp2.Authorid, grp2.Ownerid } equals new { author.Authorid, author.Ownerid }
-            orderby author.Moddate descending
-            select new AuthorItem
+                a.Key.Authorid,
+                a.Key.Ownerid,
+                numBooks = a.Count(x => x.authorLink != null)
+            })
+            .Join(_context.Authors,
+            grp => new { grp.Ownerid, grp.Authorid },
+            author => new { author.Ownerid, author.Authorid },
+            (grp, author) => new AuthorItem
             {
-                AuthorId = author.Authorid,
+                AuthorId = grp.Authorid,
+                Ownerid = grp.Ownerid,
                 AuthorName = author.Authorname,
-                Aka = author.Aka,
-                Role = author.Role,
                 Born = author.Born,
                 Died = author.Died,
-                Description = author.Description,
-                Ownerid = author.Ownerid,
-                NumBooks = grp2.numbooks
-            };
+                Aka = author.Aka,
+                Role = author.Role,
+                NumBooks = grp.numBooks
+            });
+
+        #region OldQuery
+        //IQueryable<AuthorItem> qryOld =
+        //    from authors in _context.Authors.Select(a => new { a.Authorid, a.Ownerid })
+        //    join authorLinks in _context.Booksauthorslinks
+        //    on new { authors.Ownerid, authors.Authorid } equals new { authorLinks.Ownerid, authorLinks.Authorid } into linksGrp
+        //    from link in linksGrp.DefaultIfEmpty()
+        //    select new { authors, link } into authorGrp
+        //    group authorGrp by new { authorGrp.authors.Authorid, authorGrp.authors.Ownerid } into grp1
+        //    select new
+        //    {
+        //        grp1.Key.Authorid,
+        //        grp1.Key.Ownerid,
+        //        numbooks = grp1.Count(g => g.link != null)
+        //    } into grp2
+        //    join author in _context.Authors on new { grp2.Authorid, grp2.Ownerid } equals new { author.Authorid, author.Ownerid }
+        //    orderby author.Moddate descending
+        //    select new AuthorItem
+        //    {
+        //        AuthorId = author.Authorid,
+        //        AuthorName = author.Authorname,
+        //        Aka = author.Aka,
+        //        Role = author.Role,
+        //        Born = author.Born,
+        //        Died = author.Died,
+        //        Description = author.Description,
+        //        Ownerid = author.Ownerid,
+        //        NumBooks = grp2.numbooks
+        //    };
+        #endregion
 
         //Filtering
 
@@ -151,7 +181,7 @@ public partial class AuthorsModel : BasePageModel
                     var grpSpan2 = idMatch.Groups["span2"];
 
                     if (grpSpan1.Success && grpSpan2.Success) // Id range search
-                    {                      
+                    {
                         int id1 = int.Parse(grpSpan1.Value); int id2 = int.Parse(grpSpan2.Value);
 
                         if (id1 > id2)
@@ -162,7 +192,7 @@ public partial class AuthorsModel : BasePageModel
 
                         result = qryAuthors.Where(a => a.AuthorId >= id1 && a.AuthorId <= id2).OrderBy(a => a.AuthorId);
                     }
-                    else if(grpIds.Success) //Collection of discreet ids
+                    else if (grpIds.Success) //Collection of discreet ids
                     {
                         if (grpIds.Captures.Count > 1)
                         {
