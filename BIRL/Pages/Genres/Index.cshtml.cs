@@ -61,7 +61,7 @@ public class IndexModel : BasePageModel
                 GenreName = genre.Genrename,
                 OwnerId = grp.Ownerid,
                 NumBooks = grp.numBooks
-            });
+            }).OrderBy(g => g.GenreName);
 
         #region OldQuery
         //IQueryable<GenreItem> qryOld =

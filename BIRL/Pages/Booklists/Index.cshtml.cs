@@ -75,7 +75,7 @@ public class IndexModel : BasePageModel
                 Completed = list.Status,
                 Ownerid = grp.Ownerid,
                 NumBooks = grp.numBooks
-            });
+            }).OrderBy(a => a.Listname);
 
         #region OldQuery
         //IQueryable<BooklistItem> qryOld =

@@ -118,8 +118,8 @@ public partial class AuthorsModel : BasePageModel
                 Died = author.Died,
                 Aka = author.Aka,
                 Role = author.Role,
-                NumBooks = grp.numBooks
-            });
+                NumBooks = grp.numBooks,
+            }).OrderByDescending(a => a.AuthorId);
 
         #region OldQuery
         //IQueryable<AuthorItem> qryOld =
