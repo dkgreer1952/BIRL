@@ -39,6 +39,41 @@ public class BookRow
     public int OldListAge { get; set; }
     public BooksAndLists RowModel { get; set; }
 }
+
+static class DTO
+{
+    public static IQueryable<BooksAndLists> MapBooksToBooksAndLists(this IQueryable<Book> books)
+    {
+        return books.Select(book => new BooksAndLists
+        {
+            BookId = book.Bookid,
+            OwnerId = book.Ownerid,
+            Title = book.Title,
+            Authors = book.Booksauthorslinks.Select(l =>
+            new Author
+            {
+                Authorid = l.Authorid,
+                Authorname = l.Author.Authorname,
+                Role = l.Author.Role,
+                Ownerid = l.Ownerid
+            }).OrderBy(a => a.Role != null).ThenBy(a => a.Role).ThenBy(a => a.Authorname).ToArray(),
+            Book_CreateDate = book.Createdate.Date,
+            Book_Moddate = book.Moddate.Date,
+            Book_List = book.Bookslistslinks
+                .OrderByDescending(l => l.Createdate.Date).ThenBy(l => l.List.Listname).Select(l =>
+                new BookList
+                {
+                    ListId = l.Listid,
+                    ListName = l.List.Listname,
+                    Description = l.List.Description,
+                    CreateDate = l.Createdate.Date,
+                    ModDate = l.Moddate.Date,
+                    Rank = l.Rank,
+                    OwnerId = l.Ownerid
+                }).ToArray()
+        });
+    }
+}
 public partial class BooksAndListsModel : BasePageModel
 {
 
@@ -93,34 +128,7 @@ public partial class BooksAndListsModel : BasePageModel
         maxModAge = _options.MaxModAge;
         OldListAge = _options.OldListAge;
 
-        IQueryable<BooksAndLists> qryBooks = from books in _context.Books.OrderByDescending(b => b.Moddate).AsSplitQuery()
-                                             select new BooksAndLists
-                                             {
-                                                 BookId = books.Bookid,
-                                                 OwnerId = books.Ownerid,
-                                                 Title = books.Title,
-                                                 Authors = books.Booksauthorslinks.Select(l =>
-                                                 new Author
-                                                 {
-                                                     Authorid = l.Authorid,
-                                                     Authorname = l.Author.Authorname,
-                                                     Ownerid = l.Ownerid
-                                                 }).OrderBy(a => a.Authorname).ToArray(),
-                                                 Book_CreateDate = books.Createdate.Date,
-                                                 Book_Moddate = books.Moddate.Date,
-                                                 Book_List = books.Bookslistslinks
-                                                .OrderByDescending(l => l.Createdate.Date).ThenBy(l => l.List.Listname).Select(l =>
-                                                new BookList
-                                                {
-                                                    ListId = l.Listid,
-                                                    ListName = l.List.Listname,
-                                                    Description = l.List.Description,
-                                                    CreateDate = l.Createdate.Date,
-                                                    ModDate = l.Moddate.Date,
-                                                    Rank = l.Rank,
-                                                    OwnerId = l.Ownerid
-                                                }).ToArray()
-                                             };
+        var qryBooks = DTO.MapBooksToBooksAndLists(_context.Books.OrderByDescending(b => b.Moddate));
 
         if (DataOwner != "All")
         {
@@ -393,7 +401,7 @@ public partial class BooksAndListsModel : BasePageModel
 
         _logger.LogInformation("OnGet BooksAndLists:\n{sql}", qryBooks.ToQueryString());
 
-        books = await qryBooks.AsNoTracking().ToArrayAsync();
+        books = await qryBooks.AsNoTracking().AsSplitQuery().ToArrayAsync();
 
         NumBooks = books.Length;
 
@@ -402,37 +410,9 @@ public partial class BooksAndListsModel : BasePageModel
 
     public PartialViewResult OnGetBookRowPartial(int id, string owner, int oldListAge)
     {
-        IQueryable<BooksAndLists> qryBook = from books in _context.Books.AsSplitQuery()
-                                            where books.Bookid == id && books.Ownerid == owner
-                                            select new BooksAndLists
-                                            {
-                                                BookId = books.Bookid,
-                                                OwnerId = books.Ownerid,
-                                                Title = books.Title,
-                                                Authors = books.Booksauthorslinks.Select(l =>
-                                                new Author
-                                                {
-                                                    Authorid = l.Authorid,
-                                                    Authorname = l.Author.Authorname,
-                                                    Ownerid = l.Ownerid
-                                                }).OrderBy(a => a.Authorname).ToArray(),
-                                                Book_CreateDate = books.Createdate.Date,
-                                                Book_Moddate = books.Moddate.Date,
-                                                Book_List = books.Bookslistslinks
-                                               .OrderByDescending(l => l.Createdate.Date).ThenBy(l => l.List.Listname).Select(l =>
-                                               new BookList
-                                               {
-                                                   ListId = l.Listid,
-                                                   ListName = l.List.Listname,
-                                                   Description = l.List.Description,
-                                                   CreateDate = l.Createdate.Date,
-                                                   ModDate = l.Moddate.Date,
-                                                   Rank = l.Rank,
-                                                   OwnerId = l.Ownerid
-                                               }).ToArray()
-                                            };
+        var qryBook = DTO.MapBooksToBooksAndLists(_context.Books.Where(b => b.Bookid == id && b.Ownerid == owner));
 
-        var book = qryBook.AsNoTracking().FirstOrDefault();
+        var book = qryBook.AsNoTracking().AsSplitQuery().FirstOrDefault() ?? throw new InvalidDataException($"No book with id: {id} found");
 
         BookRow model = new()
         {
