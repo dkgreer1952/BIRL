@@ -128,7 +128,7 @@ public partial class BooksAndListsModel : BasePageModel
         maxModAge = _options.MaxModAge;
         OldListAge = _options.OldListAge;
 
-        var qryBooks = DTO.MapBooksToBooksAndLists(_context.Books.OrderByDescending(b => b.Moddate));
+        var qryBooks = DTO.MapBooksToBooksAndLists(_context.Books.AsNoTracking().AsSplitQuery().OrderByDescending(b => b.Moddate));
 
         if (DataOwner != "All")
         {
@@ -405,7 +405,7 @@ public partial class BooksAndListsModel : BasePageModel
 
         _logger.LogInformation("OnGet BooksAndLists:\n{sql}", qryBooks.ToQueryString());
 
-        books = await qryBooks.AsNoTracking().AsSplitQuery().ToArrayAsync();
+        books = await qryBooks.ToArrayAsync();
 
         NumBooks = books.Length;
 
@@ -414,9 +414,9 @@ public partial class BooksAndListsModel : BasePageModel
 
     public PartialViewResult OnGetBookRowPartial(int id, string owner, int oldListAge)
     {
-        var qryBook = DTO.MapBooksToBooksAndLists(_context.Books.Where(b => b.Bookid == id && b.Ownerid == owner));
+        var qryBook = DTO.MapBooksToBooksAndLists(_context.Books.AsNoTracking().AsSplitQuery().Where(b => b.Bookid == id && b.Ownerid == owner));
 
-        var book = qryBook.AsNoTracking().AsSplitQuery().FirstOrDefault() ?? throw new InvalidDataException($"No book with id: {id} found");
+        var book = qryBook.FirstOrDefault() ?? throw new InvalidDataException($"No book with id: {id} found");
 
         BookRow model = new()
         {
