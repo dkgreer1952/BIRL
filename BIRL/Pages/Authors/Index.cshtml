@@ -98,7 +98,7 @@
 
                 @foreach (var author in Model.authors)
                 {
-                    AuthorId.Clear().Append($"AuthorId{author.AuthorId}");
+                    AuthorId.Clear().Append($"AuthorId{author.Authorid}");
                     <tr id="@AuthorId">
                         <partial name="_AuthorRowPartial" model="author" />
                     </tr>

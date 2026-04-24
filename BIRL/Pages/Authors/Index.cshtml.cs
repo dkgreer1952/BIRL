@@ -16,16 +16,8 @@ public enum AuthorFilterType
     NoBorn
 }
 
-public class AuthorItem
+public class AuthorItem : Author
 {
-    public int AuthorId { get; set; }
-    public string AuthorName { get; set; }
-    public string Aka { get; set; }
-    public string Role { get; set; }
-    public string Born { get; set; }
-    public string Died { get; set; }
-    public string Description { get; set; }
-    public string Ownerid { get; set; }
     public int NumBooks { get; set; }
 }
 
@@ -111,15 +103,15 @@ public partial class AuthorsModel : BasePageModel
             author => new { author.Ownerid, author.Authorid },
             (grp, author) => new AuthorItem
             {
-                AuthorId = grp.Authorid,
+                Authorid = grp.Authorid,
                 Ownerid = grp.Ownerid,
-                AuthorName = author.Authorname,
+                Authorname = author.Authorname,
                 Born = author.Born,
                 Died = author.Died,
                 Aka = author.Aka,
                 Role = author.Role,
                 NumBooks = grp.numBooks,
-            }).OrderByDescending(a => a.AuthorId);
+            }).OrderByDescending(a => a.Authorid);
 
         #region OldQuery
         //IQueryable<AuthorItem> qryOld =
@@ -190,7 +182,7 @@ public partial class AuthorsModel : BasePageModel
                             return result;
                         }
 
-                        result = qryAuthors.Where(a => a.AuthorId >= id1 && a.AuthorId <= id2).OrderBy(a => a.AuthorId);
+                        result = qryAuthors.Where(a => a.Authorid >= id1 && a.Authorid <= id2).OrderBy(a => a.Authorid);
                     }
                     else if (grpIds.Success) //Collection of discreet ids
                     {
@@ -203,11 +195,11 @@ public partial class AuthorsModel : BasePageModel
                                 ids.Add(int.Parse(capture.Value));
                             }
 
-                            result = qryAuthors.Where(a => ids.Contains(a.AuthorId)).OrderBy(a => a.AuthorId);
+                            result = qryAuthors.Where(a => ids.Contains(a.Authorid)).OrderBy(a => a.Authorid);
                         }
                         else
                         {
-                            result = qryAuthors.Where(a => a.AuthorId == int.Parse(grpIds.Captures[0].Value));
+                            result = qryAuthors.Where(a => a.Authorid == int.Parse(grpIds.Captures[0].Value));
                         }
                     }
                 }
@@ -267,14 +259,14 @@ public partial class AuthorsModel : BasePageModel
 
             if (TrySplitStr(Search, out SplitStrType span))
             {
-                result = qryAuthors.Where(a => a.AuthorName.CompareTo(span.Span1) >= 0 &&
-                a.AuthorName.Substring(0, span.Span2.Length)
-                .CompareTo(span.Span2) <= 0).OrderBy(a => a.AuthorName);
+                result = qryAuthors.Where(a => a.Authorname.CompareTo(span.Span1) >= 0 &&
+                a.Authorname.Substring(0, span.Span2.Length)
+                .CompareTo(span.Span2) <= 0).OrderBy(a => a.Authorname);
             }
             else
             {
                 string nameSearch = Search.Trim();
-                result = qryAuthors.Where(a => a.AuthorName.Contains(nameSearch) || a.Aka.Contains(nameSearch) || a.Role.Contains(nameSearch));
+                result = qryAuthors.Where(a => a.Authorname.Contains(nameSearch) || a.Aka.Contains(nameSearch) || a.Role.Contains(nameSearch));
             }
 
             return result;
@@ -328,16 +320,16 @@ public partial class AuthorsModel : BasePageModel
         {
             qryAuthors = (sortCol, sortDir) switch
             {
-                (Id, asc) => qryAuthors.OrderBy(i => i.AuthorId),
-                (Id, desc) => qryAuthors.OrderByDescending(i => i.AuthorId),
-                (Name, asc) => qryAuthors.OrderBy(a => a.AuthorName),
-                (Name, desc) => qryAuthors.OrderByDescending(a => a.AuthorName),
-                (Born, asc) => qryAuthors.OrderBy(b => b.Born).ThenBy(a => a.AuthorName),
-                (Born, desc) => qryAuthors.OrderByDescending(b => b.Born).ThenBy(a => a.AuthorName),
-                (Died, asc) => qryAuthors.OrderBy(d => d.Died).ThenBy(a => a.AuthorName),
-                (Died, desc) => qryAuthors.OrderByDescending(d => d.Died).ThenBy(a => a.AuthorName),
-                (Books, asc) => qryAuthors.OrderBy(d => d.NumBooks).ThenBy(a => a.AuthorName),
-                (Books, desc) => qryAuthors.OrderByDescending(d => d.NumBooks).ThenBy(a => a.AuthorName),
+                (Id, asc) => qryAuthors.OrderBy(i => i.Authorid),
+                (Id, desc) => qryAuthors.OrderByDescending(i => i.Authorid),
+                (Name, asc) => qryAuthors.OrderBy(a => a.Authorname),
+                (Name, desc) => qryAuthors.OrderByDescending(a => a.Authorname),
+                (Born, asc) => qryAuthors.OrderBy(b => b.Born).ThenBy(a => a.Authorname),
+                (Born, desc) => qryAuthors.OrderByDescending(b => b.Born).ThenBy(a => a.Authorname),
+                (Died, asc) => qryAuthors.OrderBy(d => d.Died).ThenBy(a => a.Authorname),
+                (Died, desc) => qryAuthors.OrderByDescending(d => d.Died).ThenBy(a => a.Authorname),
+                (Books, asc) => qryAuthors.OrderBy(d => d.NumBooks).ThenBy(a => a.Authorname),
+                (Books, desc) => qryAuthors.OrderByDescending(d => d.NumBooks).ThenBy(a => a.Authorname),
                 _ => null //Invalid sortOrder parameter
             };
         }
@@ -394,7 +386,7 @@ public partial class AuthorsModel : BasePageModel
 
         IQueryable<AuthorItem> qry = GetQuery(OwnerId, MinBooks, MaxBooks, Search, SearchIn);
 
-        if (qry.AsNoTracking().FirstOrDefault(a => a.AuthorId == AuthorId) is AuthorItem author)
+        if (qry.AsNoTracking().FirstOrDefault(a => a.Authorid == AuthorId) is AuthorItem author)
         {
             isVisible = authorFilter switch
             {
@@ -414,8 +406,8 @@ public partial class AuthorsModel : BasePageModel
                                            .Where(a => a.Ownerid == owner && a.Authorid == id)
                                            select new AuthorItem
                                            {
-                                               AuthorId = a.Authorid,
-                                               AuthorName = a.Authorname,
+                                               Authorid = a.Authorid,
+                                               Authorname = a.Authorname,
                                                Aka = a.Aka,
                                                Role = a.Role,
                                                Born = a.Born,

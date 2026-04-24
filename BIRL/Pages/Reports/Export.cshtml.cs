@@ -1051,11 +1051,11 @@ public static class Export
             IRow row = excelSheet.CreateRow(r);
 
             ICell IDCell = row.CreateCell(0);
-            IDCell.SetCellValue(item.AuthorId);
+            IDCell.SetCellValue(item.Authorid);
             IDCell.CellStyle = rightStyle;
 
             ICell NameCell = row.CreateCell(1);
-            NameCell.SetCellValue(item.AuthorName);
+            NameCell.SetCellValue(item.Authorname);
             NameCell.CellStyle = VertStyle;
 
             ICell BornCell = row.CreateCell(2);
