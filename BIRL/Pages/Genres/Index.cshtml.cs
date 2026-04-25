@@ -37,7 +37,6 @@ public class IndexModel : BasePageModel
     public string sortDir { get; set; }
 
     public GenreItem[] genres;
-    public GenreItem genre;
     public async Task<IActionResult> OnGetAsync()
     {
         IQueryable<GenreItem> qryGenres = _context.Genres
@@ -147,16 +146,21 @@ public class IndexModel : BasePageModel
         IQueryable<GenreItem> qryGenres = from g in _context.Genres
                                                  .Where(g => g.Genreid == id && g.Ownerid == owner)
                                                  .Include(g => g.Booksgenrelinks)
-                                         select new GenreItem
-                                         {
-                                             GenreId = g.Genreid,
-                                             GenreName = g.Genrename,
-                                             OwnerId = g.Ownerid,
-                                             NumBooks = g.Booksgenrelinks.Count
-                                         };
-        genre = qryGenres.AsNoTracking().FirstOrDefault();
+                                          select new GenreItem
+                                          {
+                                              GenreId = g.Genreid,
+                                              GenreName = g.Genrename,
+                                              OwnerId = g.Ownerid,
+                                              NumBooks = g.Booksgenrelinks.Count
+                                          };
 
-        return Partial("_GenreRowPartial", genre);
+        if (qryGenres.AsNoTracking().FirstOrDefault() is GenreItem genre)
+        {
+            return Partial("_GenreRowPartial", genre);
+        }
+
+        return null;
+
     }
 
 

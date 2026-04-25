@@ -64,7 +64,7 @@ public class IndexModel : BasePageModel
             })
             .Join(_context.Lists,
             grp => new { grp.Ownerid, grp.Listid },
-            list => new {list.Ownerid, list.Listid},
+            list => new { list.Ownerid, list.Listid },
             (grp, list) => new BooklistItem
             {
                 Listid = grp.Listid,
@@ -161,9 +161,12 @@ public class IndexModel : BasePageModel
                                                   NumBooks = l.Bookslistslinks.Count
                                               };
 
-        booklist = qryListRow.AsNoTracking().FirstOrDefault();
+        if (qryListRow.AsNoTracking().FirstOrDefault() is BooklistItem bookList)
+        {
+            return Partial("_BooklistRowPartial", bookList);
+        }
 
-        return Partial("_BooklistRowPartial", booklist);
+        return null;
     }
 
     public async Task<IActionResult> OnPostExportAsync()
