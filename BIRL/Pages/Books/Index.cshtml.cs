@@ -152,7 +152,7 @@ public static class BIRLBooksView
     {
         BookEx[] books = null;
 
-        IQueryable<BirlTitlesandauthor> qryBooks = context.BirlTitlesandauthors.FromSqlRaw(Sql, p);
+        IQueryable<BirlTitlesandauthor> qryBooks = context.BirlTitlesandauthors.FromSqlRaw(Sql, p).AsNoTracking();
 
         if (MaxBooks.HasValue)
         {
@@ -1326,7 +1326,7 @@ public partial class BooksModel : BasePageModel
     }
     public PartialViewResult OnGetBookRowPartial(int id, string owner, bool bDescriptions)
     {
-        IQueryable<BirlTitlesandauthor> qryBook = _context.BirlTitlesandauthors.Where(b => b.Ownerid == owner && b.Bookid == id);
+        IQueryable<BirlTitlesandauthor> qryBook = _context.BirlTitlesandauthors.Where(b => b.Ownerid == owner && b.Bookid == id).AsNoTracking();
 
         if(BIRLBooksView.MapBookToBookEx(qryBook, bDescriptions).FirstOrDefault() is BookEx book)
         {
@@ -1348,16 +1348,16 @@ public partial class BooksModel : BasePageModel
                     ORDER BY "a"."ROLE" NULLS FIRST, "a"."AUTHORNAME"
                 """;
 
-            var qryAuthorsAndBooks = _context.AuthorBooks.FromSqlRaw(authorQry);
-            var qryGenresAndBooks = _context.GenreBooks.FromSqlRaw(genreQry);
+            var qryAuthorsAndBooks = _context.AuthorBooks.FromSqlRaw(authorQry).AsNoTracking();
+            var qryGenresAndBooks = _context.GenreBooks.FromSqlRaw(genreQry).AsNoTracking();
 
             book.Authors = [.. qryAuthorsAndBooks];
             book.Genres = [.. qryGenresAndBooks];
 
             if (Listid != 0)
             {
-                var qryListsAndBooks = _context.Bookslistslinks.AsNoTracking()
-                                       .Where(l => l.Ownerid == owner && l.Bookid == id && l.Listid == Listid);
+                var qryListsAndBooks = _context.Bookslistslinks
+                                       .Where(l => l.Ownerid == owner && l.Bookid == id && l.Listid == Listid).AsNoTracking();
 
                 book.List = qryListsAndBooks.FirstOrDefault();
             }

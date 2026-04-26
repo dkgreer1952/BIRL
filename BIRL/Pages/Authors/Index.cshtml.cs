@@ -108,6 +108,7 @@ public partial class AuthorsModel : BasePageModel
                 Authorname = author.Authorname,
                 Born = author.Born,
                 Died = author.Died,
+                Description = author.Description,
                 Aka = author.Aka,
                 Role = author.Role,
                 NumBooks = grp.numBooks,
