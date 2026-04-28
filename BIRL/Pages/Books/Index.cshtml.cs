@@ -213,7 +213,7 @@ public static class BIRLBooksView
                 var qryListsLinks = context.Bookslistslinks
                                         .Where(l => l.Ownerid.Equals(books[0].Ownerid) && l.Listid.Equals(Listid));
 
-                if(p.Where(x => x.ParameterName == ":Rank").FirstOrDefault()?.Value is int rank)
+                if (p.Where(x => x.ParameterName == ":Rank").FirstOrDefault()?.Value is int rank)
                 {
                     qryListsLinks = qryListsLinks.Where(l => l.Rank == rank);
                 }
@@ -288,22 +288,6 @@ public static class BIRLBooksView
     */
 }
 
-internal static class SortCol
-{
-    public static readonly string Default = "DEFAULT";
-    public static readonly string BookId = "BOOKID";
-    public static readonly string Author = "AUTHOR";
-    public static readonly string Genre = "GENRE";
-    public static readonly string Title = "TITLE";
-    public static readonly string Published = "PUBLISHED";
-    public static readonly string Lists = "LISTS";
-    public static readonly string Hardcover = "HARDCOVER";
-    public static readonly string Paperback = "PAPERBACK";
-    public static readonly string Kindle = "KINDLE";
-    public static readonly string Nook = "NOOK";
-    public static readonly string Acquired = "ACQUIRED";
-    public static readonly string Read = "READ";
-}
 
 //Manually synchronize this class with the ColumnCounts class in globals.ts
 public class ColumnCounts
@@ -323,6 +307,17 @@ public enum ParamType
     Int32
 }
 
+static public class SearchIn
+{
+    public const string BookID = "ID";
+    public const string Title = "Title";
+    public const string Author = "Author";
+    public const string Genre = "Genre";
+    public const string FirstPublished = "First Published";
+    public const string Acquired = "Acquired";
+    public const string Comments = "Comments";
+    public const string Description = "Description";
+}
 public class BirlParam
 {
     public ParamType pType { get; set; }
@@ -350,17 +345,7 @@ public class BirlParam
 
 public partial class BooksModel : BasePageModel
 {
-    static public class SearchCol
-    {
-        public const string BookID = "ID";
-        public const string Title = "Title";
-        public const string Author = "Author";
-        public const string Genre = "Genre";
-        public const string FirstPublished = "First Published";
-        public const string Acquired = "Acquired";
-        public const string Comments = "Comments";
-        public const string Description = "Description";
-    }
+
 
     #region Properties
 
@@ -434,7 +419,7 @@ public partial class BooksModel : BasePageModel
         Query.cmdParams = [];
     }
 
-    //Column names
+    //Header column names
     const string Id = "Id";
     const string Title = "Title";
     const string Author = "Author";
@@ -466,15 +451,33 @@ public partial class BooksModel : BasePageModel
         new SortColumn(RankCol, asc)
     ];
 
-    private string GetSort(string Column, string Dir)
+    private string GetSort(string UIColumn, string Dir)
     {
+        //Map the user interface (header) column name to the corresponding database column
+        string dbCol = UIColumn switch
+        {
+            Id => "BOOKID",
+            Author => "AUTHOR",
+            Genre => "GENRE",
+            Title => "TITLE",
+            FirstPublished => "PUBLISHED",
+            Lists => "LISTS",
+            Hardcover => "HARDCOVER",
+            Paperback => "PAPERBACK",
+            Kindle => "KINDLE",
+            Nook => "NOOK",
+            Acquired => "ACQUIRED",
+            Read => "READ",
+            _ => "DEFAULT"
+        };
+
         //Look up the sort query for this column from the SORT table
         var qrySort = from c in _context.Sorts
                       where c.Ownerid.Equals(ConfigOwner)
-                      && c.Sortcol.Equals(Column)
+                      && c.Sortcol.Equals(dbCol)
                       select c;
 
-        var sort = qrySort.FirstOrDefault() ?? throw new ArgumentException("No Sort record found for column", Column);
+        var sort = qrySort.FirstOrDefault() ?? throw new ArgumentException("No Sort record found for column", dbCol);
 
         return Dir switch
         {
@@ -763,7 +766,7 @@ public partial class BooksModel : BasePageModel
             //Prioritize column-based searches other than BookId (handled below)
             if (!string.IsNullOrEmpty(SearchIn))
             {
-                if (SearchIn == SearchCol.BookID)
+                if (SearchIn == Books.SearchIn.BookID)
                 {
                     sbFilter.Append(IDQuery(RegexId().Match(Search)));
                 }
@@ -782,13 +785,13 @@ public partial class BooksModel : BasePageModel
 
                         string SearchQry = SearchIn switch
                         {
-                            SearchCol.Title => $"\n\tinstr(title, :search_{i}) > 0 ",
-                            SearchCol.Author => $"\n\tinstr(authorname, :search_{i}) > 0 ",
-                            SearchCol.Genre => $"\n\tinstr(genre, :search_{i}) > 0 ",
-                            SearchCol.FirstPublished => $"\n\tinstr(firstpublished, :search_{i}) > 0 ",
-                            SearchCol.Acquired => $"\n\tinstr(acquired, :search_{i}) > 0 ",
-                            SearchCol.Comments => $"\n\tinstr(comments, :search_{i}) > 0 ",
-                            SearchCol.Description => $"\n\tinstr(description, :search_{i}) > 0 ",
+                            Books.SearchIn.Title => $"\n\tinstr(title, :search_{i}) > 0 ",
+                            Books.SearchIn.Author => $"\n\tinstr(authorname, :search_{i}) > 0 ",
+                            Books.SearchIn.Genre => $"\n\tinstr(genre, :search_{i}) > 0 ",
+                            Books.SearchIn.FirstPublished => $"\n\tinstr(firstpublished, :search_{i}) > 0 ",
+                            Books.SearchIn.Acquired => $"\n\tinstr(acquired, :search_{i}) > 0 ",
+                            Books.SearchIn.Comments => $"\n\tinstr(comments, :search_{i}) > 0 ",
+                            Books.SearchIn.Description => $"\n\tinstr(description, :search_{i}) > 0 ",
                             _ => throw new ArgumentException("Invalid search column")
                         };
 
@@ -1172,45 +1175,10 @@ public partial class BooksModel : BasePageModel
             //end filtering
 
 
-            //Handle sorting
+            //If sortCol was not passed in the url, get the default sort.
+            //Otherwise, if sortCol is passed, so is sortDir.  Get the corresponding sort sql.
 
-            if (!string.IsNullOrEmpty(sortCol)) //Column header clicked
-            {
-                Sort = (sortCol, sortDir) switch
-                {
-                    (Id, asc) => GetSort(SortCol.BookId, asc),
-                    (Id, desc) => GetSort(SortCol.BookId, desc),
-                    (Title, asc) => GetSort(SortCol.Title, asc),
-                    (Title, desc) => GetSort(SortCol.Title, desc),
-                    (Author, asc) => GetSort(SortCol.Author, asc),
-                    (Author, desc) => GetSort(SortCol.Author, desc),
-                    (Genre, asc) => GetSort(SortCol.Genre, asc),
-                    (Genre, desc) => GetSort(SortCol.Genre, desc),
-                    (FirstPublished, asc) => GetSort(SortCol.Published, asc),
-                    (FirstPublished, desc) => GetSort(SortCol.Published, desc),
-                    (Lists, asc) => GetSort(SortCol.Lists, asc),
-                    (Lists, desc) => GetSort(SortCol.Lists, desc),
-                    (Hardcover, asc) => GetSort(SortCol.Hardcover, asc),
-                    (Hardcover, desc) => GetSort(SortCol.Hardcover, desc),
-                    (Paperback, asc) => GetSort(SortCol.Paperback, asc),
-                    (Paperback, desc) => GetSort(SortCol.Paperback, desc),
-                    (Kindle, asc) => GetSort(SortCol.Kindle, asc),
-                    (Kindle, desc) => GetSort(SortCol.Kindle, desc),
-                    (Nook, asc) => GetSort(SortCol.Nook, asc),
-                    (Nook, desc) => GetSort(SortCol.Nook, desc),
-                    (Acquired, asc) => GetSort(SortCol.Acquired, asc),
-                    (Acquired, desc) => GetSort(SortCol.Acquired, desc),
-                    (Read, asc) => GetSort(SortCol.Read, asc),
-                    (Read, desc) => GetSort(SortCol.Read, desc),
-                    _ => GetSort(SortCol.Default, asc)
-                };
-            }
-            else //Initial load.  Get the default sort
-            {
-                Sort = GetSort(SortCol.Default, asc);
-            }
-
-            //end sorting
+            Sort = string.IsNullOrEmpty(sortCol) ? GetSort(string.Empty, asc) : GetSort(sortCol, sortDir);
 
             //Fetch the options into page memory
 
@@ -1328,7 +1296,7 @@ public partial class BooksModel : BasePageModel
     {
         IQueryable<BirlTitlesandauthor> qryBook = _context.BirlTitlesandauthors.Where(b => b.Ownerid == owner && b.Bookid == id).AsNoTracking();
 
-        if(BIRLBooksView.MapBookToBookEx(qryBook, bDescriptions).FirstOrDefault() is BookEx book)
+        if (BIRLBooksView.MapBookToBookEx(qryBook, bDescriptions).FirstOrDefault() is BookEx book)
         {
             string genreQry =
                 $"""
