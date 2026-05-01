@@ -19,5 +19,5 @@ public partial class Genre
     [ConcurrencyCheck]
     public DateTime Moddate { get; set; }
 
-    public virtual ICollection<Booksgenrelink> Booksgenrelinks { get; set; } = [];
+    public virtual ICollection<Booksgenrelink> Booksgenrelinks { get; set; }
 }

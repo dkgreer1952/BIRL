@@ -21,5 +21,5 @@ public partial class FilterGroup
 
     public DateTime Moddate { get; set; }
 
-    public virtual ICollection<Filter> Filters { get; set; } = new List<Filter>();
+    public virtual ICollection<Filter> Filters { get; set; }
 }

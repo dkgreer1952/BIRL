@@ -40,5 +40,5 @@ public partial class Author
         }
     }
 
-    public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; } = [];
+    public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; }
 }
