@@ -1,6 +1,7 @@
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Authors;
+
 public class AddModel : BaseAuthorsPageModel
 {
     public AddModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger<AddModel> logger)
@@ -24,6 +25,17 @@ public class AddModel : BaseAuthorsPageModel
 
         try
         {
+            //See if an author with this name already exists to preclude exception
+
+            var existingAuthor = await _context.Authors.AsNoTracking()
+                .Where(a => a.Authorname == Author.Authorname && a.Ownerid == Author.Ownerid).FirstOrDefaultAsync();
+
+            if (existingAuthor is not null)
+            {
+                ModelState.AddModelError("Author.Authorname", "Author already exists");
+                return Page();
+            }
+
             await _context.Authors.AddAsync(Author);
 
             await _context.SaveChangesAsync();
@@ -32,17 +44,8 @@ public class AddModel : BaseAuthorsPageModel
         {
             if (ex.GetBaseException() is OracleException exInner)
             {
-                if (exInner.Number == 1)
-                {
-                    ModelState.AddModelError("Author.Authorname", "Author already exists");
-                }
-                else
-                {
-                    ShowError(exInner.Message, exInner.InnerException?.Message);
-                }
-
+                ShowError(exInner.Message, exInner.InnerException?.Message);
                 _logger.LogError(BIRLEventId.DbUpdateException, exInner, exInner.Message + " Details: {details}", exInner.InnerException?.Message);
-
             }
             else
             {

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Authors;
+
 public class EditModel : BaseAuthorsPageModel
 {
     public EditModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger<EditModel> logger)
@@ -11,9 +12,10 @@ public class EditModel : BaseAuthorsPageModel
     {
         _logger.LogInformation("Edit Author id={id}, owner={owner}", AuthorId, OwnerId);
 
-        if ((Author = await _context.Authors.FindAsync(AuthorId, OwnerId)) is null)
+        if ((Author = await _context.Authors.AsNoTracking().FirstOrDefaultAsync(a => a.Ownerid == OwnerId && a.Authorid == AuthorId)) is null)
         {
             ShowError($"Author with id: {AuthorId} was not found!");
+            Author = new(); //Satisfy the view
             return Page();
         }
 
@@ -22,10 +24,10 @@ public class EditModel : BaseAuthorsPageModel
                                         BIRLOperations.Update);
         if (!isAuthorized.Succeeded)
         {
-            return StatusCode(StatusCodes.Status403Forbidden);
+            return Forbid();
         }
 
-        NumBooks = _context.Booksauthorslinks.AsNoTracking().Where(l => l.Ownerid == Author.Ownerid && l.Authorid == Author.Authorid).Count();
+        NumBooks = await _context.Booksauthorslinks.AsNoTracking().Where(l => l.Ownerid == Author.Ownerid && l.Authorid == Author.Authorid).CountAsync();
 
         return Page();
     }
@@ -39,6 +41,17 @@ public class EditModel : BaseAuthorsPageModel
 
         Author.Authorname = StringOps.Process(Author.Authorname);
         //Author.Moddate = DateTime.Now;
+
+        //See if an author with this name already exists to preclude unique key exception
+
+        var existingAuthor = await _context.Authors.AsNoTracking()
+            .Where(a => a.Authorname == Author.Authorname && a.Ownerid == Author.Ownerid && a.Authorid != Author.Authorid).FirstOrDefaultAsync();
+
+        if (existingAuthor is not null)
+        {
+            ModelState.AddModelError("Author.Authorname", "Author already exists");
+            return Page();
+        }
 
         try
         {
@@ -75,17 +88,8 @@ public class EditModel : BaseAuthorsPageModel
         {
             if (ex.GetBaseException() is OracleException exInner)
             {
-                if (exInner.Number == 1)
-                {
-                    ModelState.AddModelError("Author.Authorname", "Author already exists");
-                }
-                else
-                {
-                    ShowError(exInner.Message, exInner.InnerException?.Message);
-                }
-
+                ShowError(exInner.Message, exInner.InnerException?.Message);
                 _logger.LogError(BIRLEventId.DbUpdateException, exInner, exInner.Message + " Details: {details}", exInner.InnerException?.Message);
-
             }
             else
             {
