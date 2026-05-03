@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BIRL.Models;
 
@@ -32,6 +33,7 @@ public partial class Author
 
     public string Role { get; set; }
 
+    [NotMapped]
     public string AuthorAndRole
     {
         get
