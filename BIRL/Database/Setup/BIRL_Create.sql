@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Wednesday, March 18, 2026
+prompt Created by keith on Thursday, May 7, 2026
 set define off
 spool BIRL_Create.log
 
@@ -313,7 +313,8 @@ create table LISTS
   moddate     DATE default sysdate not null,
   status      VARCHAR2(25),
   importance  NUMBER(10),
-  comments    VARCHAR2(2048)
+  comments    VARCHAR2(2048),
+  year_ranks  CHAR(1)
 )
 tablespace USERS
   pctfree 10
@@ -708,7 +709,7 @@ prompt Creating view BIRL_BOOKSBYLISTANDRANK
 prompt =====================================
 prompt
 create or replace force view birl_booksbylistandrank as
-select g2."LISTID",g2."NUMBOOKS",g2."RANK",g2."OWNERID", l2.listname, l2.description, q2.qty from
+select g2."LISTID",g2."NUMBOOKS",g2."RANK",g2."OWNERID", l2.listname, l2.description, l2.year_ranks, q2.qty from
     (
         select g.listid, count(g.bookid) as NumBooks, g.rank, g.ownerid from
         (

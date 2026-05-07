@@ -55,6 +55,8 @@ public class EditModel : BooklistBasePageModel
 
         jsonQtys = JsonSerializer.Serialize(qtys);
 
+        chkYearRanks = booklist.YearRanks != null;
+
         return Page();
     }
     public async Task<IActionResult> OnPostAsync()
@@ -65,6 +67,8 @@ public class EditModel : BooklistBasePageModel
         }
 
         //booklist.Moddate = DateTime.Now;
+
+        booklist.YearRanks = chkYearRanks ? "X" : null;
 
         try
         {

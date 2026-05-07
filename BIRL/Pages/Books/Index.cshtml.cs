@@ -433,6 +433,7 @@ public partial class BooksModel : BasePageModel
     const string Acquired = "Acquired";
     const string Read = "Read";
     const string RankCol = "Rank";
+    const string ModDate = "ModDate";
 
     public readonly SortColumn[] Cols =
     [
@@ -448,7 +449,8 @@ public partial class BooksModel : BasePageModel
         new SortColumn(Nook, asc),
         new SortColumn(Acquired, asc),
         new SortColumn(Read, asc),
-        new SortColumn(RankCol, desc)
+        new SortColumn(RankCol, desc),
+        new SortColumn(ModDate, desc),
     ];
 
     private string GetSort(string UIColumn, string Dir)
@@ -473,6 +475,7 @@ public partial class BooksModel : BasePageModel
             Nook => "NOOK",
             Acquired => "ACQUIRED",
             Read => "READ",
+            ModDate => "MODDATE",
             _ => "DEFAULT"
         };
 

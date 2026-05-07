@@ -56,16 +56,24 @@ namespace BIRL.Pages.Reports
         [BindProperty(SupportsGet = true), Display(Name = "Qty")]
         public NullType qtyList { get; set; }
 
+        [BindProperty(SupportsGet = true), Display(Name = "Years")]
+        public bool chkYearRanks { get; set; }
+
         public BooksByListAndRankModelItem[] items;
 
         private IQueryable<BooksByListAndRankModelItem> GetQuery(string ownerId, BIRLContext _context)
         {
+            var baseQry = _context.BirlBooksbylistandranks.Where(q => q.Ownerid == ownerId);
 
-            IQueryable<BooksByListAndRankModelItem> qry = from q in _context.BirlBooksbylistandranks
-                                                          .Where(q => q.Ownerid == ownerId)
+            if(chkYearRanks)
+            {
+                baseQry = baseQry.Where(q => q.YearRanks != null);
+            }
+
+            IQueryable<BooksByListAndRankModelItem> qry = baseQry
                                                           .OrderBy(q => q.Listname)
                                                           .ThenByDescending(q => q.Rank == null).ThenBy(q => q.Rank)
-                                                          select new BooksByListAndRankModelItem
+                                                          .Select(q => new BooksByListAndRankModelItem
                                                           {
                                                               listName = q.Listname,
                                                               listId = q.Listid,
@@ -74,7 +82,8 @@ namespace BIRL.Pages.Reports
                                                               numBooks = q.Numbooks,
                                                               qty = q.Qty,
                                                               ownerId = q.Ownerid
-                                                          };
+                                                          });
+
 
 
             //IQueryable<BooksByListAndRankModelItem> qry = from lists in _context.Lists.Select(l => new { l.Listid, l.Ownerid })
@@ -133,7 +142,14 @@ namespace BIRL.Pages.Reports
         }
         public async Task<IActionResult> OnGetAsync()
         {
-            filterList = new SelectList(_context.Lists.Where(l => l.Ownerid.Equals(DataOwner)).OrderBy(l => l.Listname).ToList(), nameof(List.Listid), nameof(List.Listname));
+            if (chkYearRanks)
+            {
+                filterList = new SelectList(_context.Lists.Where(l => l.Ownerid.Equals(DataOwner) && l.YearRanks != null).OrderBy(l => l.Listname).ToList(), nameof(List.Listid), nameof(List.Listname));
+            }
+            else
+            {
+                filterList = new SelectList(_context.Lists.Where(l => l.Ownerid.Equals(DataOwner)).OrderBy(l => l.Listname).ToList(), nameof(List.Listid), nameof(List.Listname));
+            }
 
             IQueryable<BooksByListAndRankModelItem> qryReport = GetQuery(DataOwner, _context);
 

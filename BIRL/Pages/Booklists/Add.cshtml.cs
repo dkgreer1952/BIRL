@@ -42,6 +42,8 @@ public class AddModel : BooklistBasePageModel
             return Page();
         }
 
+        booklist.YearRanks = chkYearRanks ? "X" : null;
+
         try
         {
             await _context.Lists.AddAsync(booklist);

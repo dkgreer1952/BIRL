@@ -564,6 +564,11 @@ public partial class BIRLContext : DbContext
                 .HasMaxLength(25)
                 .IsUnicode(false)
                 .HasColumnName("STATUS");
+            entity.Property(e => e.YearRanks)
+                .HasMaxLength(1)
+                .IsUnicode(false)
+                .IsFixedLength()
+                .HasColumnName("YEAR_RANKS");
         });
 
         modelBuilder.Entity<ListsQty>(entity =>
@@ -672,7 +677,7 @@ public partial class BIRLContext : DbContext
                 .IsUnicode(false)
                 .HasColumnName("DESCRIPTION");
             entity.Property(e => e.Listid)
-                .HasColumnType("NUMBER")
+                .HasPrecision(10)
                 .HasColumnName("LISTID");
             entity.Property(e => e.Listname)
                 .IsRequired()
@@ -683,6 +688,7 @@ public partial class BIRLContext : DbContext
                 .HasColumnType("NUMBER")
                 .HasColumnName("NUMBOOKS");
             entity.Property(e => e.Ownerid)
+                .IsRequired()
                 .HasMaxLength(256)
                 .HasColumnName("OWNERID");
             entity.Property(e => e.Qty)
@@ -691,7 +697,13 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Rank)
                 .HasColumnType("NUMBER")
                 .HasColumnName("RANK");
+            entity.Property(e => e.YearRanks)
+                .HasMaxLength(1)
+                .IsUnicode(false)
+                .IsFixedLength()
+                .HasColumnName("YEAR_RANKS");
         });
+
 
         modelBuilder.Entity<GenreBooks>().HasNoKey();
 
