@@ -178,7 +178,38 @@ public partial class BaseBooksPageModel : BasePageModel
     {
         return Partial("_AssignedAuthorsPartial", authors);
     }
+    public PartialViewResult OnPostAuthorsPartial(string authorPattern, [FromBody] List<Authors> authors, bool clearList = false)
+    {
+        if (clearList)
+        {
+            List<Authors> empty = [];
+            UnassignedAuthors = new(empty, nameof(Authors.Id), nameof(Authors.Name));
+            return Partial("_AuthorsPartial", this);
+        }
 
+        List<int> assignedAuthorIds = authors != null ? authors.Select(a => a.Id).ToList() : [];
+
+        // Refresh authors dropist
+        var qryUnassignedAuthors = from a in _context.Authors.AsNoTracking()
+                                   where a.Ownerid.Equals(DataOwner)
+                                   orderby a.Authorname
+                                   select new Authors { Id = a.Authorid, Name = a.Authorname, OwnerId = a.Ownerid };
+
+        if (!string.IsNullOrEmpty(authorPattern))
+        {
+            qryUnassignedAuthors = qryUnassignedAuthors.Where(a => a.Name.Contains(authorPattern));
+        }
+
+        if (assignedAuthorIds.Count > 0)
+        {
+            qryUnassignedAuthors = qryUnassignedAuthors.Where(a => !assignedAuthorIds.Contains(a.Id));
+        }
+
+
+        UnassignedAuthors = new(qryUnassignedAuthors.ToList(), nameof(Authors.Id), nameof(Authors.Name));
+
+        return Partial("_AuthorsPartial", this);
+    }
     #endregion
 
     #region Lists
@@ -318,7 +349,7 @@ public partial class BaseBooksPageModel : BasePageModel
                 var ret = String.Compare(a.Role, b.Role);
                 if (ret == 0) ret = a.Name.CompareTo(b.Name);
                 return ret;
-                });
+            });
         }
 
         RebuildAssignments();
