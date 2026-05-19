@@ -17,7 +17,9 @@ using System.IO.Compression;
 using Microsoft.Extensions.Logging.EventLog;
 using Oracle.ManagedDataAccess.Client;
 using System.Globalization;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -416,6 +418,43 @@ bookGrp.MapGet("/booksforauthor/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId,
     int[] bookids = context.Booksauthorslinks.Where(a => a.Authorid == Id && a.Ownerid == OwnerId).OrderBy(b => b.Bookid).Select(b => b.Bookid).ToArray();
 
     return Results.Ok(bookids);
+});
+
+//Called from books_addedit.ts LoadUnassignedAuthors function
+bookGrp.MapGet("/unassignedauthors/{OwnerId}/{AuthorPattern}/{AssignedAuthorsJson}", (string OwnerId, string AuthorPattern, string AssignedAuthorsJson, [FromServices] BIRLContext context) =>
+{
+    var jsonOptions = new JsonSerializerOptions
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        WriteIndented = false,
+        PropertyNameCaseInsensitive = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString
+    };
+
+    Authors[] assignedAuthors = JsonSerializer.Deserialize<Authors[]>(AssignedAuthorsJson, jsonOptions);
+
+    List<int> assignedAuthorIds = assignedAuthors != null ? [.. assignedAuthors.Select(a => a.Id)] : [];
+
+    // Refresh authors dropist
+    var qryUnassignedAuthors = from a in context.Authors.AsNoTracking()
+                               where a.Ownerid.Equals(OwnerId)
+                               orderby a.Authorname
+                               select new Authors { Id = a.Authorid, Name = a.Authorname, OwnerId = a.Ownerid };
+
+    if (AuthorPattern != "*") // "*" passed from LoadUnassignedAuthors indicates no pattern
+    {
+        qryUnassignedAuthors = qryUnassignedAuthors.Where(a => a.Name.Contains(AuthorPattern));
+    }
+
+    if (assignedAuthorIds.Count > 0)
+    {
+        qryUnassignedAuthors = qryUnassignedAuthors.Where(a => !assignedAuthorIds.Contains(a.Id));
+    }
+
+    var UnassignedAuthors = qryUnassignedAuthors.ToArray();
+
+    return Results.Ok(UnassignedAuthors);
 });
 
 //Called from Authors/Index.cshtml and Authors/Edit pages to update the number of books for each author
