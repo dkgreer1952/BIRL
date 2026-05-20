@@ -17,9 +17,7 @@ using System.IO.Compression;
 using Microsoft.Extensions.Logging.EventLog;
 using Oracle.ManagedDataAccess.Client;
 using System.Globalization;
-using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -444,6 +442,53 @@ bookGrp.MapPost("/unassignedauthors/{OwnerId}/{AuthorPattern}", (string OwnerId,
     var UnassignedAuthors = qryUnassignedAuthors.ToArray();
 
     return Results.Ok(UnassignedAuthors);
+});
+
+//Called from books_addedit.ts LoadUnassignedLists function
+bookGrp.MapPost("/unassignedlists/{OwnerId}", (string OwnerId, [FromBody] Booklist[] AssignedLists, [FromServices] BIRLContext context) =>
+{
+    List<int> assignedListIds = AssignedLists != null ? AssignedLists.Select(l => l.Listid).ToList() : [];
+
+    IQueryable<List> qryUnassignedLists = from l in context.Lists.AsNoTracking()
+                                          where l.Ownerid.Equals(OwnerId)
+                                          orderby l.Listname
+                                          select l;
+
+    if (assignedListIds.Count > 0)
+    {
+        qryUnassignedLists = qryUnassignedLists.Where(l => !assignedListIds.Contains(l.Listid));
+    }
+
+    var UnassignedLists = qryUnassignedLists.Select(l => new Booklist
+    {
+        //This is all we need for the droplist
+        Listid = l.Listid,
+        ListName = l.Listname
+    }).ToArray();
+
+    return Results.Ok(UnassignedLists);
+});
+
+//Called from books_addedit.ts LoadUnassignedGenres function
+bookGrp.MapPost("/unassignedgenres/{OwnerId}", (string OwnerId, [FromBody] Genre[] AssignedGenres, [FromServices] BIRLContext context) =>
+{
+    List<int> assignedGenreIds = AssignedGenres != null ? AssignedGenres.Select(g => g.Genreid).ToList() : [];
+
+    //Refresh Genres droplist
+
+    IQueryable<Genre> qryUnassignedGenres = from g in context.Genres.AsNoTracking()
+                                            where g.Ownerid.Equals(OwnerId)
+                                            orderby g.Genrename
+                                            select g;
+
+    if (assignedGenreIds.Count > 0)
+    {
+        qryUnassignedGenres = qryUnassignedGenres.Where(g => !assignedGenreIds.ToList().Contains(g.Genreid));
+    }
+
+    var UnassignedGenres = qryUnassignedGenres.ToArray();
+
+    return Results.Ok(UnassignedGenres);
 });
 
 //Called from Authors/Index.cshtml and Authors/Edit pages to update the number of books for each author
