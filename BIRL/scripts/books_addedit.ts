@@ -508,10 +508,7 @@ function LoadUnassignedAuthors() {
     authorsSelect.innerHTML = ''; //Remove all options
 
     //Add the default option at the top
-    const defaultOption = document.createElement('option');
-    defaultOption.value = '0';
-    defaultOption.textContent = '---';
-    fragment.appendChild(defaultOption);
+    fragment.appendChild(new Option('---', '0'));
 
     const pattern = authorPattern.value.trim() == '' ? '*' : authorPattern.value.trim();
 
@@ -526,12 +523,9 @@ function LoadUnassignedAuthors() {
     }).then((response) => response.ok ? response.json() : rejectPromise(response, url)
     ).then((unassignedAuthors) => {
         const ua = unassignedAuthors as Author[];
+        //Populate options off-DOM to preclude reflow
         ua.forEach(author => {
-            //Populate options here
-            const optionEl = document.createElement('option');
-            optionEl.value = author.id.toString();
-            optionEl.textContent = author.name;
-            fragment.appendChild(optionEl);
+            fragment.appendChild(new Option(author.name, author.id.toString()));
         })
 
         authorsSelect.appendChild(fragment); //Add all the options to the DOM at once
@@ -559,10 +553,7 @@ function LoadUnassignedLists() {
     listsSelect.innerHTML = ''; //Remove all options
 
     //Add the default option at the top
-    const defaultOption = document.createElement('option');
-    defaultOption.value = '0';
-    defaultOption.textContent = '---';
-    fragment.appendChild(defaultOption);
+    fragment.appendChild(new Option('---', '0'));
 
     const url = `/api/books/unassignedlists/${ownerId}`;
     fetch(url, {
@@ -575,12 +566,9 @@ function LoadUnassignedLists() {
     }).then((response) => response.ok ? response.json() : rejectPromise(response, url)
     ).then((unassignedLists) => {
         const ul = unassignedLists as Booklist[];
+        //Populate options off-DOM to preclude reflow
         ul.forEach(list => {
-            //Populate options here
-            const optionEl = document.createElement('option');
-            optionEl.value = list.listid.toString();
-            optionEl.textContent = list.listName;
-            fragment.appendChild(optionEl);
+            fragment.appendChild(new Option(list.listName, list.listid.toString()))
         })
 
         listsSelect.appendChild(fragment); //Add all the options to the DOM at once
@@ -599,7 +587,7 @@ function RemoveUnassignedGenre(id: number) {
         if (options[i].value == theId) {
             genresSelect.remove(i);
             break;
-       }
+        }
     }
 }
 function LoadUnassignedGenres() {
@@ -608,10 +596,7 @@ function LoadUnassignedGenres() {
     genresSelect.innerHTML = ''; //Remove all options
 
     //Add the default option at the top
-    const defaultOption = document.createElement('option');
-    defaultOption.value = '0';
-    defaultOption.textContent = '---';
-    fragment.appendChild(defaultOption);
+    fragment.appendChild(new Option('---', '0'));
 
     const url = `/api/books/unassignedgenres/${ownerId}`;
     fetch(url, {
@@ -624,12 +609,9 @@ function LoadUnassignedGenres() {
     }).then((response) => response.ok ? response.json() : rejectPromise(response, url)
     ).then((unassignedGenres) => {
         const ug = unassignedGenres as Genre[];
+        //Populate options off-DOM to preclude reflow
         ug.forEach(genre => {
-            //Populate options here
-            const optionEl = document.createElement('option');
-            optionEl.value = genre.genreid.toString();
-            optionEl.textContent = genre.genrename;
-            fragment.appendChild(optionEl);
+            fragment.appendChild(new Option(genre.genrename, genre.genreid.toString()));
         })
 
         genresSelect.appendChild(fragment); //Add all the options to the DOM at once
