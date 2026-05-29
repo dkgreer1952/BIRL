@@ -3,7 +3,7 @@
     Author: Keith Greer
 */
 @use 'breakpoints' as *;
-//@import "scrollbar";
+//@use 'scrollbar' as *;
 
 @each $size, $bp in $breakpoints {
     @include media-breakpoint-down($size) {
