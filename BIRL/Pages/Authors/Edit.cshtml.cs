@@ -1,4 +1,3 @@
-global using ErrorType = (string property, string error);
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Oracle.ManagedDataAccess.Client;
 
