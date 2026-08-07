@@ -1,236 +1,239 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TypeScriptTarget></TypeScriptTarget>
+	</PropertyGroup>
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Version>4.1.3</Version>
-    <Authors>Keith Greer</Authors>
-    <Product>Book Inventory and Reading List</Product>
-    <Description>A management system for tracking book inventory, and reading history and priority.</Description>
-    <Copyright>© 2025 by Keith Greer</Copyright>
-    <PackageIcon></PackageIcon>
-    <ApplicationIcon>wwwroot\favicon.ico</ApplicationIcon>
-    <EnableNETAnalyzers>true</EnableNETAnalyzers>
-    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
-    <UserSecretsId>60f8c143-5a52-4707-adcc-459b833837c4</UserSecretsId>
-    <Company>KG Consulting</Company>
-    <PackageReleaseNotes>Added hierarchy to filters</PackageReleaseNotes>
-    <AssemblyVersion></AssemblyVersion>
-    <FileVersion></FileVersion>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>disable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Version>4.1.3</Version>
+		<Authors>Keith Greer</Authors>
+		<Product>Book Inventory and Reading List</Product>
+		<Description>A management system for tracking book inventory, and reading history and priority.</Description>
+		<Copyright>© 2025 by Keith Greer</Copyright>
+		<PackageIcon></PackageIcon>
+		<ApplicationIcon>wwwroot\favicon.ico</ApplicationIcon>
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+		<UserSecretsId>60f8c143-5a52-4707-adcc-459b833837c4</UserSecretsId>
+		<Company>KG Consulting</Company>
+		<PackageReleaseNotes>Added hierarchy to filters</PackageReleaseNotes>
+		<AssemblyVersion></AssemblyVersion>
+		<FileVersion></FileVersion>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>disable</Nullable>
+	</PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <Optimize>false</Optimize>
-    <NoWarn>1701;1702</NoWarn>
-    <TreatWarningsAsErrors>False</TreatWarningsAsErrors>
-  </PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+		<Optimize>false</Optimize>
+		<NoWarn>1701;1702</NoWarn>
+		<TreatWarningsAsErrors>False</TreatWarningsAsErrors>
+	</PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DebugType>none</DebugType>
-    <DebugSymbols>false</DebugSymbols>
-    <NoWarn>1701;1702</NoWarn>
-    <TreatWarningsAsErrors>False</TreatWarningsAsErrors>
-  </PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+		<DebugType>none</DebugType>
+		<DebugSymbols>false</DebugSymbols>
+		<NoWarn>1701;1702</NoWarn>
+		<TreatWarningsAsErrors>False</TreatWarningsAsErrors>
+	</PropertyGroup>
 
 
-  <ItemGroup>
-    <Content Remove="bundleconfig.json" />
-    <Content Remove="compilerconfig.json" />
-    <Content Remove="libman.json" />
-    <Content Remove="wwwroot\css\authors_index.css" />
-    <Content Remove="wwwroot\css\authors_index.scss" />
-    <Content Remove="wwwroot\css\booklists_index.css" />
-    <Content Remove="wwwroot\css\booklists_index.scss" />
-    <Content Remove="wwwroot\css\booklist_addedit.css" />
-    <Content Remove="wwwroot\css\booklist_addedit.scss" />
-    <Content Remove="wwwroot\css\booksandlists.css" />
-    <Content Remove="wwwroot\css\booksandlists.scss" />
-    <Content Remove="wwwroot\css\booksbylistandrank.css" />
-    <Content Remove="wwwroot\css\booksbylistandrank.scss" />
-    <Content Remove="wwwroot\css\booksbylists.css" />
-    <Content Remove="wwwroot\css\booksbylists.scss" />
-    <Content Remove="wwwroot\css\booksbylistsandrank.css" />
-    <Content Remove="wwwroot\css\books_addedit.css" />
-    <Content Remove="wwwroot\css\books_addedit.scss" />
-    <Content Remove="wwwroot\css\books_index.css" />
-    <Content Remove="wwwroot\css\books_index.scss" />
-    <Content Remove="wwwroot\css\genres_index.css" />
-    <Content Remove="wwwroot\css\genres_index.scss" />
-    <Content Remove="wwwroot\css\main_index.css" />
-    <Content Remove="wwwroot\css\main_index.scss" />
-    <Content Remove="wwwroot\css\site.css" />
-    <Content Remove="wwwroot\css\site.scss" />
-    <Content Remove="wwwroot\js\add_edit.js" />
-    <Content Remove="wwwroot\js\authors_edit.js" />
-    <Content Remove="wwwroot\js\authors_edit.js.map" />
-    <Content Remove="wwwroot\js\authors_index.js" />
-    <Content Remove="wwwroot\js\authors_index.js.map" />
-    <Content Remove="wwwroot\js\booklists_addedit.js" />
-    <Content Remove="wwwroot\js\booklists_addedit.js.map" />
-    <Content Remove="wwwroot\js\booklists_index.js" />
-    <Content Remove="wwwroot\js\booklists_index.js.map" />
-    <Content Remove="wwwroot\js\booksandlists.js" />
-    <Content Remove="wwwroot\js\booksandlists.js.map" />
-    <Content Remove="wwwroot\js\booksbylistandrank.js" />
-    <Content Remove="wwwroot\js\booksbylistandrank.js.map" />
-    <Content Remove="wwwroot\js\booksbylists.js" />
-    <Content Remove="wwwroot\js\booksbylists.js.map" />
-    <Content Remove="wwwroot\js\books_addedit.js" />
-    <Content Remove="wwwroot\js\books_addedit.js.map" />
-    <Content Remove="wwwroot\js\books_index.js" />
-    <Content Remove="wwwroot\js\books_index.js.map" />
-    <Content Remove="wwwroot\js\cancel.js" />
-    <Content Remove="wwwroot\js\filters.js" />
-    <Content Remove="wwwroot\js\filters.js.map" />
-    <Content Remove="wwwroot\js\genres_index.js" />
-    <Content Remove="wwwroot\js\genres_index.js.map" />
-    <Content Remove="wwwroot\js\globals.js" />
-    <Content Remove="wwwroot\js\log_edit.js" />
-    <Content Remove="wwwroot\js\main_index.js" />
-    <Content Remove="wwwroot\js\main_index.js.map" />
-    <Content Remove="wwwroot\js\options.js" />
-    <Content Remove="wwwroot\js\options.js.map" />
-    <Content Remove="wwwroot\js\search_lib.js" />
-    <Content Remove="wwwroot\js\search_lib.js.map" />
-    <Content Remove="wwwroot\js\send_confirm.js" />
-    <Content Remove="wwwroot\js\send_confirm.js.map" />
-    <Content Remove="wwwroot\js\site.js" />
-    <Content Remove="wwwroot\js\sorting.js" />
-    <Content Remove="wwwroot\js\sorting.js.map" />
-    <Content Remove="wwwroot\js\user_edit.js" />
-    <Content Remove="wwwroot\lib\validation\aspnet-validation.js" />
-    <Content Remove="wwwroot\lib\validation\aspnet-validation.min.js.map" />
-  </ItemGroup>
- 
-  <ItemGroup>
-    <Folder Include="Areas\Identity\Pages\Admin\" />
-    <Folder Include="wwwroot\Public\" />
-  </ItemGroup>
- 
-  <ItemGroup>
-    <None Include="bundleconfig.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Include="compilerconfig.json" />
-    <None Include="D:\Core\BIRL\BIRL\.editorconfig" />
-    <None Include="libman.json" />
-    <None Include="wwwroot\css\authors_index.css" />
-    <None Include="wwwroot\css\authors_index.scss" />
-    <None Include="wwwroot\css\booklists_index.css" />
-    <None Include="wwwroot\css\booklists_index.scss" />
-    <None Include="wwwroot\css\booklist_addedit.css" />
-    <None Include="wwwroot\css\booklist_addedit.scss" />
-    <None Include="wwwroot\css\booksandlists.css" />
-    <None Include="wwwroot\css\booksandlists.scss" />
-    <None Include="wwwroot\css\booksbylistandrank.css" />
-    <None Include="wwwroot\css\booksbylists.css" />
-    <None Include="wwwroot\css\booksbylists.scss" />
-    <None Include="wwwroot\css\booksbylistandrank.scss" />
-    <None Include="wwwroot\css\books_addedit.css" />
-    <None Include="wwwroot\css\books_addedit.scss" />
-    <None Include="wwwroot\css\books_index.css" />
-    <None Include="wwwroot\css\books_index.scss" />
-    <None Include="wwwroot\css\genres_index.css" />
-    <None Include="wwwroot\css\genres_index.scss" />
-    <None Include="wwwroot\css\main_index.css" />
-    <None Include="wwwroot\css\main_index.scss" />
-    <None Include="wwwroot\css\site.css" />
-    <None Include="wwwroot\css\site.scss" />
-    <None Include="wwwroot\js\add_edit.js" />
-    <None Include="wwwroot\js\authors_edit.js" />
-    <None Include="wwwroot\js\authors_edit.js.map" />
-    <None Include="wwwroot\js\authors_index.js" />
-    <None Include="wwwroot\js\authors_index.js.map" />
-    <None Include="wwwroot\js\booklists_addedit.js" />
-    <None Include="wwwroot\js\booklists_addedit.js.map" />
-    <None Include="wwwroot\js\booklists_index.js" />
-    <None Include="wwwroot\js\booklists_index.js.map" />
-    <None Include="wwwroot\js\booksandlists.js" />
-    <None Include="wwwroot\js\booksandlists.js.map" />
-    <None Include="wwwroot\js\booksbylistandrank.js" />
-    <None Include="wwwroot\js\booksbylistandrank.js.map" />
-    <None Include="wwwroot\js\booksbylists.js" />
-    <None Include="wwwroot\js\booksbylists.js.map" />
-    <None Include="wwwroot\js\books_addedit.js" />
-    <None Include="wwwroot\js\books_addedit.js.map" />
-    <None Include="wwwroot\js\books_index.js" />
-    <None Include="wwwroot\js\books_index.js.map" />
-    <None Include="wwwroot\js\cancel.js" />
-    <None Include="wwwroot\js\filters.js" />
-    <None Include="wwwroot\js\filters.js.map" />
-    <None Include="wwwroot\js\genres_index.js" />
-    <None Include="wwwroot\js\genres_index.js.map" />
-    <None Include="wwwroot\js\globals.js" />
-    <None Include="wwwroot\js\log_edit.js" />
-    <None Include="wwwroot\js\main_index.js" />
-    <None Include="wwwroot\js\main_index.js.map" />
-    <None Include="wwwroot\js\options.js" />
-    <None Include="wwwroot\js\options.js.map" />
-    <None Include="wwwroot\js\search_lib.js" />
-    <None Include="wwwroot\js\search_lib.js.map" />
-    <None Include="wwwroot\js\send_confirm.js" />
-    <None Include="wwwroot\js\send_confirm.js.map" />
-    <None Include="wwwroot\js\site.js" />
-    <None Include="wwwroot\js\sorting.js" />
-    <None Include="wwwroot\js\sorting.js.map" />
-    <None Include="wwwroot\js\user_edit.js" />
-    <None Include="wwwroot\lib\validation\aspnet-validation.js" />
-    <None Include="wwwroot\lib\validation\aspnet-validation.min.js.map" />
-  </ItemGroup>
+	<ItemGroup>
+		<Content Remove="bundleconfig.json" />
+		<Content Remove="compilerconfig.json" />
+		<Content Remove="libman.json" />
+		<Content Remove="wwwroot\css\authors_index.css" />
+		<Content Remove="wwwroot\css\authors_index.scss" />
+		<Content Remove="wwwroot\css\booklists_index.css" />
+		<Content Remove="wwwroot\css\booklists_index.scss" />
+		<Content Remove="wwwroot\css\booklist_addedit.css" />
+		<Content Remove="wwwroot\css\booklist_addedit.scss" />
+		<Content Remove="wwwroot\css\booksandlists.css" />
+		<Content Remove="wwwroot\css\booksandlists.scss" />
+		<Content Remove="wwwroot\css\booksbylistandrank.css" />
+		<Content Remove="wwwroot\css\booksbylistandrank.scss" />
+		<Content Remove="wwwroot\css\booksbylists.css" />
+		<Content Remove="wwwroot\css\booksbylists.scss" />
+		<Content Remove="wwwroot\css\booksbylistsandrank.css" />
+		<Content Remove="wwwroot\css\books_addedit.css" />
+		<Content Remove="wwwroot\css\books_addedit.scss" />
+		<Content Remove="wwwroot\css\books_index.css" />
+		<Content Remove="wwwroot\css\books_index.scss" />
+		<Content Remove="wwwroot\css\genres_index.css" />
+		<Content Remove="wwwroot\css\genres_index.scss" />
+		<Content Remove="wwwroot\css\main_index.css" />
+		<Content Remove="wwwroot\css\main_index.scss" />
+		<Content Remove="wwwroot\css\site.css" />
+		<Content Remove="wwwroot\css\site.scss" />
+		<Content Remove="wwwroot\js\add_edit.js" />
+		<Content Remove="wwwroot\js\authors_edit.js" />
+		<Content Remove="wwwroot\js\authors_edit.js.map" />
+		<Content Remove="wwwroot\js\authors_index.js" />
+		<Content Remove="wwwroot\js\authors_index.js.map" />
+		<Content Remove="wwwroot\js\booklists_addedit.js" />
+		<Content Remove="wwwroot\js\booklists_addedit.js.map" />
+		<Content Remove="wwwroot\js\booklists_index.js" />
+		<Content Remove="wwwroot\js\booklists_index.js.map" />
+		<Content Remove="wwwroot\js\booksandlists.js" />
+		<Content Remove="wwwroot\js\booksandlists.js.map" />
+		<Content Remove="wwwroot\js\booksbylistandrank.js" />
+		<Content Remove="wwwroot\js\booksbylistandrank.js.map" />
+		<Content Remove="wwwroot\js\booksbylists.js" />
+		<Content Remove="wwwroot\js\booksbylists.js.map" />
+		<Content Remove="wwwroot\js\books_addedit.js" />
+		<Content Remove="wwwroot\js\books_addedit.js.map" />
+		<Content Remove="wwwroot\js\books_index.js" />
+		<Content Remove="wwwroot\js\books_index.js.map" />
+		<Content Remove="wwwroot\js\cancel.js" />
+		<Content Remove="wwwroot\js\filters.js" />
+		<Content Remove="wwwroot\js\filters.js.map" />
+		<Content Remove="wwwroot\js\genres_index.js" />
+		<Content Remove="wwwroot\js\genres_index.js.map" />
+		<Content Remove="wwwroot\js\globals.js" />
+		<Content Remove="wwwroot\js\log_edit.js" />
+		<Content Remove="wwwroot\js\main_index.js" />
+		<Content Remove="wwwroot\js\main_index.js.map" />
+		<Content Remove="wwwroot\js\options.js" />
+		<Content Remove="wwwroot\js\options.js.map" />
+		<Content Remove="wwwroot\js\search_lib.js" />
+		<Content Remove="wwwroot\js\search_lib.js.map" />
+		<Content Remove="wwwroot\js\send_confirm.js" />
+		<Content Remove="wwwroot\js\send_confirm.js.map" />
+		<Content Remove="wwwroot\js\site.js" />
+		<Content Remove="wwwroot\js\sorting.js" />
+		<Content Remove="wwwroot\js\sorting.js.map" />
+		<Content Remove="wwwroot\js\user_edit.js" />
+		<Content Remove="wwwroot\lib\validation\aspnet-validation.js" />
+		<Content Remove="wwwroot\lib\validation\aspnet-validation.min.js.map" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="BuildBundlerMinifier2022" Version="2.9.11" />
-    <PackageReference Include="BuildWebCompiler2022" Version="1.14.15" />
-    <PackageReference Include="DotNetCore.NPOI" Version="1.2.3" />
-    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.10" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.10" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.10" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.10">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="6.0.3">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Oracle.EntityFrameworkCore" Version="10.23.26300" />
-    <PackageReference Include="SharpZipLib" Version="1.4.2" />
-    <PackageReference Include="System.Drawing.Common" Version="10.0.10" />
-  </ItemGroup>
+	<ItemGroup>
+		<Folder Include="Areas\Identity\Pages\Admin\" />
+		<Folder Include="wwwroot\Public\" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\BIRL_Lib\BIRL_Lib\BIRL_Lib.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<None Include="bundleconfig.json">
+			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</None>
+		<None Include="compilerconfig.json" />
+		<None Include="D:\Core\BIRL\BIRL\.editorconfig" />
+		<None Include="libman.json" />
+		<None Include="wwwroot\css\authors_index.css" />
+		<None Include="wwwroot\css\authors_index.scss" />
+		<None Include="wwwroot\css\booklists_index.css" />
+		<None Include="wwwroot\css\booklists_index.scss" />
+		<None Include="wwwroot\css\booklist_addedit.css" />
+		<None Include="wwwroot\css\booklist_addedit.scss" />
+		<None Include="wwwroot\css\booksandlists.css" />
+		<None Include="wwwroot\css\booksandlists.scss" />
+		<None Include="wwwroot\css\booksbylistandrank.css" />
+		<None Include="wwwroot\css\booksbylists.css" />
+		<None Include="wwwroot\css\booksbylists.scss" />
+		<None Include="wwwroot\css\booksbylistandrank.scss" />
+		<None Include="wwwroot\css\books_addedit.css" />
+		<None Include="wwwroot\css\books_addedit.scss" />
+		<None Include="wwwroot\css\books_index.css" />
+		<None Include="wwwroot\css\books_index.scss" />
+		<None Include="wwwroot\css\genres_index.css" />
+		<None Include="wwwroot\css\genres_index.scss" />
+		<None Include="wwwroot\css\main_index.css" />
+		<None Include="wwwroot\css\main_index.scss" />
+		<None Include="wwwroot\css\site.css" />
+		<None Include="wwwroot\css\site.scss" />
+		<None Include="wwwroot\js\add_edit.js" />
+		<None Include="wwwroot\js\authors_edit.js" />
+		<None Include="wwwroot\js\authors_edit.js.map" />
+		<None Include="wwwroot\js\authors_index.js" />
+		<None Include="wwwroot\js\authors_index.js.map" />
+		<None Include="wwwroot\js\booklists_addedit.js" />
+		<None Include="wwwroot\js\booklists_addedit.js.map" />
+		<None Include="wwwroot\js\booklists_index.js" />
+		<None Include="wwwroot\js\booklists_index.js.map" />
+		<None Include="wwwroot\js\booksandlists.js" />
+		<None Include="wwwroot\js\booksandlists.js.map" />
+		<None Include="wwwroot\js\booksbylistandrank.js" />
+		<None Include="wwwroot\js\booksbylistandrank.js.map" />
+		<None Include="wwwroot\js\booksbylists.js" />
+		<None Include="wwwroot\js\booksbylists.js.map" />
+		<None Include="wwwroot\js\books_addedit.js" />
+		<None Include="wwwroot\js\books_addedit.js.map" />
+		<None Include="wwwroot\js\books_index.js" />
+		<None Include="wwwroot\js\books_index.js.map" />
+		<None Include="wwwroot\js\cancel.js" />
+		<None Include="wwwroot\js\filters.js" />
+		<None Include="wwwroot\js\filters.js.map" />
+		<None Include="wwwroot\js\genres_index.js" />
+		<None Include="wwwroot\js\genres_index.js.map" />
+		<None Include="wwwroot\js\globals.js" />
+		<None Include="wwwroot\js\log_edit.js" />
+		<None Include="wwwroot\js\main_index.js" />
+		<None Include="wwwroot\js\main_index.js.map" />
+		<None Include="wwwroot\js\options.js" />
+		<None Include="wwwroot\js\options.js.map" />
+		<None Include="wwwroot\js\search_lib.js" />
+		<None Include="wwwroot\js\search_lib.js.map" />
+		<None Include="wwwroot\js\send_confirm.js" />
+		<None Include="wwwroot\js\send_confirm.js.map" />
+		<None Include="wwwroot\js\site.js" />
+		<None Include="wwwroot\js\sorting.js" />
+		<None Include="wwwroot\js\sorting.js.map" />
+		<None Include="wwwroot\js\user_edit.js" />
+		<None Include="wwwroot\lib\validation\aspnet-validation.js" />
+		<None Include="wwwroot\lib\validation\aspnet-validation.min.js.map" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <Content Update="C:\Users\keith.HOME\.nuget\packages\dotnetcore.npoi\1.2.3\contentFiles\any\netstandard2.0\NOTICE.TXT">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="BuildBundlerMinifier2022" Version="2.9.11" />
+		<PackageReference Include="BuildWebCompiler2022" Version="1.14.15" />
+		<PackageReference Include="DotNetCore.NPOI" Version="1.2.3" />
+		<PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.10" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.10" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.10" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.10">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="7.0.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Oracle.EntityFrameworkCore" Version="10.23.26300" />
+		<PackageReference Include="SharpZipLib" Version="1.4.2" />
+		<PackageReference Include="System.Drawing.Common" Version="10.0.10" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Update="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\BIRL_Lib\BIRL_Lib\BIRL_Lib.csproj" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <None Update="C:\Users\keith.HOME\.nuget\packages\dotnetcore.npoi\1.2.3\contentFiles\any\netstandard2.0\NOTICE.TXT">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="_App_Offline.htm">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
+	<ItemGroup>
+		<Content Update="C:\Users\keith.HOME\.nuget\packages\dotnetcore.npoi\1.2.3\contentFiles\any\netstandard2.0\NOTICE.TXT">
+			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
 
-  <ItemGroup>
-    <EditorConfigFiles Remove="D:\Core\BIRL\BIRL\.editorconfig" />
-  </ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Update="Properties\Resources.resx">
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>Resources.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="C:\Users\keith.HOME\.nuget\packages\dotnetcore.npoi\1.2.3\contentFiles\any\netstandard2.0\NOTICE.TXT">
+			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</None>
+		<None Update="_App_Offline.htm">
+			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+	<ItemGroup>
+		<EditorConfigFiles Remove="D:\Core\BIRL\BIRL\.editorconfig" />
+	</ItemGroup>
 
 </Project>
