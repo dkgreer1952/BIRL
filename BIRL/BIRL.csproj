@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
+	<PropertyGroup>
+		<TypeScriptTarget></TypeScriptTarget>
+	</PropertyGroup>
 
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
