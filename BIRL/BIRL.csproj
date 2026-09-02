@@ -107,6 +107,7 @@
 
 	<ItemGroup>
 		<Folder Include="Areas\Identity\Pages\Admin\" />
+		<Folder Include="Migrations\" />
 		<Folder Include="wwwroot\Public\" />
 	</ItemGroup>
 
