@@ -3,42 +3,19 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace BIRL.Pages.Configuration;
 
-public class GroupEx : FilterGroup
+class FilterUpdate
 {
-    public GroupEx() : base()
-    {
-    }
-
-    public GroupEx(FilterGroup group) : base()
-    {
-        Groupid = group.Groupid;
-        GroupName = group.GroupName;
-        SortOrder = group.SortOrder;
-        Ownerid = group.Ownerid;
-    }
-    public int NextFilterId { get; set; }
-
-    public List<FilterEx> LstFilterEx { get; set; }
+    public int Order { get; set; }
+    public string Description { get; set; }
+    public string Query { get; set; }
 }
 
-public class FilterEx : Filter
+class FilterGroupUpdate
 {
-    public FilterEx() { }
-
-    public FilterEx(Filter filter)
-    {
-        Filterid = filter.Filterid;
-        Groupid = filter.Groupid;
-        SortOrder = filter.SortOrder;
-        Description = filter.Description;
-        Query = filter.Query;
-        Ownerid = filter.Ownerid;
-    }
-    public SelectList GroupSelect { get; set; }
+    public int Order { get; set; }
+    public string GroupName { get; set; }
 }
 
-[BindProperties]
-[RequestFormLimits(ValueCountLimit = 5000)]
 public class FiltersModel : BasePageModel
 {
     public FiltersModel(BIRLContext context, IConfiguration configuration, IAuthorizationService authorizationService, IOptionsValues options, ILogger<FiltersModel> logger)
@@ -46,11 +23,8 @@ public class FiltersModel : BasePageModel
     {
     }
 
-    public bool IsSaved { get; set; }
-
     public bool chkShowFilterGroup { get; private set; }
-    public List<GroupEx> Groups { get; set; }
-    public int nextGroupId { get; set; }
+    public List<FilterGroup> Groups { get; set; }
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -60,244 +34,22 @@ public class FiltersModel : BasePageModel
 
         Groups = [];
 
-        nextGroupId = _context.FilterGroups.Where(g => g.Ownerid == ConfigOwner).Select(g => g.Groupid).Max() + 1;
-
-        var groups = await _context.FilterGroups.AsNoTracking().Where(g => g.Ownerid == ConfigOwner)
-            .OrderBy(g => g.SortOrder)
-            .ThenBy(g => g.GroupName).ToListAsync();
-
-        IQueryable<Filter> qryFilters = from f in _context.Filters.AsNoTracking()
-                                        where f.Ownerid == ConfigOwner
-                                        orderby f.SortOrder, f.Description
-                                        select f;
-
-        var filters = await qryFilters.ToListAsync();
-
-        foreach (var group in groups)
-        {
-            var groupFilters = filters.Where(f => f.Groupid == group.Groupid);
-
-            GroupEx groupEx = new(group)
-            {
-                NextFilterId = groupFilters.Any() ? groupFilters.Select(f => f.Filterid).Max() + 1 : 1
-            };
-
-            Groups.Add(groupEx);
-
-            //Load the Filters for this group
-
-            foreach (var filter in groupFilters)
-            {
-                FilterEx filterEx = new(filter)
-                {
-                    GroupSelect = new(Groups, nameof(FilterGroup.Groupid), nameof(FilterGroup.GroupName))
-                };
-
-                groupEx.LstFilterEx ??= [];
-
-                groupEx.LstFilterEx.Add(filterEx);
-            }
-        }
+        Groups = await _context.FilterGroups.AsNoTracking()
+            .OrderBy(g => g.SortOrder).ThenBy(g => g.GroupName)
+            .Include(f => f.Filters.OrderBy(f => f.SortOrder).ThenBy(f => f.Description))
+            .Where(g => g.Ownerid == ConfigOwner)
+            .ToListAsync();
 
         return Page();
     }
 
-    public async Task<IActionResult> OnPostSaveAsync()
+    public PartialViewResult OnGetGroupFilters(string ownerId, int groupId)
     {
-        var qryGroup = from g in _context.FilterGroups
-                       where g.Ownerid == ConfigOwner
-                       select g;
-        try
-        {
-            foreach (var thegroup in Groups)
-            {
-                if (qryGroup.FirstOrDefault(g => g.Groupid == thegroup.Groupid) is FilterGroup dbGroup)
-                {
-                    dbGroup.SortOrder = thegroup.SortOrder;
-                    dbGroup.GroupName = thegroup.GroupName;
+        var filters = _context.Filters.AsNoTracking()
+            .Where(f => f.Ownerid == ownerId && f.Groupid == groupId)
+            .OrderBy(f => f.SortOrder).ThenBy(f => f.Description)
+            .ToList();
 
-                    if (_context.Entry(dbGroup).State == EntityState.Modified)
-                    {
-                        //dbGroup.Moddate = DateTime.Now;
-                    }
-                }
-                else
-                {
-                    //New group
-                    _context.FilterGroups.Add(thegroup);
-                }
-
-                IQueryable<Filter> qryFilter = from f in _context.Filters
-                                               where f.Ownerid == ConfigOwner
-                                               select f;
-
-                if (thegroup.LstFilterEx is not null)
-                {
-                    foreach (var filter in thegroup.LstFilterEx)
-                    {
-                        if (filter.Groupid == thegroup.Groupid)
-                        {
-                            //Filter is being updated or added to the current group
-
-                            if (qryFilter.FirstOrDefault(f => f.Groupid == thegroup.Groupid &&
-                                f.Filterid == filter.Filterid) is Filter dbFilter)
-                            {
-                                dbFilter.SortOrder = filter.SortOrder;
-                                dbFilter.Description = filter.Description;
-                                dbFilter.Query = filter.Query;
-
-                                if (_context.Entry(dbFilter).State == EntityState.Modified)
-                                {
-                                    //dbFilter.Moddate = DateTime.Now;
-                                }
-                            }
-                            else
-                            {
-                                filter.Filterid = thegroup.NextFilterId++;
-
-                                _context.Filters.Add(filter);
-                            }
-                        }
-                        else //Filter is being moved to a different group
-                        {
-                            //Add it to new group
-
-                            filter.Filterid = Groups.Find(g => g.Groupid == filter.Groupid).NextFilterId++;
-
-                            _context.Filters.Add(filter);
-
-                        }
-                    }
-                }
-
-                //Updates and Adds complete.  Now check if there are any filters in the database
-                //that are NOT in the filters list for this group, and delete them.
-
-                if (thegroup.LstFilterEx is not null)
-                {
-                    var qryIds = from f in thegroup.LstFilterEx
-                                 where f.Groupid == thegroup.Groupid
-                                 select f.Filterid;
-
-                    var FilterIds = qryIds.ToList();
-
-                    var qryFiltersToDelete = from f in _context.Filters
-                                             where f.Ownerid == ConfigOwner
-                                             && f.Groupid == thegroup.Groupid
-                                             && !FilterIds.Contains(f.Filterid)
-                                             select f;
-
-                    _context.Filters.RemoveRange(qryFiltersToDelete);
-                }
-                else
-                {
-                    var qryFiltersToDelete = from f in _context.Filters
-                                             where f.Ownerid == ConfigOwner
-                                             && f.Groupid == thegroup.Groupid
-                                             select f;
-
-                    _context.Filters.RemoveRange(qryFiltersToDelete);
-
-                }
-            }
-
-            await _context.SaveChangesAsync(); //Commit everything to the database
-
-            IsSaved = true;
-        }
-        catch (DbUpdateException ex)
-        {
-            if (ex.GetBaseException() is OracleException exInner)
-            {
-                ShowError(exInner.Message, exInner.InnerException?.Message);
-                _logger.LogError(BIRLEventId.DbUpdateException, exInner, exInner.Message + " Details: {details}", exInner.InnerException?.Message);
-            }
-            else
-            {
-                ShowError(ex.Message, ex.InnerException?.Message);
-                _logger.LogError(BIRLEventId.DbUpdateException, ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
-
-            }
-
-            RebuildGroupSelects();
-
-            return Page();
-        }
-        catch (Exception ex)
-        {
-            ShowError(ex.Message, ex.InnerException?.Message);
-            _logger.LogError(ex, ex.Message + " Details: {details}", ex.InnerException?.Message);
-
-            return Page();
-        }
-
-        return Page();
-    }
-
-    public void OnPostAddGroup()
-    {
-        Groups.Insert(0, new()
-        {
-            Groupid = nextGroupId++,
-            GroupName = "Rename Me",
-            Ownerid = ConfigOwner,
-            SortOrder = 50
-        });
-
-        SetDirty();
-
-        RebuildGroupSelects();
-
-        ModelState.Clear();
-
-    }
-    private void RebuildGroupSelects()
-    {
-        foreach (var group in Groups)
-        {
-            if (group.LstFilterEx is not null)
-            {
-                foreach (var filter in group.LstFilterEx)
-                {
-                    filter.GroupSelect = new(Groups, nameof(FilterGroup.Groupid), nameof(FilterGroup.GroupName));
-                }
-            }
-        }
-    }
-    public void OnPostDeleteFilter(int GroupId, int FilterId)
-    {
-        if (Groups.Find(g => g.Groupid == GroupId) is GroupEx group)
-        {
-            if (group.LstFilterEx.Find(f => f.Filterid == FilterId) is FilterEx filter)
-            {
-                group.LstFilterEx.Remove(filter);
-                SetDirty();
-            }
-
-        }
-
-        RebuildGroupSelects();
-
-        ModelState.Clear();
-    }
-    public void OnPostAddFilter(int ToGroup)
-    {
-        if (Groups.Find(g => g.Groupid == ToGroup) is GroupEx theGroup)
-        {
-            theGroup.LstFilterEx ??= [];
-
-            theGroup.LstFilterEx.Insert(0, new()
-            {
-                Groupid = ToGroup,
-                Ownerid = ConfigOwner,
-                SortOrder = 50
-            });
-
-            RebuildGroupSelects();
-
-            SetDirty();
-        }
-
-        ModelState.Clear();
+        return Partial("_GroupFiltersPartial", filters);
     }
 }
