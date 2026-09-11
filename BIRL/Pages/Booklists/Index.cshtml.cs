@@ -12,6 +12,7 @@ public class BooklistItem
     public int? Importance { get; set; }
     public string Completed { get; set; }
     public int NumBooks { get; set; }
+    public DateTime ModDate { get; set; }
 }
 
 public class IndexModel : BasePageModel
@@ -26,6 +27,7 @@ public class IndexModel : BasePageModel
     const string Importance = "Importance";
     const string Completed = "Completed";
     const string Books = "Books";
+    const string ModDate = "ModDate";
 
     public readonly SortColumn[] Cols =
     [
@@ -34,7 +36,8 @@ public class IndexModel : BasePageModel
         new SortColumn(Description, asc),
         new SortColumn(Importance, asc),
         new SortColumn(Completed, asc),
-        new SortColumn(Books, desc)
+        new SortColumn(Books, desc),
+        new SortColumn(ModDate, desc)
     ];
 
     public int NumLists;
@@ -74,7 +77,8 @@ public class IndexModel : BasePageModel
                 Listurl = list.Listurl,
                 Completed = list.Status,
                 Ownerid = grp.Ownerid,
-                NumBooks = grp.numBooks
+                NumBooks = grp.numBooks,
+                ModDate = list.Moddate
             }).OrderBy(a => a.Listname);
 
         #region OldQuery
@@ -128,6 +132,8 @@ public class IndexModel : BasePageModel
                 (Completed, desc) => qryLists.OrderByDescending(l => l.Completed != null).ThenByDescending(l => l.Completed).ThenBy(l => l.Listname),
                 (Books, asc) => qryLists.OrderBy(l => l.NumBooks),
                 (Books, desc) => qryLists.OrderByDescending(l => l.NumBooks),
+                (ModDate, asc) => qryLists.OrderBy(l => l.ModDate),
+                (ModDate, desc) => qryLists.OrderByDescending(l => l.ModDate),
                 _ => null //sortOrder parameter is invalid
             };
         }

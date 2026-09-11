@@ -424,6 +424,8 @@ bookGrp.MapGet("/booksforauthor/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId,
 //Called from books_addedit.ts LoadUnassignedAuthors function
 bookGrp.MapPost("/unassignedauthors/{OwnerId}/{AuthorPattern}", (string OwnerId, string AuthorPattern, [FromBody] Authors[] AssignedAuthors, [FromServices] BIRLContext context) =>
 {
+    var decodedPattern = Uri.UnescapeDataString(AuthorPattern);
+
     List<int> assignedAuthorIds = AssignedAuthors != null ? [.. AssignedAuthors.Select(a => a.Id)] : [];
 
     // Refresh authors dropist
@@ -432,9 +434,9 @@ bookGrp.MapPost("/unassignedauthors/{OwnerId}/{AuthorPattern}", (string OwnerId,
                                orderby a.Authorname
                                select new Authors { Id = a.Authorid, Name = a.Authorname, OwnerId = a.Ownerid };
 
-    if (AuthorPattern != "*") // "*" passed from LoadUnassignedAuthors indicates no pattern
+    if (decodedPattern != "*") // "*" passed from LoadUnassignedAuthors indicates no pattern
     {
-        qryUnassignedAuthors = qryUnassignedAuthors.Where(a => a.Name.Contains(AuthorPattern));
+        qryUnassignedAuthors = qryUnassignedAuthors.Where(a => a.Name.Contains(decodedPattern));
     }
 
     if (assignedAuthorIds.Count > 0)
