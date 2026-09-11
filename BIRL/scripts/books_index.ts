@@ -158,9 +158,11 @@ function Initialize() {
             case dataItems.DataOwner: location.href = '/Books'; break;
             case dataItems.Book:
                 if (birlMsg.action == dataActions.Added) {
+                    console.log(`Add book message received: ${birlMsg.id} by ${birlMsg.owner}`)
                     AddBook(birlMsg.id, birlMsg.owner!)
                 }
                 else if (birlMsg.action == dataActions.Updated) {
+                    console.log(`Update book message received: ${birlMsg.id} by ${birlMsg.owner}`)
                     UpdateBook(birlMsg.id, birlMsg.owner!)
                 }
                 else if (birlMsg.action == dataActions.Deleted) {
@@ -326,12 +328,12 @@ function AddBook(id: number, owner: string) {
                     }
                     //Insert the off-DOM row at the top
                     tblBooks.tBodies[0].prepend(newRow);
+                    btnSql.textContent = (++numbooks).toString()
                     UpdateColumnCounts(owner);
                 }).catch((error) => {
                     console.error(error)
                     alert(`function BookRowPartial: ${error}`)
                 });
-            btnSql.textContent = (++numbooks).toString()
         }
     }).catch((error) => {
         console.error(error)

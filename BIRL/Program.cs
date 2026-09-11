@@ -508,6 +508,20 @@ authorGrp.MapPost("/striprefs", ([FromBody] string instr) =>
     return Results.Text(Refs.StripRefs(instr).outstr);
 });
 
+//Called from booksandlists.ts to get author name for a given authorid and ownerid
+authorGrp.MapGet("/authorname/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
+{
+    Author author = context.Authors.AsNoTracking().FirstOrDefault(a => a.Authorid == Id && a.Ownerid == OwnerId);
+    if (author != null)
+    {
+        return Results.Text(author.Authorname);
+    }
+    else
+    {
+        return Results.Problem($"Author with Id {Id} and OwnerId {OwnerId} not found.", statusCode: 404);
+    }
+});
+
 //Called from BooksAndLists report when a book list has been updated
 listGrp.MapGet("/list/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
 {
@@ -683,7 +697,7 @@ configGrp.MapPut("/savefilter/{OwnerId}/{GroupId:int}/{FilterId:int}/{NewGroup:i
         return Results.Problem("OwnerId is missing", statusCode: 400);
     }
 
-    if(filterUpdate.Order < 1 || string.IsNullOrEmpty(filterUpdate.Description) || string.IsNullOrEmpty(filterUpdate.Query))
+    if (filterUpdate.Order < 1 || string.IsNullOrEmpty(filterUpdate.Description) || string.IsNullOrEmpty(filterUpdate.Query))
     {
         return Results.Problem("Filter order must be a positive integer, and description and query cannot be empty", statusCode: 400);
     }
