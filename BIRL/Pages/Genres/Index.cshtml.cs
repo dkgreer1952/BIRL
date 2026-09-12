@@ -7,6 +7,7 @@ public class GenreItem
     public int GenreId { get; set; }
     public string GenreName { get; set; }
     public int NumBooks { get; set; }
+    public DateTime ModDate { get; set; }
     public string OwnerId { get; set; }
 }
 
@@ -19,13 +20,15 @@ public class IndexModel : BasePageModel
     const string Id = "Id";
     const string Name = "Name";
     const string Books = "Books";
+    const string ModDate = "ModDate";
 
     public readonly SortColumn[] Cols =
     [
         //new SortColumn(Id, desc, SortType.Numeric),
         new SortColumn(Id, desc),
         new SortColumn(Name, asc),
-        new SortColumn(Books, desc)
+        new SortColumn(Books, desc),
+        new SortColumn(ModDate, desc)
     ];
 
     public int NumGenres;
@@ -59,7 +62,8 @@ public class IndexModel : BasePageModel
                 GenreId = grp.Genreid,
                 GenreName = genre.Genrename,
                 OwnerId = grp.Ownerid,
-                NumBooks = grp.numBooks
+                NumBooks = grp.numBooks,
+                ModDate = genre.Moddate
             }).OrderBy(g => g.GenreName);
 
         #region OldQuery
@@ -102,6 +106,8 @@ public class IndexModel : BasePageModel
                 (Name, desc) => qryGenres.OrderByDescending(l => l.GenreName),
                 (Books, asc) => qryGenres.OrderBy(l => l.NumBooks),
                 (Books, desc) => qryGenres.OrderByDescending(l => l.NumBooks),
+                (ModDate, asc) => qryGenres.OrderBy(l => l.ModDate),
+                (ModDate, desc) => qryGenres.OrderByDescending(l => l.ModDate),
                 _ => null
             };
         }
