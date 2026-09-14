@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Oracle.ManagedDataAccess.Client;
-
 namespace BIRL.Pages.Configuration;
 
 class FilterUpdate
