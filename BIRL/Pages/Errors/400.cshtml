@@ -1,0 +1,10 @@
+﻿@page
+@model BIRL.Pages.Errors._400Model
+@{
+    ViewData["Title"] = "Bad request";
+}
+<div class="text-center d-print-none" style="max-width:500px; margin-left:auto; margin-right:auto;">
+    <h4 class="text-danger">Oops! That shouldn't have happened.</h4>
+    <h5 class="text-danger">Bad request from: @Model.RequestUrl</h5>
+    @* <img src="~/images/404.jpg" alt="Page not found" style="width:100%;" /> *@
+</div>
