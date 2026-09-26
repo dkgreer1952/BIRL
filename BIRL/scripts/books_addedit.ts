@@ -177,7 +177,10 @@ btnSearchAuthors.onclick = LoadUnassignedAuthors;
 
 //end listeners
 
-//Called at page load, and whenever a list is added or removed
+/**
+ * Called at page load, and whenever a list is added or removed
+ * to dynamically set the height of the Assigned Lists table
+ */
 function setAssignedListsHeight() {
     if (tblLists.tBodies[0].rows.length > 0) {
         const rowHeight = tblLists.tBodies[0].rows[0].getBoundingClientRect().height;
@@ -203,6 +206,12 @@ function AuthorSelectedEvt(evt: Event) {
     if (!select) return;
     AssignAuthor(+select.value)
 }
+
+/**
+ * Called whenever an author is selected from the Unassigned Authors droplist
+ * to move it to the Assigned Authors table
+ * @param AuthorId - The author id
+ */
 function AssignAuthor(AuthorId: number) {
     const url = `/api/books/addauthor/${AuthorId}/${ownerId}`
     fetch(url, {
@@ -224,20 +233,6 @@ function AssignAuthor(AuthorId: number) {
         alert(error)
     });
 }
-function InsertUnassignedAuthor(id: number, name: string) {
-
-    authorsSelect.add(new Option(name, id.toString()));
-
-    const options = Array.from(authorsSelect.options);
-    options.sort((a, b) => a.text.localeCompare(b.text));
-
-    authorsSelect.innerHTML = '';
-    const fragment = document.createDocumentFragment();
-    options.forEach(option => fragment.appendChild(option));
-
-    authorsSelect.appendChild(fragment);
-    authorsSelect.selectedIndex = 0;
-}
 
 function UnassignAuthorEvt(evt: Event) {
     const target = evt.target as Element | null;
@@ -245,9 +240,14 @@ function UnassignAuthorEvt(evt: Event) {
     const btnRemove = target.closest(`button[data-authorid]`) as HTMLButtonElement
     if (btnRemove != null) {
         UnassignAuthor(+btnRemove.dataset.authorid!);
-        InsertUnassignedAuthor(+btnRemove.dataset.authorid!, btnRemove.dataset.authorName!)
     }
 }
+
+/**
+ * Called when a delete button is clicked in the Assigned Authors table
+ * to remove an author
+ * @param id - The author id
+ */
 function UnassignAuthor(id: number) {
     const url = `/api/books/removeauthor/${id}/${ownerId}`
     fetch(url, {
@@ -270,25 +270,28 @@ function UnassignAuthor(id: number) {
     });
 }
 
+/**
+ * Called when an author is updated or deleted to refresh the Assigned Authors
+ * @param action - Updated | Deleted
+ */
 function RefreshAuthors(action: string) {
-    const url = '/api/books/refreshauthors'
-    fetch(url, {
-        method: 'post',
-        headers: {
-            "Content-type": jsontype,
-        },
-        body: assignedAuthorsInput.value
-    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((data) => {
-        assignedAuthorsInput.value = data;
-        if (action === dataActions.Updated || action === dataActions.Deleted) {
+    if (action === dataActions.Updated || action === dataActions.Deleted) {
+        const url = '/api/books/refreshassignedauthors'
+        fetch(url, {
+            method: 'post',
+            headers: {
+                "Content-type": jsontype,
+            },
+            body: assignedAuthorsInput.value
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
+        ).then((data) => {
+            assignedAuthorsInput.value = data;
             ShowAssignedAuthors();
-        }
-        LoadUnassignedAuthors();
-    }).catch((error) => {
-        console.error(error)
-        alert(error)
-    });
+        }).catch((error) => {
+            console.error(error)
+            alert(error)
+        });
+    }
 }
 
 let focusList = 0;
@@ -297,6 +300,11 @@ function ListSelectedEvt(evt: Event) {
     if (!select) return;
     AssignList(+select.value)
 }
+/**
+ * Called when a list is selected from the Unassigned Lists droplist
+ * to move it to the Assigned Lists
+ * @param ListId
+ */
 function AssignList(ListId: number) {
     focusList = ListId
     const url = `/api/books/addlist/${ListId}/${ownerId}`
@@ -320,6 +328,12 @@ function AssignList(ListId: number) {
     });
 }
 
+/**
+ * Called when the delete button for an Assigned List is clicked
+ * to put it back in the Unassigned Lists droplist
+ * @param id -  The list id
+ * @param name - The list name
+ */
 function InsertUnassignedList(id: number, name: string) {
 
     listsSelect.add(new Option(name, id.toString()));
@@ -343,6 +357,12 @@ function UnassignListEvt(evt: Event) {
         InsertUnassignedList(+(btn.dataset.listid!), btn.dataset.listName!);
     }
 }
+
+/**
+ * Called when the delete button for an Assigned List is clicked
+ * to remove it from the Assigned Lists table
+ * @param id
+ */
 function UnassignList(id: number) {
     const url = `/api/books/removelist/${id}/${ownerId}`
     fetch(url, {
@@ -371,6 +391,13 @@ function ListRankChanged(evt: Event) {
         RankChanged(parseInt(rankEl.value), +rankEl.dataset.ranklist!);
     }
 }
+
+/**
+ * Called when the rank for an assigned list changes
+ * to update the assigned lists json
+ * @param rank
+ * @param listid
+ */
 function RankChanged(rank: number, listid: number) {
     let url = `/api/books/rankchanged/${listid}/${ownerId}`
 
@@ -393,6 +420,11 @@ function RankChanged(rank: number, listid: number) {
     });
 }
 
+/**
+ * Called when a list is added, updated, or deleted
+ * to rebuild the Assigned Lists table and Unassigned Lists droplist
+ * @param action - Added | Updated | Deleted
+ */
 function RefreshLists(action: string) {
     const url = '/api/books/refreshlists'
     fetch(url, {
@@ -419,6 +451,12 @@ function GenreSelectedEvt(evt: Event) {
     if (!select) return;
     AssignGenre(+select.value)
 }
+
+/**
+ * Called when a genre is selected from the droplist
+ * to move it to the Assigned Genres table
+ * @param GenreId
+ */
 function AssignGenre(GenreId: number) {
     const url = `/api/books/addgenre/${GenreId}/${ownerId}`
     fetch(url, {
@@ -441,6 +479,12 @@ function AssignGenre(GenreId: number) {
     });
 }
 
+/**
+ * Called when the delete button for an Assigned Genre is clicked
+ * to put it back in the Unassigned Genres droplist
+ * @param id -  The genre id
+ * @param name - The genre name
+ */
 function InsertUnassignedGenre(id: number, name: string) {
 
     genresSelect.add(new Option(name, id.toString()));
@@ -464,6 +508,12 @@ function UnassignGenreEvt(evt: Event) {
         InsertUnassignedGenre(+(btnRemove.dataset.genreid!), btnRemove.dataset.genreName!)
     }
 }
+
+/**
+ * Called when the delete button for an assigned genre is clicked
+ * to remove it from the Assigned Genres table
+ * @param id
+ */
 function UnassignGenre(id: number) {
     const url = `/api/books/removegenre/${id}/${ownerId}`
     fetch(url, {
@@ -484,6 +534,11 @@ function UnassignGenre(id: number) {
     });
 }
 
+/**
+ * Called when a genre is added, updated, or deleted
+ * to rebuild the Assigned Genres table and Unassigned Genres droplist
+ * @param action - Added | Updated | Deleted
+ */
 function RefreshGenres(action: string) {
     const url = '/api/books/refreshgenres'
     fetch(url, {
@@ -504,6 +559,11 @@ function RefreshGenres(action: string) {
         alert(error)
     });
 }
+
+/**
+ * Called to fetch an array of unassigned authors
+ * that match the author pattern and rebuild the droplist
+ */
 function LoadUnassignedAuthors() {
     const fragment = document.createDocumentFragment();
 
@@ -512,7 +572,7 @@ function LoadUnassignedAuthors() {
     //Add the default option at the top
     fragment.appendChild(new Option('---', '0'));
 
-    const pattern =  encodeURIComponent(authorPattern.value.trim() == '' ? '*' : authorPattern.value.trim());
+    const pattern = encodeURIComponent(authorPattern.value.trim() == '' ? '*' : authorPattern.value.trim());
 
     const url = `/api/books/unassignedauthors/${ownerId}/${pattern}/`;
     fetch(url, {
@@ -550,6 +610,10 @@ function ClearUnassignedAuthors() {
     authorsSelect.appendChild(new Option('---', '0'));
 }
 
+/**
+ * Called when a list is selected from the droplist
+ * to remove it 
+ */
 function RemoveUnassignedList(id: number) {
     const options = listsSelect.options;
     const theId = id.toString();
@@ -561,6 +625,11 @@ function RemoveUnassignedList(id: number) {
         }
     }
 }
+
+/**
+ * Called at page initialization and when a list is added, updated, or deleted
+ * to rebuild the unassigned lists droplist
+ */
 function LoadUnassignedLists() {
     const fragment = document.createDocumentFragment();
 
@@ -593,6 +662,10 @@ function LoadUnassignedLists() {
     });
 }
 
+/**
+ * Called when a genre is selected from the droplist
+ * to remove it
+ */
 function RemoveUnassignedGenre(id: number) {
     const options = genresSelect.options;
     const theId = id.toString();
@@ -604,6 +677,11 @@ function RemoveUnassignedGenre(id: number) {
         }
     }
 }
+
+/**
+ * Called at page initialization and when a genre is added, updated, or deleted
+ * to rebuild the unassigned genres droplist
+ */
 function LoadUnassignedGenres() {
     const fragment = document.createDocumentFragment();
 
@@ -635,6 +713,10 @@ function LoadUnassignedGenres() {
         alert(error)
     });
 }
+
+/**
+ * Redraws the Assigned Authors table
+ */
 function ShowAssignedAuthors() {
     const url = '?handler=AssignedAuthorsPartial'
     fetch(url, {
@@ -654,7 +736,14 @@ function ShowAssignedAuthors() {
 }
 
 let AssignedListsSortCol: string, AssignedListsSortDir: string;
-function ShowAssignedLists(SortCol?: string, SortDir?: string) {
+
+/**
+ * Redraws the Assigned Lists table with optional column sorting
+ * @param SortCol - name of column to sort by: Name | Date
+ * @param SortDir - sort direction: Asc | Desc
+ * @returns
+ */
+async function ShowAssignedLists(SortCol?: string, SortDir?: string) {
     if (SortCol == null && SortDir == null) {
         AssignedListsSortCol = 'Name'; AssignedListsSortDir = 'Asc'; //reset to initial values
     }
@@ -692,6 +781,10 @@ function ShowAssignedLists(SortCol?: string, SortDir?: string) {
     });
 }
 
+/**
+ * Toggle Assigned Lists sort direction for Col
+ * @param Col - Name | Date
+ */
 function SortAssignedLists(Col: string) {
     if (AssignedListsSortCol == Col) {
         AssignedListsSortDir = AssignedListsSortDir == 'Asc' ? 'Desc' : 'Asc' //Toggle sort direction indicator
@@ -704,6 +797,9 @@ function SortAssignedLists(Col: string) {
     ShowAssignedLists(AssignedListsSortCol, AssignedListsSortDir)
 }
 
+/**
+ * Redraws the Asssigned Genres table
+ */
 function ShowAssignedGenres() {
     const url = '?handler=AssignedGenresPartial'
     fetch(url, {
@@ -722,6 +818,11 @@ function ShowAssignedGenres() {
     });
 }
 
+/**
+ * Called at page initialization and when the user "Show book covers" option is changed
+ * to show or hide the book cover
+ * @param show - true | false
+ */
 function ShowBookcover(show?: boolean) {
     const bookCover = getElementById<HTMLDivElement>('bookcoverPlaceholder')!;
     const previewUrl = getElementById<HTMLInputElement>('Book_PreviewUrl')!.value;
@@ -735,6 +836,9 @@ function ShowBookcover(show?: boolean) {
         : '';
 }
 
+/**
+ * Filters the Unassigned Lists droplist when the pattern loses focus
+ */
 function filterLists() {
     const filter = filterListsEl.value.toUpperCase();
     const options = listsSelect.options;
@@ -748,6 +852,9 @@ function filterLists() {
     }
 }
 
+/**
+ * Filters the Unassigned Genres droplist when the pattern loses focus
+ */
 function filterGenres() {
     const filter = filterGenresEl.value.toUpperCase();
     const options = genresSelect.options;
