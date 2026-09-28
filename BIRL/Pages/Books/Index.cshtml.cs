@@ -1,4 +1,5 @@
 using BIRL.Pages.Reports;
+using NPOI.OpenXmlFormats.Dml;
 using Oracle.ManagedDataAccess.Client;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
@@ -480,13 +481,20 @@ public partial class BooksModel : BasePageModel
             _ => "DEFAULT"
         };
 
+        //If this is a books by author view and it's the initial load,
+        //force the sort to be by "PUBLISHED" column
+        if (AuthorID != 0 && dbCol == "DEFAULT")
+        {
+            dbCol = "PUBLISHED";
+        }
+
         //Look up the sort query for this column from the SORT table
         var qrySort = from c in _context.Sorts
                       where c.Ownerid.Equals(ConfigOwner)
                       && c.Sortcol.Equals(dbCol)
                       select c;
 
-        var sort = qrySort.FirstOrDefault() ?? throw new ArgumentException("No Sort record found for column", dbCol);
+        Sort sort = qrySort.FirstOrDefault() ?? throw new ArgumentException("No Sort record found for column", dbCol);
 
         return Dir switch
         {
@@ -1309,7 +1317,6 @@ public partial class BooksModel : BasePageModel
 
             int? maxBooks = _options.BookFilter == null && string.IsNullOrEmpty(Search) ? _options.MaxBooks : null;
             books = await BIRLBooksView.GetBooks(Sql, Query.cmd, _context, maxBooks, chkDescriptions, oracleParams, Listid);
-            //books = await BIRLBooksView.GetBooks2(_context, DataOwner);
 
             stopWatch.Stop();
 
