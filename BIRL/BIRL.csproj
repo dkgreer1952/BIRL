@@ -5,7 +5,7 @@
 
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>4.1.4</Version>
+		<Version>4.1.5</Version>
 		<Authors>Keith Greer</Authors>
 		<Product>Book Inventory and Reading List</Product>
 		<Description>A management system for tracking book inventory, and reading history and priority.</Description>
