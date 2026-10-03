@@ -251,17 +251,17 @@ public static class Export
             cell = row.CreateCell((int)ColHash[ColumnNames.Acquired]);
             cell.CellStyle = dateStyle;
 
-            if (book.Acquired is not null)
+            if (book.Acquired.HasValue)
             {
-                cell.SetCellValue((DateTime)book.Acquired);
+                cell.SetCellValue(book.Acquired.Value);
             }
 
             cell = row.CreateCell((int)ColHash[ColumnNames.Read]);
             cell.CellStyle = dateStyle;
 
-            if (book.Read is not null)
+            if (book.Read.HasValue)
             {
-                cell.SetCellValue((DateTime)book.Read);
+                cell.SetCellValue(book.Read.Value);
             }
 
             cell = row.CreateCell((int)ColHash[ColumnNames.ISBN]);
@@ -670,6 +670,7 @@ public static class Export
 
         IRow HeaderRow = excelSheet.CreateRow(0);
         HeaderRow.CreateCell(0).SetCellValue("Author");
+
         cell = HeaderRow.CreateCell(1);
         cell.SetCellValue("# Books");
         cell.CellStyle = rightStyle;
