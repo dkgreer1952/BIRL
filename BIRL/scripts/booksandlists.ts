@@ -1,4 +1,4 @@
-﻿import { broadcastChannel, configChannel, dataItems, configItems, getElementById, rejectPromise, dataActions, BIRLMessage, ConfigMessage, InitSort } from 'globals'
+﻿import { broadcastChannel, configChannel, dataItems, configItems, getElementById, rejectPromise, dataActions, BIRLMessage, ConfigMessage, InitSort, AuthorRecord } from 'globals'
 import { GoodReads } from 'search_lib';
 
 const
@@ -113,12 +113,13 @@ function search(searchIn?: string) {
 }
 
 function UpdateAuthor(id: number, owner: string) {
-    const url = `/api/authors/authorname/${id}/${owner}`
-    fetch(url).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((name) => {
+    const url = `/api/authors/author/${id}/${owner}`
+    fetch(url).then((response) => response.ok ? response.json() : rejectPromise(response, url)
+    ).then((json) => {
+        const authorRecord = json as AuthorRecord;
         let authors = document.querySelectorAll(`*[data-authorid="${id}"]`)
         authors.forEach(author => {
-            author.textContent = name
+            author.textContent = authorRecord.nameAndRole
         })
     }).catch((error) => {
         console.error(error)

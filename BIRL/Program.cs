@@ -413,14 +413,6 @@ bookGrp.MapPost("/refreshgenres", ([FromBody] List<Genre> AssignedGenres, [FromS
     return Results.Ok(AssignedGenres);
 });
 
-//Called from books_index.ts in reponse to an author update
-bookGrp.MapGet("/booksforauthor/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
-{
-    int[] bookids = context.Booksauthorslinks.Where(a => a.Authorid == Id && a.Ownerid == OwnerId).OrderBy(b => b.Bookid).Select(b => b.Bookid).ToArray();
-
-    return Results.Ok(bookids);
-});
-
 //Called from books_addedit.ts LoadUnassignedAuthors function
 bookGrp.MapPost("/unassignedauthors/{OwnerId}/{AuthorPattern}", (string OwnerId, string AuthorPattern, [FromBody] Authors[] AssignedAuthors, [FromServices] BIRLContext context) =>
 {
@@ -510,13 +502,22 @@ authorGrp.MapPost("/striprefs", ([FromBody] string instr) =>
     return Results.Text(Refs.StripRefs(instr).outstr);
 });
 
-//Called from booksandlists.ts to get author name for a given authorid and ownerid
-authorGrp.MapGet("/authorname/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
+//Called from books_index.ts and booksandlists.tsto get author record for a given authorid and ownerid
+authorGrp.MapGet("/author/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
 {
-    Author author = context.Authors.AsNoTracking().FirstOrDefault(a => a.Authorid == Id && a.Ownerid == OwnerId);
-    if (author != null)
+    if (context.Authors.AsNoTracking().FirstOrDefault(a => a.Authorid == Id && a.Ownerid == OwnerId) is Author author)
     {
-        return Results.Text(author.Authorname);
+        var authorRecord = new AuthorRecord(
+            author.Authorid,
+            author.Authorname,
+            author.Aka,
+            author.Role,
+            author.Born,
+            author.Died,
+            author.AuthorAndRole
+            );
+
+        return Results.Ok(authorRecord);
     }
     else
     {
