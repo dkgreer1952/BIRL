@@ -227,7 +227,6 @@ function AssignAuthor(AuthorId: number) {
         ClearUnassignedAuthors();
         setDirty();
         authorPattern.value = ''
-        bcDataChanged.postMessage(new BIRLMessage(dataItems.BooksAuthorsLink, dataActions.Added, AuthorId, ownerId))
     }).catch((error) => {
         console.error(error)
         alert(error)
@@ -263,7 +262,6 @@ function UnassignAuthor(id: number) {
         ClearUnassignedAuthors();
         setDirty();
         authorPattern.value = ''
-        bcDataChanged.postMessage(new BIRLMessage(dataItems.BooksAuthorsLink, dataActions.Deleted, id, ownerId))
     }).catch((error) => {
         console.error(error)
         alert(error)
@@ -321,7 +319,6 @@ function AssignList(ListId: number) {
         RemoveUnassignedList(ListId);
         setDirty();
         filterListsEl.value = ''
-        bcDataChanged.postMessage(new BIRLMessage(dataItems.BooksListsLink, dataActions.Added, ListId, ownerId))
     }).catch((error) => {
         console.error(error)
         alert(error)
@@ -376,7 +373,6 @@ function UnassignList(id: number) {
         assignedListsInput.value = data;
         ShowAssignedLists().then(() => setAssignedListsHeight())
         setDirty();
-        bcDataChanged.postMessage(new BIRLMessage(dataItems.BooksListsLink, dataActions.Deleted, id, ownerId))
     }).catch((error) => {
         console.error(error)
         alert(error)
@@ -472,7 +468,6 @@ function AssignGenre(GenreId: number) {
         RemoveUnassignedGenre(GenreId);
         setDirty();
         filterGenresEl.value = '';
-        bcDataChanged.postMessage(new BIRLMessage(dataItems.BooksGenresLink, dataActions.Added, GenreId, ownerId))
     }).catch((error) => {
         console.error(error)
         alert(error)
@@ -527,7 +522,6 @@ function UnassignGenre(id: number) {
         assignedGenresInput.value = data;
         ShowAssignedGenres();
         setDirty();
-        bcDataChanged.postMessage(new BIRLMessage(dataItems.BooksGenresLink, dataActions.Deleted, id, ownerId))
     }).catch((error) => {
         console.error(error)
         alert(error)

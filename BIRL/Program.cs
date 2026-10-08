@@ -9,6 +9,7 @@ using BIRL;
 using BIRL.Pages.Authors;
 using BIRL.Pages.Booklists;
 using BIRL.Pages.Books;
+using BIRL.Pages.Genres;
 using IdentitySample.Logger;
 #if COMPRESSION
 using Microsoft.AspNetCore.ResponseCompression;
@@ -488,12 +489,33 @@ bookGrp.MapPost("/unassignedgenres/{OwnerId}", (string OwnerId, [FromBody] Genre
     return Results.Ok(UnassignedGenres);
 });
 
-//Called from Authors/Index.cshtml and Authors/Edit pages to update the number of books for each author
-authorGrp.MapGet("/updatebooks/{AuthorId:min(1)}/{Ownerid}", (int AuthorId, string Ownerid, [FromServices] BIRLContext context) =>
+//Called from Authors/Index.cshtml to update the number of books for each author
+authorGrp.MapGet("/authorsnumbooks/{OwnerId}", (string OwnerId, [FromServices] BIRLContext context) =>
 {
-    int NumBooks = context.Booksauthorslinks.Where(a => a.Ownerid == Ownerid && a.Authorid == AuthorId).Count();
+    IQueryable<AuthorNumBooks> qryAuthors = context.Authors.Where(a => a.Ownerid == OwnerId)
+        .LeftJoin(context.Booksauthorslinks,
+        author => new { author.Ownerid, author.Authorid },
+        authorLink => new { authorLink.Ownerid, authorLink.Authorid },
+        (author, authorLink) => new { author, authorLink })
+        .GroupBy(x => new { x.author.Authorid, x.author.Ownerid })
+        .Select(a => new
+        {
+            a.Key.Authorid,
+            a.Key.Ownerid,
+            numBooks = a.Count(x => x.authorLink != null)
+        })
+        .Select(grp => new AuthorNumBooks(grp.Authorid, grp.numBooks));
 
-    return Results.Ok(NumBooks);
+    try
+    {
+        var result = qryAuthors.ToList();
+        return Results.Ok(result);
+
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
+    }
 });
 
 //Called from Authors Add or Edit page when pasting into the Description field
@@ -534,11 +556,33 @@ listGrp.MapGet("/list/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServ
 });
 
 //Called from Booklists/Index.cshtml to update the number of books for each list
-listGrp.MapGet("/updatebooks/{ListId:min(1)}/{Ownerid}", (int ListId, string Ownerid, [FromServices] BIRLContext context) =>
+listGrp.MapGet("/listsnumbooks/{Ownerid}", (string Ownerid, [FromServices] BIRLContext context) =>
 {
-    int NumBooks = context.Bookslistslinks.Where(l => l.Ownerid == Ownerid && l.Listid == ListId).Count();
+    IQueryable<ListNumBooks> qryLists = context.Lists.Where(l => l.Ownerid == Ownerid)
+        .LeftJoin(context.Bookslistslinks,
+        list => new { list.Ownerid, list.Listid },
+        listLink => new { listLink.Ownerid, listLink.Listid },
+        (list, listLink) => new { list, listLink })
+        .GroupBy(x => new { x.list.Listid, x.list.Ownerid })
+        .Select(l => new
+        {
+            l.Key.Listid,
+            l.Key.Ownerid,
+            numBooks = l.Count(x => x.listLink != null)
+        })
+        .Select(grp => new ListNumBooks(grp.Listid, grp.numBooks));
 
-    return Results.Ok(NumBooks);
+    try
+    {
+        var result = qryLists.ToList();
+
+        return Results.Ok(result);
+
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
+    }
 });
 
 //Called from booklists_addedit.ts
@@ -629,11 +673,30 @@ genreGrp.MapGet("/genrename/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [Fr
 });
 
 //Called from Genres/Index.cshtml to update the number of books for each genre
-genreGrp.MapGet("/updatebooks/{GenreId:min(1)}/{Ownerid}", (int GenreId, string Ownerid, [FromServices] BIRLContext context) =>
+genreGrp.MapGet("/genresnumbooks/{Ownerid}", (string Ownerid, [FromServices] BIRLContext context) =>
 {
-    int NumBooks = context.Booksgenrelinks.Where(g => g.Ownerid == Ownerid && g.Genreid == GenreId).Count();
-
-    return Results.Ok(NumBooks);
+    IQueryable<GenreNumBooks> qryGenres = context.Genres.Where(g => g.Ownerid == Ownerid)
+        .LeftJoin(context.Booksgenrelinks,
+        genre => new { genre.Ownerid, genre.Genreid },
+        genreLink => new { genreLink.Ownerid, genreLink.Genreid },
+        (genre, genreLink) => new { genre, genreLink })
+        .GroupBy(x => new { x.genre.Genreid, x.genre.Ownerid })
+        .Select(g => new
+        {
+            g.Key.Genreid,
+            g.Key.Ownerid,
+            numBooks = g.Count(x => x.genreLink != null)
+        })
+        .Select(grp => new GenreNumBooks(grp.Genreid, grp.numBooks));
+    try
+    {
+        var result = qryGenres.ToList();
+        return Results.Ok(result);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
+    }
 });
 
 //Called from filters.ts to get the current BookFilter
