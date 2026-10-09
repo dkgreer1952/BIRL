@@ -26,7 +26,7 @@ public partial class List
     [ConcurrencyCheck]
     public DateTime Moddate { get; set; }
 
-    [MaxLength(25)]
+    [MaxLength(25), Display(Name = "Completed")]
     public string Status { get; set; }
 
     public int? Importance { get; set; }
