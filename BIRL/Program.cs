@@ -571,6 +571,7 @@ listGrp.MapGet("/listsnumbooks/{Ownerid}", (string Ownerid, [FromServices] BIRLC
             l.Key.Ownerid,
             numBooks = l.Count(x => x.listLink != null)
         })
+        .OrderByDescending(l => l.Listid)
         .Select(grp => new ListNumBooks(grp.Listid, grp.numBooks));
 
     try
@@ -688,6 +689,7 @@ genreGrp.MapGet("/genresnumbooks/{Ownerid}", (string Ownerid, [FromServices] BIR
             g.Key.Ownerid,
             numBooks = g.Count(x => x.genreLink != null)
         })
+        .OrderByDescending(g => g.Genreid)
         .Select(grp => new GenreNumBooks(grp.Genreid, grp.numBooks));
     try
     {
