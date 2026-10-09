@@ -504,6 +504,7 @@ authorGrp.MapGet("/authorsnumbooks/{OwnerId}", (string OwnerId, [FromServices] B
             a.Key.Ownerid,
             numBooks = a.Count(x => x.authorLink != null)
         })
+        .OrderByDescending(a => a.Authorid)
         .Select(grp => new AuthorNumBooks(grp.Authorid, grp.numBooks));
 
     try
