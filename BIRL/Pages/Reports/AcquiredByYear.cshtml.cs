@@ -1,4 +1,6 @@
 
+using System.ComponentModel.DataAnnotations;
+
 namespace BIRL.Pages.Reports;
 
 public enum MediaType
@@ -18,6 +20,8 @@ public class AcquiredByYearModel : BasePageModel
     {
         public decimal? Year { get; set; }
         public string Ownerid { get; set; }
+
+        [Display(Name = "Books")]
         public decimal? Numbooks { get; set; }
     }
 

@@ -4,6 +4,7 @@ namespace BIRL.Models;
 
 public partial class List
 {
+    [Display(Name = "Id")]
     public int Listid { get; set; }
 
     [Required]

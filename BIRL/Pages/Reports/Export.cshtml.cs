@@ -1102,7 +1102,7 @@ public static class Export
             DescriptionCell.CellStyle = VertStyle;
 
             ICell StatusCell = row.CreateCell(3);
-            StatusCell.SetCellValue(item.Completed);
+            StatusCell.SetCellValue(item.Status);
             StatusCell.CellStyle = centerStyle;
 
             ICell BooksCell = row.CreateCell(4);
@@ -1201,11 +1201,11 @@ public static class Export
             IRow row = excelSheet.CreateRow(r);
 
             ICell IDCell = row.CreateCell(0);
-            IDCell.SetCellValue(item.GenreId);
+            IDCell.SetCellValue(item.Genreid);
             IDCell.CellStyle = rightStyle;
 
             ICell NameCell = row.CreateCell(1);
-            NameCell.SetCellValue(item.GenreName);
+            NameCell.SetCellValue(item.Genrename);
             NameCell.CellStyle = VertStyle;
 
             ICell BooksCell = row.CreateCell(2);

@@ -1,20 +1,14 @@
 using BIRL.Pages.Reports;
+using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Pages.Booklists;
 
 public record ListNumBooks(int listId, int numBooks);
 
-public class BooklistItem
+public class BooklistItem : List
 {
-    public int Listid { get; set; }
-    public string Listname { get; set; }
-    public string Description { get; set; }
-    public string Listurl { get; set; }
-    public string Ownerid { get; set; }
-    public int? Importance { get; set; }
-    public string Completed { get; set; }
+    [Display(Name = "Books")]
     public int NumBooks { get; set; }
-    public DateTime ModDate { get; set; }
 }
 
 public class IndexModel : BasePageModel
@@ -77,10 +71,10 @@ public class IndexModel : BasePageModel
                 Importance = list.Importance,
                 Description = list.Description,
                 Listurl = list.Listurl,
-                Completed = list.Status,
+                Status = list.Status,
                 Ownerid = grp.Ownerid,
                 NumBooks = grp.numBooks,
-                ModDate = list.Moddate
+                Moddate = list.Moddate
             }).OrderBy(a => a.Listname);
 
         #region OldQuery
@@ -130,12 +124,12 @@ public class IndexModel : BasePageModel
                 (Importance, asc) => qryLists.OrderBy(l => l.Importance).ThenBy(l => l.Listname),
                 (Importance, desc) => qryLists.OrderByDescending(l => l.Importance != null)
                 .ThenByDescending(l => l.Importance).ThenBy(l => l.Listname),
-                (Completed, asc) => qryLists.OrderBy(l => l.Completed == null).ThenBy(l => l.Completed).ThenBy(l => l.Listname),
-                (Completed, desc) => qryLists.OrderByDescending(l => l.Completed != null).ThenByDescending(l => l.Completed).ThenBy(l => l.Listname),
+                (Completed, asc) => qryLists.OrderBy(l => l.Status == null).ThenBy(l => l.Status).ThenBy(l => l.Listname),
+                (Completed, desc) => qryLists.OrderByDescending(l => l.Status != null).ThenByDescending(l => l.Status).ThenBy(l => l.Listname),
                 (Books, asc) => qryLists.OrderBy(l => l.NumBooks),
                 (Books, desc) => qryLists.OrderByDescending(l => l.NumBooks),
-                (ModDate, asc) => qryLists.OrderBy(l => l.ModDate),
-                (ModDate, desc) => qryLists.OrderByDescending(l => l.ModDate),
+                (ModDate, asc) => qryLists.OrderBy(l => l.Moddate),
+                (ModDate, desc) => qryLists.OrderByDescending(l => l.Moddate),
                 _ => null //sortOrder parameter is invalid
             };
         }
@@ -164,7 +158,7 @@ public class IndexModel : BasePageModel
                                                   Description = l.Description,
                                                   Listurl = l.Listurl,
                                                   Importance = l.Importance,
-                                                  Completed = l.Status,
+                                                  Status = l.Status,
                                                   Ownerid = l.Ownerid,
                                                   NumBooks = l.Bookslistslinks.Count
                                               };

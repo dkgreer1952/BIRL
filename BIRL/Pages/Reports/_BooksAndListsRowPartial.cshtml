@@ -3,19 +3,19 @@
     //Note: No tag helpers may be used here, unless this function is changed to return async Task
     private void RenderRow(BookList list)
     {
-        string href = $"/Books/{list.OwnerId}/0/0/{list.ListId}"; //Must match the /Books/Index.cshtml routing template
-        string ListTarget = $"ListBookTab{list.ListId}";
+        string href = $"/Books/{list.Ownerid}/0/0/{list.Listid}"; //Must match the /Books/Index.cshtml routing template
+        string ListTarget = $"ListBookTab{list.Listid}";
 
         <td>
-            <a href="@href" target="@ListTarget" data-listid="@list.ListId" data-bs-title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="left">@list.ListName</a>
+            <a href="@href" target="@ListTarget" data-listid="@list.Listid" data-bs-title="@list.Description" data-bs-toggle="tooltip" data-bs-placement="left">@list.Listname</a>
         </td>
         <td>
-            @list.CreateDate.ToShortDateString()
+            @list.Createdate.ToShortDateString()
         </td>
         <td class="hide-md">
-            @if (list.ModDate.Date > list.CreateDate.Date)
+            @if (list.Moddate.Date > list.Createdate.Date)
             {
-                @list.ModDate.ToShortDateString()
+                @list.Moddate.ToShortDateString()
             }
         </td>
         <td>@list.Rank</td>
@@ -59,7 +59,7 @@
         <table class="list-table">
             @foreach (var list in Model.RowModel.Book_List)
             {
-                var Age = (Model.RowModel.Book_Moddate - list.CreateDate).Days;
+                var Age = (Model.RowModel.Book_Moddate - list.Createdate).Days;
                 if (Age > Model.OldListAge)
                 {
                     <tr class="old-list">

@@ -4,15 +4,9 @@ using static BIRL_Lib.StringOps;
 
 namespace BIRL.Pages.Reports;
 
-public class BookList
+public class BookList : List
 {
-    public int ListId { get; set; }
-    public string ListName { get; set; }
-    public string Description { get; set; }
-    public DateTime CreateDate { get; set; }
-    public DateTime ModDate { get; set; }
     public int? Rank { get; set; }
-    public string OwnerId { get; set; }
 }
 
 public class BooksAndLists
@@ -21,11 +15,17 @@ public class BooksAndLists
     {
     }
 
+    [Display(Name = "Id")]
     public int BookId { get; set; }
     public string OwnerId { get; set; }
     public string Title { get; set; }
     public Author[] Authors { get; set; }
+
+    [Display(Name = "CreateDate")]
     public DateTime Book_CreateDate { get; set; }
+
+    [Display(Name = "ModDate")]
+
     public DateTime Book_Moddate { get; set; }
     public BookList[] Book_List { get; set; }
     public string FirstAuthorName
@@ -63,13 +63,13 @@ static class DTO
                 .OrderByDescending(l => l.Createdate.Date).ThenBy(l => l.List.Listname).Select(l =>
                 new BookList
                 {
-                    ListId = l.Listid,
-                    ListName = l.List.Listname,
+                    Listid = l.Listid,
+                    Listname = l.List.Listname,
                     Description = l.List.Description,
-                    CreateDate = l.Createdate.Date,
-                    ModDate = l.Moddate.Date,
+                    Createdate = l.Createdate.Date,
+                    Moddate = l.Moddate.Date,
                     Rank = l.Rank,
-                    OwnerId = l.Ownerid
+                    Ownerid = l.Ownerid
                 }).ToArray()
         });
     }
@@ -295,7 +295,7 @@ public partial class BooksAndListsModel : BasePageModel
                 }
                 else if (SearchIn == "List")
                 {
-                    qryBooks = qryBooks.Where(b => b.Book_List.Any(l => l.ListName == Search));
+                    qryBooks = qryBooks.Where(b => b.Book_List.Any(l => l.Listname == Search));
                 }
             }
             else //Inferred search for BookId, ModDate, or Title.

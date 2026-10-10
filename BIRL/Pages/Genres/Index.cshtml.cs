@@ -1,15 +1,13 @@
 using BIRL.Pages.Reports;
+using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Pages.Genres;
 
 public record GenreNumBooks(int genreId, int numBooks);
-public class GenreItem
+public class GenreItem : Genre
 {
-    public int GenreId { get; set; }
-    public string GenreName { get; set; }
+    [Display(Name = "Books")]
     public int NumBooks { get; set; }
-    public DateTime ModDate { get; set; }
-    public string OwnerId { get; set; }
 }
 
 public class IndexModel : BasePageModel
@@ -60,12 +58,12 @@ public class IndexModel : BasePageModel
             genre => new { genre.Ownerid, genre.Genreid },
             (grp, genre) => new GenreItem
             {
-                GenreId = grp.Genreid,
-                GenreName = genre.Genrename,
-                OwnerId = grp.Ownerid,
+                Genreid = grp.Genreid,
+                Genrename = genre.Genrename,
+                Ownerid = grp.Ownerid,
                 NumBooks = grp.numBooks,
-                ModDate = genre.Moddate
-            }).OrderBy(g => g.GenreName);
+                Moddate = genre.Moddate
+            }).OrderBy(g => g.Genrename);
 
         #region OldQuery
         //IQueryable<GenreItem> qryOld =
@@ -94,21 +92,21 @@ public class IndexModel : BasePageModel
 
         if (!DataOwner.Equals("All"))
         {
-            qryGenres = qryGenres.Where(g => g.OwnerId.Equals(DataOwner));
+            qryGenres = qryGenres.Where(g => g.Ownerid.Equals(DataOwner));
         }
 
         if (!string.IsNullOrEmpty(sortCol))
         {
             qryGenres = (sortCol, sortDir) switch
             {
-                (Id, asc) => qryGenres.OrderBy(l => l.GenreId),
-                (Id, desc) => qryGenres.OrderByDescending(l => l.GenreId),
-                (Name, asc) => qryGenres.OrderBy(l => l.GenreName),
-                (Name, desc) => qryGenres.OrderByDescending(l => l.GenreName),
+                (Id, asc) => qryGenres.OrderBy(l => l.Genreid),
+                (Id, desc) => qryGenres.OrderByDescending(l => l.Genreid),
+                (Name, asc) => qryGenres.OrderBy(l => l.Genrename),
+                (Name, desc) => qryGenres.OrderByDescending(l => l.Genrename),
                 (Books, asc) => qryGenres.OrderBy(l => l.NumBooks),
                 (Books, desc) => qryGenres.OrderByDescending(l => l.NumBooks),
-                (ModDate, asc) => qryGenres.OrderBy(l => l.ModDate),
-                (ModDate, desc) => qryGenres.OrderByDescending(l => l.ModDate),
+                (ModDate, asc) => qryGenres.OrderBy(l => l.Moddate),
+                (ModDate, desc) => qryGenres.OrderByDescending(l => l.Moddate),
                 _ => null
             };
         }
@@ -155,9 +153,9 @@ public class IndexModel : BasePageModel
                                                  .Include(g => g.Booksgenrelinks)
                                           select new GenreItem
                                           {
-                                              GenreId = g.Genreid,
-                                              GenreName = g.Genrename,
-                                              OwnerId = g.Ownerid,
+                                              Genreid = g.Genreid,
+                                              Genrename = g.Genrename,
+                                              Ownerid = g.Ownerid,
                                               NumBooks = g.Booksgenrelinks.Count
                                           };
 
