@@ -1095,6 +1095,8 @@ public partial class BooksModel : BasePageModel
         }
         else //Not a search.  Apply the user-selected filter
         {
+            SearchIn = null;
+
             Query.cmd = BuildFilter((CurrentFilter = _options.CurrentFilter).Query);
 
             if (!DataOwner.Equals("All"))
