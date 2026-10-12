@@ -25,10 +25,7 @@ function Initialize() {
 
     const inputEls = document.querySelectorAll<HTMLElement>('input, textarea');
     inputEls.forEach(input => {
-        input.addEventListener('focus', () => {
-            lastFocused = input;
-        });
-
+        input.addEventListener('focus', () => { lastFocused = input });
         input.addEventListener('change', () => setDirty());
     });
 
@@ -54,16 +51,8 @@ function Initialize() {
     getElementById<HTMLButtonElement>('btnWiki')!.onclick = () => 
         WikiName(getElementById<HTMLInputElement>('Author_Authorname')!.value)
     
-    window.addEventListener('focus', () => {
-        setTimeout(() => {
-            if (lastFocused != null) {
-                lastFocused.focus();
-            }
-        }, 100)
-    });
-
+    window.addEventListener('focus', () => { setTimeout(() => { lastFocused?.focus(); }, 100)});
     window.addEventListener('beforeunload', BeforeWeGo);
-
 }
 
 if (document.readyState === 'loading') {
