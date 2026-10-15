@@ -522,9 +522,16 @@ authorGrp.MapGet("/authorsnumbooks/{OwnerId}", (string OwnerId, [FromServices] B
 //Called from Authors/Edit page to update the number of books for the author
 authorGrp.MapGet("/updatebooks/{AuthorId:min(1)}/{Ownerid}", (int AuthorId, string Ownerid, [FromServices] BIRLContext context) =>
 {
-    int NumBooks = context.Booksauthorslinks.Where(a => a.Ownerid == Ownerid && a.Authorid == AuthorId).Count();
+    try
+    {
+        int NumBooks = context.Booksauthorslinks.Where(a => a.Ownerid == Ownerid && a.Authorid == AuthorId).Count();
 
-    return Results.Ok(NumBooks);
+        return Results.Ok(NumBooks);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
+    }
 });
 
 //Called from Authors Add or Edit page when pasting into the Description field
