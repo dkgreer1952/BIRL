@@ -41,7 +41,7 @@ interface IconfigItems {
     readonly MaxBooks: string;
     readonly QueryPopup: string;
     readonly DescPopup: string;
-    readonly BookCover: string;
+    //readonly BookCover: string;
     readonly Banner: string;
     readonly ShowColumnCounts: string;
     readonly ShowFilterGroup: string;
@@ -75,7 +75,7 @@ const
         MaxBooks: "MaxBooks",
         QueryPopup: "QueryPopup",
         DescPopup: "DescPopup",
-        BookCover: "BookCover",
+        //BookCover: "BookCover",
         Banner: "Banner",
         ShowColumnCounts: "ShowColumnCounts",
         ShowFilterGroup: "ShowFilterGroup",

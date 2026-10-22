@@ -86,12 +86,17 @@ public class EditModel : BaseBooksPageModel
         chkKindle = !string.IsNullOrEmpty(Book.Kindle) && Book.Kindle.Equals("X");
         chkNook = !string.IsNullOrEmpty(Book.Nook) && Book.Nook.Equals("X");
 
-        chkBookCover = _options.BookCover;
+        //chkBookCover = _options.BookCover;
 
         AcquiredStr = Book?.Acquired is null ? string.Empty : ((DateTime)Book.Acquired).ToShortDateString();
         ReadStr = Book?.Read is null ? string.Empty : ((DateTime)Book.Read).ToShortDateString();
 
         await GetAssignmentsAsync();
+
+        if (Book.BookCover != null)
+        {
+            BookCoverBase64 = Convert.ToBase64String(Book.BookCover);
+        }
 
         return Page();
     }
@@ -128,6 +133,8 @@ public class EditModel : BaseBooksPageModel
 
         RebuildAssignments();
 
+        Book.BookCover = Convert.FromBase64String(BookCoverBase64);
+
         //All form fields have been validated by the UI and/or 
         //loading code above at this point.
 
@@ -156,11 +163,11 @@ public class EditModel : BaseBooksPageModel
 
             Book.Isbn = Book.Isbn?.Trim();
 
-            if (string.IsNullOrEmpty(Book.Isbn))
-            {
-                Book.ThumbnailUrl = null;
-                Book.PreviewUrl = null;
-            }
+            //if (string.IsNullOrEmpty(Book.Isbn))
+            //{
+            //    Book.ThumbnailUrl = null;
+            //    Book.PreviewUrl = null;
+            //}
 
             /* NOTE:
              * Entity Framework will fill in the Bookid and Ownerid properties for the linked records below.

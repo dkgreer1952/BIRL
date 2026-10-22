@@ -205,6 +205,9 @@ public partial class BIRLContext : DbContext
                 .HasMaxLength(1024)
                 .IsUnicode(false)
                 .HasColumnName("THUMBNAIL_URL");
+            entity.Property(e => e.BookCover)
+                .HasColumnType("BLOB")
+                .HasColumnName("BOOK_COVER");
             entity.Property(e => e.Title)
                 .IsRequired()
                 .HasMaxLength(255)
@@ -221,8 +224,8 @@ public partial class BIRLContext : DbContext
 
             entity.Property(e => e.Bookid)
                 .HasPrecision(10)
-                .HasColumnName("BOOKID")
-                .ValueGeneratedOnAdd();
+                .ValueGeneratedOnAdd()
+                .HasColumnName("BOOKID");
             entity.Property(e => e.Ownerid)
                 .HasMaxLength(256)
                 .HasColumnName("OWNERID")
@@ -230,6 +233,9 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.Acquired)
                 .HasColumnType("DATE")
                 .HasColumnName("ACQUIRED");
+            entity.Property(e => e.BookCover)
+                .HasColumnType("BLOB")
+                .HasColumnName("BOOK_COVER");
             entity.Property(e => e.Comments)
                 .HasMaxLength(1000)
                 .HasColumnName("COMMENTS");

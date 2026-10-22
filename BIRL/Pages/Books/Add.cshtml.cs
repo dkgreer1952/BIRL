@@ -13,7 +13,7 @@ public class AddModel : BaseBooksPageModel
 
         Book.Ownerid = ConfigOwner;
 
-        chkBookCover = _options.BookCover;
+        //chkBookCover = _options.BookCover;
 
         AssignedAuthors = [];
         AssignedLists = [];
@@ -30,6 +30,8 @@ public class AddModel : BaseBooksPageModel
         Book.Ownerid = ConfigOwner;
 
         RebuildAssignments();
+
+        Book.BookCover = Convert.FromBase64String(BookCoverBase64);
 
         //All form fields have been validated by the UI and/or 
         //loading code above at this point.

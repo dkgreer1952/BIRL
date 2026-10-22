@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace BIRL.Models;
 
@@ -55,6 +57,7 @@ public partial class Book
     [ConcurrencyCheck]
     public DateTime Moddate { get; set; }
 
+    public byte[] BookCover { get; set; }
     public virtual ICollection<Booksauthorslink> Booksauthorslinks { get; set; }
     public virtual ICollection<Booksgenrelink> Booksgenrelinks { get; set; }
 

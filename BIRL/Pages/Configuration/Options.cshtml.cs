@@ -19,7 +19,6 @@ internal class Options
     public int? MaxBooks { get; set; }
     public bool QueryPopup { get; set; }
     public bool DescPopup { get; set; }
-    public bool BookCover { get; set; }
     public OptionBookFilter BookFilter { get; set; }
     public int? MaxModAge { get; set; }
     public int OldListAge { get; set; }
@@ -33,7 +32,6 @@ public interface IOptionsValues
     int? MaxBooks { get; set; }
     bool QueryPopup { get; set; }
     bool DescPopup { get; set; }
-    bool BookCover { get; set; }
     OptionBookFilter BookFilter { get; set; }
     FilterType CurrentFilter { get; }
     int? MaxModAge { get; set; }
@@ -154,19 +152,6 @@ public sealed class OptionsJson(BIRLContext context) : IOptionsValues
         set
         {
             _options?.DescPopup = value;
-
-            SaveOptions();
-        }
-    }
-    public bool BookCover
-    {
-        get
-        {
-            return _options != null ? _options.BookCover : false;
-        }
-        set
-        {
-            _options?.BookCover = value;
 
             SaveOptions();
         }
@@ -348,8 +333,6 @@ public class OptionsModel : BasePageModel
 
         chkQueriesOriginal = chkQueries = _options.QueryPopup;
 
-        chkBookCoverOriginal = chkBookCover = _options.BookCover;
-
         MaxAuthorsFetchOriginal = MaxAuthorsFetch = _options.MaxAuthors;
 
         MaxBooksFetchOriginal = MaxBooksFetch = _options.MaxBooks;
@@ -372,7 +355,6 @@ public class OptionsModel : BasePageModel
 
             _options.DescPopup = chkDescriptions;
             _options.QueryPopup = chkQueries;
-            _options.BookCover = chkBookCover;
             _options.MaxAuthors = MaxAuthorsFetch;
             _options.MaxBooks = MaxBooksFetch;
             _options.ShowFilterGroup = chkShowFilterGroup;
