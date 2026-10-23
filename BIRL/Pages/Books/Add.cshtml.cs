@@ -31,7 +31,10 @@ public class AddModel : BaseBooksPageModel
 
         RebuildAssignments();
 
-        Book.BookCover = Convert.FromBase64String(BookCoverBase64);
+        if (BookCoverBase64 != null)
+        {
+            Book.BookCover = Convert.FromBase64String(BookCoverBase64);
+        }
 
         //All form fields have been validated by the UI and/or 
         //loading code above at this point.
