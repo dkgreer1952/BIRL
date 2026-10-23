@@ -151,8 +151,12 @@
                             <span asp-validation-for="Book.Read"></span>
                         </div>
                     </div>
+                    @{
+                            string isbnLookup = $"https://isbnsearch.org/isbn/{@Model.Book.Isbn}";
+                    }
                     <div class="input-group input-group-sm flex-nowrap p-1">
                         <input asp-for="@Model.Book.Isbn" type="search" placeholder="ISBN" style="flex:0 18em;" tabindex="-1" class="form-control" />
+                        <a id="isbnSearch" href="@isbnLookup" target="_blank" class="btn searchButton" tabindex="-1" title="Lookup" rel="noreferrer nofollow noopener external"><i class="fa-solid fa-search"></i></a>
                     </div>
                     <div class="px-1">
                         <span asp-validation-for="Book.Isbn"></span>

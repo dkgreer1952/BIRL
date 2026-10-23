@@ -51,14 +51,15 @@ const
     filterListsEl = getElementById<HTMLInputElement>("filterlists")!,
     filterGenresEl = getElementById<HTMLInputElement>("filtergenres")!,
 
+    bookCoverModal = GetModal(getElementById<HTMLElement>("editbookcovermodal")!),
     bookLink = getElementById<HTMLInputElement>("booklink")!,
     imageUrl = getElementById<HTMLInputElement>("imageurl")!,
+    btnSaveBookCover = getElementById<HTMLElement>("savebookcover")!,
+
     ThumbnailUrl = getElementById<HTMLInputElement>("Book_ThumbnailUrl")!,
     PreviewUrl = getElementById<HTMLInputElement>("Book_PreviewUrl")!,
     BookCoverBase64 = getElementById<HTMLInputElement>("BookCoverBase64")!,
-    bookCoverModal = GetModal(getElementById<HTMLElement>("editbookcovermodal")!),
-    editBookCover = getElementById<HTMLElement>("editbookcover")!,
-    btnSaveBookCover = getElementById<HTMLElement>("savebookcover")!
+    editBookCover = getElementById<HTMLElement>("editbookcover")!
     ;
 
 let lastFocused: HTMLElement | null = document.querySelector('[autofocus]');
@@ -104,6 +105,11 @@ function Initialize() {
     btnSaveBookCover.onclick = () => {
         UpdateBookCover(bookLink.value, imageUrl.value);
         bookCoverModal.hide();
+    }
+
+    isbn.onblur = () => {
+        const isbnSearch = getElementById<HTMLAnchorElement>("isbnSearch")!;
+        isbnSearch.href = `https://isbnsearch.org/isbn/${isbn.value}`
     }
 
     let inputEls = document.querySelectorAll<HTMLElement>('input:not(#imageurl,#booklink), textarea');
