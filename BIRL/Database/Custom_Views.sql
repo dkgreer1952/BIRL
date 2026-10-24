@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Friday, February 20, 2026
+prompt Created by keith on Saturday, October 24, 2026
 set define off
 spool Custom_Views.log
 
@@ -7,7 +7,7 @@ prompt
 prompt Creating view ACQUIRED_BY_YEAR
 prompt ==============================
 prompt
-create or replace force view acquired_by_year as
+create or replace force view ACQUIRED_BY_YEAR as
 select extract (year from b.acquired) as year, b.ownerid, count(b.acquired) as numbooks from
     books b
     where b.acquired is not null
@@ -18,7 +18,7 @@ prompt
 prompt Creating view TITLESAUTHORSANDLISTS
 prompt ===================================
 prompt
-create or replace force view titlesauthorsandlists as
+create or replace force view TITLESAUTHORSANDLISTS as
 select BOOKID,TITLE,AUTHORNAME,genre,edition,
 hardcover, paperback, kindle, nook,
 READ,ACQUIRED,
@@ -60,7 +60,7 @@ prompt
 prompt Creating view BN_HAVENOT
 prompt ========================
 prompt
-create or replace force view bn_havenot as
+create or replace force view BN_HAVENOT as
 select "BOOKID","TITLE","AUTHORNAME","ACQUIRED","PUBLISHED","ABRL","ALABC","B4UDIE","BAN","BBC","BBTA","BCC","BCNYT","BGB","BMM","BN","BNC","BOB","BOTC","BPLOH","BTCTW","CP","ELP","EML","EMLO","FRA","GCA","GFSF","GTO","HC","HMR","HPB","JOR","LH","LJMI","LOA","LOF","MBP","MKCRL","MLB","MLBNIE","MLNB","MLNR","MLP","MLR","NBA","NM","NP","NPR","NRBN","NYT","OBCL","OCLCTN","OLCB","OMRCN","OMRHF","OMRPWN","ONETH","OTHER","OTSBC","PP","RPH","TG","TGAR","TGOBN","TIME","TNLRP","TNO","WOB" from TITLESAUTHORSANDLISTS t
 where t.BN='X' and t.ACQUIRED is null
 order by t.authorname, t.title;
@@ -69,7 +69,7 @@ prompt
 prompt Creating view BOOKS_ON_LISTS
 prompt ============================
 prompt
-create or replace force view books_on_lists as
+create or replace force view BOOKS_ON_LISTS as
 select "BOOKID","TITLE","GENRE","AUTHORNAME","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","CREATEDATE","MODDATE","OWNERID","NUMLISTS","AGE" from birl_titlesandauthors b
 where b.OwnerId='kathy' and b.NumLists > 0
 order by b.authorname, b.title;
@@ -78,7 +78,7 @@ prompt
 prompt Creating view VW_BOOKS
 prompt ======================
 prompt
-create or replace force view vw_books as
+create or replace force view VW_BOOKS as
 select b.bookid, b.title, a2.authorname, b.edition, b.firstpublished, b.published, b.hardcover, b.paperback, b.kindle, b.nook, b.acquired, b.read, b.isbn, b.createdate, b.moddate, b.OwnerId,
   (select(count(*)) from BOOKSLISTSLINK bl
   where bl.bookid = b.bookid and bl.ownerid = b.ownerid) as NumLists
@@ -97,7 +97,7 @@ prompt
 prompt Creating view BOOKS_ON_LIST_NOT_HAVE
 prompt ====================================
 prompt
-create or replace force view books_on_list_not_have as
+create or replace force view BOOKS_ON_LIST_NOT_HAVE as
 Select b.bookid, b.title, b.authorname
   From VW_BOOKS b
  Where b.OwnerId='kathy' and b.NumLists > 0 and b.acquired is null
@@ -107,7 +107,7 @@ prompt
 prompt Creating view BOOKS_ON_NO_LIST
 prompt ==============================
 prompt
-create or replace force view books_on_no_list as
+create or replace force view BOOKS_ON_NO_LIST as
 select "BOOKID","TITLE","GENRE","AUTHORNAME","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","CREATEDATE","MODDATE","OWNERID","NUMLISTS","AGE" from birl_titlesandauthors
 where ownerid = 'KATHY' and NumLists=0
 order by authorname, title;
@@ -116,7 +116,7 @@ prompt
 prompt Creating view BOOKS_WITHOUT_AUTHORS
 prompt ===================================
 prompt
-create or replace force view books_without_authors as
+create or replace force view BOOKS_WITHOUT_AUTHORS as
 Select BOOKS.BOOKID,
        BOOKS.TITLE,
        BOOKS.EDITION,
@@ -139,7 +139,7 @@ prompt
 prompt Creating view BOOKS_WITHOUT_GENRE
 prompt =================================
 prompt
-create or replace force view books_without_genre as
+create or replace force view BOOKS_WITHOUT_GENRE as
 Select B."BOOKID",B."TITLE",B."AUTHORNAME",B."EDITION",B."FIRSTPUBLISHED",B."HARDCOVER",B."PAPERBACK",B."KINDLE",B."NOOK",B."ACQUIRED",B."READ",B."ISBN",B."MODDATE"
   From VW_BOOKS B, BOOKSGENRELINK L
  Where B.BOOKID = L.BOOKID(+)
@@ -151,7 +151,7 @@ prompt
 prompt Creating view DUPLICATE_ISBN
 prompt ============================
 prompt
-create or replace force view duplicate_isbn as
+create or replace force view DUPLICATE_ISBN as
 select bookid, title, authorname, isbn, OwnerId
 from vw_books
     where isbn in
@@ -180,7 +180,7 @@ prompt
 prompt Creating view GROUPSFILTERS
 prompt ===========================
 prompt
-create or replace force view groupsfilters as
+create or replace force view GROUPSFILTERS as
 select g.group_name, f.sort_order, f.description, f.query, g.ownerid from filters f, filter_groups g
 where f.ownerid=g.ownerid
 and f.groupid=g.groupid
@@ -190,7 +190,7 @@ prompt
 prompt Creating view KINDLE_BOOKS
 prompt ==========================
 prompt
-create or replace force view kindle_books as
+create or replace force view KINDLE_BOOKS as
 select "BOOKID","TITLE","AUTHORNAME","EDITION","FIRSTPUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","ISBN","MODDATE","OWNERID"
     from vw_books
     where ownerid='kathy' and kindle is not null
@@ -200,7 +200,7 @@ prompt
 prompt Creating view KKG_BIRL_TITLESANDAUTHORS
 prompt =======================================
 prompt
-create or replace force view kkg_birl_titlesandauthors as
+create or replace force view KKG_BIRL_TITLESANDAUTHORS as
 Select t.BOOKID, t.TITLE, t.authorname,
        t.read, t.edition, t.hardcover, t.paperback, t.kindle, t.nook,
        t.acquired, t.firstpublished, t.published, t.isbn,
@@ -219,7 +219,7 @@ prompt
 prompt Creating view LISTSANDNUMBOOKS
 prompt ==============================
 prompt
-create or replace force view listsandnumbooks as
+create or replace force view LISTSANDNUMBOOKS as
 select l.listid, l.listname, l.description, slists.NumBooks
 from lists l,
 (
@@ -235,7 +235,7 @@ prompt
 prompt Creating view MEDIA_COUNTS
 prompt ==========================
 prompt
-create or replace force view media_counts as
+create or replace force view MEDIA_COUNTS as
 select
   count(b.hardcover) as  NUM_HARDCOVER,
   count(b.paperback) as NUM_PAPERBACK,
@@ -278,7 +278,7 @@ prompt
 prompt Creating view NO_FICTION
 prompt ========================
 prompt
-create or replace force view no_fiction as
+create or replace force view NO_FICTION as
 select "BOOKID","TITLE","GENRE","AUTHORNAME","READ","EDITION","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","FIRSTPUBLISHED","PUBLISHED","ISBN","COMMENTS","DESCRIPTION","THUMBNAIL_URL","PREVIEW_URL","MODDATE","NUMLISTS","AGE" from birl_titlesandauthors
     where bookid in
     (
@@ -308,7 +308,7 @@ prompt
 prompt Creating view ORIG_DUPLICATE_TITLES
 prompt ===================================
 prompt
-create or replace force view orig_duplicate_titles as
+create or replace force view ORIG_DUPLICATE_TITLES as
 select "BOOKID","TITLE","EDITION","FIRSTPUBLISHED","HARDCOVER","PAPERBACK","KINDLE","NOOK","ACQUIRED","READ","COMMENTS","ISBN","MODDATE" from books b
 where rowid in (select rowid from (select rowid, row_number() over (partition by title order by title) dup
  from books)
@@ -319,7 +319,7 @@ prompt
 prompt Creating view PUBLISHED_HAVE
 prompt ============================
 prompt
-create or replace force view published_have as
+create or replace force view PUBLISHED_HAVE as
 Select t.TITLE,
        AUTHORS.AUTHORNAME,
        t.FIRSTPUBLISHED,
@@ -336,7 +336,7 @@ prompt
 prompt Creating view TITLESAUTHORSANDLISTS_ACQUIRED
 prompt ============================================
 prompt
-create or replace force view titlesauthorsandlists_acquired as
+create or replace force view TITLESAUTHORSANDLISTS_ACQUIRED as
 select BOOKID,TITLE,AUTHORNAME,genre,edition,
 hardcover, paperback, kindle, nook,
 READ,ACQUIRED,
@@ -374,7 +374,7 @@ prompt
 prompt Creating view UNUSED_LISTS
 prompt ==========================
 prompt
-create or replace force view unused_lists as
+create or replace force view UNUSED_LISTS as
 select l.listid, l.listname, l.description from BIRL.lists l
       where l.listid not in
       (
@@ -387,7 +387,7 @@ prompt
 prompt Creating view VW_BOOKSBYLISTANDRANK
 prompt ===================================
 prompt
-create or replace force view vw_booksbylistandrank as
+create or replace force view VW_BOOKSBYLISTANDRANK as
 select g2."LISTID",g2."NUMBOOKS",g2."RANK",g2."OWNERID", l2.listname, l2.description, q2.qty from
     (
         select g.listid, count(g.bookid) as NumBooks, g.rank, g.ownerid from
@@ -412,7 +412,7 @@ select g2."LISTID",g2."NUMBOOKS",g2."RANK",g2."OWNERID", l2.listname, l2.descrip
          ) g
         group by g.listid, g.ownerid, g.rank
     ) g2
-    inner join lists l2 on ((g2.listid = l2.listid) and (g2.ownerid = l2.ownerid))
+    join lists l2 on ((g2.listid = l2.listid) and (g2.ownerid = l2.ownerid))
     left join lists_qty q2 on ((q2.listid = g2.listid) and (q2.ownerid = g2.ownerid) and (q2.rank = g2.rank))
     order by g2.ownerid, listname;
 
@@ -430,7 +430,7 @@ prompt
 prompt Creating view VW_LOGS
 prompt =====================
 prompt
-create or replace force view vw_logs as
+create or replace force view VW_LOGS as
 select
 t.log_id,
 t.category,
