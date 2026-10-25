@@ -150,7 +150,7 @@ public partial class BaseBooksPageModel : BasePageModel
     public string jsonAssignedGenres { get; set; }
 
     [BindProperty]
-    public string BookCoverBase64 { get; set; }
+    public BookCoverModel BookCover { get; set; } = new();
 
     #endregion
 
