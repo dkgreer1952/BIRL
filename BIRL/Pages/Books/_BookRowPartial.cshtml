@@ -32,7 +32,7 @@
         dBook["BookID"] = "";
         dBook["AuthorID"] = author.AuthorID.ToString();
         dBook["Genreid"] = "";
-        <div data-authorid="@author.AuthorID" class="clearfix">
+        <div class="clearfix">
             <button type="button" class="btn-wiki float-end" title="Look up author on Wikipedia"><svg class="icon"><use href="#wiki"></use></svg></button>
             <a data-authorid="@author.AuthorID" data-author-name="@author.AuthorName" asp-page="./Index" asp-all-route-data="dBook" target="_blank" title="Books by this author">@author.AuthorAndRole</a>
         </div>
