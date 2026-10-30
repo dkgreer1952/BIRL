@@ -90,7 +90,7 @@ public class IndexModel : BasePageModel
         //    };
         #endregion
 
-        if (!DataOwner.Equals("All"))
+        if (DataOwner != null && !DataOwner.Equals("All"))
         {
             qryGenres = qryGenres.Where(g => g.Ownerid.Equals(DataOwner));
         }
@@ -118,11 +118,18 @@ public class IndexModel : BasePageModel
 
         _logger.LogInformation("OnGet Genres:\n{sql}", qryGenres.ToQueryString());
 
-        genres = await qryGenres.AsNoTracking().ToArrayAsync();
+        try
+        {
+            genres = await qryGenres.AsNoTracking().ToArrayAsync();
 
-        NumGenres = genres.Length;
+            NumGenres = genres.Length;
+            return Page();
+        }
+        catch
+        {
+            return RedirectToPage("/DatabaseDown");
+        }
 
-        return Page();
     }
     public async Task<IActionResult> OnPostExportAsync()
     {

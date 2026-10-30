@@ -1,6 +1,7 @@
 using BIRL.Pages.Reports;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
+using System.Data.Common;
 using System.Text.RegularExpressions;
 using static BIRL_Lib.StringOps;
 
@@ -152,7 +153,7 @@ public partial class AuthorsModel : BasePageModel
 
         //Filtering
 
-        if (!DataOwner.Equals("All"))
+        if (DataOwner != null && !DataOwner.Equals("All"))
         {
             qryAuthors = qryAuthors.Where(a => a.Ownerid.Equals(DataOwner));
         }
@@ -423,6 +424,10 @@ public partial class AuthorsModel : BasePageModel
             NumAuthors = authors.Length;
 
             _logger.LogInformation("OnGet Authors:\n{sql}", qryAuthors.ToQueryString());
+        }
+        catch (DbException)
+        {
+            return RedirectToPage("/DatabaseDown");
         }
         catch (Exception ex)
         {

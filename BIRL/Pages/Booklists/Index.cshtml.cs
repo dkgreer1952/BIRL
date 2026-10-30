@@ -118,7 +118,7 @@ public class IndexModel : BasePageModel
         //    };
         #endregion
 
-        if (!DataOwner.Equals("All"))
+        if (DataOwner != null && !DataOwner.Equals("All"))
         {
             qryLists = qryLists.Where(l => l.Ownerid.Equals(DataOwner));
         }
@@ -167,10 +167,17 @@ public class IndexModel : BasePageModel
 
         _logger.LogInformation("OnGet Booklists:\n{sql}", qryLists.ToQueryString());
 
-        booklists = await qryLists.AsNoTracking().ToArrayAsync();
-        NumLists = booklists.Length;
+        try
+        {
+            booklists = await qryLists.AsNoTracking().ToArrayAsync();
+            NumLists = booklists.Length;
+            return Page();
+        }
+        catch
+        {
+            return RedirectToPage("/DatabaseDown");
+        }
 
-        return Page();
     }
 
     public PartialViewResult OnGetBooklistRowPartial(int id, string owner)

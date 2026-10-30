@@ -165,7 +165,11 @@ public class BasePageModel : PageModel
             ConfigOwner = User.Identity.Name.ToUpper();
         }
 
-        _options.Initialize(ConfigOwner);
+        try
+        {
+            _options.Initialize(ConfigOwner);
+        }
+        catch { }
 
     }
     protected void SetDirty()

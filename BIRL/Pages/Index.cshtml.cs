@@ -25,7 +25,7 @@ public class IndexModel : BasePageModel
     public string CookieName { get; private set; }
     public int CookieExp { get; private set; }
 
-    public void OnGet()
+    public async Task<IActionResult> OnGetAsync()
     {
         Environment = _settings.Environment;
         Version = _settings.Version;
@@ -33,7 +33,7 @@ public class IndexModel : BasePageModel
         CookieExp = _settings.DataOwnerExpiration;
 
         if (!string.IsNullOrEmpty(ErrorMsg))
-            return;
+            return Page();
 
         try
         {
@@ -81,10 +81,12 @@ public class IndexModel : BasePageModel
             DataOwners = new SelectList(qryDataOwner.ToList());
 
             TheLog = [.. _context.ActivityLogs.OrderByDescending(l => l.LogDate)];
+
+            return Page();
         }
-        catch (Exception ex)
+        catch
         {
-            throw new Exception(ex.Message);
+            return RedirectToPage("/DatabaseDown");
         }
 
     }

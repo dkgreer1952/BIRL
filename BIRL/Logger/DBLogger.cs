@@ -50,19 +50,20 @@ Func<DBLoggerOptions> getCurrentConfig) : ILogger
                 b => b.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion21))
                 .Options;
 
-        using var context = new LogContext(options);
-
-        context.Logs.Add(new()
-        {
-            Category = name,
-            LogLevel = logLevel.ToString(),
-            EventId = eventId.Id,
-            Message = state.ToString(),
-            Source = exception?.Source,
-            Stacktrace = exception?.StackTrace
-        });
         try
         {
+
+            using var context = new LogContext(options);
+
+            context.Logs.Add(new()
+            {
+                Category = name,
+                LogLevel = logLevel.ToString(),
+                EventId = eventId.Id,
+                Message = state.ToString(),
+                Source = exception?.Source,
+                Stacktrace = exception?.StackTrace
+            });
             context.SaveChanges();
         }
         catch
