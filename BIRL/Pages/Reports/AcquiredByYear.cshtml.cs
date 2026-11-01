@@ -79,7 +79,7 @@ public class AcquiredByYearModel : BasePageModel
                             Ownerid = grp.Key.Ownerid
                         };
 
-        if (!string.IsNullOrEmpty(sortCol))
+        if (!sortCol.IsEmpty())
         {
             qryReport = (sortCol, sortDir) switch
             {

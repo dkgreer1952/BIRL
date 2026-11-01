@@ -136,12 +136,12 @@ public static class BIRLBooksView
 
         StringBuilder sql = new($"select {Cols}\nfrom BIRL_TITLESANDAUTHORS");
 
-        if (!string.IsNullOrEmpty(Filter))
+        if (!Filter.IsEmpty())
         {
             sql.Append($"\nwhere {Filter}");
         }
 
-        if (!string.IsNullOrEmpty(Sort))
+        if (!Sort.IsEmpty())
         {
             sql.Append($"\norder by {Sort}");
         }
@@ -536,7 +536,7 @@ public partial class BooksModel : BasePageModel
 
             result.Append("\n)");
 
-            if (!string.IsNullOrEmpty(Suffix))
+            if (!Suffix.IsEmpty())
                 result.Append($" {Suffix}");
         }
         else if (RegexBooklistIn().IsMatch(filter.ToLower()))
@@ -571,7 +571,7 @@ public partial class BooksModel : BasePageModel
 
             result.Append(") and ownerid = BIRL_TITLESANDAUTHORS.OwnerId\n    )");
 
-            if (!string.IsNullOrEmpty(RankQuery))
+            if (!RankQuery.IsEmpty())
             {
                 result.Append($" {RankQuery}\n");
             }
@@ -641,7 +641,7 @@ public partial class BooksModel : BasePageModel
 
             result.Append("\n)");
 
-            if (!string.IsNullOrEmpty(Suffix))
+            if (!Suffix.IsEmpty())
                 result.Append($" {Suffix}");
 
         }
@@ -707,7 +707,7 @@ public partial class BooksModel : BasePageModel
             }
             result.Append("))\n)");
 
-            if (!string.IsNullOrEmpty(Suffix))
+            if (!Suffix.IsEmpty())
                 result.Append($" {Suffix}");
         }
 
@@ -813,7 +813,7 @@ public partial class BooksModel : BasePageModel
     private void SetFilter()
     {
         //Check filter parameters in the following priority order...
-        if (!string.IsNullOrEmpty(Search))
+        if (!Search.IsEmpty())
         {
             //In case a search was originated on a page previously used to display the books on a book list,
             //force the list id back to 0 to remove the Rank column and preclude subsequent errors.
@@ -826,7 +826,7 @@ public partial class BooksModel : BasePageModel
             int i = 0;
 
             //Prioritize column-based searches other than BookId (handled below)
-            if (!string.IsNullOrEmpty(SearchIn))
+            if (!SearchIn.IsEmpty())
             {
                 if (SearchIn == Books.SearchIn.BookID)
                 {
@@ -912,7 +912,7 @@ public partial class BooksModel : BasePageModel
                 }
 
                 PageTitle = $"Search: {Search}";
-                FilterDescription = string.IsNullOrEmpty(SearchIn) ? $"Title or Author contains: {Search}" : $"{SearchIn} contains: {Search}";
+                FilterDescription = SearchIn.IsEmpty() ? $"Title or Author contains: {Search}" : $"{SearchIn} contains: {Search}";
             }
 
             Query.cmdParams.Add(new(":OwnerId", OwnerId));
@@ -1103,7 +1103,7 @@ public partial class BooksModel : BasePageModel
             {
                 Query.cmdParams.Add(new(":OwnerId", OwnerId));
 
-                if (!string.IsNullOrEmpty(Query.cmd))
+                if (!Query.cmd.IsEmpty())
                 {
                     Query.cmd += "\r\nand OwnerId = :OwnerId";
                 }
@@ -1115,7 +1115,7 @@ public partial class BooksModel : BasePageModel
         }
 
 
-        if (!string.IsNullOrEmpty(AcquiredOrRead))
+        if (!AcquiredOrRead.IsEmpty())
         {
             Query.cmd += $" and {AcquiredOrRead.ToUpper()} is not null";
         }
@@ -1163,7 +1163,7 @@ public partial class BooksModel : BasePageModel
                 }
             }
 
-            string header = !string.IsNullOrEmpty(FilterDescription) ? FilterDescription : CurrentFilter.FilterName;
+            string header = !FilterDescription.IsEmpty() ? FilterDescription : CurrentFilter.FilterName;
 
             if (Listid == 0)
             {
@@ -1246,7 +1246,7 @@ public partial class BooksModel : BasePageModel
             //If sortCol was not passed in the url, get the default sort.
             //Otherwise, if sortCol is passed, so is sortDir.  Get the corresponding sort sql.
 
-            Sort = string.IsNullOrEmpty(sortCol) ? GetSort(string.Empty, asc) : GetSort(sortCol, sortDir);
+            Sort = sortCol.IsEmpty() ? GetSort(string.Empty, asc) : GetSort(sortCol, sortDir);
 
             //Fetch the options into page memory
 
@@ -1308,7 +1308,7 @@ public partial class BooksModel : BasePageModel
 
             var stopWatch = Stopwatch.StartNew();
 
-            int? maxBooks = _options.BookFilter == null && string.IsNullOrEmpty(Search) ? _options.MaxBooks : null;
+            int? maxBooks = _options.BookFilter == null && Search.IsEmpty() ? _options.MaxBooks : null;
             books = await BIRLBooksView.GetBooks(Sql, Query.cmd, _context, maxBooks, chkDescriptions, oracleParams, Listid);
 
             stopWatch.Stop();
@@ -1317,7 +1317,7 @@ public partial class BooksModel : BasePageModel
 
             if (!Listid.Equals(0)) //This is a books-on-list view
             {
-                if (!string.IsNullOrEmpty(sortCol)) //Column header clicked
+                if (!sortCol.IsEmpty()) //Column header clicked
                 {
                     books = (sortCol, sortDir) switch //If it was the Rank column header...
                     {

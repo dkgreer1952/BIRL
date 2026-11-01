@@ -39,7 +39,7 @@ public partial class Author
     {
         get
         {
-            return string.IsNullOrEmpty(Role) ? Authorname : $"{Authorname} ({Role})";
+            return Role.IsEmpty() ? Authorname : $"{Authorname} ({Role})";
         }
     }
 

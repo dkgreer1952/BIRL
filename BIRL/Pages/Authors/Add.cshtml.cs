@@ -21,7 +21,7 @@ public class AddModel : BaseAuthorsPageModel
             return Page();
         }
 
-        Author.Authorname = StringOps.Process(Author.Authorname);
+        Author.Authorname = Author.Authorname.CleanQuotes();
 
         try
         {

@@ -32,7 +32,7 @@ public class IndexModel : BasePageModel
         CookieName = _cookieDataOwner;
         CookieExp = _settings.DataOwnerExpiration;
 
-        if (!string.IsNullOrEmpty(ErrorMsg))
+        if (!ErrorMsg.IsEmpty())
             return Page();
 
         try

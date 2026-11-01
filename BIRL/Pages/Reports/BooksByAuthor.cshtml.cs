@@ -77,7 +77,7 @@ public class BooksByAuthorModel : BasePageModel
         }
 
 
-        if (!string.IsNullOrEmpty(sortCol))
+        if (!sortCol.IsEmpty())
         {
             qryReport = (sortCol, sortDir) switch
             {

@@ -46,7 +46,7 @@ public class Authors
     {
         get
         {
-            return string.IsNullOrEmpty(Role) ? Name : $"{Name} ({Role})";
+            return Role.IsEmpty() ? Name : $"{Name} ({Role})";
         }
     }
 
@@ -164,11 +164,11 @@ public partial class BaseBooksPageModel : BasePageModel
 
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
-        AssignedAuthors = string.IsNullOrEmpty(jsonAssignedAuthors) ? [] : JsonSerializer.Deserialize<List<Authors>>(jsonAssignedAuthors, options);
+        AssignedAuthors = jsonAssignedAuthors.IsEmpty() ? [] : JsonSerializer.Deserialize<List<Authors>>(jsonAssignedAuthors, options);
 
-        AssignedLists = string.IsNullOrEmpty(jsonAssignedLists) ? [] : JsonSerializer.Deserialize<List<Booklist>>(jsonAssignedLists, options);
+        AssignedLists = jsonAssignedLists.IsEmpty() ? [] : JsonSerializer.Deserialize<List<Booklist>>(jsonAssignedLists, options);
 
-        AssignedGenres = string.IsNullOrEmpty(jsonAssignedGenres) ? [] : JsonSerializer.Deserialize<List<Genre>>(jsonAssignedGenres, options);
+        AssignedGenres = jsonAssignedGenres.IsEmpty() ? [] : JsonSerializer.Deserialize<List<Genre>>(jsonAssignedGenres, options);
 
     }
 

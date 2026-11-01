@@ -38,7 +38,7 @@ public class EditModel : BaseAuthorsPageModel
             return Page();
         }
 
-        Author.Authorname = StringOps.Process(Author.Authorname);
+        Author.Authorname = Author.Authorname.CleanQuotes();
         //Author.Moddate = DateTime.Now;
 
         //See if an author with this name already exists to preclude unique key exception

@@ -26,7 +26,7 @@ public static partial class Refs
 
     public static (string outstr, bool QuotesVerified) StripRefs(string instr)
     {
-        string d1 = StringOps.Process(instr); //Clean up apostrophes and quotes
+        string d1 = instr.CleanQuotes(); //Clean up apostrophes and quotes
 
         bool QuotesVerified = d1.Count(q => q == '"') % 2 == 0; //Ensure even number of double quotes
 
@@ -55,7 +55,7 @@ public partial class BaseAuthorsPageModel : BasePageModel
     {
         DeleteReferencesClicked = true;
 
-        if (string.IsNullOrEmpty(Author.Description))
+        if (Author.Description.IsEmpty())
         {
             return; //Nothing to do
         }
