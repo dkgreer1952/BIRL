@@ -91,16 +91,12 @@ public class BookEx
 public static class BIRLBooksView
 {
     /*
-     * .NET extension method for mapping one class to another.
-     * 
-     * A method can become an extension method if 
-     * (a) it’s declared in a static class, 
-     * (b) the method is static, and 
-     * (c) the first parameter has the keyword this in front of it.
-     */
-    public static IQueryable<BookEx> MapBookToBookEx(this IQueryable<BirlTitlesandauthor> books, bool getDescriptions)
+    * .NET extension method for mapping one class to another.
+    * Extensions: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/extension-methods    
+    */
+    extension(IQueryable<BirlTitlesandauthor> books)
     {
-        return books.Select(book => new BookEx
+        public IQueryable<BookEx> MapBookToBookEx(bool getDescriptions) => books.Select(book => new BookEx
         {
             Bookid = book.Bookid,
             Title = book.Title,
@@ -123,6 +119,7 @@ public static class BIRLBooksView
             ModDate = book.Moddate
         });
     }
+
     public static string GetSql(string Filter, string Sort, bool bGetDescriptions)
     {
         StringBuilder Cols = new(
@@ -161,7 +158,7 @@ public static class BIRLBooksView
 
         try
         {
-            books = await MapBookToBookEx(qryBooks, getDescriptions).ToArrayAsync();
+            books = await qryBooks.MapBookToBookEx(getDescriptions).ToArrayAsync();
 
             /*
             The use of FromSqlRaw to make ad hoc querying possible means we cannot employ conventional Entity Framework techniques to
@@ -478,7 +475,7 @@ public partial class BooksModel : BasePageModel
             Read => "READ",
             ModDate => "MODDATE",
             //If this is a books by author view and it's the initial load, force the sort to be by "PUBLISHED" column
-            _ => AuthorID == 0 ? "DEFAULT" : "PUBLISHED" 
+            _ => AuthorID == 0 ? "DEFAULT" : "PUBLISHED"
         };
 
         //Look up the sort query for this column from the SORT table
@@ -1364,7 +1361,7 @@ public partial class BooksModel : BasePageModel
     {
         IQueryable<BirlTitlesandauthor> qryBook = _context.BirlTitlesandauthors.Where(b => b.Ownerid == owner && b.Bookid == id).AsNoTracking();
 
-        if (BIRLBooksView.MapBookToBookEx(qryBook, bDescriptions).FirstOrDefault() is BookEx book)
+        if (qryBook.MapBookToBookEx(bDescriptions).FirstOrDefault() is BookEx book)
         {
             string genreQry =
                 $"""

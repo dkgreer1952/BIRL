@@ -42,9 +42,10 @@ public class BookRow
 
 static class DTO
 {
-    public static IQueryable<BooksAndLists> MapBooksToBooksAndLists(this IQueryable<Book> books)
+    extension(IQueryable<Book> books)
     {
-        return books.Select(book => new BooksAndLists
+        public IQueryable<BooksAndLists> MapBooksToBooksAndLists() =>
+        books.Select(book => new BooksAndLists
         {
             BookId = book.Bookid,
             OwnerId = book.Ownerid,
@@ -52,25 +53,25 @@ static class DTO
             Authors = book.Booksauthorslinks.Select(l =>
             new Author
             {
-                Authorid = l.Authorid,
+            Authorid = l.Authorid,
                 Authorname = l.Author.Authorname,
                 Role = l.Author.Role,
                 Ownerid = l.Ownerid
-            }).OrderBy(a => a.Role != null).ThenBy(a => a.Role).ThenBy(a => a.Authorname).ToArray(),
+        }).OrderBy(a => a.Role != null).ThenBy(a => a.Role).ThenBy(a => a.Authorname).ToArray(),
             Book_CreateDate = book.Createdate.Date,
             Book_Moddate = book.Moddate.Date,
             Book_List = book.Bookslistslinks
                 .OrderByDescending(l => l.Createdate.Date).ThenBy(l => l.List.Listname).Select(l =>
                 new BookList
                 {
-                    Listid = l.Listid,
+            Listid = l.Listid,
                     Listname = l.List.Listname,
                     Description = l.List.Description,
                     Createdate = l.Createdate.Date,
                     Moddate = l.Moddate.Date,
                     Rank = l.Rank,
                     Ownerid = l.Ownerid
-                }).ToArray()
+        }).ToArray()
         });
     }
 }
@@ -128,7 +129,7 @@ public partial class BooksAndListsModel : BasePageModel
         maxModAge = _options.MaxModAge;
         OldListAge = _options.OldListAge;
 
-        var qryBooks = DTO.MapBooksToBooksAndLists(_context.Books.AsNoTracking().AsSplitQuery().OrderByDescending(b => b.Moddate));
+        var qryBooks = _context.Books.AsNoTracking().AsSplitQuery().OrderByDescending(b => b.Moddate).MapBooksToBooksAndLists();
 
         if (DataOwner != "All")
         {
@@ -414,7 +415,7 @@ public partial class BooksAndListsModel : BasePageModel
 
     public PartialViewResult OnGetBookRowPartial(int id, string owner, int oldListAge)
     {
-        var qryBook = DTO.MapBooksToBooksAndLists(_context.Books.AsNoTracking().AsSplitQuery().Where(b => b.Bookid == id && b.Ownerid == owner));
+        var qryBook = _context.Books.AsNoTracking().AsSplitQuery().Where(b => b.Bookid == id && b.Ownerid == owner).MapBooksToBooksAndLists();
 
         if(qryBook.FirstOrDefault() is BooksAndLists book)
         {
