@@ -56,7 +56,16 @@ public class EditModel : BaseAuthorsPageModel
         {
             _context.Attach(Author).State = EntityState.Modified;
 
-            await _context.SaveChangesAsync();
+            if (UpdateModDate)
+            {
+                await _context.SaveChangesAsync();
+            }
+            else
+            {
+                await _context.Database.ExecuteSqlRawAsync("ALTER TRIGGER TRG_EDITAUTHORID DISABLE");
+                await _context.SaveChangesAsync();
+                await _context.Database.ExecuteSqlRawAsync("ALTER TRIGGER TRG_EDITAUTHORID ENABLE");
+            }
         }
         catch (DbUpdateConcurrencyException ex)
         {
