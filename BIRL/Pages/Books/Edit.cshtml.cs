@@ -295,15 +295,15 @@ public class EditModel : BaseBooksPageModel
                 });
             }
 
-            if (UpdateModDate)
-            {
-                await _context.SaveChangesAsync();
-            }
-            else
+            if (NoUpdateModDate)
             {
                 await _context.Database.ExecuteSqlRawAsync("ALTER TRIGGER TRG_EDITBOOKID DISABLE");
                 await _context.SaveChangesAsync();
                 await _context.Database.ExecuteSqlRawAsync("ALTER TRIGGER TRG_EDITBOOKID ENABLE");
+            }
+            else
+            {
+                await _context.SaveChangesAsync();
             }
 
             _logger.LogInformation("BookId: {id} saved", Book.Bookid);

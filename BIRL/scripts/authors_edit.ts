@@ -23,7 +23,7 @@ function Initialize() {
         };
     };
 
-    const inputEls = document.querySelectorAll<HTMLElement>('input, textarea');
+    const inputEls = document.querySelectorAll<HTMLElement>('input:not(#NoUpdateModDate), textarea');
     inputEls.forEach(input => {
         input.addEventListener('focus', () => { lastFocused = input });
         input.addEventListener('change', () => setDirty());
