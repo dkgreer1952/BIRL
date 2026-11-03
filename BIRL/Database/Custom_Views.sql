@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Saturday, October 24, 2026
+prompt Created by keith on Tuesday, November 3, 2026
 set define off
 spool Custom_Views.log
 
@@ -382,6 +382,15 @@ select l.listid, l.listname, l.description from BIRL.lists l
       )
       and l.ownerid='kathy'
   order by l.listname;
+
+prompt
+prompt Creating view VW_BOOKCOVERS
+prompt ===========================
+prompt
+create or replace force view VW_BOOKCOVERS as
+select t.bookid, t.title, t.preview_url, t.thumbnail_url, t.book_cover, DBMS_LOB.GETLENGTH(t.book_cover) AS blob_size, t.ownerid, t.moddate from BOOKS t
+where t.book_cover is not null
+order by DBMS_LOB.GETLENGTH(t.book_cover) desc;
 
 prompt
 prompt Creating view VW_BOOKSBYLISTANDRANK
