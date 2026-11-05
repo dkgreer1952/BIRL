@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Friday, October 23, 2026
+prompt Created by keith on Thursday, November 5, 2026
 set define off
 spool BIRL_Create.log
 
@@ -782,8 +782,10 @@ create or replace trigger trg_authorid
 declare
   new_id number(10) null;
 begin
+  if :new.authorid is null then
   select (select max(authorid)+1 from authors where ownerid = :new.ownerid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.authorid from dual;
+  end if;
   :new.authorname := TRIM(REGEXP_REPLACE(:new.authorname,'( ){2,}', ' '));
   :new.authorname := REPLACE(:new.authorname, '’', '''');
   :new.authorname := REPLACE(:new.authorname, '‘', '''');
@@ -803,8 +805,10 @@ declare
   new_id number(10) null;
 begin
   :new.Ownerid := UPPER(:new.Ownerid);
+  if :new.bookid is null then
   select (select max(bookid)+1 from books where ownerid = :new.ownerid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.bookid from dual;
+  end if;
   :new.title := TRIM(REGEXP_REPLACE(:new.title,'( ){2,}', ' '));
   :new.title := REPLACE(:new.title, '’', '''');
   :new.title := REPLACE(:new.title, '‘', '''');
@@ -994,8 +998,10 @@ declare
   -- local variables here
   new_id number(10) null;
 begin
+  if :new.genreid is null then
   select (select max(genreid)+1 from genres where ownerid = :new.ownerid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.genreid from dual;
+  end if;
   :new.genrename := TRIM(REGEXP_REPLACE(:new.genrename,'( ){2,}', ' '));
   :new.Ownerid := UPPER(:new.Ownerid);
 end TRG_INSERTGENRE;
@@ -1013,8 +1019,10 @@ declare
   -- local variables here
   new_id number(10) null;
 begin
+  if :new.listid is null then
   select (select max(listid)+1 from lists where ownerid = :new.ownerid) into new_id from dual;
   select decode(new_id, null, 1, new_id) into :new.listid from dual;
+  end if;
   :new.listname := TRIM(REGEXP_REPLACE(:new.listname,'( ){2,}', ' '));
   :new.description := TRIM(REGEXP_REPLACE(:new.description,'( ){2,}', ' '));
   :new.Ownerid := UPPER(:new.Ownerid);

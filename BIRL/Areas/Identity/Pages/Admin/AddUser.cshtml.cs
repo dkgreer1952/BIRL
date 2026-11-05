@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace BIRL.Areas.Identity.Pages.Admin;
 
@@ -57,6 +58,7 @@ public class AddUserModel(UserManager<IdentityUser> userManager, BIRLContext con
 
     [BindProperty(SupportsGet = true)]
     public User user { get; set; }
+    public string ErrorMessage { get; set; }
 
     public void OnGet()
     {
@@ -118,14 +120,15 @@ public class AddUserModel(UserManager<IdentityUser> userManager, BIRLContext con
             {
                 SeedUserData.Initialize(_context, newUser.NormalizedUserName).Wait();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                ModelState.Clear();
+                ErrorMessage = $"Could not seed user data: {ex.Message}\nDetails: {ex.InnerException?.Message}";
+                return Page();
             }
         }
         else
         {
-            ModelState.AddModelError(string.Empty, $"Could not create user: {user.UserName}");
+            ModelState.AddModelError("user_UserName", $"Could not create user: {user.UserName}");
             return Page();
         }
 
