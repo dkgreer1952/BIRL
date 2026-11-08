@@ -144,9 +144,9 @@ function Initialize() {
     tblLists.tBodies[0].onchange = ListRankChanged; //Monitor dynamic rank inputs for changes
     tblGenres.onclick = UnassignGenreEvt;
 
-    authorsSelect.onchange = AuthorSelectedEvt;
-    listsSelect.onchange = ListSelectedEvt;
-    genresSelect.onchange = GenreSelectedEvt;
+    authorsSelect.onchange = () => AssignAuthor(+authorsSelect.value);
+    listsSelect.onchange = () => AssignList(+listsSelect.value);
+    genresSelect.onchange = () => AssignGenre(+genresSelect.value);
 
     authorPattern.onblur = LoadUnassignedAuthors;
     listPattern.onblur = filterLists;
@@ -320,12 +320,6 @@ function setAssignedListsHeight() {
     }
 }
 
-function AuthorSelectedEvt(evt: Event) {
-    const select = evt.currentTarget as HTMLSelectElement | null;
-    if (!select) return;
-    AssignAuthor(+select.value);
-}
-
 /**
  * Called whenever an author is selected from the Unassigned Authors droplist
  * to move it to the Assigned Authors table
@@ -412,11 +406,7 @@ function RefreshAuthors(action: string) {
 }
 
 let focusList = 0;
-function ListSelectedEvt(evt: Event) {
-    const select = evt.currentTarget as HTMLSelectElement | null;
-    if (!select) return;
-    AssignList(+select.value);
-}
+
 /**
  * Called when a list is selected from the Unassigned Lists droplist
  * to move it to the Assigned Lists
@@ -559,12 +549,6 @@ function RefreshLists(action: string) {
         console.error(error)
         alert(error)
     });
-}
-
-function GenreSelectedEvt(evt: Event) {
-    const select = evt.currentTarget as HTMLSelectElement | null;
-    if (!select) return;
-    AssignGenre(+select.value);
 }
 
 /**
