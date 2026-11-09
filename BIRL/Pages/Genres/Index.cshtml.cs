@@ -33,6 +33,9 @@ public class IndexModel : BasePageModel
     public int NumGenres;
 
     [BindProperty(SupportsGet = true)]
+    public string Search { get; set; }
+
+    [BindProperty(SupportsGet = true)]
     public string sortCol { get; set; }
 
     [BindProperty(SupportsGet = true)]
@@ -114,6 +117,11 @@ public class IndexModel : BasePageModel
         if (qryGenres is null)
         {
             return NotFound();
+        }
+
+        if(!Search.IsEmpty())
+        {
+            qryGenres = qryGenres.Where(g => g.Genrename.StartsWith(Search));
         }
 
         _logger.LogInformation("OnGet Genres:\n{sql}", qryGenres.ToQueryString());
