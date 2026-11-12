@@ -89,11 +89,11 @@ public partial class AuthorsModel : BasePageModel
 
     #endregion
 
-    IQueryable<AuthorItem> GetQuery(string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
+    IQueryable<AuthorItem> GetQuery(BIRLContext context, string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
     {
 
-        IQueryable<AuthorItem> qryAuthors = _context.Authors
-            .LeftJoin(_context.Booksauthorslinks,
+        IQueryable<AuthorItem> qryAuthors = context.Authors
+            .LeftJoin(context.Booksauthorslinks,
             author => new { author.Ownerid, author.Authorid },
             authorLink => new { authorLink.Ownerid, authorLink.Authorid },
             (author, authorLink) => new { author, authorLink })
@@ -104,7 +104,7 @@ public partial class AuthorsModel : BasePageModel
                 a.Key.Ownerid,
                 numBooks = a.Count(x => x.authorLink != null)
             })
-            .Join(_context.Authors,
+            .Join(context.Authors,
             grp => new { grp.Ownerid, grp.Authorid },
             author => new { author.Ownerid, author.Authorid },
             (grp, author) => new AuthorItem
@@ -308,7 +308,7 @@ public partial class AuthorsModel : BasePageModel
                 {
                     if (DateTime.TryParse(Search, out DateTime dt))
                     {
-                        result =  qryAuthors.Where(a => a.Moddate.Date == dt.Date);
+                        result = qryAuthors.Where(a => a.Moddate.Date == dt.Date);
                     }
                 }
             }
@@ -350,13 +350,13 @@ public partial class AuthorsModel : BasePageModel
             Authors.SearchIn.Description => qryDescription(),
             Authors.SearchIn.ModDate => qryModDate(),
             _ => qryDefault()
-        };  
+        };
     }
     public async Task<IActionResult> OnGetAsync()
     {
         try
         {
-            var qryAuthors = GetQuery(DataOwner, MinBooks, MaxBooks, Search, SearchIn);
+            var qryAuthors = GetQuery(_context, DataOwner, MinBooks, MaxBooks, Search, SearchIn);
 
             //End filtering
 
@@ -442,15 +442,16 @@ public partial class AuthorsModel : BasePageModel
 
         return Page();
     }
-    public IActionResult OnGetIsVisible(int AuthorId, string OwnerId, string Search, string SearchIn)
+    public IActionResult OnGetIsVisible(int AuthorId, string OwnerId, int AuthorFilter, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
     {
         bool isVisible = false;
 
-        IQueryable<AuthorItem> qry = GetQuery(OwnerId, MinBooks, MaxBooks, Search, SearchIn);
+        IQueryable<AuthorItem> qry = GetQuery(_context, OwnerId, MinBooks, MaxBooks, Search, SearchIn);
 
-        if (qry.AsNoTracking().FirstOrDefault(a => a.Authorid == AuthorId) is AuthorItem author)
+        AuthorItem author = qry.AsNoTracking().FirstOrDefault(a => a.Authorid == AuthorId);
+        if (author != null)
         {
-            isVisible = authorFilter switch
+            isVisible = (AuthorFilterType)AuthorFilter switch
             {
                 AuthorFilterType.References => !author.Description.IsEmpty() && Refs.RegexReferences().IsMatch(author.Description),
                 AuthorFilterType.NoDescription => author.Description.IsEmpty(),
@@ -461,6 +462,29 @@ public partial class AuthorsModel : BasePageModel
 
         return new JsonResult(isVisible);
     }
+
+    public IActionResult OnGetAllVisibleIds(string OwnerId, int AuthorFilter, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
+    {
+        int[] AuthorIds = [];
+        List<AuthorItem> AuthorList = [];
+
+        IQueryable<AuthorItem> qry = GetQuery(_context, OwnerId, MinBooks, MaxBooks, Search, SearchIn);
+        AuthorList = [.. qry.AsNoTracking()];
+
+        AuthorList = (AuthorFilterType)AuthorFilter switch
+        {
+            AuthorFilterType.NoDescription => [.. AuthorList.Where(a => a.Description.IsEmpty())],
+            AuthorFilterType.NoBorn => [.. AuthorList.Where(a => a.Born.IsEmpty())],
+            AuthorFilterType.References => [.. AuthorList.Where(a => !a.Description.IsEmpty() && Refs.RegexReferences().IsMatch(a.Description))],
+            _ => AuthorList
+        };
+
+        AuthorIds = [.. AuthorList.Select(a => a.Authorid)];
+
+        return new JsonResult(AuthorIds);
+    }
+
+
     public PartialViewResult OnGetAuthorRowPartial(int id, string owner)
     {
 

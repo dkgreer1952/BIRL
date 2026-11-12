@@ -501,7 +501,6 @@ bookGrp.MapPost("/imagebase64", async ([FromBody] BookCoverModel image) =>
     }
 });
 
-
 //Called from Authors/Index.cshtml to update the number of books for each author
 authorGrp.MapGet("/authorsnumbooks/{OwnerId}", (string OwnerId, [FromServices] BIRLContext context) =>
 {
