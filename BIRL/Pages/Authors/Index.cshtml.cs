@@ -89,7 +89,7 @@ public partial class AuthorsModel : BasePageModel
 
     #endregion
 
-    IQueryable<AuthorItem> GetQuery(BIRLContext context, string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
+    public static IQueryable<AuthorItem> GetQuery(BIRLContext context, string DataOwner, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
     {
 
         IQueryable<AuthorItem> qryAuthors = context.Authors
@@ -172,47 +172,39 @@ public partial class AuthorsModel : BasePageModel
         {
             IQueryable<AuthorItem> result = null;
 
-            try
+            if (RegexId().Match(Search) is Match idMatch && idMatch.Success) //Id search
             {
-                if (RegexId().Match(Search) is Match idMatch && idMatch.Success) //Id search
+                var grpIds = idMatch.Groups["ids"];
+                var grpSpan1 = idMatch.Groups["span1"];
+                var grpSpan2 = idMatch.Groups["span2"];
+
+                if (grpSpan1.Success && grpSpan2.Success) // Id range search
                 {
-                    var grpIds = idMatch.Groups["ids"];
-                    var grpSpan1 = idMatch.Groups["span1"];
-                    var grpSpan2 = idMatch.Groups["span2"];
+                    int id1 = int.Parse(grpSpan1.Value); int id2 = int.Parse(grpSpan2.Value);
 
-                    if (grpSpan1.Success && grpSpan2.Success) // Id range search
+                    result = id1 < id2 ?
+                        qryAuthors.Where(a => a.Authorid >= id1 && a.Authorid <= id2).OrderBy(a => a.Authorid) :
+                        qryAuthors.Where(a => a.Authorid >= id2 && a.Authorid <= id1).OrderBy(a => a.Authorid);
+                }
+                else if (grpIds.Success) //Collection of discreet ids
+                {
+                    if (grpIds.Captures.Count > 1)
                     {
-                        int id1 = int.Parse(grpSpan1.Value); int id2 = int.Parse(grpSpan2.Value);
+                        List<int> ids = [];
 
-                        if (id1 > id2)
+                        foreach (Capture capture in grpIds.Captures)
                         {
-                            ModelState.AddModelError("Search", "id1 must be <= id2");
-                            return result;
+                            ids.Add(int.Parse(capture.Value));
                         }
 
-                        result = qryAuthors.Where(a => a.Authorid >= id1 && a.Authorid <= id2).OrderBy(a => a.Authorid);
+                        result = qryAuthors.Where(a => ids.Contains(a.Authorid)).OrderBy(a => a.Authorid);
                     }
-                    else if (grpIds.Success) //Collection of discreet ids
+                    else
                     {
-                        if (grpIds.Captures.Count > 1)
-                        {
-                            List<int> ids = [];
-
-                            foreach (Capture capture in grpIds.Captures)
-                            {
-                                ids.Add(int.Parse(capture.Value));
-                            }
-
-                            result = qryAuthors.Where(a => ids.Contains(a.Authorid)).OrderBy(a => a.Authorid);
-                        }
-                        else
-                        {
-                            result = qryAuthors.Where(a => a.Authorid == int.Parse(grpIds.Captures[0].Value));
-                        }
+                        result = qryAuthors.Where(a => a.Authorid == int.Parse(grpIds.Captures[0].Value));
                     }
                 }
             }
-            catch { }
 
             return result;
         }
@@ -274,7 +266,7 @@ public partial class AuthorsModel : BasePageModel
             else
             {
                 string nameSearch = Search.Trim();
-                result = qryAuthors.Where(a => a.Authorname.Contains(nameSearch) || a.Aka.Contains(nameSearch) || a.Role.Contains(nameSearch));
+                result = qryAuthors.Where(a => a.Authorname.ToLower().Contains(nameSearch.ToLower()) || a.Aka.ToLower().Contains(nameSearch.ToLower()) || a.Role.ToLower().Contains(nameSearch.ToLower()));
             }
 
             return result;
@@ -285,7 +277,7 @@ public partial class AuthorsModel : BasePageModel
             return Search.IsEmpty() ?
                 qryAuthors.Where(a => string.IsNullOrEmpty(a.Description))
                 :
-                qryAuthors.Where(a => a.Description.Contains(Search));
+                qryAuthors.Where(a => a.Description.ToLower().Contains(Search.ToLower()));
         }
 
         IQueryable<AuthorItem> qryModDate()
@@ -335,8 +327,6 @@ public partial class AuthorsModel : BasePageModel
                 result ??= qryModDate();
                 result ??= qryName();
             }
-
-            this.SearchIn = null;
 
             return result;
         }
@@ -429,6 +419,13 @@ public partial class AuthorsModel : BasePageModel
         {
             return RedirectToPage("/DatabaseDown");
         }
+        catch (ArgumentException ex)
+        {
+            if (ex.ParamName == nameof(Search))
+            {
+                ModelState.AddModelError(ex.ParamName, ex.Message);
+            }
+        }
         catch (Exception ex)
         {
             if (ex is ArgumentNullException x)
@@ -442,48 +439,6 @@ public partial class AuthorsModel : BasePageModel
 
         return Page();
     }
-    public IActionResult OnGetIsVisible(int AuthorId, string OwnerId, int AuthorFilter, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
-    {
-        bool isVisible = false;
-
-        IQueryable<AuthorItem> qry = GetQuery(_context, OwnerId, MinBooks, MaxBooks, Search, SearchIn);
-
-        AuthorItem author = qry.AsNoTracking().FirstOrDefault(a => a.Authorid == AuthorId);
-        if (author != null)
-        {
-            isVisible = (AuthorFilterType)AuthorFilter switch
-            {
-                AuthorFilterType.References => !author.Description.IsEmpty() && Refs.RegexReferences().IsMatch(author.Description),
-                AuthorFilterType.NoDescription => author.Description.IsEmpty(),
-                AuthorFilterType.NoBorn => author.Born.IsEmpty(),
-                _ => true
-            };
-        }
-
-        return new JsonResult(isVisible);
-    }
-
-    public IActionResult OnGetAllVisibleIds(string OwnerId, int AuthorFilter, int? MinBooks, int? MaxBooks, string Search, string SearchIn)
-    {
-        int[] AuthorIds = [];
-        List<AuthorItem> AuthorList = [];
-
-        IQueryable<AuthorItem> qry = GetQuery(_context, OwnerId, MinBooks, MaxBooks, Search, SearchIn);
-        AuthorList = [.. qry.AsNoTracking()];
-
-        AuthorList = (AuthorFilterType)AuthorFilter switch
-        {
-            AuthorFilterType.NoDescription => [.. AuthorList.Where(a => a.Description.IsEmpty())],
-            AuthorFilterType.NoBorn => [.. AuthorList.Where(a => a.Born.IsEmpty())],
-            AuthorFilterType.References => [.. AuthorList.Where(a => !a.Description.IsEmpty() && Refs.RegexReferences().IsMatch(a.Description))],
-            _ => AuthorList
-        };
-
-        AuthorIds = [.. AuthorList.Select(a => a.Authorid)];
-
-        return new JsonResult(AuthorIds);
-    }
-
 
     public PartialViewResult OnGetAuthorRowPartial(int id, string owner)
     {
