@@ -845,7 +845,7 @@ public partial class BooksModel : BasePageModel
                     {
                         if (i > 0)
                         {
-                            sbFilter.Append("\n\tor");
+                            sbFilter.Append("\nor ");
                         }
 
                         Query.cmdParams.Add(new($":search_{i}", search));
@@ -858,7 +858,7 @@ public partial class BooksModel : BasePageModel
                             Books.SearchIn.FirstPublished => $"\n\tinstr(firstpublished, :search_{i}) > 0 ",
                             Books.SearchIn.Acquired => $"\n\tinstr(acquired, :search_{i}) > 0 ",
                             Books.SearchIn.Comments => $"\n\tinstr(comments, :search_{i}) > 0 ",
-                            Books.SearchIn.Description => $"bookid in (select b.bookid from books b\r\nwhere b.ownerid = BIRL_TITLESANDAUTHORS.OwnerId\r\nand (LOWER(b.Description) like '%' || LOWER(:search_{i}) || '%'))",
+                            Books.SearchIn.Description => $"\n\tbookid in (select b.bookid from books b\n\twhere b.ownerid = BIRL_TITLESANDAUTHORS.OwnerId\n\tand dbms_lob.instr(LOWER(b.description), LOWER(:search_{i})) > 0)",
                             _ => throw new ArgumentException("Invalid search column")
                         };
 
