@@ -267,7 +267,7 @@ public partial class AuthorsModel : BasePageModel
             else
             {
                 string nameSearch = Search.Trim();
-                result = qryAuthors.Where(a => a.Authorname.ToLower().Contains(nameSearch.ToLower()) || a.Aka.ToLower().Contains(nameSearch.ToLower()) || a.Role.ToLower().Contains(nameSearch.ToLower()));
+                result = qryAuthors.Where(a => a.Authorname.Contains(nameSearch) || a.Aka.Contains(nameSearch) || a.Role.Contains(nameSearch));
             }
 
             return result;
