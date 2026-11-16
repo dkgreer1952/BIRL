@@ -601,7 +601,7 @@ authorGrp.MapPut("/isauthorvisible/{AuthorId:min(1)}/{OwnerId}/{AuthorFilter:int
 });
 
 //Called from authors_index.ts to get the list of authorids that are visible (i.e. not filtered out) on the Authors page
-authorGrp.MapPut("/allvisibleids/{OwnerId}/{AuthorFilter:int}/{*others}", (string OwnerId, int AuthorFilter, [FromBody] AuthorParams authorParams, [FromServices] BIRLContext context) =>
+authorGrp.MapPut("/allvisibleids/{OwnerId}/{AuthorFilter:int}", (string OwnerId, int AuthorFilter, [FromBody] AuthorParams authorParams, [FromServices] BIRLContext context) =>
 {
     int[] AuthorIds = [];
     List<AuthorItem> AuthorList = [];
@@ -823,7 +823,7 @@ apiGrp.MapPut("/listsreport/{OwnerId}/{oldListAge:int}/{maxModAge:int?}", (strin
     }
     catch (Exception ex)
     {
-        return Results.InternalServerError(ex.Message);
+        return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
     }
 
     return Results.NoContent();
