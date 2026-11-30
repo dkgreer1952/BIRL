@@ -236,12 +236,16 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.BookCover)
                 .HasColumnType("BLOB")
                 .HasColumnName("BOOK_COVER");
+            entity.Property(e => e.BookCoverSize)
+                .HasPrecision(10)
+                .HasComputedColumnSql("\"SYS\".\"DBMS_LOB\".\"GETLENGTH\"(\"BOOK_COVER\")", false)
+                .HasColumnName("BOOK_COVER_SIZE");
             entity.Property(e => e.Comments)
                 .HasMaxLength(1000)
                 .HasColumnName("COMMENTS");
             entity.Property(e => e.Createdate)
                 .ValueGeneratedOnAdd()
-                .HasDefaultValueSql("sysdate\n")
+                .HasDefaultValueSql("sysdate ")
                 .HasColumnType("DATE")
                 .HasColumnName("CREATEDATE");
             entity.Property(e => e.Description)
@@ -271,7 +275,7 @@ public partial class BIRLContext : DbContext
                 .HasColumnName("KINDLE");
             entity.Property(e => e.Moddate)
                 .ValueGeneratedOnAddOrUpdate()
-                .HasDefaultValueSql("sysdate\n")
+                .HasDefaultValueSql("sysdate ")
                 .HasColumnType("DATE")
                 .HasColumnName("MODDATE");
             entity.Property(e => e.Nook)

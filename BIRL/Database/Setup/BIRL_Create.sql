@@ -1,5 +1,5 @@
 ﻿prompt PL/SQL Developer Export User Objects for user BIRL@BIRL_PROD
-prompt Created by keith on Thursday, November 5, 2026
+prompt Created by keith on Monday, November 30, 2026
 set define off
 spool BIRL_Create.log
 
@@ -104,26 +104,27 @@ prompt ====================
 prompt
 create table BOOKS
 (
-  bookid         NUMBER(10) not null,
-  title          NVARCHAR2(255) not null,
-  edition        VARCHAR2(20),
-  firstpublished VARCHAR2(20),
-  published      VARCHAR2(20),
-  hardcover      CHAR(1),
-  paperback      CHAR(1),
-  kindle         CHAR(1),
-  nook           CHAR(1),
-  acquired       DATE,
-  read           DATE,
-  isbn           VARCHAR2(30),
-  comments       NVARCHAR2(1000),
-  description    NCLOB,
-  thumbnail_url  VARCHAR2(1024),
-  preview_url    VARCHAR2(1024),
-  ownerid        NVARCHAR2(256) not null,
-  createdate     DATE default sysdate not null,
-  moddate        DATE default sysdate not null,
-  book_cover     BLOB
+  bookid          NUMBER(10) not null,
+  title           NVARCHAR2(255) not null,
+  edition         VARCHAR2(20),
+  firstpublished  VARCHAR2(20),
+  published       VARCHAR2(20),
+  hardcover       CHAR(1),
+  paperback       CHAR(1),
+  kindle          CHAR(1),
+  nook            CHAR(1),
+  acquired        DATE,
+  read            DATE,
+  isbn            VARCHAR2(30),
+  comments        NVARCHAR2(1000),
+  description     NCLOB,
+  thumbnail_url   VARCHAR2(1024),
+  preview_url     VARCHAR2(1024),
+  ownerid         NVARCHAR2(256) not null,
+  createdate      DATE default sysdate not null,
+  moddate         DATE default sysdate not null,
+  book_cover      BLOB,
+  book_cover_size as ("SYS"."DBMS_LOB"."GETLENGTH"("BOOK_COVER"))
 )
 tablespace USERS
   pctfree 10

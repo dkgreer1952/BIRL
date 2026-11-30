@@ -31,6 +31,7 @@ public class BookCoverModel
     public string imageUrl { get; set; }
     public string bookLink { get; set; }
     public string bookCoverBase64 { get; set; }
+    public int? Size { get; set; }
 }
 
 //Manually synchronize AuthorRecord with AuthorRecord interface in globals.ts
