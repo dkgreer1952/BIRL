@@ -248,17 +248,6 @@ async function GetBase64Image(imageUrl: string) {
 }
 
 /**
- * Returns the size of a Base64-encoded image in bytes
- * @param base64
- * @returns
- */
-function ImageSize(base64Image: string) :number {
-    // Decode the Base64 string into a binary string
-    const binaryString = atob(base64Image);
-    return binaryString.length;
-}
-
-/**
  * Gets the html for the book cover based on the parameters
  * @param bookLinkUrl - A link to the book details (optional)
  * @param imageBase64 - The base64 version of the cover image
@@ -275,8 +264,7 @@ async function GetBookCoverHTML(bookLinkUrl: string, imageBase64: string) {
         body: JSON.stringify({
             imageUrl: '',
             bookLink: bookLinkUrl,
-            bookCoverBase64: imageBase64,
-            size: ImageSize(imageBase64)
+            bookCoverBase64: imageBase64
         })
     }).then(response => response.ok ? response.text() : rejectPromise(response, url))
 }
