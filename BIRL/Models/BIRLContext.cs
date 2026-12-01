@@ -236,10 +236,6 @@ public partial class BIRLContext : DbContext
             entity.Property(e => e.BookCover)
                 .HasColumnType("BLOB")
                 .HasColumnName("BOOK_COVER");
-            entity.Property(e => e.BookCoverSize)
-                .HasPrecision(10)
-                .HasComputedColumnSql("\"SYS\".\"DBMS_LOB\".\"GETLENGTH\"(\"BOOK_COVER\")", false)
-                .HasColumnName("BOOK_COVER_SIZE");
             entity.Property(e => e.Comments)
                 .HasMaxLength(1000)
                 .HasColumnName("COMMENTS");
