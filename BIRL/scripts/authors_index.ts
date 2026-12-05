@@ -209,8 +209,9 @@ async function RefreshAuthors(Owner: string) {
         });
     }
     catch (error) {
-        console.error(error);
-        alert(error);
+        const errMsg = `RefreshAuthors error: ${error}`;
+        console.error(errMsg);
+        alert(errMsg);
     }
 }
 
@@ -237,8 +238,9 @@ async function UpdateNumBooks(owner: string) {
         }
     }
     catch (error) {
-        console.error(error);
-        alert(error);
+        const errMsg = `UpdateNumBooks error: ${error}\nurl: ${url}`;
+        console.error(errMsg);
+        alert(errMsg);
     }
 }
 
