@@ -603,8 +603,7 @@ authorGrp.MapPut("/isauthorvisible/{AuthorId:min(1)}/{OwnerId}/{AuthorFilter:int
 //Called from authors_index.ts to get the list of authorids that are visible (i.e. not filtered out) on the Authors page
 authorGrp.MapPut("/allvisibleids/{OwnerId}/{AuthorFilter:int}", (string OwnerId, AuthorFilterType AuthorFilter, [FromBody] AuthorParams authorParams, [FromServices] IOptionsValues options, [FromServices] BIRLContext context) =>
 {
-    int[] AuthorIds = [];
-    List<AuthorItem> AuthorList = [];
+    int[] AuthorIds;
 
     IQueryable<AuthorItem> qry = AuthorsModel.GetQuery(context, OwnerId, authorParams.MinBooks, authorParams.MaxBooks, authorParams.Search, authorParams.SearchIn);
 
@@ -619,17 +618,29 @@ authorGrp.MapPut("/allvisibleids/{OwnerId}/{AuthorFilter:int}", (string OwnerId,
         qry = qry.Take(options.MaxAuthors.Value);
     }
 
-    AuthorList = [.. qry.AsNoTracking()];
-
-    AuthorList = AuthorFilter switch
+    if (AuthorFilter == AuthorFilterType.References)
     {
-        AuthorFilterType.NoDescription => [.. AuthorList.Where(a => a.Description.IsEmpty())],
-        AuthorFilterType.NoBorn => [.. AuthorList.Where(a => a.Born.IsEmpty())],
-        AuthorFilterType.References => [.. AuthorList.Where(a => !a.Description.IsEmpty() && Refs.RegexReferences().IsMatch(a.Description))],
-        _ => AuthorList
-    };
+        /*
+       * Cannot use regular expressions within a server-side LINQ query,
+       * so fetch all records having a Description first and convert to a List,
+       * then filter the List using a regular expression.
+       */
 
-    AuthorIds = [.. AuthorList.Select(a => a.Authorid)];
+        AuthorIds = [.. qry.AsNoTracking().Where(a => !string.IsNullOrEmpty(a.Description)).ToList()
+                        .FindAll(a => Refs.RegexReferences().IsMatch(a.Description)).Select(a => a.Authorid)];
+    }
+    else
+    {
+        qry = AuthorFilter switch
+        {
+            AuthorFilterType.NoDescription => qry.Where(a => string.IsNullOrEmpty(a.Description)),
+            AuthorFilterType.NoBorn => qry.Where(a => string.IsNullOrEmpty(a.Born)),
+            _ => qry
+        };
+
+        AuthorIds = [.. qry.AsNoTracking().Select(a => a.Authorid)];
+    }
+
     return Results.Ok(AuthorIds);
 });
 
