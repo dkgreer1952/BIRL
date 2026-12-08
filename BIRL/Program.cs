@@ -293,7 +293,7 @@ bookGrp.MapPost("/refreshassignedauthors", ([FromBody] List<Authors> AssignedAut
 {
     AssignedAuthors ??= [];
 
-    for (int i = 0; i < AssignedAuthors.Count; i++)
+    for (int i = AssignedAuthors.Count-1; i >= 0; i--)
     {
         if (context.Authors.AsNoTracking().FirstOrDefault(a => a.Authorid == AssignedAuthors[i].Id && a.Ownerid == AssignedAuthors[i].OwnerId) is Author refAuthor)
         {
@@ -303,7 +303,6 @@ bookGrp.MapPost("/refreshassignedauthors", ([FromBody] List<Authors> AssignedAut
         else
         {
             AssignedAuthors.RemoveAt(i);
-            i--;
         }
     }
 
@@ -357,7 +356,7 @@ bookGrp.MapPost("/refreshlists", ([FromBody] List<Booklist> AssignedLists, [From
 {
     AssignedLists ??= [];
 
-    for (int i = 0; i < AssignedLists.Count; i++)
+    for (int i = AssignedLists.Count-1; i >= 0; i--)
     {
         if (context.Lists.AsNoTracking().FirstOrDefault(l => l.Listid == AssignedLists[i].Listid && l.Ownerid == AssignedLists[i].Ownerid) is List refList)
         {
@@ -367,7 +366,6 @@ bookGrp.MapPost("/refreshlists", ([FromBody] List<Booklist> AssignedLists, [From
         else
         {
             AssignedLists.RemoveAt(i);
-            i--;
         }
     }
 
@@ -404,7 +402,7 @@ bookGrp.MapPost("/refreshgenres", ([FromBody] List<Genre> AssignedGenres, [FromS
 {
     AssignedGenres ??= [];
 
-    for (int i = 0; i < AssignedGenres.Count; i++)
+    for (int i = AssignedGenres.Count-1; i >= 0; i--)
     {
         if (context.Genres.AsNoTracking().FirstOrDefault(g => g.Genreid == AssignedGenres[i].Genreid && g.Ownerid == AssignedGenres[i].Ownerid) is Genre refGenre)
         {
@@ -413,7 +411,6 @@ bookGrp.MapPost("/refreshgenres", ([FromBody] List<Genre> AssignedGenres, [FromS
         else
         {
             AssignedGenres.RemoveAt(i);
-            i--;
         }
     }
 
