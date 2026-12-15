@@ -1,5 +1,4 @@
--- Create the role 
-create role BIRL_RW_ROLE;
+
 -- Grant/Revoke object privileges 
 grant select, insert, update, delete, alter on BIRL.ACTIVITY_LOG to BIRL_RW_ROLE;
 grant select, insert, update, delete, alter on BIRL.AUTHORS to BIRL_RW_ROLE;
@@ -12,13 +11,3 @@ grant select, insert, update, delete, alter on BIRL.FILTERS to BIRL_RW_ROLE;
 grant select, insert, update, delete, alter on BIRL.FILTER_GROUPS to BIRL_RW_ROLE;
 grant select, insert, update, delete, alter on BIRL.GENRES to BIRL_RW_ROLE;
 grant select, insert, update, delete, alter on BIRL.LISTS to BIRL_RW_ROLE;
--- Grant/Revoke role privileges 
-grant connect to BIRL_RW_ROLE;
-grant resource to BIRL_RW_ROLE;
-grant select_catalog_role to BIRL_RW_ROLE;
--- Grant/Revoke system privileges 
-grant create procedure to BIRL_RW_ROLE;
-grant create sequence to BIRL_RW_ROLE;
-grant create table to BIRL_RW_ROLE;
-grant create trigger to BIRL_RW_ROLE;
-grant create view to BIRL_RW_ROLE;
