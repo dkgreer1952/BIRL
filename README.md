@@ -2,8 +2,8 @@
 ## Book Inventory and Reading List
 *Oracle implementation*
 
-> The installation and configuration of Oracle is beyond the scope of this document.  Please refer to the [Oracle> documentation](https://docs.oracle.com/en/database/oracle/oracle-database/21/) for instructions on how to install and configure Oracle on your system.  
-
+> The installation and configuration of Oracle is beyond the scope of this document.  Please refer to the [Oracle documentation](https://docs.oracle.com/en/database/oracle/oracle-database/21/) for instructions on how to install and configure Oracle on your system.  
+> 
 > BIRL is known to work with Oracle XE, but beware that Oracle XE has a 12GB database size limit.  If you have a large library, you may want to consider using a full Oracle installation.
 
 ___
