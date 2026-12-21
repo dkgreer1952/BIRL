@@ -11,17 +11,17 @@ using BIRL.Pages.Booklists;
 using BIRL.Pages.Books;
 using BIRL.Pages.Genres;
 using IdentitySample.Logger;
+
 #if COMPRESSION
 using Microsoft.AspNetCore.ResponseCompression;
 using System.IO.Compression;
 #endif
 using Microsoft.Extensions.Logging.EventLog;
+using NPOI.SS.Formula.Functions;
 using Oracle.ManagedDataAccess.Client;
-using System.Collections.Specialized;
+using Scalar.AspNetCore;
 using System.Globalization;
 using System.Text.Json;
-using System.Text.RegularExpressions;
-using System.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -114,6 +114,9 @@ builder.Services.AddRazorPages(options =>
         options.HtmlHelperOptions.ClientValidationEnabled = false;
     });
 
+builder.Services.AddOpenApi();
+builder.Services.AddValidation();
+
 var app = builder.Build();
 
 
@@ -167,6 +170,10 @@ else
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+
+app.MapOpenApi();
+app.MapScalarApiReference();
+
 #if COMPRESSION
 app.UseResponseCompression(); //Do  this first...
 #endif
@@ -180,12 +187,12 @@ app.UseAuthorization();
 
 #region MinimalAPIs
 
-var apiGrp = app.MapGroup("/api");
-var bookGrp = apiGrp.MapGroup("/books");
-var authorGrp = apiGrp.MapGroup("/authors");
-var listGrp = apiGrp.MapGroup("/lists");
-var genreGrp = apiGrp.MapGroup("/genres");
-var configGrp = apiGrp.MapGroup("/config");
+var apiGrp = app.MapGroup("/api").WithTags("BIRL");
+var bookGrp = apiGrp.MapGroup("/books").WithTags("Books");
+var authorGrp = apiGrp.MapGroup("/authors").WithTags("Authors");
+var listGrp = apiGrp.MapGroup("/lists").WithTags("Lists");
+var genreGrp = apiGrp.MapGroup("/genres").WithTags("Genres");
+var configGrp = apiGrp.MapGroup("/config").WithTags("Config");
 
 //Note: The [From*] attributes below may be omitted.  The Razor framework will search for the sources.
 //Adding the attributes explicitly improves efficiency.
@@ -235,7 +242,9 @@ bookGrp.MapPost("/updatecolumncounts/{jsonParams}", (string jsonParams, [FromBod
     };
 
     return Results.Ok(columnCounts);
-});
+})
+.WithName("UpdateColumnCounts")
+.WithSummary("Updates the column header counts on the Books page");
 
 //Called from books_index.ts when a book is added or updated to determine whether the book should be displayed (i.e. is not filtered out) on the Books page
 bookGrp.MapPost("/isbookvisible/{id:min(1)}/{jsonParams}", (int id, string jsonParams, [FromBody] string sql, [FromServices] BIRLContext context) =>
@@ -258,7 +267,9 @@ bookGrp.MapPost("/isbookvisible/{id:min(1)}/{jsonParams}", (int id, string jsonP
     var IsVisible = qryBooks.AsNoTracking().Any(b => b.Bookid == id);
 
     return Results.Ok(IsVisible);
-});
+})
+.WithName("IsBookVisible")
+.WithSummary("Determines whether a book should be displayed on the Books page");
 
 //Called from books_addedit.ts during Author assignment
 bookGrp.MapPut("/addauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Authors> AssignedAuthors, [FromServices] BIRLContext context) =>
@@ -278,7 +289,9 @@ bookGrp.MapPut("/addauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, 
     }
 
     return Results.Ok(AssignedAuthors);
-});
+})
+.WithName("AddAuthor")
+.WithSummary("Adds an author to the assigned authors list");
 
 //Called from books_addedit.ts during Author unassignment
 bookGrp.MapDelete("/removeauthor/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Authors> AssignedAuthors) =>
@@ -286,14 +299,16 @@ bookGrp.MapDelete("/removeauthor/{id:min(1)}/{DataOwner}", (int id, string DataO
     AssignedAuthors.Remove(AssignedAuthors.Find(a => a.Id == id && a.OwnerId == DataOwner));
 
     return Results.Ok(AssignedAuthors);
-});
+})
+.WithName("RemoveAuthor")
+.WithSummary("Removes an author from the assigned authors list");
 
 //Called from books_addedit.ts during Author refresh
 bookGrp.MapPost("/refreshassignedauthors", ([FromBody] List<Authors> AssignedAuthors, [FromServices] BIRLContext context) =>
 {
     AssignedAuthors ??= [];
 
-    for (int i = AssignedAuthors.Count-1; i >= 0; i--)
+    for (int i = AssignedAuthors.Count - 1; i >= 0; i--)
     {
         if (context.Authors.AsNoTracking().FirstOrDefault(a => a.Authorid == AssignedAuthors[i].Id && a.Ownerid == AssignedAuthors[i].OwnerId) is Author refAuthor)
         {
@@ -314,7 +329,9 @@ bookGrp.MapPost("/refreshassignedauthors", ([FromBody] List<Authors> AssignedAut
     });
 
     return Results.Ok(AssignedAuthors);
-});
+})
+.WithName("RefreshAssignedAuthors")
+.WithSummary("Refreshes the assigned authors list from the database");
 
 //Called from books_addedit.ts during List assignment
 bookGrp.MapPut("/addlist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Booklist> AssignedLists, [FromServices] BIRLContext context) =>
@@ -329,7 +346,9 @@ bookGrp.MapPut("/addlist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [F
     }
 
     return Results.Ok(AssignedLists);
-});
+})
+.WithName("AddList")
+.WithSummary("Adds a list to the assigned lists");
 
 //Called from books_addedit.ts during List unassignment
 bookGrp.MapDelete("/removelist/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Booklist> AssignedLists) =>
@@ -337,7 +356,9 @@ bookGrp.MapDelete("/removelist/{id:min(1)}/{DataOwner}", (int id, string DataOwn
     AssignedLists.Remove(AssignedLists.Find(l => l.Listid.Equals(id) && l.Ownerid.Equals(DataOwner)));
 
     return Results.Ok(AssignedLists);
-});
+})
+.WithName("RemoveList")
+.WithSummary("Removes a list from the assigned lists");
 
 //Called from books_addedit.ts during List rank change
 //Note: min(1) constraint on rank route parameter is a backstop to, and should match, min="1" constraint on the input in _AssignedListsPartial.cshtml
@@ -349,14 +370,16 @@ bookGrp.MapPut("/rankchanged/{id:min(1)}/{Ownerid}/{rank:min(1)?}", (int id, str
     }
 
     return Results.Ok(AssignedLists);
-});
+})
+.WithName("RankChanged")
+.WithSummary("Changes the rank of a list in the assigned lists");
 
 //Called from books_addedit.ts during Lists refresh
 bookGrp.MapPost("/refreshlists", ([FromBody] List<Booklist> AssignedLists, [FromServices] BIRLContext context) =>
 {
     AssignedLists ??= [];
 
-    for (int i = AssignedLists.Count-1; i >= 0; i--)
+    for (int i = AssignedLists.Count - 1; i >= 0; i--)
     {
         if (context.Lists.AsNoTracking().FirstOrDefault(l => l.Listid == AssignedLists[i].Listid && l.Ownerid == AssignedLists[i].Ownerid) is List refList)
         {
@@ -372,7 +395,9 @@ bookGrp.MapPost("/refreshlists", ([FromBody] List<Booklist> AssignedLists, [From
     AssignedLists.Sort((a, b) => a.ListName.CompareTo(b.ListName));
 
     return Results.Ok(AssignedLists);
-});
+})
+.WithName("RefreshAssignedLists")
+.WithSummary("Refreshes the assigned lists from the database");
 
 //Called from books_addedit.ts during Genre assignment
 bookGrp.MapPut("/addgenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Genre> AssignedGenres, [FromServices] BIRLContext context) =>
@@ -387,7 +412,9 @@ bookGrp.MapPut("/addgenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [
     }
 
     return Results.Ok(AssignedGenres);
-});
+})
+.WithName("AddGenre")
+.WithSummary("Adds a genre to the assigned genres list");
 
 //Called from books_addedit.ts during Genre unassignment
 bookGrp.MapDelete("/removegenre/{id:min(1)}/{DataOwner}", (int id, string DataOwner, [FromBody] List<Genre> AssignedGenres) =>
@@ -395,14 +422,16 @@ bookGrp.MapDelete("/removegenre/{id:min(1)}/{DataOwner}", (int id, string DataOw
     AssignedGenres.Remove(AssignedGenres.Find(g => g.Genreid.Equals(id) && g.Ownerid.Equals(DataOwner)));
 
     return Results.Ok(AssignedGenres);
-});
+})
+.WithName("RemoveGenre")
+.WithSummary("Removes a genre from the assigned genres list");
 
 //Called from books_index.ts during Genre refresh
 bookGrp.MapPost("/refreshgenres", ([FromBody] List<Genre> AssignedGenres, [FromServices] BIRLContext context) =>
 {
     AssignedGenres ??= [];
 
-    for (int i = AssignedGenres.Count-1; i >= 0; i--)
+    for (int i = AssignedGenres.Count - 1; i >= 0; i--)
     {
         if (context.Genres.AsNoTracking().FirstOrDefault(g => g.Genreid == AssignedGenres[i].Genreid && g.Ownerid == AssignedGenres[i].Ownerid) is Genre refGenre)
         {
@@ -417,7 +446,9 @@ bookGrp.MapPost("/refreshgenres", ([FromBody] List<Genre> AssignedGenres, [FromS
     AssignedGenres.Sort((a, b) => a.Genrename.CompareTo(b.Genrename));
 
     return Results.Ok(AssignedGenres);
-});
+})
+.WithName("RefreshAssignedGenres")
+.WithSummary("Refreshes the assigned genres list from the database");
 
 //Called from books_addedit.ts LoadUnassignedAuthors function
 bookGrp.MapPost("/unassignedauthors/{OwnerId}/{AuthorPattern}", (string OwnerId, string AuthorPattern, [FromBody] Authors[] AssignedAuthors, [FromServices] BIRLContext context) =>
@@ -445,7 +476,9 @@ bookGrp.MapPost("/unassignedauthors/{OwnerId}/{AuthorPattern}", (string OwnerId,
     Authors[] UnassignedAuthors = [.. qryUnassignedAuthors];
 
     return Results.Ok(UnassignedAuthors);
-});
+})
+.WithName("UnassignedAuthors")
+.WithSummary("Gets the unassigned authors for the specified owner and pattern");
 
 //Called from books_addedit.ts LoadUnassignedLists function
 bookGrp.MapPost("/unassignedlists/{OwnerId}", (string OwnerId, [FromBody] Booklist[] AssignedLists, [FromServices] BIRLContext context) =>
@@ -465,7 +498,9 @@ bookGrp.MapPost("/unassignedlists/{OwnerId}", (string OwnerId, [FromBody] Bookli
     Booklist[] UnassignedLists = [.. qryUnassignedLists];
 
     return Results.Ok(UnassignedLists);
-});
+})
+.WithName("UnassignedLists")
+.WithSummary("Gets the unassigned lists for the specified owner");
 
 //Called from books_addedit.ts LoadUnassignedGenres function
 bookGrp.MapPost("/unassignedgenres/{OwnerId}", (string OwnerId, [FromBody] Genre[] AssignedGenres, [FromServices] BIRLContext context) =>
@@ -487,7 +522,9 @@ bookGrp.MapPost("/unassignedgenres/{OwnerId}", (string OwnerId, [FromBody] Genre
     Genre[] UnassignedGenres = [.. qryUnassignedGenres];
 
     return Results.Ok(UnassignedGenres);
-});
+})
+.WithName("UnassignedGenres")
+.WithSummary("Gets the unassigned genres for the specified owner");
 
 //Called from books_addedit.ts to obtain the base64 string representing an image
 bookGrp.MapPost("/imagebase64", async ([FromBody] BookCoverModel image) =>
@@ -501,7 +538,33 @@ bookGrp.MapPost("/imagebase64", async ([FromBody] BookCoverModel image) =>
     {
         return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
     }
-});
+})
+.WithName("ImageBase64")
+.WithSummary("Gets the base64 string representing an image");
+
+//Called from books_index.ts to save a newly selected filter
+bookGrp.MapPut("/selectfilter/{GroupId:min(0)}/{FilterId:min(0)}/{OwnerId?}", (int GroupId, int FilterId, string OwnerId, [FromServices] IOptionsValues options) =>
+{
+    if (GroupId == 0 && FilterId != 0)
+    {
+        return Results.Problem("Invalid filter selection: GroupId is 0 but FilterId is not 0", statusCode: 400);
+    }
+
+    try
+    {
+        options.Initialize(OwnerId);
+
+        options.BookFilter = (GroupId, FilterId) == (0, 0) ? null : new(GroupId, FilterId);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException.Message}");
+    }
+
+    return Results.NoContent();
+})
+.WithName("SelectFilter")
+.WithSummary("Saves a newly selected filter for the books page");
 
 //Called from Authors/Index.cshtml to update the number of books for each author
 authorGrp.MapGet("/authorsnumbooks/{OwnerId}", (string OwnerId, [FromServices] BIRLContext context) =>
@@ -531,7 +594,9 @@ authorGrp.MapGet("/authorsnumbooks/{OwnerId}", (string OwnerId, [FromServices] B
     {
         return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
     }
-});
+})
+.WithName("AuthorsNumBooks")
+.WithSummary("Gets the number of books for each author");
 
 //Called from Authors/Edit page to update the number of books for the author
 authorGrp.MapGet("/updatebooks/{AuthorId:min(1)}/{Ownerid}", (int AuthorId, string Ownerid, [FromServices] BIRLContext context) =>
@@ -546,16 +611,20 @@ authorGrp.MapGet("/updatebooks/{AuthorId:min(1)}/{Ownerid}", (int AuthorId, stri
     {
         return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
     }
-});
+})
+.WithName("UpdateBooks")
+.WithSummary("Updates the number of books for the specified author");
 
 //Called from Authors Add or Edit page when pasting into the Description field
 authorGrp.MapPost("/striprefs", ([FromBody] string instr) =>
 {
     return Results.Text(Refs.StripRefs(instr).outstr);
-});
+})
+.WithName("StripRefs")
+.WithSummary("Strips references from the input string");
 
-//Called from books_index.ts and booksandlists.tsto get author record for a given authorid and ownerid
-authorGrp.MapGet("/author/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
+//Called from books_index.ts and booksandlists.ts to get author record for a given authorid and ownerid
+authorGrp.MapGet("/getauthor/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
 {
     if (context.Authors.AsNoTracking().FirstOrDefault(a => a.Authorid == Id && a.Ownerid == OwnerId) is Author author)
     {
@@ -575,7 +644,9 @@ authorGrp.MapGet("/author/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [From
     {
         return Results.Problem($"Author with Id {Id} and OwnerId {OwnerId} not found.", statusCode: 404);
     }
-});
+})
+.WithName("GetAuthor")
+.WithSummary("Gets the author record for the specified author id and owner id");
 
 //Called from authors_index.ts to determine whether an author should be displayed (i.e. is not filtered out) on the Authors page
 authorGrp.MapPut("/isauthorvisible/{AuthorId:min(1)}/{OwnerId}/{AuthorFilter:int}", (int AuthorId, string OwnerId, int AuthorFilter, [FromBody] AuthorParams authorParams, [FromServices] BIRLContext context) =>
@@ -597,7 +668,9 @@ authorGrp.MapPut("/isauthorvisible/{AuthorId:min(1)}/{OwnerId}/{AuthorFilter:int
     }
 
     return Results.Ok(isVisible);
-});
+})
+.WithName("IsAuthorVisible")
+.WithSummary("Determines whether an author should be displayed (i.e. is not filtered out) on the Authors page");
 
 //Called from authors_index.ts to get the list of authorids that are visible (i.e. not filtered out) on the Authors page
 authorGrp.MapPut("/allvisibleids/{OwnerId}/{AuthorFilter:int}", (string OwnerId, AuthorFilterType AuthorFilter, [FromBody] AuthorParams authorParams, [FromServices] IOptionsValues options, [FromServices] BIRLContext context) =>
@@ -641,15 +714,19 @@ authorGrp.MapPut("/allvisibleids/{OwnerId}/{AuthorFilter:int}", (string OwnerId,
     }
 
     return Results.Ok(AuthorIds);
-}); //.AddEndpointFilter(ValidationHelper.ValidateOwnerId);
+})
+.WithName("AllVisibleAuthorIds")
+.WithSummary("Gets the list of author IDs that are visible (i.e. not filtered out) on the Authors page"); //.AddEndpointFilter(ValidationHelper.ValidateOwnerId);
 
 //Called from BooksAndLists report when a book list has been updated
-listGrp.MapGet("/list/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
+listGrp.MapGet("/getlist/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
 {
     var list = context.Lists.AsNoTracking().FirstOrDefault(l => l.Listid == Id && l.Ownerid == OwnerId);
 
     return Results.Ok(list);
-});
+})
+.WithName("GetList")
+.WithSummary("Gets the list record for the specified list id and owner id");
 
 //Called from Booklists/Index.cshtml to update the number of books for each list
 listGrp.MapGet("/listsnumbooks/{Ownerid}", (string Ownerid, [FromServices] BIRLContext context) =>
@@ -680,7 +757,9 @@ listGrp.MapGet("/listsnumbooks/{Ownerid}", (string Ownerid, [FromServices] BIRLC
     {
         return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
     }
-});
+})
+.WithName("ListsNumBooks")
+.WithSummary("Gets the number of books for each list");
 
 //Called from booklists_addedit.ts
 listGrp.MapPut("/updateqtys/{ListId:min(1)}/{OwnerId}/{Rank:int}/{Qty:int?}", (int ListId, string OwnerId, int Rank, int? Qty, [FromBody] List<QtyElement> Qtys, [FromServices] BIRLContext context) =>
@@ -732,7 +811,9 @@ listGrp.MapPut("/updateqtys/{ListId:min(1)}/{OwnerId}/{Rank:int}/{Qty:int?}", (i
     }
 
     return Results.Ok(Qtys);
-});
+})
+.WithName("UpdateQtys")
+.WithSummary("Updates the quantities for the specified list");
 
 //Called from booklists_addedit.ts
 listGrp.MapPut("/deleteqty/{ListId:min(1)}/{OwnerId}/{Rank:int}", (int ListId, string OwnerId, int Rank, [FromBody] List<QtyElement> Qtys, [FromServices] BIRLContext context) =>
@@ -759,7 +840,9 @@ listGrp.MapPut("/deleteqty/{ListId:min(1)}/{OwnerId}/{Rank:int}", (int ListId, s
     }
 
     return Results.Ok(Qtys);
-});
+})
+.WithName("DeleteQty")
+.WithSummary("Deletes the quantity for the specified list and rank");
 
 //Called from Books/Index.cshtml to get name of genre
 genreGrp.MapGet("/genrename/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [FromServices] BIRLContext context) =>
@@ -767,7 +850,9 @@ genreGrp.MapGet("/genrename/{Id:min(1)}/{OwnerId}", (int Id, string OwnerId, [Fr
     var genre = context.Genres.AsNoTracking().FirstOrDefault(g => g.Genreid == Id && g.Ownerid == OwnerId);
 
     return Results.Text(genre?.Genrename);
-});
+})
+.WithName("GenreName")
+.WithSummary("Gets the name of the specified genre from the database");
 
 //Called from Genres/Index.cshtml to update the number of books for each genre
 genreGrp.MapGet("/genresnumbooks/{Ownerid}", (string Ownerid, [FromServices] BIRLContext context) =>
@@ -795,10 +880,12 @@ genreGrp.MapGet("/genresnumbooks/{Ownerid}", (string Ownerid, [FromServices] BIR
     {
         return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException?.Message}");
     }
-});
+})
+.WithName("GenresNumBooks")
+.WithSummary("Gets the number of books for each genre");
 
 //Called from filters.ts to get the current BookFilter
-apiGrp.MapGet("/getfilter/{OwnerId}", (string OwnerId, [FromServices] IOptionsValues options) =>
+configGrp.MapGet("/getfilter/{OwnerId}", (string OwnerId, [FromServices] IOptionsValues options) =>
 {
     options.Initialize(OwnerId);
 
@@ -806,29 +893,9 @@ apiGrp.MapGet("/getfilter/{OwnerId}", (string OwnerId, [FromServices] IOptionsVa
 
     return filter != null ? Results.Ok(filter) : Results.NoContent();
 
-});
-
-//Called from books_index.ts to save a newly selected filter
-apiGrp.MapPut("/selectfilter/{GroupId:min(0)}/{FilterId:min(0)}/{OwnerId?}", (int GroupId, int FilterId, string OwnerId, [FromServices] IOptionsValues options) =>
-{
-    if (GroupId == 0 && FilterId != 0)
-    {
-        return Results.Problem("Invalid filter selection: GroupId is 0 but FilterId is not 0", statusCode: 400);
-    }
-
-    try
-    {
-        options.Initialize(OwnerId);
-
-        options.BookFilter = (GroupId, FilterId) == (0, 0) ? null : new(GroupId, FilterId);
-    }
-    catch (Exception ex)
-    {
-        return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException.Message}");
-    }
-
-    return Results.NoContent();
-});
+})
+.WithName("GetFilter")
+.WithSummary("Gets the current BookFilter for the specified owner");
 
 //Called from Reports/BooksAndLists.cshtml to save the report settings
 apiGrp.MapPut("/listsreport/{OwnerId}/{oldListAge:int}/{maxModAge:int?}", (string OwnerId, int oldListAge, int? maxModAge, [FromServices] IOptionsValues options) =>
@@ -844,7 +911,9 @@ apiGrp.MapPut("/listsreport/{OwnerId}/{oldListAge:int}/{maxModAge:int?}", (strin
     }
 
     return Results.NoContent();
-});
+})
+.WithName("SaveListsReportSettings")
+.WithSummary("Saves the report settings for the Books and Recent Lists report");
 
 //Called from filters.ts to save a filter
 configGrp.MapPut("/savefilter/{OwnerId}/{GroupId:min(1)}/{FilterId:min(0)}/{NewGroup:min(1)}", (string OwnerId, int GroupId, int FilterId, int NewGroup, [FromBody] FilterUpdate filterUpdate, [FromServices] BIRLContext context) =>
@@ -910,7 +979,9 @@ configGrp.MapPut("/savefilter/{OwnerId}/{GroupId:min(1)}/{FilterId:min(0)}/{NewG
     }
 
     return Results.NoContent();
-});
+})
+.WithName("SaveFilter")
+.WithSummary("Saves a filter");
 
 //Called from filters.ts to delete a filter
 configGrp.MapDelete("/deletefilter/{OwnerId}/{GroupId:min(1)}/{FilterId:min(1)}", (string OwnerId, int GroupId, int FilterId, [FromServices] BIRLContext context) =>
@@ -933,7 +1004,9 @@ configGrp.MapDelete("/deletefilter/{OwnerId}/{GroupId:min(1)}/{FilterId:min(1)}"
         return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException.Message}");
     }
     return Results.NoContent();
-});
+})
+.WithName("DeleteFilter")
+.WithSummary("Deletes a filter");
 
 //Called from filters.ts to save a group
 configGrp.MapPut("/savefiltergroup/{OwnerId}/{GroupId:min(0)}", (string OwnerId, int GroupId, [FromBody] FilterGroupUpdate groupUpdate, [FromServices] BIRLContext context) =>
@@ -984,7 +1057,9 @@ configGrp.MapPut("/savefiltergroup/{OwnerId}/{GroupId:min(0)}", (string OwnerId,
         return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException.Message}");
     }
     return Results.NoContent();
-});
+})
+.WithName("SaveFilterGroup")
+.WithSummary("Saves a filter group");
 
 //Called from filters.ts to obtain the groups to populate a select element
 configGrp.MapGet("/getgroups/{OwnerId}", (string OwnerId, [FromServices] BIRLContext context) =>
@@ -998,7 +1073,9 @@ configGrp.MapGet("/getgroups/{OwnerId}", (string OwnerId, [FromServices] BIRLCon
     {
         return Results.Problem($"Exception:{ex.Message}\nDetails: {ex.InnerException.Message}");
     }
-});
+})
+.WithName("GetGroups")
+.WithSummary("Gets the filter groups for the specified owner");
 #endregion
 
 //app.MapStaticAssets();

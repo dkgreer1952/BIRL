@@ -123,13 +123,15 @@ class ConfigMessage {
     }
 }
 
+let apiSpec: any = null;
+
 /**
  * Builds a rejected Promise containing the url that failed, and a status code.
  * If a json message was passed back from the server, it is included in the Promise
  * @param response
  * @param url
  */
-function rejectPromise(response: Response, url: string) : Promise<never> {
+function rejectPromise(response: Response, url: string): Promise<never> {
     // check if there was JSON
     const contentType = response.headers.get('Content-Type')
     if (contentType && contentType.includes('json')) {
@@ -195,6 +197,45 @@ async function ArrayDifference<T>(arr1: T[], arr2: T[]): Promise<T[]> {
     return arr1.filter(item => !set2.has(item));
 }
 
+/**
+ * Returns the path from the OpenAPI spec that corresponds to the specified apiName, or null if not found
+ * @param apiName
+ * @returns OpenAPI path string or null
+ */
+async function getPathFromApiName(apiName: string): Promise<string | null> {
+    let result: string | null = null;
+    try {
+        if (!apiSpec) {
+            apiSpec = await fetch('/openapi/v1.json').then((response) => response.ok ? response.json() : rejectPromise(response, '/openapi/v1.json')).then((spec) => spec);
+        }
+
+        const paths = apiSpec.paths;
+        outerLoop:
+        for (const path in paths) {
+            for (const method in paths[path]) {
+                if (paths[path][method].operationId === apiName) {
+                    result = path; // return just the path
+                    break outerLoop;
+                }
+            }
+        }
+    }
+    finally {
+        return result;
+    }
+}
+
+/**
+ * Replaces all occurrences of specified substrings in the input string with their corresponding replacements.
+ * @param instr
+ * @param replacements - An array of pairs, where each pair consists of a substring to be replaced and its replacement.
+ * @returns The input string with all specified substrings replaced by their corresponding replacements.
+ */
+function ReplaceStrings(instr: string, replacements: string[][]): string {
+    return replacements.reduce((acc, [oldStr, newStr]) =>
+        acc.replaceAll(oldStr, newStr), instr);
+}
+
 function IndicatorClass(colType: string | undefined, sortDir: string | null) {
     let iClass: string;
 
@@ -256,4 +297,7 @@ function InitSort() {
     }
 }
 
-export { broadcastChannel, configChannel, jsontype, BIRLMessage, ConfigMessage, dataItems, configItems, dataActions, getElementById, rejectPromise, setCookie, parseBool, ArrayDifference, InitSort, AuthorRecord }
+export {
+    broadcastChannel, configChannel, jsontype, BIRLMessage, ConfigMessage, dataItems, configItems, dataActions, getElementById, rejectPromise,
+    getPathFromApiName, ReplaceStrings, setCookie, parseBool, ArrayDifference, InitSort, AuthorRecord
+}

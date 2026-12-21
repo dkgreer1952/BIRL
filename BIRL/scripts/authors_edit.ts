@@ -1,4 +1,4 @@
-﻿import { broadcastChannel, configChannel, jsontype, BIRLMessage, dataItems, configItems, getElementById, ConfigMessage, rejectPromise } from 'globals';
+﻿import { broadcastChannel, configChannel, jsontype, BIRLMessage, dataItems, configItems, getElementById, ConfigMessage, rejectPromise, getPathFromApiName, ReplaceStrings } from 'globals';
 import { WikiName, GoodReads } from 'search_lib';
 
 const
@@ -67,23 +67,30 @@ else {
     Initialize()
 }
 
-async function stripRefs(instr: string) {
-    const url = `/api/authors/striprefs`;
+async function stripRefs(instr: string)  {
+
     let outstr = '';
-    await fetch(url, {
-        method: 'post',
-        headers: {
-            "Content-type": jsontype
-        },
-        body: JSON.stringify(instr)
-    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((noRefs) => {
-        outstr = noRefs;
-    }).catch((error) => {
+
+    try {
+        const url = await getPathFromApiName('StripRefs');
+
+        if (url != null) {
+            outstr = await fetch(url, {
+                method: 'post',
+                headers: {
+                    "Content-type": jsontype
+                },
+                body: JSON.stringify(instr)
+            }).then((response) => response.ok ? response.text() : rejectPromise(response, url)).then((noRefs) => noRefs)
+        }
+    }
+    catch (error) {
         console.error(error)
         alert(error)
-    });
-    return outstr;
+    }
+    finally {
+        return outstr;
+    }
 }
 function pasteText(theText: string) {
     const start = descriptionEl.selectionStart; // Get caret start position
@@ -107,10 +114,15 @@ async function UpdateNumBooks(owner: string) {
     const authorId = getElementById<HTMLInputElement>('Author_Authorid')!.value;
 
     try {
-        const url = `/api/authors/updatebooks/${authorId}/${owner}`
-        const numbooks = await fetch(url).then((response) => response.ok ? response.json() : rejectPromise(response, url))
-            .then((num) => num as number)
-        theLink.textContent = numbooks.toString();
+        const path = await getPathFromApiName('UpdateBooks');
+
+        if (path) {
+            const params = [['{AuthorId}', authorId], ['{Ownerid}', owner]];
+            const url = ReplaceStrings(path, params);
+            const numbooks = await fetch(url).then((response) => response.ok ? response.json() : rejectPromise(response, url))
+                .then((num) => num as number)
+            theLink.textContent = numbooks.toString();
+        }
     }
     catch (error) {
         console.error(error)
