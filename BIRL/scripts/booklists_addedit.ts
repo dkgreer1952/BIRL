@@ -74,7 +74,7 @@ async function add_update_qtys() {
         let url = ReplaceStrings(path!, [['{ListId}', listId.toString()], ['{OwnerId}', ownerId], ['{Rank}', rankEl.value], ['{Qty}', '']]);
         const qty = parseInt(qtyEl.value);
         if (!isNaN(qty)) {
-            url += `${qty}`
+            url += qty.toString();
         }
 
         fetch(url, {

@@ -516,7 +516,7 @@ async function RankChanged(rank: number, listid: number) {
     let url = ReplaceStrings(path!, [['{id}', listid.toString()], ['{Ownerid}', ownerId], ['{rank}', '']]);
 
     if (!isNaN(rank)) {
-        url += `${rank}`
+        url += rank.toString();
     }
 
     fetch(url, {
