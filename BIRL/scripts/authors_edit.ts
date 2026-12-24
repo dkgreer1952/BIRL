@@ -67,22 +67,20 @@ else {
     Initialize()
 }
 
-async function stripRefs(instr: string)  {
+async function stripRefs(instr: string) {
 
     let outstr = '';
 
     try {
         const url = await getPathFromApiName('StripRefs');
 
-        if (url != null) {
-            outstr = await fetch(url, {
-                method: 'post',
-                headers: {
-                    "Content-type": jsontype
-                },
-                body: JSON.stringify(instr)
-            }).then((response) => response.ok ? response.text() : rejectPromise(response, url)).then((noRefs) => noRefs)
-        }
+        outstr = await fetch(url, {
+            method: 'post',
+            headers: {
+                "Content-type": jsontype
+            },
+            body: JSON.stringify(instr)
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url)).then((noRefs) => noRefs)
     }
     catch (error) {
         console.error(error)

@@ -162,7 +162,7 @@ async function isAuthorVisible(AuthorId: number, Owner: string) {
     try {
         const path = await getPathFromApiName('IsAuthorVisible');
         const params = [['{AuthorId}', AuthorId.toString()], ['{OwnerId}', Owner], ['{AuthorFilter}', authorFilterEl.value]];
-        let url = ReplaceStrings(path!, params);
+        let url = ReplaceStrings(path, params);
 
         const visible: Boolean = await fetch(url, {
             method: 'put',
@@ -197,7 +197,7 @@ async function RefreshAuthors(Owner: string) {
     try {
         const path = await getPathFromApiName('AllVisibleAuthorIds');
         const params = [['{OwnerId}', Owner], ['{AuthorFilter}', authorFilterEl.value]];
-        let url = ReplaceStrings(path!, params);
+        let url = ReplaceStrings(path, params);
 
         const visibleIds = await fetch(url, {
             method: 'put',
@@ -247,7 +247,7 @@ async function UpdateNumBooks(owner: string) {
     try {
         const path = await getPathFromApiName('AuthorsNumBooks');
         const params = [['{OwnerId}', owner]];
-        let url = ReplaceStrings(path!, params);
+        let url = ReplaceStrings(path, params);
 
         const authorRecs = await fetch(url).then((response) => response.ok ? response.json() : rejectPromise(response, url)) as AuthorNumBooks[];
         for (const row of tbody.rows) {
