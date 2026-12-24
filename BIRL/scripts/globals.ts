@@ -214,15 +214,21 @@ async function getPathFromApiName(apiName: string): Promise<string | null> {
         for (const path in paths) {
             for (const method in paths[path]) {
                 if (paths[path][method].operationId === apiName) {
-                    result = path; // return just the path
+                    result = path; // return the path
                     break outerLoop;
                 }
             }
         }
+
+        if (!result) {
+            throw new Error(`Could not find a url for "${apiName}"`);
+        }
     }
-    finally {
-        return result;
+    catch (error) {
+        console.error(error);
+        throw error;
     }
+    return result;
 }
 
 /**

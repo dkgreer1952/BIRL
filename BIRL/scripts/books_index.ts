@@ -1,6 +1,7 @@
 ﻿import {
     broadcastChannel, configChannel, jsontype, dataItems, configItems, dataActions, BIRLMessage, ConfigMessage, getElementById, rejectPromise,
-    parseBool, InitSort, AuthorRecord, getPathFromApiName, ReplaceStrings} from 'globals';
+    parseBool, InitSort, AuthorRecord, getPathFromApiName, ReplaceStrings
+} from 'globals';
 import { WikiName, GoodReads } from 'search_lib';
 
 //Manually synchronize with the ColumnCounts class in Books.Index.cshtml.cs
@@ -326,7 +327,7 @@ function search(searchIn?: string) {
  * the specified author, and removing the author from each book's row.
  * @param id - The deleted author id
  */
- function DeleteAuthor(id: number) {
+function DeleteAuthor(id: number) {
     let authors = document.querySelectorAll(`*[data-authorid="${id}"]`)
     authors.forEach((author) => {
         author.remove();
@@ -340,9 +341,10 @@ function search(searchIn?: string) {
  * @param owner - The data owner
  */
 async function UpdateAuthor(id: number, owner: string) {
-    const path = await getPathFromApiName("GetAuthor");
-    const url = ReplaceStrings(path!, [['{Id}', id.toString()], ['{OwnerId}', owner]]);
     try {
+        const path = await getPathFromApiName("GetAuthor");
+        const url = ReplaceStrings(path!, [['{Id}', id.toString()], ['{OwnerId}', owner]]);
+
         const authorRecord = await fetch(url).then((response) => response.ok ? response.json() : rejectPromise(response, url)) as AuthorRecord;
         const authors = document.querySelectorAll<HTMLElement>(`*[data-authorid="${id}"]`)
         authors.forEach((author) => {
@@ -361,9 +363,9 @@ async function UpdateAuthor(id: number, owner: string) {
  * the specified genre, and removing the genre from each book's row.
  * @param id - The genre id
  */
- function DeleteGenre(id: number) {
-     const genres = document.querySelectorAll(`*[data-genreid="${id}"]`)
-     genres.forEach((genre) => {
+function DeleteGenre(id: number) {
+    const genres = document.querySelectorAll(`*[data-genreid="${id}"]`)
+    genres.forEach((genre) => {
         genre.remove();
     });
 }
@@ -375,9 +377,10 @@ async function UpdateAuthor(id: number, owner: string) {
  * @param owner - The data owner
  */
 async function UpdateGenre(id: number, owner: string) {
-    const path = await getPathFromApiName("GenreName");
-    const url = ReplaceStrings(path!, [['{Id}', id.toString()], ['{OwnerId}', owner]]);
     try {
+        const path = await getPathFromApiName("GenreName");
+        const url = ReplaceStrings(path!, [['{Id}', id.toString()], ['{OwnerId}', owner]]);
+
         const name = await fetch(url).then((response) => response.ok ? response.text() : rejectPromise(response, url));
         const genres = document.querySelectorAll(`*[data-genreid="${id}"]`)
         genres.forEach((genre) => {
@@ -522,10 +525,11 @@ async function UpdateColumnCounts(owner: string) {
             alert('UpdateColumnCounts: query is null!');
             return;
         }
-        const path = await getPathFromApiName("UpdateColumnCounts");
-        const url = ReplaceStrings(path!, [['{jsonParams}', paramsEl.value]]);
 
         try {
+            const path = await getPathFromApiName("ColumnCounts");
+            const url = ReplaceStrings(path!, [['{jsonParams}', paramsEl.value]]);
+
             const counts: ColumnCounts = await fetch(url, {
                 method: 'post',
                 headers: {
@@ -546,9 +550,8 @@ async function UpdateColumnCounts(owner: string) {
             })
         }
         catch (error) {
-            const errMsg = `function UpdateColumnCounts: Sql: ${queryEl.value} Parameters: ${paramsEl.value} error: ${error}`;
-            console.error(errMsg)
-            alert(errMsg)
+            console.error(error)
+            alert(error)
         }
     }
     else {

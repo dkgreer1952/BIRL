@@ -1,6 +1,7 @@
 ﻿import {
     broadcastChannel, configChannel, BIRLMessage, ConfigMessage, dataItems, configItems, dataActions, getElementById, rejectPromise,
-    InitSort, getPathFromApiName, ReplaceStrings} from 'globals'
+    InitSort, getPathFromApiName, ReplaceStrings
+} from 'globals'
 
 const
     bcDataChanged = new BroadcastChannel(broadcastChannel),
@@ -187,11 +188,12 @@ async function DeleteBooklist(id: number) {
  * @param owner
  */
 async function UpdateNumBooks(owner: string) {
-    const path = await getPathFromApiName('ListsNumBooks');
-    let url = ReplaceStrings(path!, [['{Ownerid}', owner]]);
     let row: HTMLTableRowElement | null = null;
 
     try {
+        const path = await getPathFromApiName('ListsNumBooks');
+        let url = ReplaceStrings(path!, [['{Ownerid}', owner]]);
+
         const listRecs = await fetch(url).then((response) => response.ok ? response.json() : rejectPromise(response, url)) as ListNumBooks[];
         listRecs.forEach((listRec) => {
             row = getElementById<HTMLTableRowElement>(`ListID${listRec.listId}`);

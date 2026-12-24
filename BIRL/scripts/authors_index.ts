@@ -1,6 +1,7 @@
 ﻿import {
     broadcastChannel, configChannel, BIRLMessage, ConfigMessage, dataItems, configItems, dataActions, getElementById, rejectPromise,
-    ArrayDifference, InitSort, jsontype, getPathFromApiName, ReplaceStrings} from 'globals'
+    ArrayDifference, InitSort, jsontype, getPathFromApiName, ReplaceStrings
+} from 'globals'
 import { WikiName } from 'search_lib';
 
 const
@@ -150,36 +151,6 @@ function GetDisplayedIds() {
  * @returns - Promise<boolean>
  */
 async function isAuthorVisible(AuthorId: number, Owner: string) {
-    const path = await getPathFromApiName('IsAuthorVisible');
-    const params = [['{AuthorId}', AuthorId.toString()], ['{OwnerId}', Owner], ['{AuthorFilter}', authorFilterEl.value]];
-    let url = ReplaceStrings(path!, params);
-
-    const MinBooks = minBooksEl.value.length > 0 ? parseInt(minBooksEl.value) : null;
-    const MaxBooks = maxBooksEl.value.length > 0 ? parseInt(maxBooksEl.value) : null;
-    const Search = searchEl.value.length > 0 ? searchEl.value : null;
-    const SearchIn = searchInEl.value.length > 0 ? searchInEl.value : null;
-
-    const authorParams = new AuthorParams(MinBooks, MaxBooks, Search, SearchIn);
-
-    return await fetch(url, {
-        method: 'put',
-        headers: {
-            "Content-type": jsontype,
-        },
-        body: JSON.stringify(authorParams)
-    }
-    ).then((response) => response.ok ? response.json() : rejectPromise(response, url))
-        .then((visible) => visible as boolean)
-}
-
-/**
- * Refreshes the author rows in the table based on the current filter parameters
- * @param Owner
- */
-async function RefreshAuthors(Owner: string) {
-    const path = await getPathFromApiName('AllVisibleAuthorIds');
-    const params = [['{OwnerId}', Owner], ['{AuthorFilter}', authorFilterEl.value]];
-    let url = ReplaceStrings(path!, params);
 
     const MinBooks = minBooksEl.value.length > 0 ? parseInt(minBooksEl.value) : null;
     const MaxBooks = maxBooksEl.value.length > 0 ? parseInt(maxBooksEl.value) : null;
@@ -189,6 +160,45 @@ async function RefreshAuthors(Owner: string) {
     const authorParams = new AuthorParams(MinBooks, MaxBooks, Search, SearchIn);
 
     try {
+        const path = await getPathFromApiName('IsAuthorVisible');
+        const params = [['{AuthorId}', AuthorId.toString()], ['{OwnerId}', Owner], ['{AuthorFilter}', authorFilterEl.value]];
+        let url = ReplaceStrings(path!, params);
+
+        const visible: Boolean = await fetch(url, {
+            method: 'put',
+            headers: {
+                "Content-type": jsontype,
+            },
+            body: JSON.stringify(authorParams)
+        }
+        ).then((response) => response.ok ? response.json() : rejectPromise(response, url))
+        return visible;
+    }
+    catch (error) {
+        console.error(error);
+        alert(error);
+        return false;
+    }
+}
+
+/**
+ * Refreshes the author rows in the table based on the current filter parameters
+ * @param Owner
+ */
+async function RefreshAuthors(Owner: string) {
+
+    const MinBooks = minBooksEl.value.length > 0 ? parseInt(minBooksEl.value) : null;
+    const MaxBooks = maxBooksEl.value.length > 0 ? parseInt(maxBooksEl.value) : null;
+    const Search = searchEl.value.length > 0 ? searchEl.value : null;
+    const SearchIn = searchInEl.value.length > 0 ? searchInEl.value : null;
+
+    const authorParams = new AuthorParams(MinBooks, MaxBooks, Search, SearchIn);
+
+    try {
+        const path = await getPathFromApiName('AllVisibleAuthorIds');
+        const params = [['{OwnerId}', Owner], ['{AuthorFilter}', authorFilterEl.value]];
+        let url = ReplaceStrings(path!, params);
+
         const visibleIds = await fetch(url, {
             method: 'put',
             headers: {
@@ -231,13 +241,14 @@ async function RefreshAuthors(Owner: string) {
  * thus optimizing find() for the most recently added authors.
  */
 async function UpdateNumBooks(owner: string) {
-    const path = await getPathFromApiName('AuthorsNumBooks');
-    const params = [['{OwnerId}', owner]];
-    let url = ReplaceStrings(path!, params);
     let authorId = 0;
     let numBooks = 0;
 
     try {
+        const path = await getPathFromApiName('AuthorsNumBooks');
+        const params = [['{OwnerId}', owner]];
+        let url = ReplaceStrings(path!, params);
+
         const authorRecs = await fetch(url).then((response) => response.ok ? response.json() : rejectPromise(response, url)) as AuthorNumBooks[];
         for (const row of tbody.rows) {
             authorId = parseInt(row.dataset.authorId || '0');
@@ -246,9 +257,8 @@ async function UpdateNumBooks(owner: string) {
         }
     }
     catch (error) {
-        const errMsg = `UpdateNumBooks error: ${error}\nurl: ${url}`;
-        console.error(errMsg);
-        alert(errMsg);
+        console.error(error);
+        alert(error);
     }
 }
 

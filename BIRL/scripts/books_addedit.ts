@@ -1,6 +1,7 @@
 ﻿import {
     broadcastChannel, configChannel, jsontype, dataItems, configItems, dataActions, BIRLMessage, ConfigMessage, getElementById, rejectPromise,
-    getPathFromApiName, ReplaceStrings} from 'globals';
+    getPathFromApiName, ReplaceStrings
+} from 'globals';
 import { BookSearch, GoodReads } from 'search_lib';
 
 //Manually synchronize with Author class in Books.BaseBooksPageModel.cs
@@ -328,25 +329,27 @@ function setAssignedListsHeight() {
  * @param AuthorId - The author id
  */
 async function AssignAuthor(AuthorId: number) {
-    const path = await getPathFromApiName("AddAuthor");
-    const url = ReplaceStrings(path!, [['{id}', AuthorId.toString()], ['{DataOwner}', ownerId]]);
-    fetch(url, {
-        method: 'put',
-        headers: {
-            "Content-type": jsontype,
-        },
-        body: assignedAuthorsInput.value
-    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((data) => {
-        assignedAuthorsInput.value = data;
+    try {
+        const path = await getPathFromApiName("AddAuthor");
+        const url = ReplaceStrings(path!, [['{id}', AuthorId.toString()], ['{DataOwner}', ownerId]]);
+
+        assignedAuthorsInput.value = await fetch(url, {
+            method: 'put',
+            headers: {
+                "Content-type": jsontype,
+            },
+            body: assignedAuthorsInput.value
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url));
+
         ShowAssignedAuthors();
         ClearUnassignedAuthors();
         setDirty();
         authorPattern.value = ''
-    }).catch((error) => {
-        console.error(error)
-        alert(error)
-    });
+    }
+    catch (error) {
+        console.error(error);
+        alert(error);
+    }
 }
 
 function UnassignAuthorEvt(evt: Event) {
@@ -364,25 +367,27 @@ function UnassignAuthorEvt(evt: Event) {
  * @param id - The author id
  */
 async function UnassignAuthor(id: number) {
-    const path = await getPathFromApiName("RemoveAuthor");
-    const url = ReplaceStrings(path!, [['{id}', id.toString()], ['{DataOwner}', ownerId]]);
-    fetch(url, {
-        method: 'delete',
-        headers: {
-            "Content-type": jsontype,
-        },
-        body: assignedAuthorsInput.value
-    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((data) => {
-        assignedAuthorsInput.value = data;
+    try {
+        const path = await getPathFromApiName("RemoveAuthor");
+        const url = ReplaceStrings(path!, [['{id}', id.toString()], ['{DataOwner}', ownerId]]);
+
+        assignedAuthorsInput.value = await fetch(url, {
+            method: 'delete',
+            headers: {
+                "Content-type": jsontype,
+            },
+            body: assignedAuthorsInput.value
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url));
+
         ShowAssignedAuthors();
         ClearUnassignedAuthors();
         setDirty();
         authorPattern.value = ''
-    }).catch((error) => {
-        console.error(error)
-        alert(error)
-    });
+    }
+    catch (error) {
+        console.error(error);
+        alert(error);
+    }
 }
 
 /**
@@ -391,8 +396,9 @@ async function UnassignAuthor(id: number) {
  */
 async function RefreshAssignedAuthors(action: string) {
     if (action === dataActions.Updated || action === dataActions.Deleted) {
-        const url = await getPathFromApiName("RefreshAssignedAuthors");
         try {
+            const url = await getPathFromApiName("RefreshAssignedAuthors");
+
             assignedAuthorsInput.value = await fetch(url!, {
                 method: 'post',
                 headers: {
@@ -420,25 +426,27 @@ let focusList = 0;
  */
 async function AssignList(ListId: number) {
     focusList = ListId
-    const path = await getPathFromApiName("AddList");
-    const url = ReplaceStrings(path!, [['{id}', ListId.toString()], ['{DataOwner}', ownerId]]);
-    fetch(url, {
-        method: 'put',
-        headers: {
-            "Content-type": jsontype,
-        },
-        body: assignedListsInput.value
-    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((data) => {
-        assignedListsInput.value = data;
+
+    try {
+        const path = await getPathFromApiName("AddList");
+        const url = ReplaceStrings(path!, [['{id}', ListId.toString()], ['{DataOwner}', ownerId]]);
+        assignedListsInput.value = await fetch(url, {
+            method: 'put',
+            headers: {
+                "Content-type": jsontype,
+            },
+            body: assignedListsInput.value
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url));
+
         ShowAssignedLists().then(() => setAssignedListsHeight())
         RemoveUnassignedList(ListId);
         setDirty();
         filterListsEl.value = ''
-    }).catch((error) => {
+    }
+    catch (error) {
         console.error(error)
         alert(error)
-    });
+    }
 }
 
 /**
@@ -478,23 +486,24 @@ function UnassignListEvt(evt: Event) {
  * @param id
  */
 async function UnassignList(id: number) {
-    const path = await getPathFromApiName("RemoveList");
-    const url = ReplaceStrings(path!, [['{id}', id.toString()], ['{DataOwner}', ownerId]]);
-    fetch(url, {
-        method: 'delete',
-        headers: {
-            "Content-type": jsontype,
-        },
-        body: assignedListsInput.value
-    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((data) => {
-        assignedListsInput.value = data;
+    try {
+        const path = await getPathFromApiName("RemoveList");
+        const url = ReplaceStrings(path!, [['{id}', id.toString()], ['{DataOwner}', ownerId]]);
+        assignedListsInput.value = await fetch(url, {
+            method: 'delete',
+            headers: {
+                "Content-type": jsontype,
+            },
+            body: assignedListsInput.value
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url));
+
         ShowAssignedLists().then(() => setAssignedListsHeight())
         setDirty();
-    }).catch((error) => {
+    }
+    catch (error) {
         console.error(error)
         alert(error)
-    });
+    }
 }
 function ListRankChanged(evt: Event) {
     const rankEl = evt.target as HTMLInputElement | null;
@@ -512,26 +521,26 @@ function ListRankChanged(evt: Event) {
  * @param listid
  */
 async function RankChanged(rank: number, listid: number) {
-    const path = await getPathFromApiName("RankChanged");
-    let url = ReplaceStrings(path!, [['{id}', listid.toString()], ['{Ownerid}', ownerId], ['{rank}', '']]);
+    try {
+        const path = await getPathFromApiName("RankChanged");
+        let url = ReplaceStrings(path!, [['{id}', listid.toString()], ['{Ownerid}', ownerId], ['{rank}', '']]);
 
-    if (!isNaN(rank)) {
-        url += rank.toString();
+        if (!isNaN(rank)) {
+            url += rank.toString();
+        }
+
+        assignedListsInput.value = await fetch(url, {
+            method: 'put',
+            headers: {
+                "Content-type": jsontype,
+            },
+            body: assignedListsInput.value
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url));
     }
-
-    fetch(url, {
-        method: 'put',
-        headers: {
-            "Content-type": jsontype,
-        },
-        body: assignedListsInput.value
-    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((data) => {
-        assignedListsInput.value = data;
-    }).catch((error) => {
+    catch (error) {
         console.error(error)
         alert(error)
-    });
+    }
 }
 
 /**
@@ -540,8 +549,8 @@ async function RankChanged(rank: number, listid: number) {
  * @param action - Added | Updated | Deleted
  */
 async function RefreshLists(action: string) {
-    const url = await getPathFromApiName("RefreshAssignedLists");
     try {
+        const url = await getPathFromApiName("RefreshAssignedLists");
         assignedListsInput.value = await fetch(url!, {
             method: 'post',
             headers: {
@@ -566,25 +575,26 @@ async function RefreshLists(action: string) {
  * @param GenreId
  */
 async function AssignGenre(GenreId: number) {
-    const path = await getPathFromApiName("AddGenre");
-    const url = ReplaceStrings(path!, [['{id}', GenreId.toString()], ['{DataOwner}', ownerId]]);
-    fetch(url, {
-        method: 'put',
-        headers: {
-            "Content-type": jsontype,
-        },
-        body: assignedGenresInput.value
-    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((data) => {
-        assignedGenresInput.value = data;
+    try {
+        const path = await getPathFromApiName("AddGenre");
+        const url = ReplaceStrings(path!, [['{id}', GenreId.toString()], ['{DataOwner}', ownerId]]);
+        assignedGenresInput.value = await fetch(url, {
+            method: 'put',
+            headers: {
+                "Content-type": jsontype,
+            },
+            body: assignedGenresInput.value
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url));
+
         ShowAssignedGenres();
         RemoveUnassignedGenre(GenreId);
         setDirty();
         filterGenresEl.value = '';
-    }).catch((error) => {
+    }
+    catch (error) {
         console.error(error)
         alert(error)
-    });
+    }
 }
 
 /**
@@ -624,23 +634,24 @@ function UnassignGenreEvt(evt: Event) {
  * @param id
  */
 async function UnassignGenre(id: number) {
-    const path = await getPathFromApiName("RemoveGenre");
-    const url = ReplaceStrings(path!, [['{id}', id.toString()], ['{DataOwner}', ownerId]]);
-    fetch(url, {
-        method: 'delete',
-        headers: {
-            "Content-type": jsontype,
-        },
-        body: assignedGenresInput.value
-    }).then((response) => response.ok ? response.text() : rejectPromise(response, url)
-    ).then((data) => {
-        assignedGenresInput.value = data;
+    try {
+        const path = await getPathFromApiName("RemoveGenre");
+        const url = ReplaceStrings(path!, [['{id}', id.toString()], ['{DataOwner}', ownerId]]);
+        assignedGenresInput.value = await fetch(url, {
+            method: 'delete',
+            headers: {
+                "Content-type": jsontype,
+            },
+            body: assignedGenresInput.value
+        }).then((response) => response.ok ? response.text() : rejectPromise(response, url));
+
         ShowAssignedGenres();
         setDirty();
-    }).catch((error) => {
+    }
+    catch (error) {
         console.error(error)
         alert(error)
-    });
+    }
 }
 
 /**
@@ -649,9 +660,10 @@ async function UnassignGenre(id: number) {
  * @param action - Added | Updated | Deleted
  */
 async function RefreshGenres(action: string) {
-    const url = await getPathFromApiName("RefreshAssignedGenres");
 
     try {
+        const url = await getPathFromApiName("RefreshAssignedGenres");
+
         assignedGenresInput.value = await fetch(url!, {
             method: 'post',
             headers: {
@@ -683,9 +695,10 @@ async function LoadUnassignedAuthors() {
     fragment.appendChild(new Option('---', '0'));
 
     const pattern = encodeURIComponent(authorPattern.value.trim() == '' ? '*' : authorPattern.value.trim());
-    const path = await getPathFromApiName("UnassignedAuthors");
-    const url = ReplaceStrings(path!, [['{OwnerId}', ownerId], ['{AuthorPattern}', pattern]]);
     try {
+        const path = await getPathFromApiName("UnassignedAuthors");
+        const url = ReplaceStrings(path!, [['{OwnerId}', ownerId], ['{AuthorPattern}', pattern]]);
+
         const unassignedAuthors: Author[] = await fetch(url, {
             method: 'post',
             headers:
@@ -744,29 +757,30 @@ async function LoadUnassignedLists() {
 
     //Add the default option at the top
     fragment.appendChild(new Option('---', '0'));
-    const path = await getPathFromApiName("UnassignedLists");
-    const url = ReplaceStrings(path!, [['{OwnerId}', ownerId]]);
-    fetch(url, {
-        method: 'post',
-        headers:
-        {
-            "Content-type": jsontype,
-        },
-        body: assignedListsInput.value
-    }).then((response) => response.ok ? response.json() : rejectPromise(response, url)
-    ).then((unassignedLists) => {
-        const ul = unassignedLists as Booklist[];
+
+    try {
+        const path = await getPathFromApiName("UnassignedLists");
+        const url = ReplaceStrings(path!, [['{OwnerId}', ownerId]]);
+        const ul: Booklist[] = await fetch(url, {
+            method: 'post',
+            headers:
+            {
+                "Content-type": jsontype,
+            },
+            body: assignedListsInput.value
+        }).then((response) => response.ok ? response.json() : rejectPromise(response, url));
+
         //Populate options off-DOM to preclude reflow
         ul.forEach(list => {
             fragment.appendChild(new Option(list.listName, list.listid.toString()))
         })
 
         listsSelect.appendChild(fragment); //Add all the options to the DOM at once
-
-    }).catch((error) => {
+    }
+    catch (error) {
         console.error(error)
         alert(error)
-    });
+    }
 }
 
 /**
@@ -796,18 +810,19 @@ async function LoadUnassignedGenres() {
 
     //Add the default option at the top
     fragment.appendChild(new Option('---', '0'));
-    const path = await getPathFromApiName("UnassignedGenres");
-    const url = ReplaceStrings(path!, [['{OwnerId}', ownerId]]);
-    fetch(url, {
-        method: 'post',
-        headers:
-        {
-            "Content-type": jsontype,
-        },
-        body: assignedGenresInput.value
-    }).then((response) => response.ok ? response.json() : rejectPromise(response, url)
-    ).then((unassignedGenres) => {
-        const ug = unassignedGenres as Genre[];
+
+    try {
+        const path = await getPathFromApiName("UnassignedGenres");
+        const url = ReplaceStrings(path!, [['{OwnerId}', ownerId]]);
+        const ug: Genre[] = await fetch(url, {
+            method: 'post',
+            headers:
+            {
+                "Content-type": jsontype,
+            },
+            body: assignedGenresInput.value
+        }).then((response) => response.ok ? response.json() : rejectPromise(response, url));
+
         //Populate options off-DOM to preclude reflow
         ug.forEach(genre => {
             fragment.appendChild(new Option(genre.genrename, genre.genreid.toString()));
@@ -815,10 +830,11 @@ async function LoadUnassignedGenres() {
 
         genresSelect.appendChild(fragment); //Add all the options to the DOM at once
 
-    }).catch((error) => {
+    }
+    catch (error) {
         console.error(error)
         alert(error)
-    });
+    }
 }
 
 /**
